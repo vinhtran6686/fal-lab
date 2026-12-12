@@ -277,7 +277,8 @@ def scan_character(asset: pathlib.Path) -> dict:
             else:
                 s = add(key, "master (= idle)" if key == "master" else key, group_of(key, r["kind"]), r["from"],
                         r["kind"], origin="manifest")
-            s["manifest"] = {"status": r["status"], "state": r["state"], "note": r["note"], "from": r["from"]}
+            s["manifest"] = {"status": r["status"], "state": r["state"], "note": r["note"], "from": r["from"],
+                             "line": r["line"], "raw": r["raw"], "asset": r["asset"]}
             if s["from"] == "" or s["origin"] == "template":
                 s["from"] = r["from"] or s["from"]
     for key in [k for k, s in slots.items() if s["origin"] == "template" and not s["manifest"]]:

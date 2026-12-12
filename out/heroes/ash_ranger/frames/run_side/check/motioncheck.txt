@@ -1,0 +1,13 @@
+out\heroes\ash_ranger\frames\run_side  frames=7  cyclic
+  F  height  ground  torso_x  change_in
+  1     181     359     17.4        2.0
+  2     181     359     16.2        2.8
+  3     170     359     10.3        4.8
+  4     181     359     17.2        4.8
+  5     182     359     17.2        3.5
+  6     172     359     11.2        5.4
+  7     179     359     16.2        4.6
+bob (height range): 12px = 6.6% of the body; lowest F3, highest F5
+loop 8->1 style check: 7->1 change 2.0 vs median 4.6
+flags:
+  none (static checks only: timing and foot slide are unverified until seen moving)

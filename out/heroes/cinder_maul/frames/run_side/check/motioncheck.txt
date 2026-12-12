@@ -1,0 +1,13 @@
+out\heroes\cinder_maul\frames\run_side  frames=7  cyclic
+  F  height  ground  torso_x  change_in
+  1     171     360     18.3        3.0
+  2     169     360     13.5        2.3
+  3     160     360     13.5        3.3
+  4     171     360     11.7        2.9
+  5     173     360     12.2        2.3
+  6     165     360      6.0        3.0
+  7     161     360      9.9        2.4
+bob (height range): 13px = 7.5% of the body; lowest F3, highest F5
+loop 8->1 style check: 7->1 change 3.0 vs median 2.9
+flags:
+  none (static checks only: timing and foot slide are unverified until seen moving)

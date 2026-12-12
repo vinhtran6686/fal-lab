@@ -106,3 +106,9 @@
 - plate_v01: master vẽ lại không kiếm, không cẳng tay (gpt-image-2 low, 1 ảnh, ~0,012 USD, đạt ngay lần đầu; bbox và hàng chân trùng master).
 - rig.json: 7 lớp, 8 xương, IK tay, socket gốc/mũi kiếm. `unit` 785 và `ground` (465, 962) căn theo idle đã xuất.
 - Xuất `idle_side` (24 hình, thay bản 1 hình), `levelup_puppet_side`, `attack_diag_puppet_side`, fx `slash_diag_puppet`. Không dùng video. Chờ user duyệt.
+
+## 2026-12-13: Asset Hub
+- `fx_slash_diag_puppet`: ⏳ p01 → ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `attack_diag_puppet_side`: ⏳ p01 chờ user so với `attack_diag_side` → ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `levelup_puppet_side`: ⏳ p01 chờ user so với `levelup_side` → ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `idle_side`: ⏳ p01 chờ user duyệt (bản 1 hình cũ còn trong git) → ✅ p01 (bản 1 hình cũ còn trong git) (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)

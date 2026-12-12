@@ -1,0 +1,102 @@
+{
+ "id": "red_axe",
+ "kind": "hero",
+ "cell": [
+  220,
+  196
+ ],
+ "scale_2x": 2,
+ "pivot": [
+  0.5,
+  0.88
+ ],
+ "states": {
+  "attack_side": {
+   "version": "t01",
+   "dir": "frames/attack_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/attack_t01/clip.mp4",
+   "frames": 18,
+   "fps": 15,
+   "loop": false,
+   "files": "frames/attack_side/frames/@1x/hero_red_axe_attack_side_NN.png",
+   "sheet": "frames/attack_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "hit_frame": 12,
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "attack",
+    "sequence": "prep/red_axe/attack.seq.json",
+    "clips": [
+     "attack_t01"
+    ],
+    "scale": 0.9032
+   }
+  },
+  "death_side": {
+   "version": "t01",
+   "dir": "frames/death_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/death_t01/clip.mp4",
+   "frames": 13,
+   "fps": 15,
+   "loop": false,
+   "files": "frames/death_side/frames/@1x/hero_red_axe_death_side_NN.png",
+   "sheet": "frames/death_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "death",
+    "sequence": "prep/red_axe/death.seq.json",
+    "clips": [
+     "death_t01"
+    ],
+    "scale": 0.9032
+   }
+  },
+  "run_side": {
+   "version": "t01",
+   "dir": "frames/run_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/run_t01/clip.mp4",
+   "frames": 7,
+   "fps": 15,
+   "loop": true,
+   "files": "frames/run_side/frames/@1x/hero_red_axe_run_side_NN.png",
+   "sheet": "frames/run_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "run",
+    "sequence": "prep/red_axe/run.seq.json",
+    "clips": [
+     "run_t01"
+    ],
+    "scale": 0.9032
+   }
+  }
+ },
+ "body_area_2x": 8228,
+ "body_height_2x": 154,
+ "shadow": {
+  "w_2x": 113,
+  "h_2x": 34,
+  "color": "#000000",
+  "alpha": 0.35
+ }
+}

@@ -25,7 +25,7 @@ Người dùng "tạm chốt" v01, sẽ xử lý từng nhân vật sau.
 ## Asset manifest
 | Asset | Từ | Loại | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| master (= idle) | fal-image | ảnh tĩnh | ⏳ v01 (tạm chốt) | tạm chốt 2026-11-15; làm lại tư thế nhìn nghiêng khi xử lý nhân vật |
+| master (= idle) | fal-image | ảnh tĩnh | ✅ v01 (tạm chốt) (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | tạm chốt 2026-11-15; làm lại tư thế nhìn nghiêng khi xử lý nhân vật |
 | view_front | fal-image | ảnh tĩnh | ⏭ | chưa làm |
 | view_back | fal-image | ảnh tĩnh | ⏭ | chưa làm |
 | icon, projectile | fal-image | ảnh tĩnh | ⏭ | chưa làm |

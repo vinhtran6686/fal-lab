@@ -1,0 +1,24 @@
+out\heroes\cinder_maul\frames\attack_side  frames=17  one-shot
+  F  height  ground  torso_x  change_in
+  1     182     360      6.8 
+  2     180     360     10.2        1.1
+  3     224     360      6.1        2.8
+  4     190     360    -11.4        2.7
+  5     198     360    -41.0        2.4
+  6     220     360    -45.7        2.0
+  7     224     360    -45.5        1.2
+  8     224     360    -43.8        1.1
+  9     222     360    -39.0        2.3
+ 10     163     360      2.9        6.7
+ 11     164     360     -3.3        1.4
+ 12     167     360      4.6        1.3
+ 13     167     360     12.0        0.6
+ 14     167     360     24.8        0.8
+ 15     167     360     28.5        0.5
+ 16     167     360     28.5        0.6
+ 17     167     360     25.0        0.5
+bob (height range): 61px = 27.2% of the body; lowest F10, highest F3
+flags:
+SPIKE   9->10: change 6.7 vs median 1.2; check pose continuity
+FROZEN  14->15: almost no change (0.5); a held pose reads as a stutter
+HOLD    16->17: final pose held (intended for a one-shot)

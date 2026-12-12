@@ -22,3 +22,11 @@
 | 2026-11-14 | pose_skill_sweep_p3 | v01 | gpt-image-2 low | 8 | approved by user | pose C (KẾT THÚC cú quét và khung trúng đòn, đao chỉ thẳng vào người xem; thứ tự A -> B -> C theo định nghĩa của user, đã sửa 2026-11-14 vì trước đó ghi nhầm là pose giữa): thân đối xứng quay thẳng về người xem, đao thành nêm ngắn ~40% chỉ xuống dưới ảnh, tay duỗi về phía người xem; to hơn pose A ~9%, nêm đao đè lên thắt lưng | căn cỡ và chân khi ghép | user: "duyệt pose C v01" |
 | 2026-11-14 | skill_sweep_side | - | ghép (0 USD) | - | exported (S4b) | xuất chính thức chém ngang ba pose: thân rig một mảnh x3 (21 khung, hit 8) + vệt `melee/slash/sweep --swing` ba điểm; nguồn S4 | - | user |
 | 2026-11-14 | fx_sweep | - | lib-fx dựng lại (0 USD) | - | updated (S5) | đổi tia lửa `streaks` của vệt ba điểm (3 vạch dài 62 -> 2 vạch dài 40, r0 22 -> 16, cung 75-115 -> 80-110) vì khung trúng đòn +1, +2 có vạch trắng cắt xuống phía chân; dựng lại `fx/sweep` và `skill_sweep_side` (chỉ khung 8-10 đổi); nguồn S5 | - | agent |
+
+## 2026-12-13: Asset Hub
+- `skill_crescent_side (có fx)`: ⏳ p03 → ✅ p03 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `skill_crescent_puppet_side`: ⏳ p02 → ✅ p02 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `rig pose A + pose B (studio)`: ⏳ p02 → ✅ p02 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `skill_crescent_side`: ⏳ p01 → ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `fx_crescent_slash`: ⏳ p01 → ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)
+- `pose_skill_crescent_p1`: ⏳ v01 9/10 → ✅ v01 9/10 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu)

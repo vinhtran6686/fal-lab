@@ -12,11 +12,16 @@ python tools/asset_hub/scan.py heroes/surya  toàn bộ slot của một nhân v
 ## Tab Nhân vật
 
 - **Thẻ**: mỗi nhân vật một thẻ gồm ảnh master, class, role, tier, thanh tiến độ và các bước tiếp theo. ☆ ghim nhân vật lên đầu danh sách (lưu trong `out/.work/asset_hub.json`). Chip lọc theo class, ô tìm theo id hoặc tên skill.
+- **⏳ Chờ duyệt**: mọi slot đang ⏳ của mọi nhân vật trong một danh sách, mỗi dòng có ✅ Duyệt / ❌ Trả lại / Xem, và nút "Duyệt tất cả".
 - **Ma trận**: mỗi hàng một nhân vật, mỗi cột một slot chuẩn. Ô "di chuyển" lấy run, walk hoặc fly; ô "đánh" lấy attack hoặc shoot. Ô "idle" lấy `idle_side`; nếu không có thì lấy master, vì khung chuẩn ghi idle = master (1 hình). Cột skill ghi số skill xong trên tổng số skill: một skill tính là xong khi có ít nhất một animation `skill_<tên>...` xong, kể cả các bản puppet hay charge. "chưa chọn" nghĩa là nhân vật chưa có skill nào. `–` nghĩa là class hoặc role đó không cần slot này.
 - **Trang một nhân vật**: các slot chia nhóm Ảnh tĩnh, Animation, VFX của nhân vật và Khác. Bấm vào slot có file để mở trình xem:
   - Khung hình: play/pause, xem từng hình (phím ← →, Space), kéo thanh tua, đổi fps, đổi cỡ (vừa khung, 0.5× = cỡ game với khung @2x, 1×, 2×, 3×), đổi nền (ô cờ, tối, sáng, cỏ, magenta), xem các gif có trong thư mục.
   - Ảnh nhiều pha (`_p1`, `_p2`, `_p3`) hiện cạnh nhau. Clip chưa cắt khung phát như video.
   - "Mở trong Explorer" mở đúng file hoặc thư mục đó.
+  - **Trạng thái** (khung bên phải): ✅ Duyệt / ❌ Trả lại / ⏭ Để sau / ⏳ Chờ duyệt ghi thẳng vào `brief.md` (phím A duyệt, R trả lại), có nút Hoàn tác. Slot chưa có dòng trong manifest có "Ghi là xong" / "Ghi là để sau" (thêm dòng cuối bảng). Đầu trang nhân vật có "Duyệt tất cả ⏳".
+  - **✎ Sửa khung** (sheet trong `frames/<sheet>/`): xem mục "Sửa từng khung" bên dưới.
+  - **✨ Ghép VFX**: xem mục "Ghép VFX lên nhân vật" bên dưới.
+- **Ô trống** (slot chưa có file): bấm vào mở bảng "Làm slot này": cách làm, chi phí dự kiến, các đường 0 USD có sẵn (cắt từ clip trong Frame Tuner, ghép VFX cho slot `fx_*`, mở Rig Studio cho slot Puppet Kit) và một yêu cầu soạn sẵn để dán vào Claude Code (skill `/fal-image` hoặc `/video-sprite`, id, slot, role, số liệu mẫu của §6, chi phí). **Hub không bao giờ gọi API trả phí**: ảnh và clip trả phí phải đi qua skill (preflight, lint, báo giá và chờ đồng ý).
   - **✎ Chỉnh trong Frame Tuner** (slot có nhãn `FT`): slot cắt từ clip (clip của chính nhân vật trong `source/video/`, hoặc clip của một lưới có `sprite_prep.json` chứa nhân vật này) mở Frame Tuner ở đúng workspace, nhân vật và động tác. Slot đã có khung mở tab Dọn khung (tẩy từng khung, khử nhiễu), slot chưa có khung mở tab Take để cắt. Bấm thẳng vào ô trống có dòng "bấm để cắt trong Frame Tuner" cũng mở như vậy. Nếu Frame Tuner chưa chạy, Hub tự chạy nó (cổng 8767); tắt Hub thì Frame Tuner cũng tắt. Ánh xạ sheet → workspace / động tác lấy từ `scripts/sprite_prep/workspace.py` (`Workspace.discover()`), không tự đoán tên. Sheet dựng bằng Puppet Kit, ảnh tĩnh và fx không chỉnh trong Frame Tuner.
 
 ### Trạng thái của một slot
@@ -46,6 +51,37 @@ Hub không giữ danh sách riêng. Mỗi lần mở trang, nó ghép ba nguồn
 `fps` lấy từ `meta.json` (`states.<sheet>.fps`) của nhân vật. Không có thì dùng 15.
 
 Thư mục bắt đầu bằng `_` (`_lineups`, `_trash`) không được tính là nhân vật. Thư mục nhân vật chưa có `brief.md` vẫn hiện, kèm dòng báo, để bạn xoá được.
+
+## Đổi trạng thái trong manifest
+
+`tools/asset_hub/manifest.py`. Mỗi lần đổi chỉ sửa chữ trong ô Trạng thái của đúng dòng đó (số dòng và nội dung dòng lấy từ `read_manifest` của `scripts/asset_status.py`); nếu dòng đã khác lúc trang tải (một phiên Claude vừa sửa brief) thì từ chối, tải lại trang rồi làm lại. Chữ mới: dấu (✅ ❌ ⏭ ⏳) + phần còn lại của ô cũ (bỏ cụm "chờ … duyệt" khi duyệt hoặc trả lại) + "(duyệt <ngày>)". Mỗi lần đổi ghi một dòng vào `history.md` dưới tiêu đề `## <ngày>: Asset Hub`. Giữ nguyên kiểu xuống dòng (CRLF/LF) của file.
+
+```
+python tools/asset_hub/manifest.py approve-all [--note TEXT] [--apply]   mọi dòng ⏳ của mọi nhân vật -> ✅ (không --apply = chạy thử)
+```
+
+## Sửa từng khung
+
+Tab **✎ Sửa khung** của một sheet (`tools/asset_hub/sheet_edit.py`):
+
+- Cọ tẩy (B), lasso tẩy (L), cỡ cọ ([ ]), hiện mờ khung trước (onion), hoàn tác (Ctrl+Z), chuyển khung (← →, hoặc bấm dải khung bên dưới), đánh dấu xoá khung (D).
+- **Lưu**: ghi đè khung `@2x` đã sửa, dựng lại `@1x` (thu ½, LANCZOS), `sheet.png` (dải ngang) và `preview.gif` (nền 200,200,190) giống `video_to_sheet.py`. Khung bị xoá thì các khung sau được đánh số lại, `meta.json` cập nhật `frames` và dịch `hit_frame` (xoá đúng khung hit thì bỏ hit).
+- Lần lưu đầu chép bản gốc (thư mục sheet + mục `states` trong `meta.json`) vào `<asset>/.work/hub_edits/<sheet>/`; nút **Khôi phục bản gốc** trả lại.
+- Chỗ sửa ở đây là sửa trên kết quả: dựng lại sheet đó (`puppet.py render`, `video_to_sheet.py`, `apply_recipe.py`) sẽ ghi đè và mất chỗ sửa. Sửa ở Hub sau bước dựng cuối cùng, hoặc sửa ở nguồn (rig, clip) rồi dựng lại.
+- Không dùng cho:
+  - sheet xuất từ Frame Tuner (`meta.json` `states.<sheet>.prep` có giá trị): lần xuất sau sẽ ghi đè chỗ sửa ở Hub, nên tab chỉ hiện lý do và nút mở Frame Tuner (tab Dọn khung để tẩy, Chọn khung để bỏ khung);
+  - thư mục không có `frames/@2x`.
+- Sheet có lớp fx khớp từng khung (`frames/fx/<x>/fx.json` có `state` = sheet này) chỉ cho tẩy, không cho xoá khung (xoá sẽ làm lệch lớp fx).
+- Có `frames/export_manifest.json` thì Hub nhắc dựng lại nó (`tools/frame_tuner/build_export_manifest.py`) khi xuất gói.
+
+## Ghép VFX lên nhân vật
+
+Tab **✨ Ghép VFX** (`tools/asset_hub/fx_compose.py`), dùng effect của `lib-fx/` cho một sheet của nhân vật:
+
+- Chọn sheet, effect (effect chưa có khung thì Hub build trước), tên fx, bảng màu (`palettes.py`), cỡ, khung bắt đầu (mặc định = khung hit của sheet). Effect cũ: trước / sau thân, lật. Effect fxkit: seed; Shift + bấm đặt hướng bắn tới.
+- Bấm vào khung hình để đặt điểm gốc. Xem nhanh dùng khung của thư viện (gần đúng). **Dựng thử** chạy `lib-fx/build.py` ở chế độ biến thể (`--out`, thư viện và `catalog.json` không đổi) đúng fps của sheet, ghép vào `.work/hub_fx/<tên>/` và phát kết quả thật (~7 s, 0 USD).
+- **Lưu vào nhân vật** ghi `frames/fx/<tên>/<back|front>/frames/@2x|@1x/<kind>_<id>_fx_<tên>_<lớp>_NN.png` (canvas bằng ô thân, khung n đi với khung thân n), `fx.json` cùng định dạng `frames/fx/levelup` của holy_commander, `preview_with_body.gif`, `preview_fx_only.gif`, thêm `fx.<tên>` vào `meta.json` và công thức `source/fx/hub_<tên>.json` để dựng lại. Slot `fx_<tên>` của nhân vật hiện kết quả.
+- Effect cũ: `anchor_2x` của effect đặt đúng điểm bấm, một lớp. Effect fxkit: `--from` = điểm bấm, `--to` = điểm Shift + bấm, mỗi khung dán ở `origin` mà build.py trả, hai lớp back / front.
 
 ## Xoá
 
@@ -90,7 +126,10 @@ Cứ 3 giây trang hỏi server có gì đổi không (`/api/version` trả hai 
 | File | Việc |
 |---|---|
 | `tools/asset_hub/scan.py` | ghép khung chuẩn, manifest và đĩa thành danh sách slot (chỉ đọc) |
-| `tools/asset_hub/server.py` | HTTP stdlib trên 127.0.0.1. GET `/api/characters`, `/api/character?path=` (kèm `tuner`: sheet → workspace / nhân vật / động tác của Frame Tuner), `/api/fx`, `/api/fx/one?id=`, `/api/trash`, `/api/version`, `/file/<đường dẫn repo>` (chỉ `out/` và `lib-fx/`, hỗ trợ Range cho mp4). POST (cần header `X-Asset-Hub: 1`) `/api/delete` và `/api/asset/delete` (`mode` = trash hoặc permanent), `/api/restore`, `/api/trash/purge`, `/api/trash/clear`, `/api/pin`, `/api/reveal`, `/api/fx/build`, `/api/tool/tuner` |
-| `tools/asset_hub/static/` | `index.html`, `style.css`, `app.js` (JS thuần, không cần bước build) |
+| `tools/asset_hub/server.py` | HTTP stdlib trên 127.0.0.1. GET `/api/characters`, `/api/waiting` (hàng chờ duyệt), `/api/sheet?path=&sheet=` (khung và quyền sửa), `/api/fx/palettes`, `/api/character?path=` (kèm `tuner`: sheet → workspace / nhân vật / động tác của Frame Tuner), `/api/fx`, `/api/fx/one?id=`, `/api/trash`, `/api/version`, `/file/<đường dẫn repo>` (chỉ `out/` và `lib-fx/`, hỗ trợ Range cho mp4). POST (cần header `X-Asset-Hub: 1`) `/api/delete` và `/api/asset/delete` (`mode` = trash hoặc permanent), `/api/restore`, `/api/trash/purge`, `/api/trash/clear`, `/api/pin`, `/api/reveal`, `/api/fx/build`, `/api/tool/tuner`, `/api/tool/studio`, `/api/manifest/status`, `/api/manifest/revert`, `/api/manifest/add`, `/api/manifest/approve-waiting`, `/api/sheet/save`, `/api/sheet/restore`, `/api/fx/compose` |
+| `tools/asset_hub/manifest.py` | đổi trạng thái một dòng manifest, thêm dòng, ghi `history.md`; CLI `approve-all` |
+| `tools/asset_hub/sheet_edit.py` | sửa khung, xoá khung, dựng lại @1x / sheet / preview, bản gốc trong `.work/hub_edits/` |
+| `tools/asset_hub/fx_compose.py` | ghép effect lib-fx lên một sheet (build biến thể, dán theo anchor / origin, lưu lớp fx) |
+| `tools/asset_hub/static/` | `index.html`, `style.css`, `app.js`, `editors.js` (trình sửa khung, trình ghép VFX, yêu cầu làm slot); JS thuần, không cần bước build |
 
-Thêm tính năng (duyệt ⏳ → ✅ ghi vào brief, đặt fx lên nhân vật, chỉnh tham số fxkit) thì thêm endpoint vào `POSTS` của `server.py` và sửa doc này trong cùng thay đổi.
+Thêm tính năng thì thêm endpoint vào `POSTS` của `server.py` và sửa doc này trong cùng thay đổi.

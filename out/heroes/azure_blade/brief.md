@@ -47,19 +47,19 @@ Vệt: `melee/slash/sweep --swing` ba điểm lấy từ sockets của rig (`pup
 |---|---|---|---|---|
 | master (= idle) | fal-image | ảnh tĩnh | ✅ v06 | user chọn 2026-11-12, 8.5/10 |
 | icon | fal-image | ảnh tĩnh | ⏭ | sau khi test pose |
-| pose_skill_crescent_p1 | fal-image | ảnh tĩnh | ⏳ v01 9/10 | pose A, ref master |
+| pose_skill_crescent_p1 | fal-image | ảnh tĩnh | ✅ v01 9/10 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | pose A, ref master |
 | pose_skill_crescent_p2 | fal-image | ảnh tĩnh | ✅ v03 | user chọn: lưỡi đao nằm ngang trên mặt đất (không cắm); ref master + pose A |
-| fx_crescent_slash | lib-fx (milestone-01 layered) | hiệu ứng | ⏳ p01 | vệt xanh lam phủ cả lưỡi, mũi đậm, cán nhạt; `source/vfx/crescent/` |
-| skill_crescent_side | ghép khung ($0) | one-shot | ⏳ p01 | 20 khung @15 fps; `frames/skill_crescent_side/`; dựng lại: `PYTHONHASHSEED=0 python out/heroes/azure_blade/source/vfx/crescent/build_crescent.py` |
+| fx_crescent_slash | lib-fx (milestone-01 layered) | hiệu ứng | ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | vệt xanh lam phủ cả lưỡi, mũi đậm, cán nhạt; `source/vfx/crescent/` |
+| skill_crescent_side | ghép khung ($0) | one-shot | ✅ p01 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | 20 khung @15 fps; `frames/skill_crescent_side/`; dựng lại: `PYTHONHASHSEED=0 python out/heroes/azure_blade/source/vfx/crescent/build_crescent.py` |
 | fx_blade_charge (tụ lực) | lib-fx `melee/blade_aura/charge_blue` | hiệu ứng trạng thái | ✅ | ánh sáng xanh chạy cán→mũi trước đòn, giữ sáng sau đòn; `source/vfx/blade_charge/`, `frames/fx/blade_charge/` |
 | skill_crescent_charge_side | ghép khung ($0) | one-shot | ✅ | body + tụ lực + vệt chém, 44 khung @15 fps; `frames/skill_crescent_charge_side/`; dựng lại: `build_charge.py` rồi `build_crescent.py --charge` |
 | fx_blade_charge_fire (tụ lực lửa) | lib-fx `melee/blade_aura/charge_fire` | hiệu ứng trạng thái | ✅ | bản lửa của tụ lực (sáng, rực; người dùng duyệt 2026-11-12), cùng timeline; `build_charge.py --fire`, `frames/fx/blade_charge_fire/` |
 | skill_crescent_charge_fire_side | ghép khung ($0) | one-shot | ✅ | body + tụ lực lửa + vệt chém xanh; `build_crescent.py --charge=fire` |
 | run_side, attack_side, death_side, pose_respawn, respawn_side, levelup_side, package | - | - | ⏭ | ngoài phạm vi bài test |
 
-| rig pose A + pose B (studio) | Puppet Kit ($0) | rig | ⏳ p02 | `source/rig/rig_a.json`, `rig_b.json`: torso / arms (hai tay, nắm đấm, giáp vai) / blade; dây chằng `shoulder_chest` (tay trượt thì vai + ngực theo); dựng lại: `make_rigs.py`, `make_anim.py` |
-| skill_crescent_puppet_side | Puppet Kit pose-to-pose ($0) | one-shot | ⏳ p02 | 44 khung @15 fps, chỉ pose A và B (không idle): P1 đao nâng cao + thở, P2 về pose A, cắt, P3 pose B đập xuống, P4 nhún theo quán tính rồi về pose B; hit 23 |
-| skill_crescent_side (có fx) | ghép ($0) | one-shot | ⏳ p03 | thân puppet + vệt xanh sáng bề mặt lưỡi quét; `build_crescent.py` |
+| rig pose A + pose B (studio) | Puppet Kit ($0) | rig | ✅ p02 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | `source/rig/rig_a.json`, `rig_b.json`: torso / arms (hai tay, nắm đấm, giáp vai) / blade; dây chằng `shoulder_chest` (tay trượt thì vai + ngực theo); dựng lại: `make_rigs.py`, `make_anim.py` |
+| skill_crescent_puppet_side | Puppet Kit pose-to-pose ($0) | one-shot | ✅ p02 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | 44 khung @15 fps, chỉ pose A và B (không idle): P1 đao nâng cao + thở, P2 về pose A, cắt, P3 pose B đập xuống, P4 nhún theo quán tính rồi về pose B; hit 23 |
+| skill_crescent_side (có fx) | ghép ($0) | one-shot | ✅ p03 (duyệt 2026-12-13, tạm chốt toàn bộ bản đầu) | thân puppet + vệt xanh sáng bề mặt lưỡi quét; `build_crescent.py` |
 | pose_skill_sweep_p1 | fal-image | ảnh tĩnh | ✅ v02 | user chốt 2026-11-14 (ground pose A: hông xoay ra sau, đao ở sau thân chỉ sang TRÁI, nhìn từ sau lưng); thứ tự cú quét A -> B -> C |
 | pose_skill_sweep_p2 | fal-image | ảnh tĩnh | ✅ v03 | pose B = đao đi được ~2/3 cung (góc khớp 368 độ), chỉ sang PHẢI và hơi xuống; user chốt 2026-11-14; chân to hơn A ~4,9%, đã đo, căn theo trung điểm hai bàn chân |
 | pose_skill_sweep_p3 | fal-image | ảnh tĩnh | ✅ v01 | pose C = KẾT THÚC cú quét và khung trúng đòn (đao chỉ thẳng vào người xem, nêm ngắn chỉ xuống), user chốt 2026-11-14 |

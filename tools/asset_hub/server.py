@@ -27,6 +27,9 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import fx_compose  # noqa: E402
+import manifest  # noqa: E402
+import sheet_edit  # noqa: E402
 import scan  # noqa: E402
 
 ROOT, OUT = scan.ROOT, scan.OUT
@@ -36,11 +39,13 @@ TRASH = OUT / "_trash"                       # git-ignored
 STATE = OUT / ".work" / "asset_hub.json"     # git-ignored (out/**/.work/)
 SERVE_ROOTS = (OUT, LIBFX)
 TUNER_DIR, TUNER_PORT = ROOT / "tools" / "frame_tuner", 8767
+STUDIO_PORT = 8765
 CLIP_SIDECARS = (".json", ".prompt.txt", ".run.py", "_dearc.mp4", "_keyed.mp4")
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("text/javascript", ".js")
 build_lock = threading.Lock()
 tuner_proc: subprocess.Popen | None = None
+studio_proc: subprocess.Popen | None = None
 
 
 # ---------------------------------------------------------------- state, paths
@@ -113,6 +118,20 @@ def api_characters() -> dict:
         s["pinned"] = c["path"].removeprefix("out/") in pins
         chars.append(s)
     return {"characters": chars, "columns": matrix_columns()}
+
+
+def api_waiting() -> dict:
+    """Every ⏳ slot of every character, for the review queue."""
+    items = []
+    for c in scan.scan_all():
+        for sl in c["slots"]:
+            if sl["state"] == "wait" and sl["manifest"]:
+                m = next(iter([*sl["media"], *sl["alts"]]), None)
+                items.append({"path": f"{c['folder']}/{c['id']}", "id": c["id"], "cls": c["cls"], "key": sl["key"],
+                              "label": sl["label"], "status": sl["manifest"]["status"], "note": sl["manifest"]["note"],
+                              "line": sl["manifest"]["line"], "raw": sl["manifest"]["raw"],
+                              "thumb": m.get("thumb") if m else None, "mtime": m["mtime"] if m else 0})
+    return {"items": items}
 
 
 def matrix_columns() -> list[dict]:
@@ -423,7 +442,120 @@ def do_tuner(_body: dict) -> dict:
     raise ValueError("Frame Tuner chưa trả lời sau 30 s")
 
 
-POSTS = {"/api/delete": do_delete, "/api/asset/delete": do_asset_delete, "/api/restore": do_restore,
+def do_manifest_status(body: dict) -> dict:
+    asset = character_dir(body.get("path", ""))
+    return manifest.set_status(asset, int(body["line"]), body.get("expect", ""), body.get("to", ""), body.get("note", ""))
+
+
+def do_manifest_revert(body: dict) -> dict:
+    asset = character_dir(body.get("path", ""))
+    return manifest.revert(asset, int(body["line"]), body.get("expect", ""), body.get("restore", ""))
+
+
+def do_manifest_add(body: dict) -> dict:
+    asset = character_dir(body.get("path", ""))
+    key = body.get("key", "")
+    if not key or "|" in key or "*" in key:
+        raise ValueError("tên slot không hợp lệ")
+    return manifest.add_row(asset, key, body.get("from", ""), body.get("kind", ""), body.get("to", "done"), body.get("note", ""))
+
+
+def do_manifest_approve_waiting(body: dict) -> dict:
+    """Every ⏳ row of one character -> ✅ (bottom-up, so the line numbers of the rows above stay valid)."""
+    asset = character_dir(body.get("path", ""))
+    rows = [r for r in manifest.read_manifest(asset / "brief.md") or [] if r["state"] == "wait"]
+    done = [manifest.set_status(asset, r["line"], r["raw"], "done", body.get("note", ""))
+            for r in sorted(rows, key=lambda r: -r["line"])]
+    return {"ok": True, "changed": done}
+
+
+def api_sheet(path: str, sheet: str) -> dict:
+    asset = character_dir(path)
+    if not (asset / "frames" / sheet).is_dir() or "/" in sheet or "\\" in sheet or sheet.startswith("."):
+        raise ValueError("không có sheet này")
+    st = sheet_edit.info(asset, sheet)
+    st["frames_2x"] = [scan.rel(pathlib.Path(p)) for p in st["frames_2x"]]
+    st["mtime"] = mtime(asset / "frames" / sheet)
+    return st
+
+
+def do_sheet_save(body: dict) -> dict:
+    asset = character_dir(body.get("path", ""))
+    with build_lock:
+        return sheet_edit.save(asset, body.get("sheet", ""), body.get("edits", {}), body.get("delete", []))
+
+
+def do_sheet_restore(body: dict) -> dict:
+    return sheet_edit.restore(character_dir(body.get("path", "")), body.get("sheet", ""))
+
+
+def do_fx_compose(body: dict) -> dict:
+    asset = character_dir(body.get("path", ""))
+    if not build_lock.acquire(blocking=False):
+        raise ValueError("đang dựng một fx khác, đợi xong rồi thử lại")
+    try:
+        name, save = body.get("name", ""), bool(body.get("save"))
+        target = asset / "frames" / "fx" / name
+        entry = None
+        if save and name and target.exists():
+            if not body.get("overwrite"):
+                raise ValueError(f"EXISTS: đã có frames/fx/{name}")
+            recipe = asset / "source" / "fx" / f"hub_{name}.json"
+            entry = to_trash("asset", body.get("path", ""), f"{body.get('path', '')}/fx_{name}",
+                             [target] + ([recipe] if recipe.exists() else []))
+        result = fx_compose.compose(asset, body, save)
+        result["trashed"] = entry
+        return result
+    finally:
+        build_lock.release()
+
+
+def do_fx_compose_undo(body: dict) -> dict:
+    """Undo "replace": drop the new frames/fx/<name> and its recipe, then bring the old layer back from the trash."""
+    asset = character_dir(body.get("path", ""))
+    name = body.get("name", "")
+    if not fx_compose.NAME.match(name):
+        raise ValueError("tên fx không hợp lệ")
+    trash_entry(body.get("entry", ""))   # check before removing anything
+    for p in (asset / "frames" / "fx" / name, asset / "source" / "fx" / f"hub_{name}.json"):
+        if p.exists():
+            remove(p)
+    return do_restore({"entry": body["entry"]})
+
+
+def studio_up() -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{STUDIO_PORT}/api/state", timeout=0.8):
+            return True
+    except OSError:
+        return False
+
+
+def do_studio(body: dict) -> dict:
+    """Start the Rig & Pose Studio on this character (a child of the Hub) unless a Studio already runs."""
+    global studio_proc
+    url = f"http://127.0.0.1:{STUDIO_PORT}/"
+    if studio_up():
+        return {"ok": True, "url": url, "note": "Studio đang chạy (có thể đang mở nhân vật khác)"}
+    asset = character_dir(body.get("path", ""))
+    if not (asset / "source" / "rig").is_dir():
+        raise ValueError("nhân vật chưa có rig (source/rig/): dựng rig bằng Puppet Kit trước")
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    studio_proc = subprocess.Popen([sys.executable, str(ROOT / "tools" / "studio" / "server.py"), "--asset", str(asset),
+                                    "--port", str(STUDIO_PORT), "--no-browser"], cwd=ROOT, env=env)
+    for _ in range(60):
+        if studio_up():
+            return {"ok": True, "url": url, "started": True}
+        if studio_proc.poll() is not None:
+            raise ValueError("Rig Studio dừng ngay khi chạy: xem terminal của Hub")
+        time.sleep(0.5)
+    raise ValueError("Rig Studio chưa trả lời sau 30 s")
+
+
+POSTS = {"/api/sheet/save": do_sheet_save, "/api/sheet/restore": do_sheet_restore, "/api/fx/compose": do_fx_compose, "/api/fx/compose/undo": do_fx_compose_undo,
+         "/api/tool/studio": do_studio, "/api/manifest/status": do_manifest_status, "/api/manifest/revert": do_manifest_revert,
+         "/api/manifest/add": do_manifest_add, "/api/manifest/approve-waiting": do_manifest_approve_waiting,
+         "/api/delete": do_delete, "/api/asset/delete": do_asset_delete, "/api/restore": do_restore,
          "/api/trash/purge": do_trash_purge, "/api/trash/clear": do_trash_clear, "/api/pin": do_pin,
          "/api/reveal": do_reveal, "/api/fx/build": do_fx_build, "/api/tool/tuner": do_tuner}
 
@@ -504,10 +636,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(api_characters())
             if path == "/api/character":
                 return self.send_json(api_character(q.get("path", [""])[0]))
+            if path == "/api/waiting":
+                return self.send_json(api_waiting())
             if path == "/api/fx":
                 return self.send_json(api_fx())
             if path == "/api/fx/one":
                 return self.send_json(api_fx_one(q.get("id", [""])[0]))
+            if path == "/api/sheet":
+                return self.send_json(api_sheet(q.get("path", [""])[0], q.get("sheet", [""])[0]))
+            if path == "/api/fx/palettes":
+                return self.send_json({"palettes": fx_compose.palettes()})
             if path == "/api/trash":
                 return self.send_json(api_trash())
             self.send_json({"error": "không tìm thấy"}, 404)
@@ -548,8 +686,9 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        if tuner_proc and tuner_proc.poll() is None:
-            tuner_proc.terminate()
+        for proc in (tuner_proc, studio_proc):
+            if proc and proc.poll() is None:
+                proc.terminate()
 
 
 if __name__ == "__main__":

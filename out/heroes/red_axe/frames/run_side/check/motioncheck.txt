@@ -1,0 +1,13 @@
+out\heroes\red_axe\frames\run_side  frames=7  cyclic
+  F  height  ground  torso_x  change_in
+  1     154     362     43.2        2.8
+  2     160     362     40.6        2.7
+  3     163     362     36.8        2.2
+  4     157     362     35.7        2.5
+  5     155     362     40.6        2.3
+  6     163     362     46.1        2.6
+  7     161     362     46.0        2.1
+bob (height range): 9px = 5.5% of the body; lowest F1, highest F3
+loop 8->1 style check: 7->1 change 2.8 vs median 2.5
+flags:
+  none (static checks only: timing and foot slide are unverified until seen moving)

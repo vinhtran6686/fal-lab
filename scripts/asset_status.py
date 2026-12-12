@@ -26,12 +26,13 @@ def read_manifest(brief: pathlib.Path) -> list[dict] | None:
         start = next(i for i, l in enumerate(lines) if l.strip().lower() == "## asset manifest")
     except StopIteration:
         return None
-    table = []
-    for line in lines[start + 1:]:
+    table, where = [], []
+    for i, line in enumerate(lines[start + 1:], start + 1):
         if line.startswith("## "):
             break
         if line.strip().startswith("|"):
             table.append(cells(line))
+            where.append(i)
     if len(table) < 2:
         return []
     head = [h.lower() for h in table[0]]
@@ -39,14 +40,14 @@ def read_manifest(brief: pathlib.Path) -> list[dict] | None:
     a, src, kind, st, note = col("asset"), col("từ", "tu", "from"), col("loại", "loai", "kind"), \
         col("trạng thái", "trang thai", "status"), col("ghi chú", "ghi chu", "note")
     rows = []
-    for r in table[1:]:
+    for r, line_no in zip(table[1:], where[1:]):
         if set("".join(r)) <= set("-: "):
             continue
         get = lambda i: r[i] if i is not None and i < len(r) else ""
         status = get(st)
         state = next((v for k, v in MARKS.items() if k in status), "todo")
         rows.append({"asset": get(a), "from": get(src), "kind": get(kind), "status": status,
-                     "state": state, "note": get(note)})
+                     "state": state, "note": get(note), "line": line_no, "raw": lines[line_no]})
     return rows
 
 

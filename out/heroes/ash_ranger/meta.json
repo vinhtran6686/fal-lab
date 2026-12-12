@@ -1,0 +1,103 @@
+{
+ "id": "ash_ranger",
+ "kind": "hero",
+ "cell": [
+  220,
+  196
+ ],
+ "scale_2x": 2,
+ "pivot": [
+  0.5,
+  0.88
+ ],
+ "states": {
+  "shoot_side": {
+   "version": "t01",
+   "dir": "frames/shoot_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/attack_t01/clip.mp4",
+   "frames": 20,
+   "fps": 15,
+   "loop": false,
+   "files": "frames/shoot_side/frames/@1x/hero_ash_ranger_shoot_side_NN.png",
+   "sheet": "frames/shoot_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "hit_frame": 16,
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "attack",
+    "sequence": "prep/ash_ranger/attack.seq.json",
+    "clips": [
+     "attack_t01"
+    ],
+    "scale": 1.0
+   }
+  },
+  "death_side": {
+   "version": "t01",
+   "dir": "frames/death_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/death_t01/clip.mp4",
+   "frames": 13,
+   "fps": 15,
+   "loop": false,
+   "files": "frames/death_side/frames/@1x/hero_ash_ranger_death_side_NN.png",
+   "sheet": "frames/death_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "death",
+    "sequence": "prep/ash_ranger/death.seq.json",
+    "clips": [
+     "death_t01"
+    ],
+    "scale": 1.0
+   }
+  },
+  "run_side": {
+   "version": "t01",
+   "dir": "frames/run_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/run_t01/clip.mp4",
+   "frames": 7,
+   "fps": 15,
+   "loop": true,
+   "files": "frames/run_side/frames/@1x/hero_ash_ranger_run_side_NN.png",
+   "sheet": "frames/run_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "body_rescale": 1.0862,
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "run",
+    "sequence": "prep/ash_ranger/run.seq.json",
+    "clips": [
+     "run_t01"
+    ],
+    "scale": 1.0
+   }
+  }
+ },
+ "body_area_2x": 11245,
+ "body_height_2x": 170,
+ "shadow": {
+  "w_2x": 90,
+  "h_2x": 27,
+  "color": "#000000",
+  "alpha": 0.35
+ }
+}

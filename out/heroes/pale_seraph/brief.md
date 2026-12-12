@@ -41,9 +41,9 @@
 | pose_skill_soul_field | fal-image | ảnh tĩnh | ❌ | |
 | pose_skill_cape_storm | fal-image | ảnh tĩnh | ❌ | |
 | pose_skill_soul_beam | fal-image | ảnh tĩnh | ❌ | |
-| run_side | video-sprite (lưới heroic_ref_five) | loop | ✅ clip run_t01 (chưa tách khung) | `out/heroes/_lineups/heroic_ref_five/source/video/run_t01` |
-| shoot_side | video-sprite (lưới heroic_ref_five) | one-shot | ✅ clip attack_t01 (chưa tách khung) | `out/heroes/_lineups/heroic_ref_five/source/video/attack_t01` |
-| death_side | video-sprite (lưới heroic_ref_five) | one-shot | ✅ clip death_t01 (chưa tách khung; bỏ khung có lửa) | `out/heroes/_lineups/heroic_ref_five/source/video/death_t01` |
+| run_side | video-sprite (lưới heroic_ref_five) | loop | ✅ exported 8 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13) | `out/heroes/_lineups/heroic_ref_five/source/video/run_t01` |
+| shoot_side | video-sprite (lưới heroic_ref_five) | one-shot | ✅ exported 15 hình @15, hit 7 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13) | `out/heroes/_lineups/heroic_ref_five/source/video/attack_t01` |
+| death_side | video-sprite (lưới heroic_ref_five) | one-shot | ✅ exported 14 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13) | `out/heroes/_lineups/heroic_ref_five/source/video/death_t01` |
 | respawn_side | idle (rig) + lib-fx | one-shot | ❌ | không làm clip (user 2026-11-27): vfx sáng -> hiện nhân vật ở idle |
 | levelup_side | idle (rig) + lib-fx | one-shot | ❌ | không làm clip (user 2026-11-27): dùng idle + tự thêm vfx như holy_commander |
 | skill_soul_field_side, skill_cape_storm_side, skill_soul_beam_side | video-sprite | one-shot | ❌ | |

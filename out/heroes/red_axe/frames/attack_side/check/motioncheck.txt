@@ -1,0 +1,30 @@
+out\heroes\red_axe\frames\attack_side  frames=18  one-shot
+  F  height  ground  torso_x  change_in
+  1     170     362     16.7 
+  2     164     362     21.3        2.5
+  3     168     362      3.0        2.4
+  4     242     362     -5.0        1.9
+  5     213     362    -16.5        1.9
+  6     193     362    -21.3        1.4
+  7     201     362    -21.3        1.1
+  8     202     362    -21.8        0.4
+  9     204     362    -22.0        0.3
+ 10     204     362    -21.8        0.4
+ 11     202     362    -19.1        1.6
+ 12     152     362     22.7        4.1
+ 13     164     362     14.1        1.2
+ 14     155     362     20.0        0.8
+ 15     155     362     20.7        0.4
+ 16     155     362     21.2        0.3
+ 17     155     362     22.1        0.4
+ 18     155     362     22.6        0.2
+bob (height range): 90px = 37.2% of the body; lowest F12, highest F4
+flags:
+FROZEN  7->8: almost no change (0.4); a held pose reads as a stutter
+FROZEN  8->9: almost no change (0.3); a held pose reads as a stutter
+FROZEN  9->10: almost no change (0.4); a held pose reads as a stutter
+SPIKE   11->12: change 4.1 vs median 1.1; check pose continuity
+FROZEN  14->15: almost no change (0.4); a held pose reads as a stutter
+FROZEN  15->16: almost no change (0.3); a held pose reads as a stutter
+FROZEN  16->17: almost no change (0.4); a held pose reads as a stutter
+HOLD    17->18: final pose held (intended for a one-shot)

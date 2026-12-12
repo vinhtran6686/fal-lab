@@ -1,0 +1,11 @@
+out\heroes\magma_giant\frames\run_side  frames=5  cyclic
+  F  height  ground  torso_x  change_in
+  1     201     364      0.2        3.8
+  2     199     364      3.2        2.4
+  3     197     364      6.5        2.0
+  4     195     364      8.9        1.5
+  5     197     364      9.7        1.9
+bob (height range): 6px = 3.0% of the body; lowest F4, highest F1
+loop 8->1 style check: 5->1 change 3.8 vs median 2.0
+flags:
+  none (static checks only: timing and foot slide are unverified until seen moving)

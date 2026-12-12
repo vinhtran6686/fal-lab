@@ -1,4 +1,6 @@
-// Asset Hub front end: characters (cards, matrix, slots), lib-fx effects, trash. Data from server.py, files via /file/<repo path>.
+// Asset Hub front end: characters (cards, matrix, review queue, slots), lib-fx effects, trash. Data from server.py,
+// files via /file/<repo path>. The frame editor, the VFX composer and the "make this slot" request live in editors.js.
+import { FrameEditor, FxComposer, makeRequest } from "./editors.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -104,6 +106,10 @@ function renderChars() {
   $$("#viewSeg button").forEach((b) => b.classList.toggle("on", b.dataset.view === app.view));
   $("#charCards").hidden = app.view !== "cards";
   $("#charMatrix").hidden = app.view !== "matrix";
+  $("#charQueue").hidden = app.view !== "queue";
+  const waiting = app.chars.reduce((n, c) => n + c.counts.wait, 0);
+  $("#queueCount").textContent = waiting ? `(${waiting})` : "";
+  if (app.view === "queue") return renderQueue();
   if (app.view === "cards") {
     $("#charCards").innerHTML = list.map((c) => {
       const k = c.counts, done = k.done + k.found;
@@ -149,6 +155,70 @@ function renderMatrix(list) {
     <div class="legend" style="margin-top:10px"><span><i class="p-done"></i>xong</span><span><i class="p-found"></i>có file, chưa ghi manifest</span><span><i class="p-wait"></i>chờ duyệt / đang làm</span><span><i class="p-todo"></i>chưa làm</span><span><i class="p-later"></i>để sau</span><span>– không cần</span></div>`;
 }
 
+// ------------------------------------------------------------------ review queue, manifest status
+
+async function renderQueue() {
+  const d = await api("/api/waiting");
+  const q = app.search.toLowerCase();
+  const items = d.items.filter((it) => (app.cls === "all" || it.path.startsWith(app.cls + "/")) && (!q || it.id.includes(q) || it.key.includes(q)));
+  const by = {};
+  items.forEach((it) => (by[it.path] ??= []).push(it));
+  $("#charQueue").innerHTML = items.length ? `<div class="bar"><span class="muted">${items.length} mục chờ duyệt</span><button id="qAll" class="primary">Duyệt tất cả ${items.length} mục</button></div>` +
+    Object.entries(by).map(([path, list]) => `<div class="q-group"><h3><a href="#char/${esc(path)}">${esc(list[0].id)}</a> <span class="muted">${esc(list[0].cls)} · ${list.length}</span></h3>
+      ${list.map((it, k) => `<div class="q-row">${it.thumb ? `<img loading="lazy" src="${file(it.thumb, it.mtime)}">` : `<div class="q-empty"></div>`}
+        <div class="grow"><b>${esc(it.label)}</b><div class="muted">${esc(it.status)}${it.note ? " · " + esc(it.note) : ""}</div></div>
+        <button data-q="${esc(path)}|${k}|done">✅ Duyệt</button><button data-q="${esc(path)}|${k}|todo">❌ Trả lại</button><button class="ghost" data-q="${esc(path)}|${k}|open">Xem</button></div>`).join("")}</div>`).join("")
+    : `<p class="muted">Không có gì chờ duyệt.</p>`;
+  $$("[data-q]").forEach((b) => (b.onclick = async () => {
+    const [path, k, to] = b.dataset.q.split("|"); const it = by[path][+k];
+    if (to === "open") return go("#char/" + path);
+    await setStatus(path, it.line, it.raw, to, it.label);
+    loadChars();
+  }));
+  if ($("#qAll")) $("#qAll").onclick = async () => {
+    let n = 0;
+    for (const path of Object.keys(by)) { try { n += (await api("/api/manifest/approve-waiting", { path })).changed.length; } catch (e) { toast(e.message, true); } }
+    toast(`Đã duyệt ${n} mục (ghi vào brief.md và history.md)`); loadChars();
+  };
+}
+
+async function setStatus(path, line, raw, to, label, reload) {
+  try {
+    const r = await api("/api/manifest/status", { path, line, expect: raw, to });
+    const word = { done: "Đã duyệt", todo: "Đã trả lại", later: "Đã để sau", wait: "Đã đặt chờ duyệt" }[to];
+    toast(`${word} ${label}`, false, { label: "Hoàn tác", run: async () => {
+      try { await api("/api/manifest/revert", { path, line: r.line, expect: r.new, restore: r.old }); toast("Đã hoàn tác"); await (reload ? reload() : route()); }
+      catch (e) { toast(e.message, true); }
+    } });
+    return r;
+  } catch (e) { toast(e.message, true); return null; }
+}
+
+function statusBox(c, s) {
+  if (!c.has_manifest) return "";
+  if (!s.manifest) {
+    if (s.key.includes("*")) return "";
+    return `<div class="st-box"><div class="muted">Slot chưa có dòng trong manifest</div><div class="row">
+      <button data-add="done">✅ Ghi là xong</button><button data-add="later">⏭ Ghi là để sau</button></div></div>`;
+  }
+  return `<div class="st-box"><div class="muted">Trạng thái trong brief.md (phím A duyệt, R trả lại)</div><div class="row">
+    <button data-st="done" ${s.state === "done" ? "disabled" : ""}>✅ Duyệt</button>
+    <button data-st="todo" ${s.state === "todo" ? "disabled" : ""}>❌ Trả lại</button>
+    <button data-st="later" ${s.state === "later" ? "disabled" : ""}>⏭ Để sau</button>
+    <button data-st="wait" ${s.state === "wait" ? "disabled" : ""}>⏳ Chờ duyệt</button></div></div>`;
+}
+
+function wireStatus(c, s) {
+  const reload = () => loadChar(charPath(c));
+  $$("#vSide [data-st]").forEach((b) => (b.onclick = async () => {
+    if (await setStatus(charPath(c), s.manifest.line, s.manifest.raw, b.dataset.st, s.label, reload)) { $("#viewer").close(); reload(); }
+  }));
+  $$("#vSide [data-add]").forEach((b) => (b.onclick = async () => {
+    try { await api("/api/manifest/add", { path: charPath(c), key: s.key, from: s.from, kind: s.kind, to: b.dataset.add }); toast(`Đã ghi ${s.key} vào manifest`); $("#viewer").close(); reload(); }
+    catch (e) { toast(e.message, true); }
+  }));
+}
+
 // ------------------------------------------------------------------ one character
 
 async function loadChar(path) {
@@ -187,7 +257,7 @@ function renderChar() {
         const tuner = c.tuner?.[s.base];
         const note = s.manifest?.note || s.note_hint || "";
         const one = media.length === 1 && ownMedia(c, media[0]);
-        return `<div class="slot s-${s.state} ${!media.length && tuner ? "can-tune" : ""}" data-slot="${idx}" title="${esc(s.manifest?.status || STATE_LABEL[s.state])}">
+        return `<div class="slot s-${s.state} ${!media.length ? "can-make" : ""}" data-slot="${idx}" title="${esc(s.manifest?.status || STATE_LABEL[s.state])}">
           ${one ? `<button class="slot-del" data-slot-del="${idx}" title="Vào thùng rác (hoàn tác được)">🗑</button>` : ""}
           ${slotThumb(s, tuner)}
           <div class="body"><div class="key">${esc(s.label)}</div>
@@ -205,6 +275,7 @@ function renderChar() {
         ${c.has_brief ? `<button id="cBrief">Mở brief.md</button>` : ""}
         <label class="muted"><input type="checkbox" id="cHideLater" ${app.hideLater ? "checked" : ""}> ẩn mục để sau</label>
         <span style="margin-left:auto"></span>
+        ${c.counts.wait ? `<button id="cApprove" class="primary">✅ Duyệt tất cả ⏳ (${c.counts.wait})</button>` : ""}
         <button id="cTrash">🗑 Vào thùng rác</button>
         <button class="danger" id="cDel">Xoá vĩnh viễn</button>
       </div></div></div>${groups}`;
@@ -213,6 +284,10 @@ function renderChar() {
   if ($("#cBrief")) $("#cBrief").onclick = () => api("/api/reveal", { path: c.path + "/brief.md" }).catch((e) => toast(e.message, true));
   $("#cHideLater").onchange = (e) => { app.hideLater = e.target.checked; localSet("hub.hideLater", app.hideLater ? "1" : "0"); renderChar(); };
   $("#cTrash").onclick = () => deleteCharacter(c, "trash");
+  if ($("#cApprove")) $("#cApprove").onclick = async () => {
+    try { const r = await api("/api/manifest/approve-waiting", { path: charPath(c) }); toast(`Đã duyệt ${r.changed.length} mục`); loadChar(charPath(c)); }
+    catch (e) { toast(e.message, true); }
+  };
   $("#cDel").onclick = () => deleteCharacter(c, "permanent");
   $$("#charDetail .slot").forEach((el) => el.addEventListener("click", (e) => {
     const s = c.slots[+el.dataset.slot];
@@ -221,7 +296,7 @@ function renderChar() {
       return deleteAsset(c, [...s.media, ...s.alts][0], "trash");
     }
     if (s.media.length || s.alts.length) openSlot(c, s);
-    else if (c.tuner?.[s.base]) openTuner(c, s);
+    else openMake(c, s);
   }));
   $$("#charDetail video").forEach((v) => { const card = v.closest(".slot"); card.addEventListener("mouseenter", () => v.play().catch(() => {})); card.addEventListener("mouseleave", () => v.pause()); });
 }
@@ -263,15 +338,71 @@ async function deleteAsset(c, m, mode) {
 
 // ------------------------------------------------------------------ frame tuner
 
-async function openTuner(c, s) {
+async function openTuner(c, s, tab) {
   const t = c.tuner[s.base];
   const w = window.open("about:blank", "_blank");   // opened inside the click, so the popup blocker lets it through
   try {
     toast("Đang mở Frame Tuner…");
     const r = await api("/api/tool/tuner", {});
-    const q = new URLSearchParams({ ws: t.ws, hero: t.hero, sheet: s.base, tab: s.media.length ? "clean" : "takes" });
+    const q = new URLSearchParams({ ws: t.ws, hero: t.hero, sheet: s.base, tab: tab || (s.media.length ? "clean" : "takes") });
     if (w) w.location = `${r.url}?${q}`; else location.href = `${r.url}?${q}`;
   } catch (e) { if (w) w.close(); toast(e.message, true); }
+}
+
+// ------------------------------------------------------------------ editors (editors.js), make a slot
+
+function editorCtx(c, s) {
+  return {
+    api, toast, tuner: c.tuner?.[s.base],
+    openTuner: (tab) => openTuner(c, s, tab),
+    fxList: async () => { if (!app.fx.length) app.fx = (await api("/api/fx")).effects; return app.fx; },
+    done: () => { $("#viewer").close(); loadChar(charPath(c)); },
+  };
+}
+
+function charSheets(c) {
+  return [...new Set(c.slots.flatMap((s) => [...s.media, ...s.alts])
+    .filter((m) => m.type === "sheet" && m.frames?.length && m.dir?.startsWith(c.path + "/frames/") && !m.dir.startsWith(c.path + "/frames/fx/"))
+    .map((m) => m.dir.split("/").pop()))];
+}
+
+function openMake(c, s) {
+  const req = makeRequest(c, s);
+  const tuner = c.tuner?.[s.base];
+  const sheets = charSheets(c);
+  const fxSlot = s.key.startsWith("fx_") && !s.key.includes("*");
+  const puppet = /puppet/i.test(s.from) || s.key === "idle_side";
+  const panel = {
+    mount(stage, ctrl, side) {
+      stage.className = "stage"; ctrl.innerHTML = "";
+      stage.innerHTML = `<div class="make">
+        <h3>${esc(s.label)}</h3><p class="muted">${esc(howTo(s))}</p>
+        <div class="make-opts">
+          ${tuner ? `<div class="make-opt"><b>0 USD · Cắt từ clip có sẵn</b><p>${tuner.lineup ? "Clip nằm trong lưới " + esc(tuner.ws.split("/").pop()) : "Clip nằm trong source/video/"}: mở Frame Tuner ở đúng động tác (tab Take), chọn khung rồi Xuất.</p><button id="mkTune">✎ Mở Frame Tuner</button></div>` : ""}
+          ${fxSlot && sheets.length ? `<div class="make-opt"><b>0 USD · Ghép VFX từ lib-fx</b><p>Chọn một effect, đặt lên một animation của nhân vật, lưu thành frames/fx/${esc(s.key.slice(3))}/.</p><button id="mkFx">✨ Mở trình ghép VFX</button></div>` : ""}
+          ${puppet ? `<div class="make-opt"><b>0 USD · Puppet Kit</b><p>Rig ở source/rig/. Mở Rig & Pose Studio cho nhân vật này, hoặc nhờ Claude dựng animation bằng scripts/puppet.py.</p><button id="mkStudio">Mở Rig Studio</button></div>` : ""}
+          <div class="make-opt"><b>Nhờ Claude Code làm</b><p>Chi phí dự kiến: ${esc(req.cost)}. Hub không gọi API trả phí: dán yêu cầu dưới đây vào Claude Code.</p>
+            <textarea id="mkReq" rows="7">${esc(req.text)}</textarea><button id="mkCopy">📋 Chép yêu cầu</button></div>
+        </div></div>`;
+      side.innerHTML = statusBox(c, s);
+      wireStatus(c, s);
+      if ($("#mkTune")) $("#mkTune").onclick = () => openTuner(c, s, "takes");
+      if ($("#mkFx")) $("#mkFx").onclick = () => openViewer(`${c.id} · ${s.label}`, "Ghép VFX", [{ label: "✨ Ghép VFX", mount: () => new FxComposer(editorCtx(c, s), charPath(c), sheets, { name: s.key.slice(3) }) }], []);
+      if ($("#mkStudio")) $("#mkStudio").onclick = async () => {
+        const w = window.open("about:blank", "_blank");
+        try { const r = await api("/api/tool/studio", { path: charPath(c) }); if (r.note) toast(r.note); if (w) w.location = r.url; }
+        catch (e) { if (w) w.close(); toast(e.message, true); }
+      };
+      $("#mkCopy").onclick = async () => {
+        const t = $("#mkReq"); t.select();
+        try { await navigator.clipboard.writeText(t.value); } catch { document.execCommand("copy"); }
+        toast("Đã chép yêu cầu: dán vào Claude Code");
+      };
+    },
+    destroy() {},
+  };
+  viewer.slot = { c, s };
+  openViewer(`${c.id} · ${s.label}`, `${CLASS_LABEL[c.folder] || c.folder} / ${c.id} · chưa có file`, [{ label: "Làm slot này", mount: () => panel }], []);
 }
 
 // ------------------------------------------------------------------ viewer
@@ -288,8 +419,14 @@ function openSlot(c, s) {
     ["Ghi chú manifest", s.manifest?.note], ["Cảnh báo", s.warn],
   ];
   const tuner = c.tuner?.[s.base];
+  const sheets = media.filter((m) => m.type === "sheet" && m.frames?.length && m.dir?.startsWith(c.path + "/frames/") && !m.dir.startsWith(c.path + "/frames/fx/"))
+    .map((m) => m.dir.split("/").pop());
+  const ctx = editorCtx(c, s);
+  sheets.forEach((sh) => tabs.push({ label: `✎ Sửa khung${sheets.length > 1 ? " · " + sh : ""}`, mount: () => new FrameEditor(ctx, charPath(c), sh) }));
+  if (sheets.length) tabs.push({ label: "✨ Ghép VFX", mount: () => new FxComposer(ctx, charPath(c), sheets) });
+  viewer.slot = { c, s };
   openViewer(`${c.id} · ${s.label}`, `${CLASS_LABEL[c.folder] || c.folder} / ${c.id}`, tabs, info, (t) => {
-    let html = "";
+    let html = statusBox(c, s);
     if (tuner) html += `<button id="vTune">✎ Chỉnh trong Frame Tuner</button><small class="muted">${tuner.lineup ? "clip từ lưới " + esc(tuner.ws.split("/").pop()) + ". " : ""}Tách, tẩy từng khung, chọn khung, xuất lại sheet.</small>`;
     const m = t.media;
     if (m && ownMedia(c, m)) {
@@ -300,6 +437,7 @@ function openSlot(c, s) {
     }
     return html;
   }, (t) => {
+    wireStatus(c, s);
     if ($("#vTune")) $("#vTune").onclick = () => openTuner(c, s);
     if ($("#vTrash")) $("#vTrash").onclick = () => deleteAsset(c, t.media, "trash");
     if ($("#vDel")) $("#vDel").onclick = () => deleteAsset(c, t.media, "permanent");
@@ -311,10 +449,18 @@ function openViewer(title, sub, tabs, info, sideFor = () => "", wire = () => {})
   $("#vTitle").textContent = title; $("#vSub").textContent = sub;
   $("#vTabs").innerHTML = tabs.length > 1 ? tabs.map((t, i) => `<button data-i="${i}">${esc(t.label)}</button>`).join("") : "";
   const sideInfo = `<dl>${info.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
-  const show = (i) => {
+  const show = async (i) => {
     $$("#vTabs button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
     viewer.player?.stop(); viewer.player = null;
+    viewer.active?.destroy(); viewer.active = null;
     const t = tabs[i];
+    if (t.mount) {
+      const stage = $("#stage"); stage.className = "stage bg-" + localGet("hub.bg", "checker"); stage.innerHTML = "";
+      $("#vSide").innerHTML = ""; $("#vCtrl").innerHTML = "";
+      viewer.active = t.mount();
+      try { await viewer.active.mount(stage, $("#vCtrl"), $("#vSide")); } catch (e) { toast(e.message, true); }
+      return;
+    }
     const path = t.media ? mediaPath(t.media) : "";
     $("#vSide").innerHTML = sideInfo + (path ? `<dl><dt>Đường dẫn</dt><dd><code>${esc(path)}</code></dd></dl><button id="vReveal">Mở trong Explorer</button>` : "") + sideFor(t);
     if ($("#vReveal")) $("#vReveal").onclick = () => api("/api/reveal", { path }).catch((e) => toast(e.message, true));
@@ -439,7 +585,15 @@ class Player {
   stop() { this.alive = false; cancelAnimationFrame(this.raf); document.removeEventListener("keydown", this.onKey); }
 }
 
-$("#viewer").addEventListener("close", () => { viewer.player?.stop(); viewer.player = null; $("#stage").innerHTML = ""; });
+$("#viewer").addEventListener("close", () => {
+  viewer.player?.stop(); viewer.player = null; viewer.active?.destroy(); viewer.active = null; viewer.slot = null; $("#stage").innerHTML = "";
+});
+// A / R in the viewer: approve / send back the slot's manifest row (not inside an editor or a text field)
+document.addEventListener("keydown", (e) => {
+  if (!$("#viewer").open || viewer.active || !viewer.slot?.s.manifest || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const btn = e.key === "a" || e.key === "A" ? $('#vSide [data-st="done"]') : e.key === "r" || e.key === "R" ? $('#vSide [data-st="todo"]') : null;
+  if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+});
 $$("dialog [data-close]").forEach((b) => (b.onclick = () => b.closest("dialog").close()));
 $("#viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") e.target.close(); });
 

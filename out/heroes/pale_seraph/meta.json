@@ -1,0 +1,97 @@
+{
+ "id": "pale_seraph",
+ "kind": "hero",
+ "cell": [
+  220,
+  196
+ ],
+ "scale_2x": 2,
+ "pivot": [
+  0.5,
+  0.88
+ ],
+ "states": {
+  "shoot_side": {
+   "version": "t01",
+   "dir": "frames/shoot_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/attack_t01/clip.mp4",
+   "frames": 15,
+   "fps": 15,
+   "loop": false,
+   "files": "frames/shoot_side/frames/@1x/hero_pale_seraph_shoot_side_NN.png",
+   "sheet": "frames/shoot_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "hit_frame": 7,
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "attack",
+    "sequence": "prep/pale_seraph/attack.seq.json",
+    "clips": [
+     "attack_t01"
+    ],
+    "scale": 0.9655
+   }
+  },
+  "death_side": {
+   "version": "t01",
+   "dir": "frames/death_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/death_t01/clip.mp4",
+   "frames": 14,
+   "fps": 15,
+   "loop": false,
+   "files": "frames/death_side/frames/@1x/hero_pale_seraph_death_side_NN.png",
+   "sheet": "frames/death_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "death",
+    "sequence": "prep/pale_seraph/death.seq.json",
+    "clips": [
+     "death_t01"
+    ],
+    "scale": 0.9655
+   }
+  },
+  "run_side": {
+   "version": "t01",
+   "dir": "frames/run_side",
+   "source": "out/heroes/_lineups/heroic_ref_five/source/video/run_t01/clip.mp4",
+   "frames": 8,
+   "fps": 15,
+   "loop": true,
+   "files": "frames/run_side/frames/@1x/hero_pale_seraph_run_side_NN.png",
+   "sheet": "frames/run_side/sheet.png",
+   "split": "video",
+   "video": {
+    "set": "sprite_prep (temporary set)",
+    "action": "act",
+    "take": 1,
+    "route": "supplied"
+   },
+   "body_rescale": 1.0978,
+   "prep": {
+    "ws": "out/heroes/_lineups/heroic_ref_five",
+    "action": "run",
+    "sequence": "prep/pale_seraph/run.seq.json",
+    "clips": [
+     "run_t01"
+    ],
+    "scale": 0.9655
+   }
+  }
+ },
+ "body_area_2x": 10136,
+ "body_height_2x": 168
+}
