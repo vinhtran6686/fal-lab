@@ -1,0 +1,736 @@
+<title>Pose3D moon_crane</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: xưởng tạo dáng kiểu Cascadeur: khung 3D lớn với tay cầm trên khớp và gizmo; bảng phụ bên phải; điện thoại: xếp dọc. */
+:root {
+  --bg: #eceef1; --panel: #ffffff; --ink: #1c2229; --muted: #5d6874; --line: #d4d9df;
+  --accent: #2f6fb0; --accent-ink: #ffffff; --good: #2f7d4f; --warn: #b5472f; --stage: #3d4148;
+  --f-ui: "IBM Plex Sans", system-ui, sans-serif; --f-num: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14181d; --panel: #1c2229; --ink: #e6e9ed; --muted: #9aa5b1; --line: #303943;
+  --accent: #6aa5df; --accent-ink: #0d1520; --good: #5cbf85; --warn: #e07a62; --stage: #2f3238; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14181d; --panel: #1c2229; --ink: #e6e9ed; --muted: #9aa5b1; --line: #303943;
+  --accent: #6aa5df; --accent-ink: #0d1520; --good: #5cbf85; --warn: #e07a62; --stage: #2f3238; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--f-ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; height: 100%; min-height: 620px; }
+.stage { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; min-height: 480px; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.bar { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.sep { width: 1px; height: 22px; background: rgba(255,255,255,.25); }
+.chip { font: 12px/1 var(--f-ui); padding: 6px 9px; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; }
+.chip.ok { background: rgba(47,125,79,.85); } .chip.bad { background: rgba(181,71,47,.9); }
+.sel { position: absolute; left: 10px; bottom: 10px; right: 10px; color: #eef1f4; font-size: 12.5px; pointer-events: none; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.sel b { color: #fff; }
+.btn { font: 500 13px/1 var(--f-ui); padding: 7px 11px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--accent); } .btn:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.primary, .btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.small { padding: 5px 8px; font-size: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; }
+.sec { padding: 12px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.sec h2, summary { margin: 0; font: 600 12px/1.2 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+summary { cursor: pointer; } details[open] > summary { margin-bottom: 8px; }
+.title { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.title h1 { margin: 0; font: 600 16px/1.2 var(--f-ui); }
+.title p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+.legend { display: grid; grid-template-columns: 16px minmax(0,1fr); gap: 5px 8px; font-size: 12.5px; align-items: center; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.keys { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 3px 10px; font-size: 12.5px; }
+.keys kbd { font: 500 11.5px var(--f-num); padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+.keys span { color: var(--muted); }
+.row { display: grid; grid-template-columns: 70px minmax(0,1fr) 40px; gap: 8px; align-items: center; }
+.row output { font: 12px var(--f-num); text-align: right; color: var(--muted); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.inline input[type=text] { flex: 1 1 140px; min-width: 0; font: 13px var(--f-ui); padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+textarea { width: 100%; box-sizing: border-box; font: 12.5px var(--f-ui); padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); resize: vertical; min-height: 44px; }
+.checks { display: grid; gap: 4px; font-size: 12.5px; }
+.checks div { display: flex; justify-content: space-between; gap: 8px; }
+.checks b { font: 500 12px var(--f-num); }
+.ok-t { color: var(--good); } .bad-t { color: var(--warn); }
+.poses { display: grid; gap: 6px; }
+.pose { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 6px; align-items: center; padding: 7px 8px; border: 1px solid var(--line); border-radius: 7px; }
+.pose .n { font-weight: 500; overflow-wrap: anywhere; } .pose .m { color: var(--muted); font-size: 11.5px; }
+.empty, .status { color: var(--muted); font-size: 12.5px; }
+pre.json { font: 11px/1.35 var(--f-num); max-height: 160px; overflow: auto; background: var(--bg); padding: 8px; border-radius: 7px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+label.cb { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+@media (max-width: 860px) { .app { grid-template-columns: 1fr; height: auto; } .stage { height: 66vh; } }
+</style>
+
+<div class="app">
+  <div class="stage" id="stage">
+    <div class="bar">
+      <button class="btn small on" id="camGame" type="button">Camera game</button>
+      <button class="btn small" id="camFree" type="button">Nhìn chéo</button>
+      <button class="btn small" id="camSide" type="button">Nhìn ngang</button>
+      <button class="btn small" id="camTop" type="button">Nhìn từ trên</button>
+      <button class="btn small" id="cmpMaster" type="button">So với master</button>
+      <span class="sep"></span>
+      <span class="chip" id="chipCom">Trọng tâm</span>
+      <span class="chip" id="chipReach">Tầm với</span>
+    </div>
+    <div class="sel" id="sel">Bấm vào một khớp (chấm màu) hoặc vào thân rồi <b>rê</b> · Shift + rê: xoay · kéo vùng trống: xoay camera · cuộn: thu phóng</div>
+  </div>
+
+  <aside class="panel" aria-label="Bảng tạo dáng">
+    <div class="title">
+      <h1 id="ttl">Pose3D · moon_crane</h1>
+      <p id="subttl">Ma-nơ-canh theo thân chính của master (cao 3,0 đơn vị, đầu to, vai rộng, chân ngắn). Mục tiêu ở bên phải màn hình.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Tạo dáng</h2>
+      <div class="legend">
+        <span class="dot" style="background:#f2b233"></span><span>Hông, tay, chân, mũi thương: bấm và rê, tay chân tự gập theo</span>
+        <span class="dot" style="background:#4aa3ff"></span><span>Bụng, ngực, đầu: rê để gập, ngả, quay</span>
+        <span class="dot" style="background:#c77dff"></span><span>Khuỷu, gối: rê để đổi hướng gập</span>
+      </div>
+      <div class="keys">
+        <kbd>Shift</kbd><span>giữ khi rê: xoay (hông, thân, đầu, bàn chân)</span>
+        <kbd>Ctrl+Z</kbd><span>hoàn tác (Ctrl+Shift+Z: làm lại)</span>
+      </div>
+      <label class="cb"><input type="checkbox" id="grip" checked> Hai tay bám thương</label>
+      <label class="cb"><input type="checkbox" id="spot" checked> Mắt luôn nhìn mục tiêu</label>
+      <div class="inline"><button class="btn small" id="undo" type="button">Hoàn tác</button><button class="btn small" id="redo" type="button">Làm lại</button><button class="btn small" id="resetSel" type="button">Thẳng lại bụng / ngực / đầu vừa chỉnh</button></div>
+    </div>
+
+    <div class="sec">
+      <h2>Bắt đầu từ chuyển động</h2>
+      <div class="row"><label for="frame">Khung</label><input id="frame" type="range" min="0" max="0" step="1" value="0"><output id="frameOut">0</output></div>
+      <div class="inline"><span class="status" id="phase"></span><button class="btn small" id="play" type="button">Phát</button><button class="btn small" id="takeFrame" type="button">Lấy dáng khung này</button></div>
+    </div>
+
+    <div class="sec">
+      <h2>Kiểm tra vật lý</h2>
+      <div class="checks" id="checks"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Lưu tư thế</h2>
+      <div class="inline"><input type="text" id="poseName" placeholder="Tên, ví dụ: A thủ thế" maxlength="60"><button class="btn primary" id="save" type="button">Lưu</button></div>
+      <textarea id="poseNote" placeholder="Ghi chú cho người vẽ (tuỳ chọn)"></textarea>
+      <div class="status" id="saveStatus"></div>
+      <div class="poses" id="poses"><div class="empty">Chưa có tư thế nào. Tạo dáng rồi bấm Lưu; tư thế hiện ở đây và Claude đọc được để vẽ.</div></div>
+    </div>
+
+    <div class="sec">
+      <details>
+        <summary>Dữ liệu tư thế hiện tại</summary>
+        <div class="inline"><button class="btn small" id="copy" type="button">Sao chép JSON</button><span class="status" id="copyStatus"></span></div>
+        <pre class="json" id="json"></pre>
+      </details>
+    </div>
+  </aside>
+</div>
+
+<script type="application/json" id="motion">/*MOTION_DATA*/</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const M = JSON.parse(document.getElementById("motion").textContent);
+const B = M.body, W = M.weapon;
+const D2R = Math.PI / 180;
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const UP = V(0, 1, 0);
+const fwd = y => V(Math.sin(y * D2R), 0, Math.cos(y * D2R));
+const right = y => V(-Math.cos(y * D2R), 0, Math.sin(y * D2R));
+const wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
+const yawOf = v => Math.atan2(v.x, v.z) / D2R;
+
+// ---------------------------------------------------------------- tỉ lệ khung (thân chính, theo master)
+const L = {
+  spineLow: 0.22, spineMid: 0.42, chestTop: B.spine - 0.64, neck: 0.12, headC: B.head_above_neck - 0.12 + B.neck,
+  clav: B.shoulder_half * 0.55, shoulder: B.shoulder_half, upper: B.upper_arm, fore: B.forearm, hand: 0.2,
+  hip: B.hip_half, thigh: B.thigh, shin: B.shin, ankle: B.ankle_h, foot: B.foot_len, headR: B.head_r,
+};
+Object.assign(L, B.L || {});   // người chuẩn (bake_human.py): độ dài đoạn thân đo từ khung xương nguồn
+const HUMAN = M.mode === "human";
+// bề dày khối (ma-nơ-canh trơn, không trang phục)
+const R = { pelvis: [0.42, 0.2, 0.28], belly: [0.42, 0.26, 0.29], chest: [0.55, 0.36, 0.34], neck: 0.13, upper: [0.15, 0.13], fore: [0.14, 0.11],
+  hand: [0.13, 0.17, 0.09], thigh: [0.19, 0.15], shin: [0.15, 0.11], foot: [0.12, 0.1] };
+Object.assign(R, M.R || {});
+
+// ---------------------------------------------------------------- cảnh
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x3d4148);
+const cam = new THREE.OrthographicCamera(-4, 4, 3, -3, -60, 60);
+const orbit = new OrbitControls(cam, renderer.domElement); orbit.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xf4f6fa, 0x3a4048, 1.25));
+const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-3, 7, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0x9fc4ff, 0.5); rim.position.set(4, 3, -5); scene.add(rim);
+const grid = new THREE.GridHelper(16, 32, 0x6b717a, 0x535860); scene.add(grid);
+const target = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 10), new THREE.MeshBasicMaterial({ color: 0xc87a6e }));
+target.position.set(3.6, 1.2, 0); scene.add(target);
+
+const matBody = new THREE.MeshStandardMaterial({ color: 0xd9dce1, roughness: 0.55, metalness: 0.02 });
+const matR = new THREE.MeshStandardMaterial({ color: 0xe3d9cf, roughness: 0.55 });   // bên phải nhân vật: ấm
+const matL = new THREE.MeshStandardMaterial({ color: 0xcfd8e3, roughness: 0.55 });   // bên trái: lạnh
+const matJoint = new THREE.MeshStandardMaterial({ color: 0x7d848e, roughness: 0.6 });
+const matFace = new THREE.MeshStandardMaterial({ color: 0x3b4250, roughness: 0.5 });
+
+// ---------------------------------------------------------------- xương (Object3D lồng nhau = FK thật)
+const bone = (name, parent, x, y, z) => { const o = new THREE.Object3D(); o.name = name; o.position.set(x, y, z); parent.add(o); return o; };
+const root = new THREE.Group(); scene.add(root);
+const pelvis = bone("pelvis", root, 0, B.thigh + B.shin + B.ankle_h - 0.04, 0);
+const AF = B.af ?? (B.foot_len - 0.08);   // cổ chân nằm sau mũi chân AF (như proxy)
+const spine = bone("spine", pelvis, 0, L.spineLow, 0);
+const chest = bone("chest", spine, 0, L.spineMid, 0);
+const neck = bone("neck", chest, 0, L.chestTop, 0);
+const head = bone("head", neck, 0, L.neck, 0);
+const J = {};
+for (const s of ["R", "L"]) {
+  const sg = s === "R" ? -1 : 1;                       // nhìn camera (yaw 0): bên phải nhân vật ở -x
+  J["clav" + s] = bone("clav" + s, chest, sg * 0.08, L.chestTop - 0.06, 0);
+  J["upper" + s] = bone("upper" + s, J["clav" + s], sg * (L.shoulder - 0.08), 0.02, 0);
+  J["fore" + s] = bone("fore" + s, J["upper" + s], 0, -L.upper, 0);
+  J["hand" + s] = bone("hand" + s, J["fore" + s], 0, -L.fore, 0);
+  J["thigh" + s] = bone("thigh" + s, pelvis, sg * L.hip, 0, 0);
+  J["shin" + s] = bone("shin" + s, J["thigh" + s], 0, -L.thigh, 0);
+  J["foot" + s] = bone("foot" + s, J["shin" + s], 0, -L.shin, 0);
+}
+// điểm phụ để xuất khớp
+const mark = (name, parent, x, y, z) => bone(name, parent, x, y, z);
+const mShoulderLine = mark("shLine", chest, 0, L.chestTop - 0.04, 0);
+const mHeadC = mark("headC", head, 0, L.headC, 0);
+const mToe = {}, mHeel = {};
+for (const s of ["R", "L"]) { mToe[s] = mark("toe" + s, J["foot" + s], 0, -L.ankle, AF); mHeel[s] = mark("heel" + s, J["foot" + s], 0, -L.ankle, -0.08); }
+
+// ---------------------------------------------------------------- hình khối ma-nơ-canh gắn vào xương
+const pickable = [];
+function addMesh(parent, geo, m, pos, scl, ctl) { const me = new THREE.Mesh(geo, m); me.position.copy(pos); if (scl) me.scale.copy(scl); me.userData.ctl = ctl; parent.add(me); pickable.push(me); return me; }
+const sphG = new THREE.SphereGeometry(1, 28, 20);
+const capG = (r1, r2, len) => {   // khối chi trơn: con nhộng thuôn (đầu trên r1, đầu dưới r2)
+  const r = (r1 + r2) / 2, g = new THREE.CapsuleGeometry(r, Math.max(0.01, len - r * 0.6), 8, 20); g.translate(0, -len / 2, 0);
+  const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const t = Math.min(1, Math.max(0, -pos.getY(i) / len)); const k = (r1 + (r2 - r1) * t) / r; pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * k); }
+  g.computeVertexNormals(); return g; };
+addMesh(pelvis, sphG, matBody, V(0, -0.02, 0), V(...R.pelvis), "pelvis");
+addMesh(spine, sphG, matBody, V(0, 0.18, 0.01), V(...R.belly), "spine");
+addMesh(chest, sphG, matBody, V(0, L.chestTop * 0.48, 0.02), V(R.chest[0], L.chestTop * 0.62 + 0.05, R.chest[2]), "chest");
+addMesh(neck, new THREE.CylinderGeometry(R.neck, R.neck * 1.1, L.neck + 0.12, 16), matBody, V(0, L.neck / 2, 0), null, "neck");
+addMesh(head, sphG, matBody, V(0, L.headC, 0), V(L.headR * 0.92, L.headR * 1.04, L.headR * 0.98), "head");
+addMesh(head, sphG, matFace, V(0, L.headC - 0.02, L.headR * 0.86), V(0.2, 0.06, 0.06), "head");          // dải mắt: biết đầu quay đâu
+addMesh(head, sphG, matBody, V(0, L.headC - 0.12, L.headR * 0.92), V(0.05, 0.07, 0.07), "head");        // mũi
+for (const s of ["R", "L"]) {
+  const m = s === "R" ? matR : matL;
+  addMesh(J["clav" + s], sphG, m, V(J["upper" + s].position.x, 0, 0), V(0.2, 0.17, 0.18), "chest");       // khối vai
+  addMesh(J["upper" + s], capG(R.upper[0], R.upper[1], L.upper), m, V(), null, "hand" + s);
+  addMesh(J["fore" + s], sphG, matJoint, V(), V(0.12, 0.12, 0.12), "hand" + s);
+  addMesh(J["fore" + s], capG(R.fore[0], R.fore[1], L.fore), m, V(), null, "hand" + s);
+  addMesh(J["hand" + s], new THREE.BoxGeometry(1, 1, 1), m, V(0, -R.hand[1] / 2 - 0.02, 0.02), V(R.hand[0] * 2, R.hand[1], R.hand[2] * 2), "hand" + s);
+  addMesh(J["thigh" + s], sphG, matJoint, V(), V(0.15, 0.15, 0.15), "foot" + s);
+  addMesh(J["thigh" + s], capG(R.thigh[0], R.thigh[1], L.thigh), m, V(), null, "foot" + s);
+  addMesh(J["shin" + s], sphG, matJoint, V(), V(0.13, 0.13, 0.13), "foot" + s);
+  addMesh(J["shin" + s], capG(R.shin[0], R.shin[1], L.shin), m, V(), null, "foot" + s);
+  addMesh(J["foot" + s], sphG, matJoint, V(), V(0.1, 0.1, 0.1), "foot" + s);
+  const fg = new THREE.BoxGeometry(R.foot[0] * 2, R.foot[1] * 1.6, AF + 0.12); fg.translate(0, -L.ankle + R.foot[1] * 0.8, AF / 2 - 0.02);
+  addMesh(J["foot" + s], fg, m, V(), null, "foot" + s);
+  const ag = new THREE.CylinderGeometry(0.1, 0.12, L.ankle, 14); ag.translate(0, -L.ankle / 2, 0);
+  addMesh(J["foot" + s], ag, m, V(), null, "foot" + s);
+}
+
+// ---------------------------------------------------------------- thương (đạo cụ có tay cầm riêng)
+const spearCtl = new THREE.Object3D(); spearCtl.name = "spear"; scene.add(spearCtl);   // gốc = tâm hai tay nắm, trục thương = +Y cục bộ
+const G = { gap: W.grip_gap, rear: W.grip_rear, len: W.length, blade: W.blade_len };
+const yRear = -G.gap / 2, yButt = yRear - G.rear, yTip = yButt + G.len, yBase = yTip - G.blade;
+{
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, yBase - yButt, 12), new THREE.MeshStandardMaterial({ color: 0x8e5a3a, roughness: 0.7 }));
+  shaft.position.y = (yBase + yButt) / 2; shaft.userData.ctl = "spear"; spearCtl.add(shaft); pickable.push(shaft);
+  const leaf = new THREE.Shape(); leaf.moveTo(0, 0); leaf.quadraticCurveTo(W.blade_half_w * 1.1, G.blade * 0.38, 0, G.blade); leaf.quadraticCurveTo(-W.blade_half_w * 1.1, G.blade * 0.38, 0, 0);
+  const bm = new THREE.MeshStandardMaterial({ color: 0xdde9f2, metalness: 0.35, roughness: 0.35, side: THREE.DoubleSide });
+  for (const r of [0, Math.PI / 2]) { const b = new THREE.Mesh(new THREE.ShapeGeometry(leaf), bm); b.position.y = yBase; b.rotation.y = r; b.userData.ctl = "spear"; spearCtl.add(b); pickable.push(b); }
+  const guard = new THREE.Mesh(new THREE.TorusGeometry(W.crescent_r ?? 0.22, 0.04, 8, 22, Math.PI), new THREE.MeshStandardMaterial({ color: 0xd6a03a, roughness: 0.5 }));
+  guard.position.y = yBase; guard.rotation.x = Math.PI; spearCtl.add(guard);
+}
+const spearPt = y => spearCtl.localToWorld(V(0, y, 0));
+
+// ---------------------------------------------------------------- tay cầm IK (đầu mút) và hướng gối/khuỷu
+const ikT = {}, pole = {};
+for (const s of ["R", "L"]) {
+  ikT["hand" + s] = new THREE.Object3D(); ikT["foot" + s] = new THREE.Object3D();
+  pole["hand" + s] = new THREE.Object3D(); pole["foot" + s] = new THREE.Object3D();
+  for (const o of [ikT["hand" + s], ikT["foot" + s], pole["hand" + s], pole["foot" + s]]) scene.add(o);
+}
+
+// ---------------------------------------------------------------- IK hai đoạn: đặt xoay CỤC BỘ cho hai xương
+function twoBone(upperB, lowerB, endB, l1, l2, tgt, polePos, poleSide) {
+  scene.updateMatrixWorld(true);
+  const S = upperB.getWorldPosition(V());
+  const d = tgt.clone().sub(S); const dist = d.length();
+  const over = Math.max(0, dist - (l1 + l2) * 0.999); const dc = Math.min(dist, (l1 + l2) * 0.999);
+  const dn = d.clone().normalize();
+  const a = (l1 * l1 - l2 * l2 + dc * dc) / (2 * dc), h = Math.sqrt(Math.max(l1 * l1 - a * a, 0));
+  let p = polePos.clone().sub(S); p.addScaledVector(dn, -p.dot(dn)); if (p.lengthSq() < 1e-8) p = V(0, 0, 1).addScaledVector(dn, -dn.z);
+  p.normalize();
+  const E = S.clone().addScaledVector(dn, a).addScaledVector(p, h), Wp = S.clone().addScaledVector(dn, dc);
+  const setWorld = (b, dir) => {
+    const y = dir.clone().normalize().negate();                        // trục -Y cục bộ của xương chỉ dọc chi
+    let z = p.clone().multiplyScalar(poleSide); z.addScaledVector(y, -z.dot(y)); z.normalize();
+    const x = y.clone().cross(z).normalize(); z = x.clone().cross(y);
+    const qW = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    const qP = b.parent.getWorldQuaternion(new THREE.Quaternion());
+    b.quaternion.copy(qP.invert().multiply(qW)); b.updateMatrixWorld(true);
+  };
+  setWorld(upperB, E.clone().sub(S)); setWorld(lowerB, Wp.clone().sub(E));
+  return over;
+}
+function setWorldQuat(b, qW) { b.parent.updateMatrixWorld(true); const qP = b.parent.getWorldQuaternion(new THREE.Quaternion()); b.quaternion.copy(qP.invert().multiply(qW)); }
+
+// ---------------------------------------------------------------- trạng thái tư thế (để lưu, hoàn tác, mở lại)
+const opts = { grip: true, spot: true };
+const FK = { spine, chest, neck, head, handR: J.handR, handL: J.handL, clavR: J.clavR, clavL: J.clavL };
+function getState() {
+  const q = o => o.quaternion.toArray().map(v => +v.toFixed(5)), p = o => o.position.toArray().map(v => +v.toFixed(5));
+  return { root: { p: p(pelvis), q: q(pelvis) }, fk: Object.fromEntries(Object.entries(FK).map(([k, o]) => [k, q(o)])),
+    ik: Object.fromEntries(Object.entries(ikT).map(([k, o]) => [k, { p: p(o), q: q(o) }])), pole: Object.fromEntries(Object.entries(pole).map(([k, o]) => [k, p(o)])),
+    spear: { p: p(spearCtl), q: q(spearCtl) }, opts: { ...opts } };
+}
+function setState(s) {
+  pelvis.position.fromArray(s.root.p); pelvis.quaternion.fromArray(s.root.q);
+  J.clavR.quaternion.identity(); J.clavL.quaternion.identity();
+  for (const [k, v] of Object.entries(s.fk)) FK[k].quaternion.fromArray(v);
+  for (const [k, v] of Object.entries(s.ik)) { ikT[k].position.fromArray(v.p); ikT[k].quaternion.fromArray(v.q); }
+  for (const [k, v] of Object.entries(s.pole)) pole[k].position.fromArray(v);
+  spearCtl.position.fromArray(s.spear.p); spearCtl.quaternion.fromArray(s.spear.q);
+  Object.assign(opts, s.opts || {}); document.getElementById("grip").checked = opts.grip; document.getElementById("spot").checked = opts.spot;
+  solve();
+}
+
+// ---------------------------------------------------------------- dáng từ một khung của chuyển động đã nướng
+function basisQ(yv, xv) {   // xoay thế giới: trục y cục bộ theo yv, trục x (bên TRÁI nhân vật) theo xv
+  const y = yv.clone().normalize(), x = xv.clone(); x.addScaledVector(y, -x.dot(y)).normalize();
+  const z = x.clone().cross(y);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+}
+let lastSpearDir = V(1, 0, 0);
+function fromHuman(f) {   // khung của khung xương người chuẩn (SMPL-H): đặt từng khớp đúng như nguồn
+  const P = k => V(...f.J[k]);
+  const hipM = P("L_Hip").add(P("R_Hip")).multiplyScalar(0.5), shX = P("L_Shoulder").sub(P("R_Shoulder"));
+  pelvis.position.copy(hipM); pelvis.quaternion.copy(basisQ(P("Spine1").sub(hipM), P("L_Hip").sub(P("R_Hip"))));
+  scene.updateMatrixWorld(true);
+  setWorldQuat(spine, basisQ(P("Spine3").sub(P("Spine1")), shX)); scene.updateMatrixWorld(true);
+  setWorldQuat(chest, basisQ(P("Neck").sub(P("Spine3")), shX)); scene.updateMatrixWorld(true);
+  setWorldQuat(neck, basisQ(P("Head").sub(P("Neck")), shX)); head.quaternion.identity(); J.handR.quaternion.identity(); J.handL.quaternion.identity();
+  J.clavR.quaternion.identity(); J.clavL.quaternion.identity(); scene.updateMatrixWorld(true);
+  for (const s of ["R", "L"]) {   // xương đòn: nhún / đưa vai tới đúng vai nguồn
+    swingBone(J["clav" + s], J["clav" + s].getWorldPosition(V()), J["upper" + s].getWorldPosition(V()), P((s === "R" ? "R_" : "L_") + "Shoulder"));
+    scene.updateMatrixWorld(true);
+  }
+  opts.grip = false; document.getElementById("grip").checked = false;
+  for (const s of ["R", "L"]) {
+    const n = s === "R" ? "R_" : "L_";
+    const sh = P(n + "Shoulder"), el = P(n + "Elbow"), wr = P(n + "Wrist");
+    ikT["hand" + s].position.copy(wr);
+    pole["hand" + s].position.copy(el).addScaledVector(el.clone().sub(sh.clone().add(wr).multiplyScalar(0.5)), 2);
+    const hp = P(n + "Hip"), kn = P(n + "Knee"), an = P(n + "Ankle"), ft = P(n + "Foot");
+    const v = ft.clone().sub(an), fy = Math.atan2(v.x, v.z), a0 = Math.atan2(-L.ankle, AF), a1 = Math.atan2(v.y, Math.hypot(v.x, v.z));
+    ikT["foot" + s].position.copy(an);
+    ikT["foot" + s].quaternion.setFromAxisAngle(UP, fy).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), a0 - a1));
+    pole["foot" + s].position.copy(kn).addScaledVector(kn.clone().sub(hp.clone().add(an).multiplyScalar(0.5)), 2);
+  }
+  // thương tưởng tượng (nguồn là người tay không): trục qua hai lòng bàn tay, đầu mũi phía tay trái (tay trước)
+  const gR = P("R_Middle1"), gL = P("L_Middle1"), dv = gL.clone().sub(gR);
+  if (dv.length() > 0.12) lastSpearDir = dv.normalize();
+  spearCtl.position.copy(gR).add(gL).multiplyScalar(0.5); spearCtl.quaternion.setFromUnitVectors(UP, lastSpearDir);
+  solve();
+}
+function fromFrame(f) {
+  if (f.J) return fromHuman(f);
+  pelvis.position.set(f.pelvis[0], f.pelvis[1], f.pelvis[2]);
+  pelvis.quaternion.setFromAxisAngle(UP, f.yawP * D2R);
+  const rel = wrap(f.yawC - f.yawP);
+  spine.quaternion.setFromAxisAngle(UP, rel * 0.45 * D2R); chest.quaternion.setFromAxisAngle(UP, rel * 0.55 * D2R);
+  neck.quaternion.identity(); head.quaternion.identity(); J.handR.quaternion.identity(); J.handL.quaternion.identity();
+  scene.updateMatrixWorld(true);
+  // thương: hướng và tâm hai tay như proxy
+  const C = f.yawC, rC = right(C), fC = fwd(C);
+  const sd = fwd(f.wYaw).multiplyScalar(Math.cos(f.wPitch * D2R)).addScaledVector(UP, Math.sin(f.wPitch * D2R)).normalize();
+  const chestP = mShoulderLine.getWorldPosition(V());
+  const center = chestP.clone().addScaledVector(rC, B.grip_center.right).addScaledVector(fC, B.grip_center.forward).addScaledVector(UP, -f.handDrop).addScaledVector(sd, f.slide);
+  spearCtl.position.copy(center); spearCtl.quaternion.setFromUnitVectors(UP, sd);
+  for (const [s, toe, fy] of [["R", f.toeR, f.fyR], ["L", f.toeL, f.fyL]]) {
+    const t = V(...toe), ff = fwd(fy);
+    ikT["foot" + s].quaternion.setFromAxisAngle(UP, fy * D2R);
+    ikT["foot" + s].position.copy(t).add(V(0, L.ankle, -AF).applyQuaternion(ikT["foot" + s].quaternion));
+    pole["foot" + s].position.copy(ikT["foot" + s].position).addScaledVector(ff, 0.9).addScaledVector(UP, 0.5);
+  }
+  const fP = fwd(f.yawP);
+  for (const s of ["R", "L"]) {
+    const sh = J["upper" + s].getWorldPosition(V());
+    pole["hand" + s].position.copy(sh).addScaledVector(UP, -0.4).addScaledVector(fC, -0.6).addScaledVector(rC, s === "R" ? 0.5 : -0.5);
+    ikT["hand" + s].position.copy(sh).addScaledVector(UP, -0.8);
+  }
+  solve();
+  // tay quá tầm: dời thương về phía vai (cánh tay mang thương, như proxy)
+  for (let k = 0; k < 6 && (last.over.armR > 0.005 || last.over.armL > 0.005); k++) {
+    const mv = V();
+    for (const [s, y] of [["R", yRear], ["L", yRear + G.gap]]) {
+      const o = last.over["arm" + s]; if (o <= 0) continue;
+      mv.addScaledVector(J["upper" + s].getWorldPosition(V()).sub(spearPt(y)).normalize(), o);
+    }
+    spearCtl.position.add(mv); solve();
+  }
+}
+
+// ---------------------------------------------------------------- giải toàn thân
+let last = null;
+function solve() {
+  scene.updateMatrixWorld(true);
+  if (opts.spot) {   // đầu quay về mục tiêu (+x) trong ±60° so với ngực
+    const cq = neck.getWorldQuaternion(new THREE.Quaternion());
+    const cf = V(0, 0, 1).applyQuaternion(cq); const cy = yawOf(cf);
+    const want = Math.max(-60, Math.min(60, wrap(90 - cy)));
+    head.quaternion.setFromAxisAngle(UP, want * D2R); scene.updateMatrixWorld(true);
+  }
+  const over = {}, heel = {};
+  for (const s of ["R", "L"]) {
+    const tgt = opts.grip ? spearPt(s === "R" ? yRear : yRear + G.gap) : ikT["hand" + s].getWorldPosition(V());
+    if (opts.grip) ikT["hand" + s].position.copy(tgt);
+    over["arm" + s] = twoBone(J["upper" + s], J["fore" + s], J["hand" + s], L.upper, L.fore, tgt, pole["hand" + s].position, -1);
+    // chân: mũi chân khoá; gót nhấc vừa đủ để chân với tới (kiễng), tối đa max_heel_lift như proxy (không ghi vào đích IK)
+    const fq = ikT["foot" + s].quaternion, toe = ikT["foot" + s].position.clone().add(V(0, -L.ankle, AF).applyQuaternion(fq));
+    const hip = J["thigh" + s].getWorldPosition(V()), maxLift = B.max_heel_lift ?? 0.24;
+    let q = fq.clone(), ank = ikT["foot" + s].position.clone(), lift = 0;
+    while (hip.distanceTo(ank) > (L.thigh + L.shin) * 0.995 && lift < maxLift) {
+      lift = Math.min(maxLift, lift + 0.01);
+      q = fq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.asin(Math.min(1, lift / B.foot_len))));
+      ank = toe.clone().add(V(0, L.ankle, -AF).applyQuaternion(q));
+    }
+    heel[s] = lift;
+    over["leg" + s] = twoBone(J["thigh" + s], J["shin" + s], J["foot" + s], L.thigh, L.shin, ank, pole["foot" + s].position, 1);
+    setWorldQuat(J["foot" + s], q);
+  }
+  scene.updateMatrixWorld(true);
+  last = { over, heel };
+  updateHandles(); checks(); updateJson();
+}
+
+// ---------------------------------------------------------------- điểm điều khiển: bấm và rê thẳng (kiểu Cascadeur, không gizmo)
+const handleGroup = new THREE.Group(); scene.add(handleGroup);
+const HCOL = { ik: 0xf2b233, fk: 0x4aa3ff, pole: 0xc77dff };
+const handles = [];
+const HDEF = [   // id, loại, bán kính, nhãn, việc khi rê
+  ["pelvis", "ik", 0.1, "Hông", "rê: dời cả người (chân giữ trên đất) · Shift: xoay hông"],
+  ["spine", "fk", 0.08, "Bụng", "rê: gập / ngả thân dưới · Shift: vặn"],
+  ["chest", "fk", 0.09, "Ngực", "rê: gập / ngả ngực · Shift: vặn ngực"],
+  ["head", "fk", 0.08, "Đầu", "rê: cúi / ngẩng / quay đầu · Shift: nghiêng"],
+  ["handR", "ik", 0.08, "Tay phải", "rê: đặt tay (đang bám thương: dời cả thương)"],
+  ["handL", "ik", 0.08, "Tay trái", "rê: đặt tay (đang bám thương: xoay thương quanh tay phải)"],
+  ["tip", "ik", 0.08, "Mũi thương", "rê: chĩa thương (quay quanh chỗ hai tay nắm)"],
+  ["elbowR", "pole", 0.065, "Khuỷu phải", "rê: hướng khuỷu"], ["elbowL", "pole", 0.065, "Khuỷu trái", "rê: hướng khuỷu"],
+  ["kneeR", "pole", 0.07, "Gối phải", "rê: hướng gối"], ["kneeL", "pole", 0.07, "Gối trái", "rê: hướng gối"],
+  ["footR", "ik", 0.09, "Chân phải", "rê: đặt chân · Shift: xoay bàn chân"], ["footL", "ik", 0.09, "Chân trái", "rê: đặt chân · Shift: xoay bàn chân"],
+];
+for (const [id, kind, r, label, hint] of HDEF) {
+  const g = new THREE.Group(); g.userData = { id, kind, r, label, hint };
+  const core = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), new THREE.MeshBasicMaterial({ color: HCOL[kind], depthTest: false, transparent: true, opacity: 0.95 }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 1.25, r * 1.55, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+  core.renderOrder = 11; ring.renderOrder = 12; g.add(core, ring); handleGroup.add(g); handles.push(g);
+}
+const H = Object.fromEntries(handles.map(h => [h.userData.id, h]));
+const gripC = () => spearPt(yRear + G.gap / 2);
+function handlePos(id) {
+  const w = o => o.getWorldPosition(V());
+  switch (id) {
+    case "pelvis": return w(pelvis);
+    case "spine": return w(chest);
+    case "chest": return w(mShoulderLine);
+    case "head": return w(mHeadC);
+    case "handR": return opts.grip ? spearPt(yRear) : w(J.handR);
+    case "handL": return opts.grip ? spearPt(yRear + G.gap) : w(J.handL);
+    case "tip": return spearPt(yBase + G.blade * 0.45);
+    case "elbowR": return w(J.foreR); case "elbowL": return w(J.foreL);
+    case "kneeR": return w(J.shinR); case "kneeL": return w(J.shinL);
+    case "footR": return w(J.footR); case "footL": return w(J.footL);
+  }
+}
+let hoverId = null, activeId = null, selected = null;
+function updateHandles() {
+  const z = 1 / Math.max(cam.zoom, 0.2);
+  for (const h of handles) {
+    const id = h.userData.id; h.position.copy(handlePos(id)); h.quaternion.copy(cam.quaternion);
+    const big = id === activeId ? 1.45 : id === hoverId ? 1.3 : 1;
+    h.scale.setScalar(z * big); h.children[1].material.opacity = id === activeId || id === hoverId ? 0.95 : 0;
+  }
+}
+// ---- chọn: điểm gần nhất trên màn hình (vùng bắt rộng), nếu không trúng điểm thì bấm vào thân cũng được
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const PART = { pelvis: "pelvis", spine: "spine", chest: "chest", neck: "head", head: "head", handR: "handR", handL: "handL", footR: "footR", footL: "footL", spear: "tip" };
+function screenOf(p) { const v = p.clone().project(cam), rc = renderer.domElement.getBoundingClientRect(); return [rc.left + (v.x + 1) / 2 * rc.width, rc.top + (1 - v.y) / 2 * rc.height]; }
+function pick(e) {
+  let best = null, bd = 26;
+  for (const h of handles) { const [x, y] = screenOf(h.position); const d = Math.hypot(x - e.clientX, y - e.clientY); if (d < bd) { bd = d; best = h.userData.id; } }
+  if (best) return best;
+  const rc = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+  const hb = ray.intersectObjects(pickable, false)[0];
+  return hb ? PART[hb.object.userData.ctl] || null : null;
+}
+function mouseOnPlane(e, through) {
+  const rc = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(ndc, cam);
+  const n = V(0, 0, -1).applyQuaternion(cam.quaternion);
+  return ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, through), V()) || through.clone();
+}
+// ---- các phép kéo
+function swingBone(b, pivot, from, to) {   // xoay xương b (trong thế giới) sao cho hướng pivot→from thành pivot→to
+  const a = from.clone().sub(pivot), c = to.clone().sub(pivot); if (a.lengthSq() < 1e-6 || c.lengthSq() < 1e-6) return;
+  const q = new THREE.Quaternion().setFromUnitVectors(a.normalize(), c.normalize());
+  setWorldQuat(b, q.multiply(b.getWorldQuaternion(new THREE.Quaternion())));
+}
+function twistBone(b, deg) { const ax = V(0, 1, 0).applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion())); setWorldQuat(b, new THREE.Quaternion().setFromAxisAngle(ax, deg * D2R).multiply(b.getWorldQuaternion(new THREE.Quaternion()))); }
+function swingSpear(pivot, from, to) {
+  const a = from.clone().sub(pivot), c = to.clone().sub(pivot); if (a.lengthSq() < 1e-6 || c.lengthSq() < 1e-6) return;
+  const q = new THREE.Quaternion().setFromUnitVectors(a.normalize(), c.normalize());
+  spearCtl.quaternion.premultiply(q); spearCtl.position.sub(pivot).applyQuaternion(q).add(pivot);
+}
+let drag = null;
+function startDrag(id, e) {
+  scene.updateMatrixWorld(true);
+  const p0 = handlePos(id);
+  drag = { id, p0, off: p0.clone().sub(mouseOnPlane(e, p0)), x: e.clientX, before: JSON.stringify(getState()), last: p0.clone() };
+  activeId = id; selected = id; orbit.enabled = false;
+  if (id === "head" && opts.spot) { opts.spot = false; document.getElementById("spot").checked = false; }
+  document.getElementById("sel").innerHTML = `<b>${H[id].userData.label}</b> · ${H[id].userData.hint}`;
+}
+function moveDrag(e) {
+  const id = drag.id, cur = handlePos(id), want = mouseOnPlane(e, drag.p0).add(drag.off);
+  const dx = e.clientX - drag.x; drag.x = e.clientX; scene.updateMatrixWorld(true);
+  const w = o => o.getWorldPosition(V());
+  if (e.shiftKey) {                                   // Shift: xoay quanh trục dọc của bộ phận
+    if (id === "pelvis") pelvis.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(UP, dx * 0.6 * D2R));
+    else if (id === "spine" || id === "chest") twistBone(id === "spine" ? spine : chest, dx * 0.6);
+    else if (id === "head") { const ax = V(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion())); setWorldQuat(head, new THREE.Quaternion().setFromAxisAngle(ax, -dx * 0.5 * D2R).multiply(head.getWorldQuaternion(new THREE.Quaternion()))); }
+    else if (id === "footR" || id === "footL") ikT[id].quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(UP, dx * 0.8 * D2R));
+    solve(); return;
+  }
+  switch (id) {
+    case "pelvis": pelvis.position.add(want.clone().sub(cur)); pelvis.position.y = Math.max(0.35, pelvis.position.y); break;
+    case "spine": swingBone(spine, w(spine), cur, want); break;
+    case "chest": swingBone(chest, w(chest), cur, want); break;
+    case "head": swingBone(neck, w(neck), cur, want); break;
+    case "handR": if (opts.grip) spearCtl.position.add(want.clone().sub(cur)); else ikT.handR.position.copy(want); break;
+    case "handL": if (opts.grip) swingSpear(spearPt(yRear), cur, want); else ikT.handL.position.copy(want); break;
+    case "tip": swingSpear(gripC(), cur, want); break;
+    case "elbowR": case "elbowL": case "kneeR": case "kneeL": {
+      const s = id.slice(-1), arm = id.startsWith("elbow");
+      const a = w(arm ? J["upper" + s] : J["thigh" + s]), c = arm ? w(J["hand" + s]) : ikT["foot" + s].position;
+      const mid = a.clone().add(c).multiplyScalar(0.5);
+      pole[(arm ? "hand" : "foot") + s].position.copy(want).addScaledVector(want.clone().sub(mid), 2);
+      break;
+    }
+    case "footR": case "footL": { const d = want.clone().sub(cur); ikT[id].position.add(d); ikT[id].position.y = Math.max(L.ankle, ikT[id].position.y);
+      pole[id].position.add(d); break; }
+  }
+  solve();
+}
+function endDrag() {
+  if (!drag) return;
+  if (drag.before !== JSON.stringify(getState())) pushUndo(drag.before);
+  drag = null; activeId = null; orbit.enabled = true; updateHandles();
+}
+// lắng nghe ở pha capture của khung để chặn xoay camera khi đã bắt trúng khớp
+stage.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || e.target !== renderer.domElement) return;
+  const id = pick(e); if (!id) return;
+  e.stopPropagation(); renderer.domElement.setPointerCapture(e.pointerId); startDrag(id, e);
+}, true);
+renderer.domElement.addEventListener("pointermove", e => {
+  if (drag) { moveDrag(e); return; }
+  const id = e.buttons ? null : pick(e);
+  if (id !== hoverId) { hoverId = id; renderer.domElement.style.cursor = id ? "grab" : "default"; updateHandles();
+    if (!activeId) document.getElementById("sel").innerHTML = id ? `<b>${H[id].userData.label}</b> · ${H[id].userData.hint}` : SEL_IDLE; }
+});
+renderer.domElement.addEventListener("pointerup", endDrag);
+renderer.domElement.addEventListener("pointercancel", endDrag);
+const SEL_IDLE = "Bấm vào một khớp (chấm màu) hoặc vào thân rồi <b>rê</b> · Shift + rê: xoay · kéo vùng trống: xoay camera · cuộn: thu phóng";
+function select(id) { selected = id; document.getElementById("sel").innerHTML = id ? `<b>${H[id].userData.label}</b> · ${H[id].userData.hint}` : SEL_IDLE; }
+orbit.addEventListener("change", () => updateHandles());
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); (e.shiftKey ? redoFn : undoFn)(); return; }
+  if (k === "escape") select(null);
+});
+
+// ---------------------------------------------------------------- hoàn tác
+const undo = [], redo = [];
+function pushUndo(s) { undo.push(s || JSON.stringify(getState())); if (undo.length > 120) undo.shift(); redo.length = 0; }
+const undoFn = () => { if (!undo.length) return; redo.push(JSON.stringify(getState())); setState(JSON.parse(undo.pop())); };
+const redoFn = () => { if (!redo.length) return; undo.push(JSON.stringify(getState())); setState(JSON.parse(redo.pop())); };
+document.getElementById("undo").onclick = undoFn; document.getElementById("redo").onclick = redoFn;
+document.getElementById("resetSel").onclick = () => { const o = { spine, chest, head: neck }[selected]; if (!o) return; pushUndo(); o.quaternion.identity(); solve(); };
+document.getElementById("grip").onchange = e => { pushUndo(); opts.grip = e.target.checked; if (!opts.grip && selected === "spear") select(null); solve(); };
+document.getElementById("spot").onchange = e => { pushUndo(); opts.spot = e.target.checked; if (!opts.spot) head.quaternion.identity(); solve(); };
+
+// ---------------------------------------------------------------- khớp xuất ra, kiểm tra vật lý
+function joints() {
+  const w = o => o.getWorldPosition(V());
+  const out = { pelvis: w(pelvis), chest: w(mShoulderLine), neck: w(neck), head: w(mHeadC) };
+  for (const s of ["R", "L"]) {
+    out["hip" + s] = w(J["thigh" + s]); out["knee" + s] = w(J["shin" + s]); out["ankle" + s] = w(J["foot" + s]);
+    out["heel" + s] = w(mHeel[s]); out["toe" + s] = w(mToe[s]); out["sh" + s] = w(J["upper" + s]); out["elbow" + s] = w(J["fore" + s]); out["hand" + s] = w(J["hand" + s]);
+  }
+  out.butt = spearPt(yButt); out.tip = spearPt(yTip); out.blade_root = spearPt(yBase);
+  return out;
+}
+function yaws() {
+  const f = o => yawOf(V(0, 0, 1).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())));
+  const sd = V(0, 1, 0).applyQuaternion(spearCtl.quaternion);
+  return { pelvis: f(pelvis), chest: f(chest), head: f(head), weapon: yawOf(sd), pitch: Math.asin(Math.max(-1, Math.min(1, sd.y))) / D2R };
+}
+function com(Jt) { let t = 0; const c = V(); for (const [k, m] of Object.entries(B.mass)) { if (Jt[k]) { c.addScaledVector(Jt[k], m); t += m; } } return c.divideScalar(t); }
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25 }));
+shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.9, 0.55, 1); scene.add(shadow);
+const comDot = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.1, 24), new THREE.MeshBasicMaterial({ color: 0x5cbf85, side: THREE.DoubleSide }));
+comDot.rotation.x = -Math.PI / 2; scene.add(comDot);
+const supGeo = new THREE.BufferGeometry().setFromPoints([V(), V(1, 0, 0)]);
+const supLine = new THREE.Line(supGeo, new THREE.LineBasicMaterial({ color: 0x5cbf85 })); scene.add(supLine);
+function checks() {
+  const Jt = joints(), y = yaws(), c = com(Jt), out = [];
+  const twist = Math.abs(wrap(y.chest - y.pelvis)); out.push(["Xoắn ngực–hông ≤ 55°", `${twist.toFixed(0)}°`, twist <= 55]);
+  const legO = Math.max(last.over.legR, last.over.legL), armO = Math.max(last.over.armR, last.over.armL);
+  out.push(["Chân với tới", legO < 0.03 ? "ổn" : `thiếu ${(legO / 3 * 100).toFixed(1)}%`, legO < 0.03]);
+  out.push(["Tay với tới chỗ nắm", armO < 0.03 ? "ổn" : `thiếu ${(armO / 3 * 100).toFixed(1)}%`, armO < 0.03]);
+  const lowFoot = Math.min(Jt.toeR.y, Jt.toeL.y, Jt.heelR.y, Jt.heelL.y);
+  out.push(["Bàn chân không xuyên đất", lowFoot > -0.03 ? "ổn" : `${lowFoot.toFixed(2)}`, lowFoot > -0.03]);
+  const [b, f] = Jt.toeR.x <= Jt.toeL.x ? [Jt.toeR, Jt.toeL] : [Jt.toeL, Jt.toeR];
+  const seg = f.clone().sub(b); seg.y = 0; const cc = c.clone().sub(b); cc.y = 0;
+  const u = seg.lengthSq() > 1e-6 ? cc.dot(seg) / seg.lengthSq() : 0.5, perp = cc.clone().addScaledVector(seg, -u).length();
+  const inside = u >= -0.05 && u <= 1.05 && perp < 0.4; out.push(["Trọng tâm trong vùng đỡ", `${(u * 100).toFixed(0)}% về chân trước`, inside]);
+  const crossed = Jt.ankleR.clone().sub(Jt.ankleL).dot(right(y.pelvis)) < 0; out.push(["Hai chân không bắt chéo", crossed ? "chéo" : "ổn", !crossed]);
+  document.getElementById("checks").innerHTML = out.map(([n, v, ok]) => `<div><span>${n}</span><b class="${ok ? "ok-t" : "bad-t"}">${v}</b></div>`).join("");
+  supGeo.setFromPoints([V(b.x, 0.01, b.z), V(f.x, 0.01, f.z)]);
+  const col = inside ? 0x5cbf85 : 0xe07a62; supLine.material.color.setHex(col); comDot.material.color.setHex(col);
+  shadow.position.set(c.x, 0.003, c.z); comDot.position.set(c.x, 0.006, c.z);
+  const cm = document.getElementById("chipCom"); cm.textContent = `Trọng tâm ${(u * 100).toFixed(0)}% chân trước`; cm.className = "chip " + (inside ? "ok" : "bad");
+  const reachOk = legO < 0.03 && armO < 0.03; const cr = document.getElementById("chipReach"); cr.textContent = reachOk ? "Tay chân với tới" : "Tay hoặc chân quá tầm"; cr.className = "chip " + (reachOk ? "ok" : "bad");
+}
+const rnd = (v, n = 4) => Math.round(v * 10 ** n) / 10 ** n;
+function poseRecord(name, note) {
+  const Jt = joints(), y = yaws(), j = {};
+  for (const [k, v] of Object.entries(Jt)) j[k] = [rnd(v.x), rnd(v.y), rnd(v.z)];
+  return { name, note, motion: M.name, fromFrame: +frameIn.value, rig: "pose3d-fk-ik-v3", body: HUMAN ? "human_smpl" : "moon_crane", state: getState(),
+    yaw: { pelvis: rnd(y.pelvis, 2), chest: rnd(y.chest, 2), head: rnd(y.head, 2), weapon: rnd(y.weapon, 2) }, weaponPitch: rnd(y.pitch, 2),
+    heel: { R: rnd(last.heel.R, 3), L: rnd(last.heel.L, 3) }, joints: j, savedAt: Date.now() };
+}
+function updateJson() { document.getElementById("json").textContent = JSON.stringify(poseRecord("(chưa đặt tên)", ""), null, 1); }
+
+// ---------------------------------------------------------------- ảnh master mờ phía sau (so tỉ lệ thân)
+let masterPlane = null;
+if (M.master && M.master.img) {
+  const tex = new THREE.TextureLoader().load(M.master.img); tex.colorSpace = THREE.SRGBColorSpace;
+  const ppu = M.master.px_per_unit, w = M.master.size_px / ppu;
+  masterPlane = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.5, depthWrite: false }));
+  masterPlane.position.set((M.master.size_px / 2 - M.master.center_x) / ppu, w / 2 - (M.master.size_px - M.master.ground_y) / ppu, -1.2);
+  masterPlane.visible = false; scene.add(masterPlane);
+}
+// dáng đứng của master (đo trên master_v08): chính diện, hai ủng choãi, tay phải cầm thương dựng, tay trái buông
+function masterStance() {
+  const m = M.master, ppu = m.px_per_unit, X = px => (px - m.center_x) / ppu, Y = py => (m.ground_y - py) / ppu;
+  pelvis.position.set(0, L.thigh + L.shin + L.ankle - 0.01, 0); pelvis.quaternion.identity();
+  for (const o of [spine, chest, neck, head, J.handR, J.handL]) o.quaternion.identity();
+  for (const [s, ax] of [["R", 405], ["L", 670]]) {
+    ikT["foot" + s].quaternion.identity(); ikT["foot" + s].position.set(X(ax), L.ankle, 0);
+    pole["foot" + s].position.set(X(ax), 0.5, 1);
+  }
+  opts.grip = false; document.getElementById("grip").checked = false; opts.spot = false; document.getElementById("spot").checked = false;
+  ikT.handR.position.set(X(262), Y(650), 0.15); ikT.handL.position.set(X(780), Y(700), 0.15);   // cổ tay: tâm nắm đấm master thấp hơn cổ tay
+  pole.handR.position.set(X(250), Y(560), -0.8); pole.handL.position.set(X(820), Y(560), -0.8);
+  const tip = V(X(120), Y(60), 0.1), butt = V(X(280), Y(950), 0.1), dir = tip.clone().sub(butt).normalize();
+  spearCtl.quaternion.setFromUnitVectors(UP, dir); spearCtl.position.copy(butt).addScaledVector(dir, -yButt);
+  solve();
+}
+
+// ---------------------------------------------------------------- camera
+const camIds = { game: "camGame", free: "camFree", side: "camSide", top: "camTop", front: "cmpMaster" };
+function fitCam() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); const half = 3.2, a = w / Math.max(h, 1); cam.left = -half * a; cam.right = half * a; cam.top = half; cam.bottom = -half; cam.updateProjectionMatrix(); }
+function setCam(m) {
+  const t = V(0.4, 1.3, 0), d = 25; orbit.target.copy(t);
+  if (m === "game") cam.position.set(t.x, t.y + d * Math.sin(15 * D2R), d * Math.cos(15 * D2R));
+  if (m === "free") cam.position.set(t.x + d * 0.62, t.y + d * 0.35, d * 0.7);
+  if (m === "side") cam.position.set(t.x + d, t.y, 0.001);
+  if (m === "top") cam.position.set(t.x, t.y + d, 0.001);
+  if (m === "front") { orbit.target.set(0, 1.5, 0); cam.position.set(0, 1.5, d); }
+  if (masterPlane) masterPlane.visible = m === "front";
+  cam.zoom = 1; cam.updateProjectionMatrix(); orbit.update();
+  for (const [k, id] of Object.entries(camIds)) document.getElementById(id).classList.toggle("on", k === m);
+}
+for (const [k, id] of Object.entries(camIds)) document.getElementById(id).onclick = () => setCam(k);
+document.getElementById("cmpMaster").onclick = () => { pushUndo(); select(null); masterStance(); setCam("front");
+  document.getElementById("sel").innerHTML = "Ảnh master mờ phía sau: so đầu, vai, hông, gối, mặt đất. Ma-nơ-canh không có giáp, vạt áo, cánh hạc. Hoàn tác (Ctrl+Z) để về dáng trước."; };
+new ResizeObserver(fitCam).observe(stage);
+
+// ---------------------------------------------------------------- khung chuyển động
+const frameIn = document.getElementById("frame"); frameIn.max = M.frames.length - 1;
+if (M.title) document.getElementById("ttl").textContent = M.title;
+if (M.subtitle) document.getElementById("subttl").textContent = M.subtitle;
+if (!M.master) document.getElementById("cmpMaster").hidden = true;
+if (HUMAN) { opts.spot = false; document.getElementById("spot").checked = false; }
+const showFrame = i => { const f = M.frames[i]; document.getElementById("frameOut").textContent = i; document.getElementById("phase").textContent = `τ ${f.t} · ${f.phase}`; };
+frameIn.addEventListener("pointerdown", () => pushUndo());
+frameIn.addEventListener("input", () => { showFrame(+frameIn.value); fromFrame(M.frames[+frameIn.value]); });
+document.getElementById("takeFrame").onclick = () => { pushUndo(); fromFrame(M.frames[+frameIn.value]); };
+let playing = null;
+document.getElementById("play").onclick = e => {
+  if (playing) { clearInterval(playing); playing = null; e.target.textContent = "Phát"; return; }
+  e.target.textContent = "Dừng"; select(null);
+  playing = setInterval(() => { const i = (+frameIn.value + 1) % M.frames.length; frameIn.value = i; showFrame(i); fromFrame(M.frames[i]); }, 1000 / M.fps);
+};
+document.getElementById("copy").onclick = async () => {
+  const st = document.getElementById("copyStatus");
+  try { await navigator.clipboard.writeText(document.getElementById("json").textContent); st.textContent = "Đã sao chép."; }
+  catch { const s = window.getSelection(), r = document.createRange(); r.selectNodeContents(document.getElementById("json")); s.removeAllRanges(); s.addRange(r); st.textContent = "Đã chọn sẵn, nhấn Ctrl+C."; }
+};
+
+// ---------------------------------------------------------------- lưu tư thế (db của artifact)
+const saveStatus = document.getElementById("saveStatus"), listEl = document.getElementById("poses");
+let db = null;
+function renderList(docs) {
+  if (!docs.length) { listEl.innerHTML = `<div class="empty">Chưa có tư thế nào. Tạo dáng rồi bấm Lưu; tư thế hiện ở đây và Claude đọc được để vẽ.</div>`; return; }
+  listEl.innerHTML = "";
+  for (const d of docs) {
+    const p = d.data(), it = document.createElement("div"); it.className = "pose";
+    it.innerHTML = `<div><div class="n"></div><div class="m"></div></div><button class="btn small" type="button">Mở</button><button class="btn small" type="button">Xoá</button>`;
+    it.querySelector(".n").textContent = p.name || d.id;
+    it.querySelector(".m").textContent = `${p.rig === "pose3d-fk-ik-v3" ? "" : "bản cũ · "}từ khung ${p.fromFrame ?? "?"} · ${p.savedAt ? new Date(p.savedAt).toLocaleString("vi-VN") : ""}`;
+    const [bo, bd] = it.querySelectorAll("button");
+    bo.onclick = () => { if (!p.state) { saveStatus.textContent = "Tư thế này lưu bằng bản tool cũ, không mở lại được trong bản này."; return; } pushUndo(); setState(p.state); saveStatus.textContent = `Đã mở "${p.name}".`; };
+    let armed = false;
+    bd.onclick = async () => { if (!armed) { armed = true; bd.textContent = "Chắc chưa?"; setTimeout(() => { armed = false; bd.textContent = "Xoá"; }, 2500); return; }
+      try { await db.collection("poses").doc(d.id).delete(); saveStatus.textContent = `Đã xoá "${p.name}".`; } catch (e) { saveStatus.textContent = "Không xoá được: " + (e?.message || e); } };
+    listEl.appendChild(it);
+  }
+}
+document.getElementById("save").onclick = async () => {
+  const name = document.getElementById("poseName").value.trim();
+  if (!name) { saveStatus.textContent = "Đặt tên cho tư thế trước khi lưu."; return; }
+  if (!db) { saveStatus.textContent = "Trang này không lưu được (mở ngoài claude.ai). Bấm Sao chép JSON rồi gửi cho Claude."; return; }
+  const rec = poseRecord(name, document.getElementById("poseNote").value.trim());
+  const id = name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "pose";
+  saveStatus.textContent = "Đang lưu...";
+  try { await db.collection("poses").doc(id).set(rec); saveStatus.textContent = `Đã lưu "${name}". Claude đọc được tư thế này.`; }
+  catch (e) { saveStatus.textContent = "Không lưu được: " + (e?.message || e?.code || e); }
+};
+(async () => {
+  try { db = window.claude ? await window.claude.use("db") : null; } catch { db = null; }
+  if (!db) { saveStatus.textContent = "Chế độ không lưu: dùng Sao chép JSON."; return; }
+  const timer = setTimeout(() => { saveStatus.textContent = "Chưa tải được danh sách tư thế, thử mở lại sau."; }, 10000);
+  db.collection("poses").orderBy("savedAt", "desc").onSnapshot(s => { if (!s.metadata.fromCache) clearTimeout(timer); renderList(s.docs); },
+    e => { clearTimeout(timer); saveStatus.textContent = "Không đọc được danh sách: " + (e?.message || e?.code); });
+})();
+
+showFrame(0); fromFrame(M.frames[0]); fitCam(); setCam("game");
+renderer.setAnimationLoop(() => { orbit.update(); renderer.render(scene, cam); });
+window.__pose3d = { cam, select, joints, yaws, getState, setState, last: () => last, H, handlePos, screenOf };
+</script>

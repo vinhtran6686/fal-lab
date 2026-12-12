@@ -35,6 +35,8 @@ docs/
 │   │   ├── puppet-kit-motion-recipes.md                   công thức viết anims/*.json (dấu, bảng nhịp, run cycle, checklist)
 │   │   ├── puppet-kit-asset-prep-and-rig-v2.md            chuẩn bị tài nguyên, bộ xương 17 xương, Rig Tuner v2, quy tắc mỏ neo, nợ kỹ thuật
 │   │   └── puppet-kit-pose-reel.md                        pose reel: clip tư thế cho động tác rig không vẽ được (puppet_reel.py)
+│   ├── motion_proxy/                                      scripts/motion_proxy/
+│   │   └── motion-proxy-guide.md                          bộ xương 3D proxy: chuyển động đúng vật lý cho skill, tiêu chí đo, so với tham chiếu, chữ → chuyển động (HY-Motion)
 │   ├── ref_atlas/                                         scripts/ref_atlas/
 │   │   └── ref-atlas-split-and-animations.md              tách atlas tham khảo (png + lua) thành frame, gif và animation có tên
 │   ├── sprite_prep/                                       scripts/sprite_prep/
@@ -55,6 +57,8 @@ docs/
 │   │   └── frame-tuner-guide.md                           tools/frame_tuner/: tách khung, dọn (tẩy, khử nhiễu), chọn khung, xem cỡ game, xuất sheet; trang cũ holy_commander
 │   ├── asset_hub/
 │   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận tổng thể, VFX của lib-fx, xoá vào thùng rác
+│   ├── pose3d/
+│   │   └── pose3d-guide.md                                tools/pose3d/: chỉnh tư thế 3D bằng tay, kiểm tra vật lý, lưu tư thế để vẽ bằng fal-image
 │   └── launcher/
 │       └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub, Rig Studio, Frame Tuner
 ```
