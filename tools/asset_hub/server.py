@@ -1,0 +1,556 @@
+"""Asset Hub: local server (stdlib only) to browse every character and every lib-fx effect of the repo.
+
+Run: python tools/asset_hub/server.py [--port 8766] [--no-browser]   (or `npm start` at the repo root)
+Guide: docs/tools/asset_hub/asset-hub-guide.md
+
+Reads the repo live (tools/asset_hub/scan.py); writes only on the user's request: trash / restore / permanent delete of a
+character or of one asset (a still, a sheet folder, a clip, with their sidecars), pins (out/.work/asset_hub.json),
+lib-fx builds (python lib-fx/build.py <effect>; frames are git-ignored) and starting the Frame Tuner.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import os
+import pathlib
+import shutil
+import stat
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlparse
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import scan  # noqa: E402
+
+ROOT, OUT = scan.ROOT, scan.OUT
+LIBFX = ROOT / "lib-fx"
+STATIC = HERE / "static"
+TRASH = OUT / "_trash"                       # git-ignored
+STATE = OUT / ".work" / "asset_hub.json"     # git-ignored (out/**/.work/)
+SERVE_ROOTS = (OUT, LIBFX)
+TUNER_DIR, TUNER_PORT = ROOT / "tools" / "frame_tuner", 8767
+CLIP_SIDECARS = (".json", ".prompt.txt", ".run.py", "_dearc.mp4", "_keyed.mp4")
+mimetypes.add_type("video/mp4", ".mp4")
+mimetypes.add_type("text/javascript", ".js")
+build_lock = threading.Lock()
+tuner_proc: subprocess.Popen | None = None
+
+
+# ---------------------------------------------------------------- state, paths
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"pins": []}
+
+
+def save_state(state: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def inside(p: pathlib.Path, roots=SERVE_ROOTS) -> bool:
+    rp = p.resolve()
+    return any(rp == r.resolve() or r.resolve() in rp.parents for r in roots)
+
+
+def character_dir(path: str) -> pathlib.Path:
+    """'heroes/surya' -> out/heroes/surya, only when it is one of the scanned characters."""
+    p = (OUT / path).resolve()
+    if p not in [d.resolve() for d in scan.character_dirs()]:
+        raise ValueError(f"không phải nhân vật: {path}")
+    return p
+
+
+def rmtree(p: pathlib.Path) -> None:
+    def retry(func, path, _exc):   # Windows: read-only or briefly locked files
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    shutil.rmtree(p, onexc=retry) if sys.version_info >= (3, 12) else shutil.rmtree(p, onerror=retry)
+
+
+def remove(p: pathlib.Path) -> None:
+    rmtree(p) if p.is_dir() else p.unlink()
+
+
+def mtime(p: pathlib.Path) -> float:
+    try:
+        return p.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def version_stamp() -> dict:
+    """Newest mtimes, split so a change under out/ does not reload the fx catalog (and the other way round)."""
+    chars = max([mtime(OUT / f) for f in scan.CLASS_DIRS] + [mtime(TRASH)] + [0.0])
+    for c in scan.character_dirs():
+        for p in (c, c / "brief.md", c / "meta.json", c / "frames", c / "frames" / "fx", c / "source" / "design",
+                  c / "source" / "video"):
+            chars = max(chars, mtime(p))
+        if (c / "frames").is_dir():
+            for d in (c / "frames").iterdir():
+                chars = max(chars, mtime(d))
+    return {"chars": chars, "fx": mtime(LIBFX / "catalog.json")}
+
+
+# ---------------------------------------------------------------- characters
+
+
+def api_characters() -> dict:
+    pins = set(load_state().get("pins", []))
+    chars = []
+    for c in scan.scan_all():
+        s = scan.summary(c)
+        s["pinned"] = c["path"].removeprefix("out/") in pins
+        chars.append(s)
+    return {"characters": chars, "columns": matrix_columns()}
+
+
+def matrix_columns() -> list[dict]:
+    """The columns of the overview matrix: one per standard slot; skills are summed into one column."""
+    return [{"key": k, "label": lab} for k, lab in (
+        ("master", "master"), ("icon", "icon"), ("idle_side", "idle"), ("move", "di chuyển"), ("attack", "đánh"),
+        ("death_side", "chết"), ("respawn_side", "hồi sinh"), ("levelup_side", "lên cấp"), ("fx_respawn", "fx hồi sinh"),
+        ("fx_levelup", "fx lên cấp"), ("skills", "skill"))]
+
+
+def tuner_map(asset: pathlib.Path) -> dict:
+    """sheet -> {ws, hero, action} for every Frame Tuner workspace that holds clips of this character
+    (its own source/video, or a lineup with a sprite_prep.json). The tuner's own naming, never re-derived here."""
+    from sprite_prep.workspace import Workspace   # light (stdlib only); scripts/ is on sys.path via scan
+    found = {}
+    for ws in Workspace.discover():
+        own = ws.dir.resolve() == asset.resolve()
+        if not own and asset.name not in ws.cfg.get("heroes", {}):
+            continue
+        hero = asset.name if asset.name in ws.cfg.get("heroes", {}) else next(iter(ws.cfg.get("heroes", {})), None)
+        for action, a in ws.cfg.get("actions", {}).get(hero, {}).items():
+            sheet = a.get("sheet") or action
+            if own or sheet not in found:   # the character's own clips win over a lineup
+                found[sheet] = {"ws": ws.id, "hero": hero, "action": action, "lineup": not own}
+    return found
+
+
+def api_character(path: str) -> dict:
+    asset = character_dir(path)
+    c = scan.scan_character(asset)
+    c["pinned"] = path in load_state().get("pins", [])
+    try:
+        c["tuner"] = tuner_map(asset)
+    except Exception as e:  # noqa: BLE001 - the Hub still works without the tuner links
+        c["tuner"], c["tuner_error"] = {}, str(e)
+    return c
+
+
+# ---------------------------------------------------------------- fx
+
+
+def read_catalog() -> dict:
+    return json.loads((LIBFX / "catalog.json").read_text(encoding="utf-8"))
+
+
+def api_fx() -> dict:
+    """Light list from catalog.json only (one is_dir per effect); frames and qa details come from /api/fx/one."""
+    items = []
+    for eid, e in read_catalog().items():
+        d = LIBFX / e.get("dir", eid)
+        parts = eid.split("/")
+        qa = e.get("qa")
+        items.append({
+            "id": eid, "name": e.get("name", parts[-1]), "desc": e.get("desc", ""), "status": e.get("status", "draft"),
+            "tags": e.get("tags", []), "kit": bool(e.get("kit")), "qa": qa if isinstance(qa, str) else "ok",
+            "group": parts[0], "family": "/".join(parts[:-1]),
+            "preview": scan.rel(d / "preview.gif") if (d / "preview.gif").exists() else None,
+            "built": (d / "frames").is_dir(),
+        })
+    return {"effects": items}
+
+
+def api_fx_one(eid: str) -> dict:
+    catalog = read_catalog()
+    if eid not in catalog:
+        raise ValueError(f"không có effect {eid}")
+    e = catalog[eid]
+    d = LIBFX / e.get("dir", eid)
+    meta = {}
+    if (d / "meta.json").exists():
+        try:
+            meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        except ValueError:
+            pass
+    qa = meta.get("qa") if isinstance(meta.get("qa"), dict) else {}
+    frames = sorted((d / "frames").glob("*.png")) if (d / "frames").is_dir() else []
+    return {
+        "id": eid, "fps": e.get("fps", 30), "frames_n": e.get("frames"), "size_2x": e.get("frame_size_2x"),
+        "anchor_2x": e.get("anchor_2x"), "hit_frame": e.get("hit_frame"), "source": meta.get("source", ""),
+        "qa_fail": qa.get("fail", []), "qa_warn": qa.get("warn", []), "frames": [scan.rel(f) for f in frames],
+        "preview_game": scan.rel(d / "preview_game.gif") if (d / "preview_game.gif").exists() else None,
+        "mtime": mtime(d / "frames"),
+    }
+
+
+def do_fx_build(body: dict) -> dict:
+    eid = body.get("id", "")
+    if eid not in read_catalog():
+        raise ValueError(f"không có effect {eid}")
+    if not build_lock.acquire(blocking=False):
+        raise ValueError("đang build một effect khác, đợi xong rồi thử lại")
+    try:
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        r = subprocess.run([sys.executable, str(LIBFX / "build.py"), eid], cwd=ROOT, env=env, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=600)
+    finally:
+        build_lock.release()
+    log = (r.stdout + r.stderr).strip().splitlines()[-20:]
+    return {"ok": r.returncode == 0, "log": log}
+
+
+# ---------------------------------------------------------------- trash
+# out/_trash/<time>__<label>/_trash.json  {kind: character|asset, owner, id, folder, label, time, items: [repo paths],
+#                                          meta_states: {sheet: state}}
+# out/_trash/<time>__<label>/files/<repo path>   the moved files and folders
+
+
+def to_trash(kind: str, owner: str, label: str, paths: list[pathlib.Path], meta_states: dict | None = None) -> str:
+    TRASH.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    entry = TRASH / f"{stamp}__{label.replace('/', '__')}"
+    n = 2
+    while entry.exists():
+        entry = TRASH / f"{stamp}__{label.replace('/', '__')}_{n}"
+        n += 1
+    items = []
+    for p in paths:
+        rel = scan.rel(p)
+        dest = entry / "files" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(p), str(dest))
+        items.append(rel)
+    owner_dir = OUT / owner
+    (entry / "_trash.json").write_text(json.dumps(
+        {"kind": kind, "owner": owner, "id": owner_dir.name, "folder": owner_dir.parent.name, "label": label,
+         "time": time.strftime("%Y-%m-%d %H:%M:%S"), "items": items, "meta_states": meta_states or {}},
+        ensure_ascii=False, indent=1), encoding="utf-8")
+    return entry.name
+
+
+def trash_entry(name: str) -> pathlib.Path:
+    entry = (TRASH / name).resolve()
+    if entry.parent != TRASH.resolve() or not (entry / "_trash.json").exists():
+        raise ValueError("không có mục này trong thùng rác")
+    return entry
+
+
+def api_trash() -> dict:
+    items = []
+    if TRASH.is_dir():
+        for d in sorted(TRASH.iterdir(), reverse=True):
+            if d.is_dir() and (d / "_trash.json").exists():
+                meta = json.loads((d / "_trash.json").read_text(encoding="utf-8"))
+                meta["entry"] = d.name
+                items.append(meta)
+    return {"items": items}
+
+
+def do_restore(body: dict) -> dict:
+    entry = trash_entry(body.get("entry", ""))
+    meta = json.loads((entry / "_trash.json").read_text(encoding="utf-8"))
+    if meta["kind"] == "asset" and not (OUT / meta["owner"]).is_dir():
+        raise ValueError(f"nhân vật {meta['owner']} không còn: khôi phục nhân vật trước")
+    clash = [rel for rel in meta["items"] if (ROOT / rel).exists()]
+    if clash:
+        raise ValueError("đã có file ở chỗ cũ: " + ", ".join(clash))
+    for rel in meta["items"]:
+        dest = ROOT / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(entry / "files" / rel), str(dest))
+    if meta.get("meta_states"):
+        mpath = OUT / meta["owner"] / "meta.json"
+        if mpath.exists():
+            m = json.loads(mpath.read_text(encoding="utf-8"))
+            m.setdefault("states", {}).update(meta["meta_states"])
+            mpath.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+    rmtree(entry)
+    return {"ok": True, "owner": meta["owner"], "label": meta["label"]}
+
+
+def do_trash_purge(body: dict) -> dict:
+    rmtree(trash_entry(body.get("entry", "")))
+    return {"ok": True}
+
+
+def do_trash_clear(_body: dict) -> dict:
+    n = 0
+    if TRASH.is_dir():
+        for d in list(TRASH.iterdir()):
+            if d.resolve().parent == TRASH.resolve():
+                remove(d)
+                n += 1
+    return {"ok": True, "removed": n}
+
+
+# ---------------------------------------------------------------- delete
+
+
+def do_delete(body: dict) -> dict:
+    """A whole character: mode trash (no confirmation, undo from the toast or the Trash tab) or permanent."""
+    path, mode = body.get("path", ""), body.get("mode")
+    target = character_dir(path)
+    if mode == "trash":
+        entry = to_trash("character", path, path, [target])
+        unpin(path)
+        return {"ok": True, "entry": entry}
+    if mode == "permanent":
+        rmtree(target)
+        unpin(path)
+        return {"ok": True}
+    raise ValueError("mode phải là trash hoặc permanent")
+
+
+def asset_targets(asset: pathlib.Path, src: str) -> list[pathlib.Path]:
+    """The files one media item stands for: a sheet folder, or a still / clip with its sidecars.
+    Only media the scanner shows for this character, only inside its own folder, never the rig."""
+    c = scan.scan_character(asset)
+    shown = {m.get("dir") or m.get("src") for s in c["slots"] for m in [*s["media"], *s["alts"]]}
+    if src not in shown:
+        raise ValueError("không thấy asset này trong nhân vật")
+    p = (ROOT / src).resolve()
+    if asset.resolve() not in p.parents:
+        raise ValueError("asset nằm ngoài thư mục nhân vật (ví dụ clip của lưới dùng chung): xoá ở chỗ gốc")
+    if (asset / "source" / "rig").resolve() in [p, *p.parents]:
+        raise ValueError("không xoá rig từ Hub: dùng Rig Studio")
+    if p.is_dir():
+        return [p]
+    targets = [p]
+    stem = p.name[: -len(p.suffix)] if p.suffix else p.name
+    for side in (".json",) if p.suffix == ".png" else CLIP_SIDECARS if p.suffix == ".mp4" else ():
+        q = p.with_name(stem + side)
+        if q.exists():
+            targets.append(q)
+    return targets
+
+
+def do_asset_delete(body: dict) -> dict:
+    path, src, mode = body.get("path", ""), body.get("src", ""), body.get("mode")
+    asset = character_dir(path)
+    targets = asset_targets(asset, src)
+    meta_states = {}
+    mpath = asset / "meta.json"
+    sheet = targets[0].name if targets[0].is_dir() and targets[0].parent == asset / "frames" else None
+    if sheet and mpath.exists():
+        m = json.loads(mpath.read_text(encoding="utf-8"))
+        if sheet in m.get("states", {}):
+            meta_states[sheet] = m["states"].pop(sheet)
+            mpath.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+    label = f"{path}/{targets[0].name}"
+    if mode == "trash":
+        entry = to_trash("asset", path, label, targets, meta_states)
+        return {"ok": True, "entry": entry, "removed": [scan.rel(t) for t in targets]}
+    if mode == "permanent":
+        removed = [scan.rel(t) for t in targets]
+        for t in targets:
+            remove(t)
+        return {"ok": True, "removed": removed}
+    raise ValueError("mode phải là trash hoặc permanent")
+
+
+# ---------------------------------------------------------------- small actions
+
+
+def unpin(path: str) -> None:
+    state = load_state()
+    if path in state.get("pins", []):
+        state["pins"].remove(path)
+        save_state(state)
+
+
+def do_pin(body: dict) -> dict:
+    path = body.get("path", "")
+    character_dir(path)
+    state = load_state()
+    pins = [p for p in state.get("pins", []) if p != path]
+    if body.get("pinned"):
+        pins.append(path)
+    state["pins"] = pins
+    save_state(state)
+    return {"ok": True, "pins": pins}
+
+
+def do_reveal(body: dict) -> dict:
+    p = (ROOT / body.get("path", "")).resolve()
+    if not inside(p) or not p.exists():
+        raise ValueError("đường dẫn không hợp lệ")
+    if sys.platform == "win32":
+        subprocess.Popen(["explorer", str(p)] if p.is_dir() else ["explorer", "/select,", str(p)])
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", "-R", str(p)])
+    else:
+        subprocess.Popen(["xdg-open", str(p if p.is_dir() else p.parent)])
+    return {"ok": True}
+
+
+def tuner_up() -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{TUNER_PORT}/api/ping", timeout=0.8):
+            return True
+    except OSError:
+        return False
+
+
+def do_tuner(_body: dict) -> dict:
+    """Start the Frame Tuner (a child of this server: Ctrl+C stops both) unless it already answers."""
+    global tuner_proc
+    if tuner_up():
+        return {"ok": True, "url": f"http://127.0.0.1:{TUNER_PORT}/"}
+    if tuner_proc is None or tuner_proc.poll() is not None:
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        tuner_proc = subprocess.Popen([sys.executable, "serve.py", str(TUNER_PORT)], cwd=TUNER_DIR, env=env)
+    for _ in range(60):
+        if tuner_up():
+            return {"ok": True, "url": f"http://127.0.0.1:{TUNER_PORT}/", "started": True}
+        if tuner_proc.poll() is not None:
+            raise ValueError("Frame Tuner dừng ngay khi chạy (thiếu numpy / scipy / Pillow?): xem terminal của Hub")
+        time.sleep(0.5)
+    raise ValueError("Frame Tuner chưa trả lời sau 30 s")
+
+
+POSTS = {"/api/delete": do_delete, "/api/asset/delete": do_asset_delete, "/api/restore": do_restore,
+         "/api/trash/purge": do_trash_purge, "/api/trash/clear": do_trash_clear, "/api/pin": do_pin,
+         "/api/reveal": do_reveal, "/api/fx/build": do_fx_build, "/api/tool/tuner": do_tuner}
+
+
+# ---------------------------------------------------------------- http
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "AssetHub/1"
+
+    def log_message(self, fmt, *args):
+        if "/api/version" not in (args[0] if args else ""):
+            sys.stderr.write("[hub] " + (fmt % args) + "\n")
+
+    def send_json(self, data, code=200):
+        raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def send_file(self, p: pathlib.Path, cache=True):
+        size = p.stat().st_size
+        ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+        start, end = 0, size - 1
+        rng = self.headers.get("Range")
+        if rng and rng.startswith("bytes="):
+            a, _, b = rng[6:].split(",")[0].partition("-")
+            if a:
+                start, end = int(a), (int(b) if b else size - 1)
+            else:
+                start = max(0, size - int(b))
+            end = min(end, size - 1)
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        else:
+            self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Cache-Control", "no-cache" if cache else "no-store")
+        self.send_header("Last-Modified", self.date_time_string(int(p.stat().st_mtime)))
+        self.end_headers()
+        with open(p, "rb") as f:
+            f.seek(start)
+            left = end - start + 1
+            while left > 0:
+                chunk = f.read(min(1 << 16, left))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (ConnectionResetError, BrokenPipeError):
+                    return
+                left -= len(chunk)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        path, q = unquote(url.path), parse_qs(url.query)
+        try:
+            if path in ("/", "/index.html"):
+                return self.send_file(STATIC / "index.html", cache=False)
+            if path.startswith("/static/"):
+                p = (STATIC / path[len("/static/"):]).resolve()
+                if STATIC.resolve() in p.parents and p.is_file():
+                    return self.send_file(p, cache=False)
+            if path.startswith("/file/"):
+                p = (ROOT / path[len("/file/"):]).resolve()
+                if inside(p) and p.is_file():
+                    return self.send_file(p)
+            if path == "/api/ping":
+                return self.send_json({"ok": True, "tool": "asset_hub"})
+            if path == "/api/version":
+                return self.send_json(version_stamp())
+            if path == "/api/characters":
+                return self.send_json(api_characters())
+            if path == "/api/character":
+                return self.send_json(api_character(q.get("path", [""])[0]))
+            if path == "/api/fx":
+                return self.send_json(api_fx())
+            if path == "/api/fx/one":
+                return self.send_json(api_fx_one(q.get("id", [""])[0]))
+            if path == "/api/trash":
+                return self.send_json(api_trash())
+            self.send_json({"error": "không tìm thấy"}, 404)
+        except ValueError as e:
+            self.send_json({"error": str(e)}, 400)
+        except Exception as e:  # noqa: BLE001 - show the error in the page instead of dropping the connection
+            self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        if self.headers.get("X-Asset-Hub") != "1":
+            return self.send_json({"error": "thiếu header X-Asset-Hub"}, 403)
+        fn = POSTS.get(path)
+        if not fn:
+            return self.send_json({"error": "không tìm thấy"}, 404)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n) or b"{}")
+            self.send_json(fn(body))
+        except ValueError as e:
+            self.send_json({"error": str(e)}, 400)
+        except Exception as e:  # noqa: BLE001
+            self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Asset Hub: browse characters and lib-fx effects")
+    ap.add_argument("--port", type=int, default=8766)
+    ap.add_argument("--no-browser", action="store_true")
+    args = ap.parse_args()
+    httpd = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"[Asset Hub] {url}   (Ctrl+C để dừng)", flush=True)
+    if not args.no_browser:
+        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if tuner_proc and tuner_proc.poll() is None:
+            tuner_proc.terminate()
+
+
+if __name__ == "__main__":
+    main()

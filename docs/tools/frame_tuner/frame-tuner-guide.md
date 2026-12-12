@@ -9,6 +9,9 @@ Double-click `tools/frame_tuner/frame_tuner.bat`. File `.bat`:
 3. kiểm tra ffmpeg (thiếu thì báo, tool vẫn mở nhưng không tách được clip mới: `winget install Gyan.FFmpeg`);
 4. chạy `serve.py` (chỉ nghe 127.0.0.1:8767) và mở trình duyệt khi server đã trả lời. Đã chạy rồi thì chỉ mở trình duyệt.
 Đóng cửa sổ đen để tắt tool.
+Hoặc `npm start` ở gốc repo rồi chọn 3 (`docs/tools/launcher/launcher-guide.md`).
+
+Mở thẳng một động tác qua URL (Asset Hub dùng cách này cho nút "Chỉnh trong Frame Tuner"): `http://127.0.0.1:8767/?ws=<workspace>&hero=<id>&sheet=<sheet>&tab=<takes|clean|seq|view|export>`. `ws` là đường dẫn workspace từ gốc repo (`out/heroes/holy_commander`, `out/heroes/_lineups/heroic_ref_five`). Động tác được tìm theo tên sheet. Sau khi mở, URL được xoá các tham số để tải lại trang không chọn lại.
 
 ## Workspace
 Chọn ở góc trên: một **lưới** (`out/<class>/_lineups/<tên>/sprite_prep.json`: lưới cột × hàng, các hero, các clip, mỗi hero × động tác có tên sheet, các take và take đang chọn) hoặc một **asset** có clip trong `source/video/` (lưới 1 × 1, cấu hình tự dựng từ tên clip).

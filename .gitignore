@@ -24,3 +24,6 @@ lib-fx/_core/results/vector-showcase/generated/*/frames/
 lib-fx/_core/results/vector-showcase/generated/*/back/
 lib-fx/_core/results/vector-showcase/generated/*/front/
 lib-fx/_core/results/vector-showcase/generated/*/sheet.png
+
+# Asset Hub trash (tools/asset_hub): characters moved there can be restored from the Hub
+out/_trash/

@@ -8,11 +8,12 @@ Bắt buộc cho người và AI. Trước khi tạo file hoặc thư mục mớ
 fal-image-lab/
 ├── CLAUDE.md                chỉ dẫn ngắn cho AI: quy tắc, lệnh, trỏ tới docs/. Không chứa tài liệu dài
 ├── README.md                giới thiệu và cài đặt cho người
+├── package.json             chỉ có lệnh chạy (npm start -> menu công cụ, tools/launcher/), không có gói npm
 ├── .claude/
 │   ├── skills/<skill>/      MỘT việc cho mỗi skill (SKILL.md + tài liệu và script của riêng skill)
 │   └── agents/              subagent của Claude Code
 ├── scripts/                 lệnh dòng lệnh của pipeline (ảnh, video, puppet, fx, quản lý asset)
-├── tools/<tool>/            ứng dụng có giao diện hoặc server cục bộ (studio, frame_tuner)
+├── tools/<tool>/            ứng dụng có giao diện hoặc server cục bộ (studio, frame_tuner, asset_hub, launcher)
 ├── lib-fx/                  thư viện hiệu ứng (fx) và công thức dựng fx
 │   ├── <nhóm>/<họ>/<id>/   KẾT QUẢ dùng được cho game: mỗi hiệu ứng một thư mục
 │   ├── _core/formulas/      CÔNG THỨC: draw/ (code vẽ + tài liệu), vector/ (bộ dựng lại từ mẫu), rules/ (luật đo được)

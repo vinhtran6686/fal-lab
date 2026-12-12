@@ -73,9 +73,19 @@ async function init() {
   for (const w of list) sel.append(el('option', { value: w.id }, `${w.title}`));
   const saved = localStorageGet('ft.ws');
   if (saved && list.some(w => w.id === saved)) sel.value = saved;
+  // deep link from the Asset Hub: ?ws=<workspace>&hero=<id>&sheet=<sheet>&tab=<takes|clean|seq|view|export>
+  const q = new URLSearchParams(location.search);
+  if (q.get('ws') && list.some(w => w.id === q.get('ws'))) sel.value = q.get('ws');
   sel.onchange = () => openWs(sel.value);
   if (list.length) await openWs(sel.value);
   for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => setTab(b.dataset.tab);
+  if (q.get('ws') && S.sum) {
+    const h = q.get('hero') && S.sum.actions[q.get('hero')] ? q.get('hero') : S.hero;
+    const a = Object.keys(S.sum.actions[h] || {}).find(k => (S.sum.actions[h][k].sheet || k) === q.get('sheet') || k === q.get('sheet'));
+    if (a) select(h, a);
+    if (q.get('tab') && document.querySelector(`#tabs button[data-tab="${q.get('tab')}"]`)) setTab(q.get('tab'));
+    history.replaceState(null, '', location.pathname);
+  }
   $('#splitAll').onclick = async () => {
     const todo = Object.keys(S.sum.clips).filter(c => S.sum.heroes && Object.keys(S.sum.heroes).some(h => (S.sum.clips[c].heroes || Object.keys(S.sum.heroes)).includes(h)));
     const missing = todo.filter(c => Object.keys(S.sum.board).some(h => Object.values(S.sum.board[h]).some(a => a.takes.includes(c) && !a.split.includes(c))));

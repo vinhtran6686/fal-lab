@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Hub</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Asset Hub</div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="chars" class="on">Nhân vật</button>
+    <button data-tab="fx">VFX</button>
+    <button data-tab="trash">Thùng rác <span id="trashCount" class="count"></span></button>
+  </nav>
+  <div class="live" id="live" title="Tự cập nhật khi file trong repo thay đổi">● trực tiếp</div>
+</header>
+
+<main>
+  <!-- characters -->
+  <section id="tab-chars" class="tab on">
+    <div class="bar">
+      <div class="chips" id="classChips"></div>
+      <input id="charSearch" type="search" placeholder="Tìm nhân vật…">
+      <div class="seg" id="viewSeg">
+        <button data-view="cards" class="on">Thẻ</button>
+        <button data-view="matrix">Ma trận</button>
+      </div>
+    </div>
+    <div id="charCards" class="cards"></div>
+    <div id="charMatrix" class="matrix-wrap" hidden></div>
+  </section>
+
+  <!-- one character -->
+  <section id="tab-char" class="tab">
+    <div class="bar">
+      <button class="ghost" id="backBtn">← Tất cả nhân vật</button>
+    </div>
+    <div id="charDetail"></div>
+  </section>
+
+  <!-- fx -->
+  <section id="tab-fx" class="tab">
+    <div class="fx-layout">
+      <aside class="fx-tree" id="fxTree"></aside>
+      <div>
+        <div class="bar">
+          <input id="fxSearch" type="search" placeholder="Tìm effect, tag…">
+          <div class="chips" id="fxStatus"></div>
+          <div class="chips" id="fxQa"></div>
+        </div>
+        <div id="fxGrid" class="cards fx-cards"></div>
+        <div class="more"><button id="fxMore" hidden>Xem thêm</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- trash -->
+  <section id="tab-trash" class="tab">
+    <div class="bar"><p class="muted">Nhân vật và asset đã chuyển vào thùng rác nằm ở <code>out/_trash/</code> (git bỏ qua). Khôi phục đưa file về chỗ cũ.</p>
+      <button class="danger" id="trashClear" style="margin-left:auto">Dọn sạch thùng rác</button></div>
+    <div id="trashList"></div>
+  </section>
+</main>
+
+<!-- viewer -->
+<dialog id="viewer" class="viewer">
+  <div class="v-head">
+    <div><div class="v-title" id="vTitle"></div><div class="v-sub" id="vSub"></div></div>
+    <button class="ghost" data-close>✕</button>
+  </div>
+  <div class="v-media-tabs" id="vTabs"></div>
+  <div class="v-body">
+    <div class="stage bg-checker" id="stage"></div>
+    <div class="v-side" id="vSide"></div>
+  </div>
+  <div class="v-ctrl" id="vCtrl"></div>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

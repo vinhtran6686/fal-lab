@@ -1,0 +1,96 @@
+# Asset Hub: xem toàn bộ asset của repo
+
+Trang web chạy trên máy (`tools/asset_hub/`), đọc thẳng repo. Hub cho biết mỗi nhân vật **cần có gì, đã có gì, còn thiếu gì**, và cho xem mọi effect trong `lib-fx/`. Không gọi API trả phí.
+
+```
+npm start            chọn 1 (hoặc npm run hub)  ->  http://127.0.0.1:8766/
+python tools/asset_hub/server.py [--port 8766] [--no-browser]
+python tools/asset_hub/scan.py               bảng tóm tắt trên dòng lệnh (số liệu giống scripts/asset_status.py)
+python tools/asset_hub/scan.py heroes/surya  toàn bộ slot của một nhân vật, dạng JSON
+```
+
+## Tab Nhân vật
+
+- **Thẻ**: mỗi nhân vật một thẻ gồm ảnh master, class, role, tier, thanh tiến độ và các bước tiếp theo. ☆ ghim nhân vật lên đầu danh sách (lưu trong `out/.work/asset_hub.json`). Chip lọc theo class, ô tìm theo id hoặc tên skill.
+- **Ma trận**: mỗi hàng một nhân vật, mỗi cột một slot chuẩn. Ô "di chuyển" lấy run, walk hoặc fly; ô "đánh" lấy attack hoặc shoot. Ô "idle" lấy `idle_side`; nếu không có thì lấy master, vì khung chuẩn ghi idle = master (1 hình). Cột skill ghi số skill xong trên tổng số skill: một skill tính là xong khi có ít nhất một animation `skill_<tên>...` xong, kể cả các bản puppet hay charge. "chưa chọn" nghĩa là nhân vật chưa có skill nào. `–` nghĩa là class hoặc role đó không cần slot này.
+- **Trang một nhân vật**: các slot chia nhóm Ảnh tĩnh, Animation, VFX của nhân vật và Khác. Bấm vào slot có file để mở trình xem:
+  - Khung hình: play/pause, xem từng hình (phím ← →, Space), kéo thanh tua, đổi fps, đổi cỡ (vừa khung, 0.5× = cỡ game với khung @2x, 1×, 2×, 3×), đổi nền (ô cờ, tối, sáng, cỏ, magenta), xem các gif có trong thư mục.
+  - Ảnh nhiều pha (`_p1`, `_p2`, `_p3`) hiện cạnh nhau. Clip chưa cắt khung phát như video.
+  - "Mở trong Explorer" mở đúng file hoặc thư mục đó.
+  - **✎ Chỉnh trong Frame Tuner** (slot có nhãn `FT`): slot cắt từ clip (clip của chính nhân vật trong `source/video/`, hoặc clip của một lưới có `sprite_prep.json` chứa nhân vật này) mở Frame Tuner ở đúng workspace, nhân vật và động tác. Slot đã có khung mở tab Dọn khung (tẩy từng khung, khử nhiễu), slot chưa có khung mở tab Take để cắt. Bấm thẳng vào ô trống có dòng "bấm để cắt trong Frame Tuner" cũng mở như vậy. Nếu Frame Tuner chưa chạy, Hub tự chạy nó (cổng 8767); tắt Hub thì Frame Tuner cũng tắt. Ánh xạ sheet → workspace / động tác lấy từ `scripts/sprite_prep/workspace.py` (`Workspace.discover()`), không tự đoán tên. Sheet dựng bằng Puppet Kit, ảnh tĩnh và fx không chỉnh trong Frame Tuner.
+
+### Trạng thái của một slot
+
+| Nhãn | Nghĩa |
+|---|---|
+| Xong | manifest ghi ✅ |
+| Chờ duyệt | manifest ghi ⏳ |
+| Chưa làm | manifest ghi ❌, hoặc slot chuẩn không có dòng nào trong manifest và không có file. Ô trống ghi cách làm (skill hoặc công cụ) và số liệu mẫu |
+| Để sau | manifest ghi ⏭, hoặc dòng của khung chuẩn ghi ⏭ / later (ví dụ `thorn_side` của enemy). Có thể ẩn bằng ô "ẩn mục để sau" |
+| Có file, chưa ghi manifest | tìm thấy file trên đĩa nhưng manifest không có dòng nào cho nó |
+| `!` | manifest ghi xong nhưng Hub không tìm thấy file |
+
+### Slot lấy từ đâu
+
+Hub không giữ danh sách riêng. Mỗi lần mở trang, nó ghép ba nguồn:
+
+1. **Khung chuẩn của class**: bảng §6 trong `.claude/skills/fal-image/classes/<class>.md`. Class đọc từ dòng `Class:` của `brief.md`; nếu không có thì đoán theo thư mục (`heroes` → hero). Dòng dành riêng cho một role (melee, ranged) chỉ hiện khi `brief.md` ghi role đó. Nếu chưa ghi role thì hiện cả melee lẫn ranged. Dòng `<name>` được nhân ra cho từng skill, tên skill lấy từ manifest, từ ảnh `pose_skill_*` và từ sheet `skill_*`. Muốn đổi khung chuẩn thì sửa bảng §6, Hub tự theo.
+2. **Manifest** trong `brief.md` (mục `## Asset manifest`), đọc bằng `read_manifest` của `scripts/asset_status.py`. Các dòng không có trong khung chuẩn (`idle_side`, `attack_diag_side`, `rig`...) cũng hiện thành slot. Hai dòng cùng tên (`skill_crescent_side` và `skill_crescent_side (có fx)`) thành hai slot riêng, mỗi slot giữ trạng thái của dòng mình. Slot skill của khung chuẩn bị bỏ khi một slot khác đã có cho skill đó (ví dụ manifest ghi `skill_sweep` thì không hiện thêm `skill_sweep_side` trống).
+3. **Đĩa**:
+   - `source/design/<slot>_vNN.png`: lấy bản mới nhất, mỗi pha một bản.
+   - `frames/<slot>/`: lấy `preview.gif` hoặc gif khác, khung trong `frames/@2x`, `@1x` hoặc `frames/`, và `sheet.png`.
+   - FX: `frames/fx/<tên>/` và `source/vfx/<tên>/design/`.
+   - Clip: theo đường dẫn ghi trong cột ghi chú của manifest, hoặc `source/video/<slot>_*.mp4`.
+   - Sheet không thuộc slot nào: nếu tên dạng `X_<biến thể>_side` thì gắn vào slot `X_side` như một bản khác (ví dụ `levelup_puppet_side`), còn lại hiện thành slot riêng.
+
+`fps` lấy từ `meta.json` (`states.<sheet>.fps`) của nhân vật. Không có thì dùng 15.
+
+Thư mục bắt đầu bằng `_` (`_lineups`, `_trash`) không được tính là nhân vật. Thư mục nhân vật chưa có `brief.md` vẫn hiện, kèm dòng báo, để bạn xoá được.
+
+## Xoá
+
+Hai nút, dùng cho cả nhân vật lẫn từng asset:
+
+- **🗑 Vào thùng rác**: một chạm, không hỏi lại. Thông báo ở cuối trang có nút **Hoàn tác** (khoảng 8 giây); sau đó vẫn khôi phục được ở tab Thùng rác.
+- **Xoá vĩnh viễn**: hỏi xác nhận một lần rồi xoá. File đã commit vẫn lấy lại được bằng git; `.work/` và file chưa commit thì mất hẳn.
+
+**Nhân vật**: hai nút ở đầu trang nhân vật. Chỉ xoá được thư mục nằm trong danh sách nhân vật quét được dưới `out/`.
+
+**Một asset** (một pose hay một skill bị lỗi): trong trình xem, mỗi tab (một bản) có hai nút xoá. Ô slot chỉ có một bản thì có thêm nút 🗑 hiện khi rê chuột. Đơn vị xoá là đúng một bản:
+
+| Bản | Bị xoá cùng |
+|---|---|
+| ảnh `X_vNN.png` | `X_vNN.json` |
+| clip `X.mp4` | `X.json`, `X.prompt.txt`, `X.run.py`, `X_dearc.mp4`, `X_keyed.mp4` |
+| sheet `frames/<sheet>/` (hoặc `frames/fx/<tên>/`) | cả thư mục. Mục `states.<sheet>` trong `meta.json` được cất vào thùng rác cùng thư mục, khôi phục thì trả lại |
+
+Server chỉ xoá những gì Hub đang hiển thị cho nhân vật đó và nằm trong thư mục của nhân vật. Clip của lưới dùng chung (`_lineups/`) và rig (`source/rig/`) bị từ chối. Xoá bản mới nhất của một ảnh thì bản cũ hơn (`_vNN` trước đó) hiện thay: trình xem ghi "còn N bản cũ". Hub không sửa `brief.md`: slot manifest ghi ✅ mà mất file sẽ hiện dấu `!`.
+
+## Tab Thùng rác
+
+Mỗi mục là một nhân vật hoặc một asset, kèm thời gian xoá. **Khôi phục** đưa file về chỗ cũ; báo lỗi nếu chỗ cũ đã có file, hoặc nếu nhân vật chủ của asset không còn (khôi phục nhân vật trước). **Xoá vĩnh viễn** hỏi xác nhận. **Dọn sạch thùng rác** xoá hết, không hỏi.
+
+Cấu trúc: `out/_trash/<thời gian>__<nhãn>/_trash.json` (`kind` = character hoặc asset, `owner`, `label`, `items` = đường dẫn gốc, `meta_states`) và `files/<đường dẫn gốc>`.
+
+## Tab VFX
+
+Đọc `lib-fx/catalog.json`.
+
+- Cây bên trái theo nhóm → họ. Mặc định chỉ mở **một họ** (họ chọn lần trước, hoặc họ đầu tiên) để trang nhẹ khi thư viện lớn. "Tất cả" nằm cuối cây và hiện từng trang 24 effect (nút "Xem thêm"). Ô tìm theo tên, id, tag và mô tả tìm trong mọi họ. Chip lọc theo trạng thái (draft, approved, rework) và QA (ok, warn, fail).
+- Danh sách chỉ đọc `catalog.json` (mỗi effect thêm một lần kiểm tra `frames/` có không). Khung hình, cảnh báo QA và `meta.json` chỉ tải khi mở một effect (`/api/fx/one`).
+- Thẻ effect dùng `preview.gif`. Trình xem có ba tab: khung hình (khi đã build), gif cỡ game (`preview_game.gif`) và gif @2x. Bên cạnh là mô tả, tag, fps, số khung, anchor, hit frame, file code và danh sách cảnh báo QA.
+- `frames/` của effect không có trong git. Nút **Build frames** chạy `python lib-fx/build.py <id>` (vài giây, 0 USD). Lệnh này không sửa file nào git đang theo dõi (đã kiểm tra 2026-12-13). Mỗi lần chỉ build một effect.
+
+## Tự cập nhật
+
+Cứ 3 giây trang hỏi server có gì đổi không (`/api/version` trả hai mốc: `chars` = thời gian sửa của `brief.md`, `meta.json`, `frames/`, `source/design`, `source/video` và thùng rác; `fx` = thời gian sửa của `catalog.json`). Mỗi tab chỉ tải lại khi mốc của nó đổi, và không tải lại lúc đang mở trình xem. Chấm xanh ở góc phải đổi thành đỏ khi mất kết nối server.
+
+## Code
+
+| File | Việc |
+|---|---|
+| `tools/asset_hub/scan.py` | ghép khung chuẩn, manifest và đĩa thành danh sách slot (chỉ đọc) |
+| `tools/asset_hub/server.py` | HTTP stdlib trên 127.0.0.1. GET `/api/characters`, `/api/character?path=` (kèm `tuner`: sheet → workspace / nhân vật / động tác của Frame Tuner), `/api/fx`, `/api/fx/one?id=`, `/api/trash`, `/api/version`, `/file/<đường dẫn repo>` (chỉ `out/` và `lib-fx/`, hỗ trợ Range cho mp4). POST (cần header `X-Asset-Hub: 1`) `/api/delete` và `/api/asset/delete` (`mode` = trash hoặc permanent), `/api/restore`, `/api/trash/purge`, `/api/trash/clear`, `/api/pin`, `/api/reveal`, `/api/fx/build`, `/api/tool/tuner` |
+| `tools/asset_hub/static/` | `index.html`, `style.css`, `app.js` (JS thuần, không cần bước build) |
+
+Thêm tính năng (duyệt ⏳ → ✅ ghi vào brief, đặt fx lên nhân vật, chỉnh tham số fxkit) thì thêm endpoint vào `POSTS` của `server.py` và sửa doc này trong cùng thay đổi.

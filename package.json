@@ -1,0 +1,11 @@
+{
+  "name": "fal-image-lab",
+  "private": true,
+  "description": "Launcher for the local tools (no npm packages): npm start shows a menu; see docs/tools/launcher/launcher-guide.md",
+  "scripts": {
+    "start": "node tools/launcher/launch.mjs",
+    "hub": "node tools/launcher/launch.mjs hub",
+    "studio": "node tools/launcher/launch.mjs studio",
+    "tuner": "node tools/launcher/launch.mjs tuner"
+  }
+}

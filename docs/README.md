@@ -51,8 +51,12 @@ docs/
 │   │   ├── puppet-studio-concepts.md                      khái niệm cho người dùng (khớp, dây chằng, IK, mối nối tròn)
 │   │   ├── puppet-studio-ai-guide.md                      sổ tay cho AI khi sửa rig theo yêu cầu
 │   │   └── puppet-studio-limits.md                        tính năng đã có và giới hạn của rig cắt từ một ảnh
-│   └── frame_tuner/
-│       └── frame-tuner-guide.md                           tools/frame_tuner/: tách khung, dọn (tẩy, khử nhiễu), chọn khung, xem cỡ game, xuất sheet; trang cũ holy_commander
+│   ├── frame_tuner/
+│   │   └── frame-tuner-guide.md                           tools/frame_tuner/: tách khung, dọn (tẩy, khử nhiễu), chọn khung, xem cỡ game, xuất sheet; trang cũ holy_commander
+│   ├── asset_hub/
+│   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận tổng thể, VFX của lib-fx, xoá vào thùng rác
+│   └── launcher/
+│       └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub, Rig Studio, Frame Tuner
 ```
 
 ## Docs nằm cạnh code (không chuyển vào docs/)
@@ -64,4 +68,5 @@ docs/
 | `lib-fx/` | `README.md` (lệnh, luật nhìn), `GUIDE.md` (bản đồ thư mục), `MINDSET.md`, `lib-fx/_core/formulas/draw/FXKIT.md` (fxkit: hệ thống dựng hiệu ứng theo lớp, phong cách, hợp đồng của một lớp), `lib-fx/_core/formulas/draw/DESIGN.md`, `RECIPE-*.md`, `lib-fx/_core/formulas/draw/SHAPE-RULES.md`, `RESEARCH-*.md` |
 | `lib-fx/_core/` | `README.md` (bản đồ công thức vs kết quả), `formulas/vector/README.md`, `formulas/rules/` (luật + số đo) |
 | `tools/studio/README.md` | lệnh chạy Studio (trỏ tới `docs/tools/studio/`) |
+| `tools/asset_hub/README.md`, `tools/launcher/README.md` | lệnh chạy Asset Hub và launcher (trỏ tới `docs/tools/asset_hub/`, `docs/tools/launcher/`) |
 | `CLAUDE.md` | quy tắc làm việc và chỉ dẫn ngắn cho từng công cụ |
