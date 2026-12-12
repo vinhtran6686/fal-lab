@@ -11,7 +11,7 @@ _core/
 │   │                               kèm tài liệu: DESIGN.md, SHAPE-RULES.md, RESEARCH-organic-impact.md, recipes/RECIPE-*.md (công thức từng hiệu ứng mẫu)
 │   ├── vector/                     bộ dựng lại hiệu ứng vẽ tay từ GIF thành path Bézier (README.md, CLI lib-fx/_tools/vectorfx.py)
 │   │   └── profiles/               một file JSON cho mỗi hiệu ứng mẫu (swirl-slash, element-trio, slash-trio, flame-burst, lightning, lightning-2)
-│   └── rules/                      luật thiết kế đã đo (01-05), REFERENCE-GIF.md (cách học một GIF mẫu), số đo gốc (data/), luật theo loại VFX (vfx/slash, vfx/explosion, vfx/lightning)
+│   └── rules/                      luật thiết kế đã đo (01-05), 06 phương pháp chung và bài học, REFERENCE-GIF.md (cách học một GIF mẫu), số đo gốc (data/), luật theo loại VFX (vfx/slash, vfx/explosion, vfx/lightning)
 └── results/                        KẾT QUẢ
     ├── vector-showcase/            hiệu ứng dựng lại từ mẫu (compare.gif, frames, svg) và hiệu ứng sinh mới (generated/)
     └── bezier-research/            số đo và demo gốc của phương pháp Bézier (FINDINGS.md, ảnh so sánh, out/)

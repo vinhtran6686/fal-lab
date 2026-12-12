@@ -46,3 +46,8 @@ Tham chiếu: skill 3 của một hero KR5 (đoạn `skill_3_end`, khung 229-240
 
 ## 2026-11-17 — dọn các lần thử không đạt
 Đã bỏ khỏi repo (lịch sử git còn): tấn thấp chép từ một khung mẫu (`pose_horse_stance_v01`) và các clip vòng 2 của `skill_spin_back` (v2A, v2B).
+
+## 2026-12-13 dọn frame
+`frames/skill_sweep/frames/` và `sheet.png` đã bỏ (dựng lại giống từng điểm ảnh, đã kiểm). Dựng lại, từ gốc repo:
+`mkdir -p /tmp/f && python out/heroes/moon_crane/source/fx/skill_sweep_cut.py /tmp/f` (cắt pose A, B từ `source/video/skill_sweep_ref_t01.mp4`, khung 9 và 57) rồi
+`python out/heroes/moon_crane/source/fx/skill_sweep_compose.py` (24 khung, cần `frames/fx/skill_sweep/` giữ nguyên: vệt `frost` tạm, chưa có lệnh ghi lại).

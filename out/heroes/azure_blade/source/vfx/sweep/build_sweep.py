@@ -3,7 +3,7 @@
 Run (after the two rebuild commands below), from the repo root:
     python out/heroes/azure_blade/source/vfx/sweep/build_sweep.py
 
-Sources (all numbers come from S4, lib-fx/_plans/slash-round-02/S4-sweep-body-timing.md "Kết quả"):
+Sources (all numbers come from S4, git tag backup-pre-cleanup: lib-fx/_plans/slash-round-02/S4-sweep-body-timing.md "Kết quả"):
   body  : python scripts/puppet.py render out/heroes/azure_blade out/heroes/azure_blade/source/rig/anims/sweep.json --sheet skill_sweep_puppet_side
   streak: python lib-fx/build.py melee/slash/sweep --pal frost --fps 15 --split --s 0.707 --swing "tip_a=110.1,185.0;root_a=148.6,187.6;pivot=178.0,185.0;tip_b=251.5,174.8;root_b=205.7,173.7;pivot_b=177.5,172.8;tip_c=177.3,196.9;root_c=177.5,181.1;pivot_c=177.4,181.1" --out out/heroes/azure_blade/frames/fx/sweep
 Layering per body frame k (1..21), n = k - FX_OFFSET: transparent cell; if 1 <= n <= streak frames: back/ at `origin`

@@ -23,7 +23,7 @@ Xuất bằng `python lib-fx/_tools/vectorfx.py showcase PROFILE` (bộ tool kh�
 
 `lightning-2/recipe/`: `exposure.json` (bảng nhịp: frame video đầu và số frame giữ của từng hình), `rebuild_check_bright.json` (diện tích, bề rộng nét phần sáng so với ảnh gốc, ngưỡng 120), `rebuild_check_dark.json` (khung mực: diện tích, IoU phần đen), `report.json`, ảnh kiểm mặt nạ `check_*.png`; công thức và số đo: `lib-fx/_core/formulas/rules/vfx/lightning/README.md`.
 
-Mỗi bản của `flame-burst/jet` và `lightning/bolt` còn thư mục `recipe/`: `lifecycle.json` (vòng đời từng lớp), `report.json` (IoU và độ mượt từng khung), bảng màu (`palette_*.png`), ảnh kiểm mặt nạ (`check_*.png`) và, với sét, các ảnh nghiên cứu (`study_*`). Cách dựng ra chúng: `lib-fx/_plans/vfx-rebuild-02/R1-flame-burst.md`, `R2-lightning.md`, `METHOD.md`; hồ sơ: `lib-fx/_core/formulas/vector/profiles/{flame-burst,lightning}.json` (bản `jet`, `bolt`) và `{flame-burst-trace,lightning-trace}.json` (bản `trace`).
+Mỗi bản của `flame-burst/jet` và `lightning/bolt` còn thư mục `recipe/`: `lifecycle.json` (vòng đời từng lớp), `report.json` (IoU và độ mượt từng khung), bảng màu (`palette_*.png`), ảnh kiểm mặt nạ (`check_*.png`) và, với sét, các ảnh nghiên cứu (`study_*`). Cách dựng ra chúng: `lib-fx/_core/formulas/rules/06-vfx-method-and-lessons.md` (task cũ R1, R2 nằm trong git tag `backup-pre-cleanup`); hồ sơ: `lib-fx/_core/formulas/vector/profiles/{flame-burst,lightning}.json` (bản `jet`, `bolt`) và `{flame-burst-trace,lightning-trace}.json` (bản `trace`).
 
 Trang review đầy đủ (từng lớp, từng frame): Swirl Slash Shapes https://claude.ai/artifact/QYf1pHQVRyrNRWtUyAdKGR,
 Element Trio https://claude.ai/artifact/6Vw3supbrvPSULNoNsxCzn, Slash Trio https://claude.ai/artifact/69ermXASZKmFccapxfCYis.

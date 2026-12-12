@@ -136,7 +136,7 @@ từng mảnh, không theo tổng diện tích: mảnh vụn vẫn chói. Ngư�
 - **Kiểm bằng diện tích và bề rộng nét**, không bằng IoU (`rebuild_check.py`): lần dựng `lightning` đầu đạt IoU 0,999 với nét béo gấp 3. Chọn ngưỡng
   sáng giữa màu mép nét và màu quầng (ở đây 120).
 - Bản gốc `lightning` (GIF 400 px, nét 2-5 px) chưa sửa: nét béo vì quầng sát nét cùng màu nét; cách sửa đề xuất (lọc "sáng hơn vùng quanh") ở
-  `lib-fx/_plans/vfx-rebuild-02/R2b-lightning-thin.md`.
+  (task cũ đã xoá, xem git: `backup-pre-cleanup`).
 
 ### 6.1 Mẫu `lightning-3` (tia điện tách màu): cách đọc
 

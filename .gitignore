@@ -11,3 +11,16 @@ lib-fx/_study/
 
 # lib-fx galleries are rebuilt by lib-fx/build.py
 lib-fx/_gallery/
+
+# lib-fx effect frames and sheets are rebuilt by `python lib-fx/build.py <group>/<family>` (pixel-identical, checked 2026-12-13);
+# the repo keeps the code, meta.json and the preview gifs
+lib-fx/*/*/*/frames/
+lib-fx/*/*/*/*/frames/
+lib-fx/*/*/*/sheet.png
+lib-fx/*/*/*/*/sheet.png
+
+# vector-showcase/generated: rebuilt by the command in vector-showcase/README.md (gen-slash / gen-lightning; pixel-identical within 1/255, checked 2026-12-13); svg, gifs and design.json stay
+lib-fx/_core/results/vector-showcase/generated/*/frames/
+lib-fx/_core/results/vector-showcase/generated/*/back/
+lib-fx/_core/results/vector-showcase/generated/*/front/
+lib-fx/_core/results/vector-showcase/generated/*/sheet.png

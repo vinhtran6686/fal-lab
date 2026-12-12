@@ -1,6 +1,6 @@
 """Compare a vector rebuild with its REFERENCE IMAGE (not with its own masks): IoU of layer masks misses a stroke traced
 too thick (a thick stroke always covers a thin one: lightning R2 scored IoU 0.999 with strokes 3x too wide), so this
-check measures both images directly. Interface as specified in lib-fx/_plans/vfx-rebuild-02/R1b-flame-burst-smoke.md.
+check measures both images directly. Interface: --mode bright|dark, --bright, --dark-l, --dark-d (task spec removed; see git tag backup-pre-cleanup).
 
     python lib-fx/_tools/rebuild_check.py PROFILE [--variant V | --variants a,b] [--mode bright|dark] [--frames A-B]
                                                   [--bright 170] [--dark-l 110] [--dark-d 14]
