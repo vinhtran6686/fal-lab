@@ -1,4 +1,22 @@
 time,file,model,quality,size,transparent,seconds,cost_usd,approx
+2026-10-17 11:08:26,out/heroes/wind_dancer/source/design/master_v01.png,gpt-image-2,low,1024x1024,False,13.5,0.0126,True
+2026-10-17 11:08:26,out/heroes/wind_dancer/source/design/master_v02.png,gpt-image-2,low,1024x1024,False,13.5,0.0126,True
+2026-10-17 11:08:56,out/heroes/wind_dancer/source/design/master_v03.png,gpt-image-2,low,1024x1024,False,13.2,0.0129,True
+2026-10-17 11:08:57,out/heroes/wind_dancer/source/design/master_v04.png,gpt-image-2,low,1024x1024,False,13.2,0.0129,True
+2026-10-17 11:11:38,out/bosses/venom_warlock/source/design/master_v01.png,gpt-image-2,low,1024x1024,False,17.1,0.0127,True
+2026-10-17 11:11:39,out/bosses/venom_warlock/source/design/master_v02.png,gpt-image-2,low,1024x1024,False,17.1,0.0127,True
+2026-10-17 11:12:07,out/bosses/venom_warlock/source/design/master_v03.png,gpt-image-2,low,1024x1024,False,13.8,0.0130,True
+2026-10-17 11:12:08,out/bosses/venom_warlock/source/design/master_v04.png,gpt-image-2,low,1024x1024,False,13.8,0.0130,True
+2026-10-17 20:36:29,out/bosses/venom_warlock/source/design/view_back_v01.png,gpt-image-2,low,1024x1024,False,17.2,0.0131,True
+2026-10-17 20:36:29,out/bosses/venom_warlock/source/design/icon_v01.png,gpt-image-2,low,1024x1024,False,17.1,0.0127,True
+2026-10-17 20:36:29,out/bosses/venom_warlock/source/design/view_front_v01.png,gpt-image-2,low,1024x1024,False,17.2,0.0130,True
+2026-10-17 20:36:29,out/bosses/venom_warlock/source/design/view_side_v01.png,gpt-image-2,low,1024x1024,False,17.4,0.0131,True
+2026-10-17 20:36:30,out/bosses/venom_warlock/source/design/view_up_side_v01.png,gpt-image-2,low,1024x1024,False,17.4,0.0130,True
+2026-10-17 20:37:02,out/bosses/venom_warlock/source/design/view_front_v02.png,gpt-image-2,low,1024x1024,False,14.7,0.0131,True
+2026-10-17 20:37:03,out/bosses/venom_warlock/source/design/icon_v02.png,gpt-image-2,low,1024x1024,False,16.7,0.0129,True
+2026-10-17 20:43:10,out/bosses/venom_warlock/.work/side_death/actions/death/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 5s,False,2.2,0.0750,True
+2026-10-17 20:43:10,out/bosses/venom_warlock/.work/down_side/actions/walk/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 5s,False,2.4,0.0750,True
+2026-10-17 20:43:11,out/bosses/venom_warlock/.work/side_attack/actions/attack/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 5s,False,2.5,0.0750,True
 2026-10-19 17:28:31,out/heroes/holy_commander/design/master_v01.png,gpt-image-2,low,1024x1024,False,19.8,0.0132,True
 2026-10-19 17:36:44,out/heroes/holy_commander/design/master_v02.png,gpt-image-2,low,1024x1024,False,21.1,0.0134,True
 2026-10-19 17:36:49,out/heroes/holy_commander/design/master_v03.png,gpt-image-2,low,1024x1024,False,26.5,0.0134,True
