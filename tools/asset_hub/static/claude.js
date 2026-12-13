@@ -19,6 +19,7 @@ export function initClaude(ctx) {
   $("#cxSettings").onclick = openSettings;
   $("#cxNewStudio").onclick = async () => { const r = await ctx.api("/api/agent/create", { kind: "studio" }); ctx.go("#claude/" + r.id); };
   $("#cxNewChar").onclick = openWizard;
+  $("#cxEditChar").onclick = openEditWizard;
   $("#cxRaw").onchange = (e) => { C.raw = e.target.checked; redraw(); };
   $("#cxSend").onclick = send;
   $("#cxInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
@@ -470,4 +471,75 @@ function openWizard() {
     catch (e) { C.ctx.toast(String(e.message || e), true); $("#wGo").disabled = false; $("#wGo").textContent = "Bắt đầu"; }
   };
   sum(); dlg.showModal();
+}
+
+// Guided "edit an existing character" screen: pick the character, pick the picture, say what to change (with suggestions
+// from looking at that picture), start. Ends in a job session that redraws ONE still with the old one as reference.
+const E_PARTS = [["Mặt / đầu", "Mặt, mắt, tóc, mũ gọn và rõ hơn"], ["Vũ khí", "Vũ khí to, rõ, đúng tay cầm"], ["Trang phục", "Áo, giáp, họa tiết đơn giản"], ["Màu sắc", "Màu hợp bảng màu, rõ khối"], ["Dáng / tư thế", "Tay chân cân đối, động tác rõ"], ["Khác", ""]];
+
+async function openEditWizard() {
+  const dlg = $("#cxDlg"); dlg.classList.add("wiz");
+  const st = { ch: null, slot: null, parts: new Set(), data: null };
+  $("#cxDlgBody").innerHTML = `<div class="wz-head"><h3>Chỉnh nhân vật hiện có</h3><button class="ghost" data-close aria-label="Đóng">✕</button></div>
+    <ol class="wz-steps"><li class="on">1 Nhân vật</li><li>2 Ảnh nào</li><li>3 Đổi gì</li></ol>
+    <section class="wz-sec"><h4>1. Chọn nhân vật</h4><div id="eChars" class="wz-chars muted small">Đang tải…</div></section>
+    <section class="wz-sec" id="eSlotSec" hidden><h4>2. Chọn ảnh cần sửa</h4><div id="eSlots" class="wz-chars"></div></section>
+    <section class="wz-sec" id="eNoteSec" hidden><h4>3. Bạn muốn đổi gì?</h4>
+      <div class="wz-stage"><img id="eImg" alt=""><div class="wz-stagecol">
+        <div class="wz-cards" id="eParts">${E_PARTS.map(([t]) => `<button type="button" class="wz-card" data-v="${esc(t)}"><b>${esc(t)}</b></button>`).join("")}</div>
+        <textarea id="eNote" rows="3" placeholder="Ví dụ: cung dày hơn, găng tay rõ hơn, mặt dữ hơn"></textarea>
+        <div class="wz-sugrow"><button class="ghost" id="eSug">✨ Gợi ý theo ảnh này</button><span class="muted small" id="eSugNote">Mô hình rẻ nhìn ảnh rồi gợi ý chỗ nên sửa (~0,0004 USD).</span></div>
+        <div id="eIdeas" class="wz-ideas"></div></div></div></section>
+    <section class="wz-sum" id="eSum" hidden><div id="eSumT"></div><p class="muted small">Claude vẽ lại đúng MỘT ảnh này (khoảng 0,017 USD), lấy ảnh hiện tại làm tham chiếu, giữ nguyên phần bạn không nhắc tới. Bạn xem và duyệt, hoặc bảo sửa tiếp. Bản cũ chỉ bị xóa khi bạn chốt bản mới.</p></section>
+    <div class="row-end"><button class="ghost" data-close>Huỷ</button><button class="primary" id="eGo" disabled>Bắt đầu</button></div>`;
+  $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+  dlg.showModal();
+  const sum = () => {
+    const note = [...st.parts].map((p) => E_PARTS.find((x) => x[0] === p)?.[0]).join(", ");
+    const txt = $("#eNote").value.trim();
+    $("#eGo").disabled = !(st.slot && (txt.length >= 4));
+    $("#eSum").hidden = !st.slot; $("#eSumT").innerHTML = st.slot ? `<b>${esc(st.ch.id)}</b> · ${esc(st.slot.label)}${note ? " · " + esc(note) : ""}<br><span class="muted small">${txt ? esc(txt) : "Hãy ghi rõ cần đổi gì ở mục 3."}</span>` : "";
+  };
+  let list;
+  try { list = (await C.ctx.api("/api/characters")).characters; } catch (e) { $("#eChars").textContent = String(e.message || e); return; }
+  $("#eChars").classList.remove("muted", "small");
+  $("#eChars").innerHTML = list.map((c, i) => `<button type="button" class="wz-char" data-i="${i}"><img src="${file(c.thumb || "")}" alt=""><b>${esc(c.id)}</b><small>${esc(c.cls)}${c.tier ? " · " + esc(c.tier) : ""}</small></button>`).join("") || "Chưa có nhân vật nào. Hãy tạo nhân vật mới trước.";
+  $$("#eChars .wz-char", dlg).forEach((b) => (b.onclick = async () => {
+    $$("#eChars .wz-char", dlg).forEach((x) => x.classList.toggle("on", x === b));
+    st.ch = list[+b.dataset.i]; st.slot = null; $("#eNoteSec").hidden = true; $("#eIdeas").innerHTML = ""; sum();
+    st.data = await C.ctx.api("/api/character?path=" + encodeURIComponent(st.ch.path.replace(/^out\//, "")));
+    const withImg = st.data.slots.filter((s) => s.media.some((m) => m.type === "image"));
+    $("#eSlotSec").hidden = false;
+    $("#eSlots").innerHTML = withImg.map((s, i) => { const m = s.media.find((x) => x.type === "image"); return `<button type="button" class="wz-char" data-i="${i}"><img src="${file(m.thumb, m.mtime)}" alt=""><b>${esc(s.label)}</b><small>${esc(m.label)}</small></button>`; }).join("") || `<span class="muted">Nhân vật này chưa có ảnh nào để sửa.</span>`;
+    $$("#eSlots .wz-char", dlg).forEach((sb) => (sb.onclick = () => {
+      $$("#eSlots .wz-char", dlg).forEach((x) => x.classList.toggle("on", x === sb));
+      st.slot = withImg[+sb.dataset.i]; st.img = st.slot.media.find((x) => x.type === "image");
+      $("#eImg").src = file(st.img.src, st.img.mtime); $("#eNoteSec").hidden = false; $("#eIdeas").innerHTML = ""; sum();
+    }));
+  }));
+  $$("#eParts .wz-card", dlg).forEach((b) => (b.onclick = () => {
+    const v = b.dataset.v, hint = E_PARTS.find((x) => x[0] === v)[1];
+    if (st.parts.has(v)) st.parts.delete(v); else { st.parts.add(v); if (hint) { const n = $("#eNote"); n.value = (n.value.trim() ? n.value.trim().replace(/[.;]\s*$/, "") + "; " : "") + hint; } }
+    b.classList.toggle("on", st.parts.has(v)); sum();
+  }));
+  $("#eNote").oninput = sum;
+  $("#eSug").onclick = async () => {
+    if (!st.img) return; const b = $("#eSug"), note = $("#eSugNote"); b.disabled = true; b.textContent = "Đang nhìn ảnh…";
+    try {
+      const r = await C.ctx.api("/api/llm/suggest", { image: st.img.src, hero: st.ch.id, pose: st.slot.label, note: $("#eNote").value.trim() });
+      $("#eIdeas").innerHTML = r.ideas.map((t, i) => `<button type="button" class="wz-idea" data-i="${i}"><small style="color:var(--text)">${esc(t)}</small></button>`).join("");
+      $$("#eIdeas .wz-idea", dlg).forEach((el) => (el.onclick = () => { const n = $("#eNote"), t = r.ideas[+el.dataset.i].replace(/[.。]\s*$/, ""); n.value = (n.value.trim() ? n.value.trim().replace(/[.;]\s*$/, "") + "; " : "") + t; el.classList.add("on"); sum(); }));
+      note.textContent = `Bấm ý nào thì ý đó được thêm vào ô. Chi phí ~${(r.cost_usd || 0.0004).toFixed(4)} USD.`;
+    } catch (e) { note.textContent = String(e.message || e); }
+    b.disabled = false; b.textContent = "✨ Gợi ý theo ảnh này";
+  };
+  $("#eGo").onclick = async () => {
+    const note = $("#eNote").value.trim(); if (!st.slot || note.length < 4) return;
+    const text = `Chỉnh ${st.ch.id} (${st.ch.path}), ảnh "${st.slot.label}" (${st.img.src}). Yêu cầu của người dùng: ${note}. `
+      + `Chỉ vẽ lại ĐÚNG MỘT ảnh này (low, khoảng 0,017 USD), dùng ảnh hiện tại và master làm --ref, giữ nguyên mọi thứ không được nhắc tới. `
+      + `Theo fal-image: viết ghi chú thiết kế ngắn, chạy prompt_lint, vẽ ra bản _vNN mới, xem lại và báo người dùng so sánh bản cũ với bản mới. Đừng xóa bản cũ cho tới khi người dùng chốt.`;
+    $("#eGo").disabled = true; $("#eGo").textContent = "Đang mở phiên…";
+    try { const r = await C.ctx.api("/api/agent/create", { kind: "job", name: `Sửa: ${st.ch.id} · ${st.slot.label}`.slice(0, 48), text }); dlg.close(); C.ctx.go("#claude/" + r.id); }
+    catch (e) { C.ctx.toast(String(e.message || e), true); $("#eGo").disabled = false; $("#eGo").textContent = "Bắt đầu"; }
+  };
 }

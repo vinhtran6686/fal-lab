@@ -419,6 +419,28 @@ def do_llm_ideas(body: dict) -> dict:
         raise ValueError(f"Chưa lấy được gợi ý ({type(e).__name__}). Bạn vẫn có thể gõ ý tưởng của mình.") from None
 
 
+def do_llm_suggest(body: dict) -> dict:
+    """Edit suggestions from looking at one still of a character, by the cheap helper model (~0.0005 USD)."""
+    rel = str(body.get("image", ""))
+    img = (ROOT / rel).resolve()
+    if OUT.resolve() not in img.parents or not img.is_file() or img.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+        raise ValueError("không có ảnh để xem")
+    day = time.strftime("%Y-%m-%d")
+    if _LLM["day"] != day:
+        _LLM.update(day=day, n=0)
+    if _LLM["n"] >= LLM_DAILY_MAX:
+        raise ValueError(f"Hôm nay đã gợi ý {LLM_DAILY_MAX} lần, đủ rồi. Bạn vẫn có thể gõ yêu cầu của mình.")
+    _LLM["n"] += 1
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import llm_assist  # noqa: E402
+    try:
+        return llm_assist.suggest(str(img), str(body.get("hero", ""))[:60], str(body.get("pose", ""))[:80], str(body.get("note", ""))[:300])
+    except SystemExit as e:
+        raise ValueError(str(e) or "Chưa có khóa fal.ai") from None
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"Chưa lấy được gợi ý ({type(e).__name__}). Bạn vẫn có thể gõ yêu cầu của mình.") from None
+
+
 def do_pin(body: dict) -> dict:
     path = body.get("path", "")
     character_dir(path)
@@ -613,7 +635,7 @@ def agent_post(path: str, body: dict) -> dict:
     raise ValueError("không tìm thấy")
 
 
-POSTS = {"/api/llm/ideas": do_llm_ideas, "/api/sheet/save": do_sheet_save, "/api/sheet/restore": do_sheet_restore, "/api/fx/compose": do_fx_compose, "/api/fx/compose/undo": do_fx_compose_undo,
+POSTS = {"/api/llm/ideas": do_llm_ideas, "/api/llm/suggest": do_llm_suggest, "/api/sheet/save": do_sheet_save, "/api/sheet/restore": do_sheet_restore, "/api/fx/compose": do_fx_compose, "/api/fx/compose/undo": do_fx_compose_undo,
          "/api/tool/studio": do_studio, "/api/manifest/status": do_manifest_status, "/api/manifest/revert": do_manifest_revert,
          "/api/manifest/add": do_manifest_add, "/api/manifest/approve-waiting": do_manifest_approve_waiting,
          "/api/delete": do_delete, "/api/asset/delete": do_asset_delete, "/api/restore": do_restore,

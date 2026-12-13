@@ -53,3 +53,8 @@ Những gì nhìn thấy sau khi xuất (ảnh tổng hợp ở cỡ game):
   - `lib-fx/` là kho fx chung; xem fx riêng, không gắn nhân vật.
   - Thử nghiệm "không tốn tiền" trong phiên Claude của Asset Hub: hạ ngưỡng mỗi lệnh về 0 trước, vì ảnh low (khoảng 0,014 USD) dưới ngưỡng 0,05 USD tự chạy không hỏi.
 - Việc còn mở trong repo (2026-12-13): 15 sheet của lưới ở §2 đang ⏳; `out/heroes/gale_archer/` là nhân vật sinh ra từ lần thử tab Claude (4 ảnh, 0,0568 USD), người dùng chưa quyết giữ hay xoá; magma_giant skill1 có chuỗi khung và thao tác dọn đang làm dở (`out/heroes/_lineups/heroic_ref_five/prep/magma_giant/skill1*`).
+
+
+## Cập nhật 2026-12-13 (tối): xóa vật thể tự động, bản đầu
+
+`scripts/sprite_prep/objects.py <thư mục khung> [--apply]` xóa phần mô hình tự vẽ thêm: (1) mảnh rời nhạt màu (vệt trăng khuyết trắng, tia sáng), (2) mảnh rất nhỏ, (3) mảng trắng/xám trung tính lớn (từ 60 px) dù dính vào thân, vì vệt chém hay chạm vào tay hoặc vũ khí nên nối liền với thân. Mảnh rời CÓ màu (đầu chùy vung xa) được giữ. Bản gốc lưu ở `<thư mục>.orig`. Thử trên `out/heroes/briar_warden` clip attack: 6 khung vệt trắng được xóa sạch, đầu chùy còn nguyên; clip skill gần như không đổi (1 px). Giới hạn: chỉ xử lý vệt trắng/xám; vệt có màu (lửa, điện) và hiệu ứng dính vào thân mà màu giống thân chưa xử lý được. Chưa nối vào Frame Tuner (mới chạy từ dòng lệnh trên thư mục khung của clip đã hoàn thiện, trước `video_to_sheet.py`).

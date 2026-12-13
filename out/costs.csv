@@ -434,3 +434,12 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-13 11:30:00,llm_assist:fal-ai/any-llm/vision (5 model trials + 30 poses one-off),google/gemini-3.1-flash-lite,text,,False,150.0,0.0125,True
 2026-12-13 12:34:21,llm_assist:fal-ai/any-llm,google/gemini-3.1-flash-lite,text,,False,2.2,0.0004,True
 2026-12-13 12:35:23,llm_assist:fal-ai/any-llm,google/gemini-3.1-flash-lite,text,,False,2.1,0.0004,True
+2026-12-13 12:41:47,llm_assist:fal-ai/any-llm/vision,google/gemini-3.1-flash-lite,text,,False,4.6,0.0003,True
+2026-12-13 12:42:12,llm_assist:fal-ai/any-llm,google/gemini-3.1-flash-lite,text,,False,2.6,0.0004,True
+2026-12-13 12:42:53,out/heroes/briar_warden/source/design/master_v01.png,gpt-image-2,low,1024x1024,False,14.2,0.0153,True
+2026-12-13 12:43:28,out/heroes/briar_warden/source/design/pose_skill_shield_slam_v01.png,gpt-image-2,low,1024x1024,False,14.6,0.0157,True
+2026-12-13 12:43:30,out/heroes/briar_warden/source/design/icon_v01.png,gpt-image-2,low,1024x1024,False,16.6,0.0146,True
+2026-12-13 12:43:31,out/heroes/briar_warden/source/design/pose_skill_thorn_burst_v01.png,gpt-image-2,low,1024x1024,False,17.1,0.0156,True
+2026-12-13 12:44:32,out/heroes/briar_warden/.work/side/actions/run/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,2.3,0.0600,True
+2026-12-13 12:44:36,out/heroes/briar_warden/.work/side/actions/attack/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.5,0.0600,True
+2026-12-13 12:49:25,out/heroes/briar_warden/.work/side_skill_shield_slam/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,5.1,0.0600,True

@@ -1,0 +1,122 @@
+{
+ "id": "slam",
+ "effect": "impact/quake/slam",
+ "name": "Nện đất",
+ "tags": [
+  "impact",
+  "ground",
+  "one-shot",
+  "anchor:ground",
+  "heavy",
+  "dust",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "variant": {
+  "pal": "nature",
+  "s": 1.0,
+  "seed": 3,
+  "speed": 1.0,
+  "from": [
+   236.0,
+   246.0
+  ],
+  "to": [
+   330.0,
+   246.0
+  ]
+ },
+ "fps": 15.0,
+ "frames": 14,
+ "frame_size_2x": [
+  462,
+  276
+ ],
+ "anchor_2x": [
+  246.0,
+  152.0
+ ],
+ "target_2x": [
+  386.0,
+  152.0
+ ],
+ "hit_frame": 1,
+ "origin": [
+  -10,
+  94
+ ],
+ "layers": [
+  {
+   "id": "dust_back",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.853
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.403
+  },
+  {
+   "id": "splash",
+   "kind": "star",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.399
+  },
+  {
+   "id": "column",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.333
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.616
+  },
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.866
+  }
+ ],
+ "lint": [],
+ "files": {
+  "frames_2x": "frames/@2x/slam_NN.png",
+  "frames_1x": "frames/@1x/slam_NN.png",
+  "sheet": "sheet.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif",
+  "back_2x": "back/@2x/slam_NN.png",
+  "back_1x": "back/@1x/slam_NN.png",
+  "front_2x": "front/@2x/slam_NN.png",
+  "front_1x": "front/@1x/slam_NN.png"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 14,
+  "peak_frame": 3,
+  "peak_size_1x": [
+   184,
+   66
+  ],
+  "last_frame_pct": 0.0
+ },
+ "rebuild": "python lib-fx/build.py impact/quake/slam --from 236,246 --to 330,246 --pal nature --seed 3 --fps 15 --split --out out/heroes/briar_warden/frames/fx/shield_slam"
+}

@@ -1,0 +1,27 @@
+{
+  "prompt": "The same proud, stern, battle-hardened male forest warden, a shield-bearing tank, drawn as a chunky heroic cartoon character about 3 heads tall: a BIG head about one third of the whole figure, a massive barrel chest, huge round shoulders, ENORMOUS fists each almost as big as the face, thick forearms, short thick legs in big boots, a wide planted stance. Face of the fewest marks: a thick angular brow shape, two bold glowing eye shapes with no pupils, a small nose shape, a square jaw with a short beard as ONE solid shape, skin in two flat tones. He has TWO ARMS and TWO LEGS, the two arms the same length and the two legs the same length. His ONE signature feature is a huge round wooden tower shield wrapped in a thick thorny green vine, about as tall as his chest and as wide as his torso, strapped to his RIGHT forearm and held in front of his body with its lower rim resting just above the ground line, with ONE big gold boss in the centre and three big thorn spikes along the top rim. Costume, at most six bold shapes: a sleeveless emerald-green leather tunic, one huge round shoulder guard of layered leaf plates on the right shoulder, one chunky gold belt band, a bark-brown kilt skirt over green trousers, one chunky gold bracer on each forearm, big bark-brown boots. Weapon: a short thick spiked wooden club with a big round head, held in his LEFT hand hanging down at his side, the club head visible next to his knee. Head tilted about 8 degrees, one shoulder about 5 percent of the figure hei, facing RIGHT the entire time and never turning around, starts in the ready stance facing the right of the image, the thorny round shield on his RIGHT forearm in front of his chest and the club hanging in his LEFT hand. 0-1 s, load: he bends his knees into a wide stance and turns his hips and shoulders away from the target toward the left of the image, the shield pulled low beside his hip. 1-2.5 s, raise: he rises and leans back toward the left of the image while his RIGHT arm drives the shield straight up above his head, the shield tilted about 20 degrees toward the right, his eyes on the target at the right, both feet staying planted on the ground line. 2.5-4 s: he holds that peak pose with the shield high above his head and holds still. Only one raise: no jumping, no leaving the frame, no effects. Body motion only: no NEW light, glow, sparks, lightning, energy, magic, trails or particles beyond the shapes already drawn on the still; the game draws every effect as a separate layer. The camera never moves or zooms: the character keeps exactly the same size in every frame. The game adds the magic: no particles, no glow, no beams, no energy, no new objects, no effects. Constant character size. camera locked, no zoom, no pan; solid flat pure magenta background only for the whole shot; keep the exact flat vector 2D cartoon game art: thick clean outlines in a dark shade of the neighbouring colour, flat colour fills with 2-3 tone hard-edged cel shading, the exact palette of the still, big simple readable shapes, high top-down camera, light from the top-left look, palette, proportions and costume of the still; single continuous action.",
+  "model": "h3-max-turbo",
+  "endpoint": "minimax/h3-max-turbo/image-to-video",
+  "arguments": {
+    "duration": 4,
+    "prompt_expansion_mode": "disabled",
+    "resolution": "480P",
+    "image_url": "https://v3b.fal.media/files/b/0ab64207/8IXO_sRZiemympLvNRY_-_input.png",
+    "end_image_url": "https://v3b.fal.media/files/b/0ab64207/vJLXlc92K0e8quEKTcpdO_end.png"
+  },
+  "seconds": 4,
+  "resolution": "480P",
+  "size": [
+    1820,
+    1024
+  ],
+  "estimateUsd": 0.06,
+  "lastFrameUsed": true,
+  "notes": [],
+  "reference": "/home/user/fal-lab/out/heroes/briar_warden/.work/side_skill_shield_slam/actions/skill/job/input.png",
+  "lastFrame": "/home/user/fal-lab/out/heroes/briar_warden/.work/side_skill_shield_slam/actions/skill/job/end.png",
+  "requestId": "01a26f73-56fd-7a81-aa36-b11fd8b7b85e",
+  "seconds_elapsed": 5.1,
+  "source_url": "https://v3b.fal.media/files/b/0ab64208/snZCEIIlvqOK3YXL5mmjY_minimax-h3.mp4",
+  "cost_is_estimate": true
+}

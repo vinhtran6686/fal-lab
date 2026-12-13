@@ -1,0 +1,106 @@
+{
+  "id": "briar_warden",
+  "kind": "hero",
+  "cell": [
+    176,
+    140
+  ],
+  "scale_2x": 2,
+  "pivot": [
+    0.5,
+    0.88
+  ],
+  "states": {
+    "run_side": {
+      "version": "t01",
+      "dir": "frames/run_side",
+      "source": "source/video/run_side_t01.mp4",
+      "frames": 13,
+      "fps": 15,
+      "loop": true,
+      "files": "frames/run_side/frames/@1x/hero_briar_warden_run_side_NN.png",
+      "sheet": "frames/run_side/sheet.png",
+      "split": "video",
+      "video": {
+        "set": ".work/side",
+        "action": "run",
+        "take": 1,
+        "route": "fal:minimax/h3-max-turbo/image-to-video"
+      }
+    },
+    "attack_side": {
+      "version": "t01-w0-106",
+      "dir": "frames/attack_side",
+      "source": "source/video/attack_side_t01.mp4",
+      "frames": 10,
+      "fps": 15,
+      "loop": false,
+      "files": "frames/attack_side/frames/@1x/hero_briar_warden_attack_side_NN.png",
+      "sheet": "frames/attack_side/sheet.png",
+      "split": "video",
+      "video": {
+        "set": ".work/side",
+        "action": "attack",
+        "take": 1,
+        "route": "fal:minimax/h3-max-turbo/image-to-video"
+      },
+      "hit_frame": 5
+    },
+    "idle_side": {
+      "version": "t01-w0-106",
+      "dir": "frames/idle_side",
+      "source": "source/video/attack_side_t01.mp4",
+      "frames": 1,
+      "fps": 1,
+      "loop": true,
+      "files": "frames/idle_side/frames/@1x/hero_briar_warden_idle_side_NN.png",
+      "sheet": "frames/idle_side/sheet.png",
+      "split": "video",
+      "video": {
+        "set": ".work/side",
+        "action": "attack",
+        "take": 1,
+        "route": "fal:minimax/h3-max-turbo/image-to-video"
+      }
+    },
+    "skill_shield_slam_side": {
+      "version": "t01",
+      "dir": "frames/skill_shield_slam_side",
+      "source": "source/video/skill_side_skill_shield_slam_t01.mp4",
+      "frames": 18,
+      "fps": 15,
+      "loop": false,
+      "files": "frames/skill_shield_slam_side/frames/@1x/hero_briar_warden_skill_shield_slam_side_NN.png",
+      "sheet": "frames/skill_shield_slam_side/sheet.png",
+      "split": "video",
+      "video": {
+        "set": ".work/side_skill_shield_slam",
+        "action": "skill",
+        "take": 1,
+        "route": "fal:minimax/h3-max-turbo/image-to-video"
+      }
+    }
+  },
+  "body_area_2x": 8845,
+  "body_height_2x": 114,
+  "shadow": {
+    "w_2x": 86,
+    "h_2x": 26,
+    "color": "#000000",
+    "alpha": 0.35
+  },
+  "mirrored": {
+    "run_left": "run_side",
+    "attack_left": "attack_side",
+    "idle_left": "idle_side",
+    "skill_left": "skill_shield_slam_side"
+  },
+  "sources": {
+    "design": [
+      "icon_v01.png",
+      "master_v01.png",
+      "pose_skill_shield_slam_v01.png",
+      "pose_skill_thorn_burst_v01.png"
+    ]
+  }
+}

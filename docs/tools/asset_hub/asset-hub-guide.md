@@ -196,3 +196,7 @@ Tab Claude, nút "✨ Nhân vật mới" (`tools/asset_hub/static/claude.js`, `o
 3. **Cách làm**: Claude đề xuất 3 ý (mặc định, 0 USD ở bước này) / vẽ ngay / tự vẽ bằng ChatGPT.
 
 Dưới cùng có câu tóm tắt "Bạn sẽ tạo: ..." và lộ trình ba bước; nút Bắt đầu chỉ bật khi đã mô tả. Kết quả vẫn là một phiên job chạy `/fal-image <ý> <cờ>`, các câu hỏi hiện thành thẻ như trước. Thử trên Hub dựng trong phiên cloud (Playwright, 1280 px): chọn ý, tóm tắt, nút hoạt động; chưa chạy phiên Claude thật ở bước Bắt đầu vì cần `claude` đăng nhập trên máy bạn.
+
+## Màn hình "Chỉnh nhân vật" (2026-12-13)
+
+Tab Claude, nút "🛠 Chỉnh nhân vật" (`openEditWizard` trong `claude.js`). Chọn nhân vật (lưới ảnh) → chọn ảnh cần sửa (master, icon, pose... lấy từ các slot đã có ảnh) → chọn bộ phận (Mặt / Vũ khí / Trang phục / Màu / Dáng / Khác, mỗi nút thêm một câu gợi ý sẵn vào ô) và viết điều cần đổi. Nút "✨ Gợi ý theo ảnh này" gọi `POST /api/llm/suggest` (`llm_assist.py suggest`, mô hình rẻ nhìn đúng ảnh đó, ~0,0004 USD, chung trần 60 lần mỗi ngày với gợi ý ý tưởng); bấm gợi ý nào thì câu đó được thêm vào ô. Bắt đầu mở một phiên job dặn Claude: vẽ lại ĐÚNG MỘT ảnh (low, ~0,017 USD) với ảnh hiện tại và master làm `--ref`, giữ nguyên phần không nhắc tới, ra bản `_vNN` mới, và không xóa bản cũ cho tới khi người dùng chốt.

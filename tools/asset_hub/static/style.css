@@ -342,3 +342,11 @@ dialog.wiz { width: min(760px, 96vw); max-height: 92vh; overflow: auto; padding:
 .wz-more { margin-top: 10px; } .wz-more summary { cursor: pointer; color: var(--muted); }
 .wz-sum { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel2); }
 .wz-path { padding-left: 18px; margin: 8px 0 4px; } .wz-path li { margin: 2px 0; }
+
+.wz-chars { display: flex; flex-wrap: wrap; gap: 8px; }
+.wz-char { width: 104px; text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px; color: var(--text); cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wz-char img { width: 84px; height: 84px; object-fit: contain; background: #ff00ff1a; border-radius: 6px; } .wz-char b { font-size: 12px; word-break: break-all; } .wz-char small { color: var(--muted); font-size: 11px; }
+.wz-char.on { border-color: var(--accent, #5aa9ff); box-shadow: inset 0 0 0 1px var(--accent, #5aa9ff); background: #1b2c44; }
+.wz-stage { display: flex; gap: 12px; align-items: flex-start; } .wz-stage > img { width: 240px; max-width: 38%; background: #ff00ff1a; border-radius: 8px; } .wz-stagecol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+#eParts .wz-card { flex: 0 1 auto; padding: 5px 10px; }
+.wz-char small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

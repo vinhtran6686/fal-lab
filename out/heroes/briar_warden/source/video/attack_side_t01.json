@@ -1,0 +1,27 @@
+{
+  "prompt": "The same proud, stern, battle-hardened male forest warden, a shield-bearing tank, drawn as a chunky heroic cartoon character about 3 heads tall: a BIG head about one third of the whole figure, a massive barrel chest, huge round shoulders, ENORMOUS fists each almost as big as the face, thick forearms, short thick legs in big boots, a wide planted stance. Face of the fewest marks: a thick angular brow shape, two bold glowing eye shapes with no pupils, a small nose shape, a square jaw with a short beard as ONE solid shape, skin in two flat tones. He has TWO ARMS and TWO LEGS, the two arms the same length and the two legs the same length. His ONE signature feature is a huge round wooden tower shield wrapped in a thick thorny green vine, about as tall as his chest and as wide as his torso, strapped to his RIGHT forearm and held in front of his body with its lower rim resting just above the ground line, with ONE big gold boss in the centre and three big thorn spikes along the top rim. Costume, at most six bold shapes: a sleeveless emerald-green leather tunic, one huge round shoulder guard of layered leaf plates on the right shoulder, one chunky gold belt band, a bark-brown kilt skirt over green trousers, one chunky gold bracer on each forearm, big bark-brown boots. Weapon: a short thick spiked wooden club with a big round head, held in his LEFT hand hanging down at his side, the club head visible next to his knee. Head tilted about 8 degrees, one shoulder about 5 percent of the figure hei, facing RIGHT the entire time and never turning around, starts in the ready stance facing the right of the image, the shield on his RIGHT forearm in front of his chest and the club hanging in his LEFT hand. 0-1 s, wind-up: he turns his hips and shoulders away from the target toward the left of the image and draws the club back behind his hip, his eyes still on the target at the right. 1-2 s, strike: he rotates from the hips and swings the spiked club in a fast horizontal arc at chest height toward the right of the image, the shield staying up in front of his chest, his front foot planted, the back foot stays planted. 2-3 s: he holds the strike for a brief moment, then 3-4 s returns to the exact same ready stance as the start and holds still. Only one attack: no second strike, no spinning, no jumping, no leaving the frame. The clip starts AND ends in exactly the same pose as the still. Body motion only: no NEW light, glow, sparks, lightning, energy, magic, trails or particles beyond the shapes already drawn on the still; the game draws every effect as a separate layer. The camera never moves or zooms: the character keeps exactly the same size in every frame. The weapon stays one single weapon of the same length and shape. Constant character size. No motion trails, no slash effects, no sparks, no effects. camera locked, no zoom, no pan; solid flat pure magenta background only for the whole shot; keep the exact flat vector 2D cartoon game art: thick clean outlines in a dark shade of the neighbouring colour, flat colour fills with 2-3 tone hard-edged cel shading, the exact palette of the still, big simple readable shapes, high top-down camera, light from the top-left look, palette, proportions and costume of the still; single continuous action.",
+  "model": "h3-max-turbo",
+  "endpoint": "minimax/h3-max-turbo/image-to-video",
+  "arguments": {
+    "duration": 4,
+    "prompt_expansion_mode": "disabled",
+    "resolution": "480P",
+    "image_url": "https://v3b.fal.media/files/b/0ab641eb/fqLfLDE0alcw2FNr2VUFv_input.png",
+    "end_image_url": "https://v3b.fal.media/files/b/0ab641eb/h-IxlE5i2xnKJdSS6bZbh_input.png"
+  },
+  "seconds": 4,
+  "resolution": "480P",
+  "size": [
+    1820,
+    1024
+  ],
+  "estimateUsd": 0.06,
+  "lastFrameUsed": true,
+  "notes": [],
+  "reference": "/home/user/fal-lab/out/heroes/briar_warden/.work/side/actions/attack/job/input.png",
+  "lastFrame": "/home/user/fal-lab/out/heroes/briar_warden/.work/side/actions/attack/job/input.png",
+  "requestId": "01a26f6e-f19d-7f61-93b4-487bd26488a4",
+  "seconds_elapsed": 3.5,
+  "source_url": "https://v3b.fal.media/files/b/0ab641eb/_n2ZLqlpEdpKn6Hik1N5f_minimax-h3.mp4",
+  "cost_is_estimate": true
+}

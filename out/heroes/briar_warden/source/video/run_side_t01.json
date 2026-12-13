@@ -1,0 +1,26 @@
+{
+  "prompt": "The same proud, stern, battle-hardened male forest warden, a shield-bearing tank, drawn as a chunky heroic cartoon character about 3 heads tall: a BIG head about one third of the whole figure, a massive barrel chest, huge round shoulders, ENORMOUS fists each almost as big as the face, thick forearms, short thick legs in big boots, a wide planted stance. Face of the fewest marks: a thick angular brow shape, two bold glowing eye shapes with no pupils, a small nose shape, a square jaw with a short beard as ONE solid shape, skin in two flat tones. He has TWO ARMS and TWO LEGS, the two arms the same length and the two legs the same length. His ONE signature feature is a huge round wooden tower shield wrapped in a thick thorny green vine, about as tall as his chest and as wide as his torso, strapped to his RIGHT forearm and held in front of his body with its lower rim resting just above the ground line, with ONE big gold boss in the centre and three big thorn spikes along the top rim. Costume, at most six bold shapes: a sleeveless emerald-green leather tunic, one huge round shoulder guard of layered leaf plates on the right shoulder, one chunky gold belt band, a bark-brown kilt skirt over green trousers, one chunky gold bracer on each forearm, big bark-brown boots. Weapon: a short thick spiked wooden club with a big round head, held in his LEFT hand hanging down at his side, the club head visible next to his knee. Head tilted about 8 degrees, one shoulder about 5 percent of the figure hei, facing RIGHT the entire time and never turning around, runs in place like a looping game run cycle: a heavy, determined stomping sprint, his upper body leaning forward toward the right of the image, knees pumping, big boots pounding the ground with a brief flight phase, the big thorny round shield stays strapped to his RIGHT forearm in front of his chest and the short spiked club swings in his LEFT hand at his side, arms pumping opposite to the legs. He keeps facing the right of the image. The character stays in the same spot and never moves across the frame; the feet land on the same ground line. The clip starts AND ends in exactly the same pose as the still. Body motion only: no NEW light, glow, sparks, lightning, energy, magic, trails or particles beyond the shapes already drawn on the still; the game draws every effect as a separate layer. The camera never moves or zooms: the character keeps exactly the same size in every frame. Constant character size. No dust, no speed lines, no motion trails, no effects. camera locked, no zoom, no pan; solid flat pure magenta background only for the whole shot; keep the exact flat vector 2D cartoon game art: thick clean outlines in a dark shade of the neighbouring colour, flat colour fills with 2-3 tone hard-edged cel shading, the exact palette of the still, big simple readable shapes, high top-down camera, light from the top-left look, palette, proportions and costume of the still; single continuous action.",
+  "model": "h3-max-turbo",
+  "endpoint": "minimax/h3-max-turbo/image-to-video",
+  "arguments": {
+    "duration": 4,
+    "prompt_expansion_mode": "disabled",
+    "resolution": "480P",
+    "image_url": "https://v3b.fal.media/files/b/0ab641ea/-nwa0CfLa_jAtmYZAyVuT_input.png"
+  },
+  "seconds": 4,
+  "resolution": "480P",
+  "size": [
+    1024,
+    1024
+  ],
+  "estimateUsd": 0.06,
+  "lastFrameUsed": false,
+  "notes": [],
+  "reference": "/home/user/fal-lab/out/heroes/briar_warden/.work/side/actions/run/job/input.png",
+  "lastFrame": null,
+  "requestId": "01a26f6e-e88b-7bd0-bacb-77ece2376409",
+  "seconds_elapsed": 2.3,
+  "source_url": "https://v3b.fal.media/files/b/0ab641eb/VOyXPVkq5mLSc5Il1hjfB_minimax-h3.mp4",
+  "cost_is_estimate": true
+}

@@ -1,0 +1,19 @@
+out/heroes/briar_warden/frames/run_side  frames=13  cyclic
+  F  height  ground  torso_x  change_in
+  1     143     259     30.7        1.9
+  2     138     259     29.1        2.5
+  3     133     259     29.0        2.4
+  4     125     259     30.8        3.7
+  5     128     259     36.1        2.3
+  6     141     259     43.0        4.0
+  7     143     259     45.2        2.8
+  8     143     259     45.2        0.4
+  9     136     259     43.9        3.2
+ 10     127     259     40.3        3.4
+ 11     128     259     35.4        2.3
+ 12     132     259     34.4        2.5
+ 13     143     259     32.2        4.0
+bob (height range): 18px = 12.6% of the body; lowest F4, highest F1
+loop 8->1 style check: 13->1 change 1.9 vs median 2.5
+flags:
+FROZEN  7->8: almost no change (0.4); a held pose reads as a stutter
