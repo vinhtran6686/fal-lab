@@ -11,6 +11,7 @@ docs/
 │   ├── asset-manifest.md                                  bảng checklist asset trong brief.md, lệnh asset_status.py
 │   ├── pose-pair-fx-method.md                             skill bằng pose A/B + vệt chém lib-fx + rig Studio (quy trình, checklist, chi phí)
 │   ├── pose-from-reference-clip-method.md                 pose cắt từ một clip video tham chiếu + vệt chém lib-fx + rig lớp (đứng yên, lấy đà, quán tính)
+│   ├── frame-cut-pipeline-state.md                        tách frame, chọn khung, xoá vật thể: luồng hiện tại, số đo lần chạy lưới heroic_ref_five, chỗ còn yếu, tiếp tục từ máy khác
 │   ├── images/pose-pair-sweep-fit-before-after.png       ảnh trước / sau của mục "Hai pose lệch nhau" trong pose-pair-fx-method.md
 │   ├── images/pose-pair-sweep-abc-before-after.png       ảnh trước (hai pose A, B) / sau (ba pose A, B, C) của mục 10.6 trong pose-pair-fx-method.md
 ├── skills/                                                tài liệu bổ sung cho .claude/skills/<skill>/
