@@ -13,7 +13,7 @@ Quy trình đi qua ba công cụ: `scripts/sprite_prep/` (tách, cờ, xuất; d
 | Xuất | `prep.py export <ws> <hero> <action ...>` hoặc tab Xuất | `out/<class>/<id>/frames/<sheet>/` qua `video_to_sheet.py`; lần xuất đầu chốt canvas và cỡ thân |
 | Sửa sau xuất | trình sửa khung của Hub | chỉ cho sheet KHÔNG xuất từ sprite_prep (sheet sprite_prep phải sửa trong Frame Tuner rồi xuất lại) |
 
-Giao diện (2026-12-13): Frame Tuner chỉ còn hai tab, **Khung** (lưới mọi khung + xem trước + sửa khung đang chọn trên một màn hình) và **Xuất**; chi tiết trong `docs/tools/frame_tuner/frame-tuner-guide.md`. Việc cải thiện tách và chọn khung tự động (mục 3 dưới đây) chưa làm.
+Giao diện (2026-12-13): Frame Tuner chỉ còn hai tab, **Khung** (lưới mọi khung + xem trước + sửa khung đang chọn trên một màn hình) và **Xuất**; chi tiết trong `docs/tools/frame_tuner/frame-tuner-guide.md`. Đã làm cùng ngày: cờ theo khung lân cận có chia thân / vật lạ (mục 3.2) và `prep.py autoseq` / nút *Tự chọn khung* (mục 3.1, 3.5, 3.6 một phần: nhịp theo pha); đo và cách dùng ở `docs/scripts/sprite_prep/sprite-prep-guide.md`. Chưa làm: xoá vật thể tự động (3.3), gộp hai nơi sửa (3.4), thay khung bỏ bằng khung đã sửa (3.5).
 
 ## 2. Lần chạy làm mẫu: lưới `heroic_ref_five`, 2026-12-13
 

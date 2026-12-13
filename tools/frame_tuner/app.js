@@ -19,17 +19,17 @@ const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = se
 function toast(msg, cls = '') { const j = $('#jobs'); j.textContent = msg; j.className = 'jobs ' + cls; }
 
 const ACT_LABEL = { attack: 'Đánh', death: 'Chết', run: 'Chạy', skill1: 'Skill 1', skill2: 'Skill 2', skill3: 'Skill 3' };
-const FLAG_LABEL = { edge: 'chạm mép', pink: 'còn hồng', spike: 'diện tích vọt (vệt chém, hiệu ứng)', pieces: 'nhiều mảnh rời', empty: 'trống' };
+const FLAG_LABEL = { edge: 'chạm mép', pink: 'còn hồng', spike: 'diện tích vọt (vệt chém, hiệu ứng)', foreign: 'có vật lạ (mảnh rời so với thân)', jump: 'thân đổi diện tích đột ngột', empty: 'trống' };
 const S = {
   ws: null, sum: null, hero: null, action: null, tab: 'frames',
   ver: {}, infos: {}, strips: {},
   fr: { clip: null, cur: 0, size: 120, edits: null, flags: [], tool: 'brush', r: 6, onion: false, raw: false, onlyFlag: false, hist: {}, redo: {}, opKeys: new Set() },
   seq: null,
-  view: { scale: 'game2', bg: 'checker', playing: true, i: 0, speed: 1 },
+  view: { onion: false, scale: 'game2', bg: 'checker', playing: true, i: 0, speed: 1 },
 };
 const key = (h, c) => `${h}|${c}`;
 const ver = (h, c) => S.ver[key(h, c)] || 0;
-const bump = (h, c) => { S.ver[key(h, c)] = ver(h, c) + 1; };
+const bump = (h, c) => { S.ver[key(h, c)] = ver(h, c) + 1; delete S.strips[`${key(h, c)}|80`]; delete S.strips[`${key(h, c)}|200`]; };
 const frameUrl = (h, c, f, raw = false) => `api/prep/frame?${qs({ ws: S.ws, clip: c, hero: h, f, raw: raw ? 1 : 0, v: ver(h, c) })}`;
 async function info(h, c) { const k = key(h, c); if (!S.infos[k]) S.infos[k] = await api('info', { ws: S.ws, clip: c, hero: h }); return S.infos[k]; }
 async function strip(h, c, height) {
@@ -202,7 +202,11 @@ function segOf(clip) {
   if (i < 0) { S.seq.segments.push({ clip, keep: [], ms: [], dx: 0, dy: 0 }); i = S.seq.segments.length - 1; }
   return i;
 }
-const saveSeq = debounce(async () => { await post('seq', { ws: S.ws, hero: S.hero, action: S.action, data: S.seq }); refreshSummary(); }, 400);
+let saveTimer = null;                      // hero, action and the sequence are captured when the save is scheduled, so switching hero within 400 ms cannot write to the wrong file
+function saveSeq() {
+  const ws = S.ws, hero = S.hero, action = S.action, data = S.seq; if (!data) return;
+  clearTimeout(saveTimer); saveTimer = setTimeout(async () => { await post('seq', { ws, hero, action, data }); if (S.ws === ws && S.hero === hero) refreshSummary(); }, 400);
+}
 async function commitSeq() {
   await post('seq', { ws: S.ws, hero: S.hero, action: S.action, data: S.seq });
   refreshSummary(); paintGrid(); paintStats(); refreshPreview();
@@ -279,6 +283,18 @@ async function renderFrames() {
   const evenMs = ms => { if (!S.seq) return; S.seq.segments.forEach(s => { s.ms = s.keep.map(() => ms); }); commitSeq(); };
   p.append(el('div', { class: 'bar' },
     el('b', { id: 'seqStat' }), loopLbl,
+    el('button', { class: 'primary', id: 'autoBtn', title: 'Code chọn khung và nhịp: bỏ đầu / đuôi đứng yên, lấy khung cách đều theo chuyển động của thân, tránh khung nghi ngờ, tìm chu kỳ cho run, đoán khung va chạm. Ghi đè chuỗi đang có; sửa tiếp trong lưới.',
+      onclick: async () => {
+        if (S.seq && S.seq.segments.some(x => x.keep.length) && !confirm('Thay chuỗi khung đang có bằng chuỗi tự chọn?')) return;
+        const b = $('#autoBtn'); b.disabled = true; b.textContent = 'đang tính…';
+        try {
+          const r = await api('autoseq', { ws: S.ws, hero: S.hero, action: S.action, clip: F.clip });
+          S.seq = r.seq; await commitSeq();
+          $('#autoNote').replaceChildren(...r.notes.map(n => el('div', {}, '• ' + n)));
+          const first = r.seq.segments[0].keep[0]; if (first !== undefined) selectFrame(first);
+        } catch (e) { toast('Không tự chọn được: ' + e.message, 'bad'); }
+        b.disabled = false; b.textContent = 'Tự chọn khung';
+      } }, 'Tự chọn khung'),
     el('span', { class: 'sep' }), 'Giữ 1 trong', every, el('button', { onclick: () => { const k = []; for (let f = 0; f < inf.frames; f += Math.max(1, +every.value)) k.push(f); setKeep(F.clip, k); } }, 'Áp'),
     el('button', { onclick: () => setKeep(F.clip, [...Array(inf.frames).keys()]) }, 'Giữ hết'), el('button', { onclick: () => setKeep(F.clip, []) }, 'Bỏ hết'),
     el('span', { class: 'sep' }), 'Thời gian đều', msAll, 'ms', el('button', { onclick: () => evenMs(+msAll.value || 83) }, 'Áp'),
@@ -291,6 +307,7 @@ async function renderFrames() {
         r.suggest_end_index < its.length - 1 ? el('button', { onclick: () => trimTo(r.suggest_end_index) }, `Cắt sau khung giữ thứ ${r.suggest_end_index + 1}`) : '');
     } }, 'Kiểm tra vòng lặp'), seamOut,
     el('span', { id: 'segChips', class: 'segchips' }), el('span', { id: 'hitInfo' })));
+  p.append(el('div', { id: 'autoNote', class: 'note' }));
   // ---- body: grid + side
   const grid = el('div', { class: 'frgrid', id: 'frGrid' });
   const side = el('div', { class: 'frside', id: 'frSide' });
@@ -358,6 +375,8 @@ function paintStats() {
       el('span', { onclick: () => { F.clip = s.clip; F.cur = 0; renderFrames(); } }, `${s.clip} (${s.keep.length})`),
       el('input', { type: 'number', value: s.dx || 0, title: 'dx', onchange: e => { s.dx = +e.target.value; saveSeq(); refreshPreview(); } }),
       el('input', { type: 'number', value: s.dy || 0, title: 'dy', onchange: e => { s.dy = +e.target.value; saveSeq(); refreshPreview(); } }),
+      si > 0 ? el('button', { title: 'Chạy đoạn này sớm hơn', onclick: () => { [sq.segments[si - 1], sq.segments[si]] = [sq.segments[si], sq.segments[si - 1]]; sq.hit = null; commitSeq(); } }, '←') : '',
+      si < segs.length - 1 ? el('button', { title: 'Chạy đoạn này muộn hơn', onclick: () => { [sq.segments[si + 1], sq.segments[si]] = [sq.segments[si], sq.segments[si + 1]]; sq.hit = null; commitSeq(); } }, '→') : '',
       el('button', { title: 'Bỏ đoạn này', onclick: () => { sq.segments.splice(si, 1); sq.hit = null; commitSeq(); } }, '×'))));
   }
   $('#hitInfo').replaceChildren(sq && sq.hit ? el('span', { class: 'warn' }, `va chạm: đoạn ${sq.hit.seg + 1}, khung giữ thứ ${sq.hit.k + 1}`) : el('span', { class: 'muted' }, 'chưa có khung va chạm (H)'));
@@ -391,6 +410,7 @@ function buildSide(side, inf) {
         el('button', { id: 'playBtn', onclick: () => { V.playing = !V.playing; $('#playBtn').textContent = V.playing ? '⏸' : '▶'; }, title: 'Chạy / dừng (Space)' }, V.playing ? '⏸' : '▶'),
         el('select', { onchange: e => { V.scale = e.target.value; refreshPreview(); } }, scales.map(([v, l]) => el('option', { value: v, selected: v === V.scale }, l))),
         el('select', { onchange: e => { V.bg = e.target.value; applyBg(); } }, bgs.map(([v, l]) => el('option', { value: v, selected: v === V.bg }, l))),
+        el('label', { title: 'Hiện khung trước mờ 30%: kiểm tra chỗ nối và dx, dy' }, el('input', { type: 'checkbox', checked: V.onion, onchange: e => { V.onion = e.target.checked; drawView(); } }), 'onion'),
         el('select', { title: 'tốc độ', onchange: e => { V.speed = +e.target.value; } }, [0.25, 0.5, 1, 2].map(v => el('option', { value: v, selected: v === V.speed }, `×${v}`)))),
       el('div', { id: 'viewWrap', class: 'viewwrap checker' }, el('canvas', { id: 'viewCv' })),
       el('div', { id: 'viewInfo', class: 'muted' }, '')),
@@ -523,10 +543,16 @@ function drawView() {
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
   c.imageSmoothingEnabled = zoom === 1;
   const it = viewItems[V.i];
-  const [ax, ay] = it.inf.anchor, [x0, y0] = it.inf.crop;
-  const x = (x0 + it.dx - (ax - L)) * sc * zoom + 4, y = (y0 + it.dy - (ay - U)) * sc * zoom + 4;
-  if (zoom > 1) { const o = new OffscreenCanvas(Math.max(1, Math.round(it.img.width * sc)), Math.max(1, Math.round(it.img.height * sc))); o.getContext('2d').drawImage(it.img, 0, 0, o.width, o.height); c.drawImage(o, x, y, o.width * zoom, o.height * zoom); }
-  else c.drawImage(it.img, x, y, it.img.width * sc, it.img.height * sc);
+  const place = (q, alpha) => {
+    const [ax, ay] = q.inf.anchor, [x0, y0] = q.inf.crop;
+    const x = (x0 + q.dx - (ax - L)) * sc * zoom + 4, y = (y0 + q.dy - (ay - U)) * sc * zoom + 4;
+    c.globalAlpha = alpha;
+    if (zoom > 1) { const o = new OffscreenCanvas(Math.max(1, Math.round(q.img.width * sc)), Math.max(1, Math.round(q.img.height * sc))); o.getContext('2d').drawImage(q.img, 0, 0, o.width, o.height); c.drawImage(o, x, y, o.width * zoom, o.height * zoom); }
+    else c.drawImage(q.img, x, y, q.img.width * sc, q.img.height * sc);
+    c.globalAlpha = 1;
+  };
+  if (V.onion && viewItems.length > 1) place(viewItems[(V.i + viewItems.length - 1) % viewItems.length], 0.3);
+  place(it, 1);
   if (it.hit) { c.strokeStyle = '#f2b94b'; c.lineWidth = 4; c.strokeRect(2, 2, cv.width - 4, cv.height - 4); }
   const vi = $('#viewInfo'); if (vi) vi.textContent = `khung ${V.i + 1}/${viewItems.length} (${it.clip} #${it.f}, ${it.ms} ms)` + (V.missing && V.missing.length ? `  ⚠ bỏ qua đoạn chưa tách: ${V.missing.join(', ')}` : '');
   for (const t of thumbs()) t.classList.remove('pl');

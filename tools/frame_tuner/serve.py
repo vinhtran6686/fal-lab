@@ -5,7 +5,7 @@ Binds to 127.0.0.1 only.
 Pages: /            Sprite prep (index.html): split clips, clean frames, choose frames, preview, export sheets
        /legacy.html  the first tuner (holy_commander recipes); its data is built on demand (POST /api/legacy/build)
 Legacy API (unchanged): GET /api/ping, GET /api/recipes, POST /api/recipe {state, recipe}
-Sprite prep API (/api/prep/...): workspaces, ws, info, frame, strip, flags, edits, seq, seam, fit, body, config, split, denoise, export, jobs
+Sprite prep API (/api/prep/...): workspaces, ws, info, frame, strip, flags, edits, autoseq, seq, seam, fit, body, config, split, denoise, export, jobs
 """
 import io
 import json
@@ -190,6 +190,8 @@ class H(SimpleHTTPRequestHandler):
                 return self._json(analyze.clip_flags(ws, q["clip"], q["hero"]))
             if cmd == "edits":
                 return self._json(ws.edits(q["hero"], q["clip"]))
+            if cmd == "autoseq":      # a first sequence picked by code (not saved: the page shows it in the grid and saves it when the user keeps it)
+                return self._json(analyze.auto_seq(ws, q["hero"], q["action"], q.get("clip") or None))
             if cmd == "seq":
                 return self._json(ws.seq(q["hero"], q["action"]))
             if cmd == "fit":
