@@ -47,7 +47,7 @@ arguments prompt (names "Image 1" and "Video 1")        prompt_expansion_mode "d
           duration 5   resolution "480P"   aspect_ratio "1:1"
           (no image_url / end_image_url: there is no first or last frame)
 ```
-Upload with `fal_client.upload_file`, call `fal_client.subscribe`, download the `video.url` with **curl** (Python urllib failed with
+Before the paid call, `sys.path.insert(0, 'scripts'); from hub.charge import charge; charge(0.05 * seconds, "<what>")` (asks the Asset Hub when the script runs in one of its sessions; no-op otherwise: `docs/scripts/hub/hub-cost-control.md`). Upload with `fal_client.upload_file`, call `fal_client.subscribe`, download the `video.url` with **curl** (Python urllib failed with
 `CERTIFICATE_VERIFY_FAILED` once, after the paid call). Reference code: `out/heroes/surya/source/video/skill_rising_uppercut_side_t01.run.py`.
 Output: 480x480, 24 fps, ~5.18 s for 5 s asked. Up to 12 reference files in total (images, videos, audio).
 

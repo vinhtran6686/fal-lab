@@ -1,6 +1,7 @@
 // Asset Hub front end: characters (cards, matrix, review queue, slots), lib-fx effects, trash. Data from server.py,
 // files via /file/<repo path>. The frame editor, the VFX composer and the "make this slot" request live in editors.js.
 import { FrameEditor, FxComposer, makeRequest } from "./editors.js";
+import { initClaude, showClaude, leaveClaude, sendToCharacter, openCharacterSession } from "./claude.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -52,11 +53,15 @@ function go(hash) { if (location.hash !== hash) location.hash = hash; else route
 
 async function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || "chars";
-  const [tab, ...rest] = h.split("/");
+  const [head, query] = h.split("?");
+  const [tab, ...rest] = head.split("/");
   $$(".tab").forEach((t) => t.classList.remove("on"));
   $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (tab === "char" ? "chars" : tab)));
   try {
-    if (tab === "char") { $("#tab-char").classList.add("on"); await loadChar(rest.join("/")); }
+    if (tab !== "claude") leaveClaude();
+    if (tab === "tuner") { $("#tab-tuner").classList.add("on"); showTuner(query); }
+    else if (tab === "claude") { $("#tab-claude").classList.add("on"); app.tab = "claude"; await showClaude(rest.join("/") || null); }
+    else if (tab === "char") { $("#tab-char").classList.add("on"); await loadChar(rest.join("/")); }
     else if (tab === "fx") { $("#tab-fx").classList.add("on"); if (!app.fx.length) await loadFx(); else renderFx(); }
     else if (tab === "trash") { $("#tab-trash").classList.add("on"); await loadTrash(); }
     else { $("#tab-chars").classList.add("on"); await loadChars(); }
@@ -271,19 +276,17 @@ function renderChar() {
       ${progressBar(c.counts)}${legend(c.counts)}
       <div class="d-actions">
         <button id="cPin">${c.pinned ? "★ Bỏ ghim" : "☆ Ghim"}</button>
-        <button id="cOpen">Mở thư mục</button>
-        ${c.has_brief ? `<button id="cBrief">Mở brief.md</button>` : ""}
         <label class="muted"><input type="checkbox" id="cHideLater" ${app.hideLater ? "checked" : ""}> ẩn mục để sau</label>
         <span style="margin-left:auto"></span>
+        <button id="cClaude" class="claude-only">💬 Phiên Claude</button>
         ${c.counts.wait ? `<button id="cApprove" class="primary">✅ Duyệt tất cả ⏳ (${c.counts.wait})</button>` : ""}
         <button id="cTrash">🗑 Vào thùng rác</button>
         <button class="danger" id="cDel">Xoá vĩnh viễn</button>
       </div></div></div>${groups}`;
   $("#cPin").onclick = () => togglePin(charPath(c), !c.pinned).then(() => loadChar(charPath(c)));
-  $("#cOpen").onclick = () => api("/api/reveal", { path: c.path }).catch((e) => toast(e.message, true));
-  if ($("#cBrief")) $("#cBrief").onclick = () => api("/api/reveal", { path: c.path + "/brief.md" }).catch((e) => toast(e.message, true));
   $("#cHideLater").onchange = (e) => { app.hideLater = e.target.checked; localSet("hub.hideLater", app.hideLater ? "1" : "0"); renderChar(); };
   $("#cTrash").onclick = () => deleteCharacter(c, "trash");
+  $("#cClaude").onclick = () => openCharacterSession(charPath(c)).catch((e) => toast(e.message, true));
   if ($("#cApprove")) $("#cApprove").onclick = async () => {
     try { const r = await api("/api/manifest/approve-waiting", { path: charPath(c) }); toast(`Đã duyệt ${r.changed.length} mục`); loadChar(charPath(c)); }
     catch (e) { toast(e.message, true); }
@@ -338,15 +341,18 @@ async function deleteAsset(c, m, mode) {
 
 // ------------------------------------------------------------------ frame tuner
 
-async function openTuner(c, s, tab) {
+function openTuner(c, s, tab) {
   const t = c.tuner[s.base];
-  const w = window.open("about:blank", "_blank");   // opened inside the click, so the popup blocker lets it through
-  try {
-    toast("Đang mở Frame Tuner…");
-    const r = await api("/api/tool/tuner", {});
-    const q = new URLSearchParams({ ws: t.ws, hero: t.hero, sheet: s.base, tab: tab || (s.media.length ? "clean" : "takes") });
-    if (w) w.location = `${r.url}?${q}`; else location.href = `${r.url}?${q}`;
-  } catch (e) { if (w) w.close(); toast(e.message, true); }
+  if ($("#viewer").open) $("#viewer").close();
+  const q = new URLSearchParams({ ws: t.ws, hero: t.hero, sheet: s.base, tab: tab || (s.media.length ? "clean" : "takes") });
+  go("#tuner?" + q);
+}
+
+function showTuner(query) {
+  const f = $("#tunerFrame");
+  const src = "/tuner/" + (query ? "?" + query : "");
+  if (query || !f.getAttribute("src")) f.setAttribute("src", src);   // keep the tuner's state when coming back to the tab
+  $("#tunerReload").onclick = () => { f.setAttribute("src", "/tuner/"); };
 }
 
 // ------------------------------------------------------------------ editors (editors.js), make a slot
@@ -381,8 +387,9 @@ function openMake(c, s) {
           ${tuner ? `<div class="make-opt"><b>0 USD · Cắt từ clip có sẵn</b><p>${tuner.lineup ? "Clip nằm trong lưới " + esc(tuner.ws.split("/").pop()) : "Clip nằm trong source/video/"}: mở Frame Tuner ở đúng động tác (tab Take), chọn khung rồi Xuất.</p><button id="mkTune">✎ Mở Frame Tuner</button></div>` : ""}
           ${fxSlot && sheets.length ? `<div class="make-opt"><b>0 USD · Ghép VFX từ lib-fx</b><p>Chọn một effect, đặt lên một animation của nhân vật, lưu thành frames/fx/${esc(s.key.slice(3))}/.</p><button id="mkFx">✨ Mở trình ghép VFX</button></div>` : ""}
           ${puppet ? `<div class="make-opt"><b>0 USD · Puppet Kit</b><p>Rig ở source/rig/. Mở Rig & Pose Studio cho nhân vật này, hoặc nhờ Claude dựng animation bằng scripts/puppet.py.</p><button id="mkStudio">Mở Rig Studio</button></div>` : ""}
-          <div class="make-opt"><b>Nhờ Claude Code làm</b><p>Chi phí dự kiến: ${esc(req.cost)}. Hub không gọi API trả phí: dán yêu cầu dưới đây vào Claude Code.</p>
-            <textarea id="mkReq" rows="7">${esc(req.text)}</textarea><button id="mkCopy">📋 Chép yêu cầu</button></div>
+          <div class="make-opt"><b>🤖 Nhờ Claude làm ngay trong Hub</b><p>Chi phí dự kiến: ${esc(req.cost)}. Sửa yêu cầu nếu cần rồi gửi: Claude chạy skill trong repo, mọi khoản chi fal đi qua ngưỡng và thẻ duyệt.</p>
+            <textarea id="mkReq" rows="7">${esc(req.text)}</textarea>
+            <div class="row"><button class="primary claude-only" id="mkSendJob">Gửi thành phiên việc mới</button><button class="claude-only" id="mkSend">Gửi vào phiên nhân vật</button><button class="ghost" id="mkCopy">📋 Chép</button></div></div>
         </div></div>`;
       side.innerHTML = statusBox(c, s);
       wireStatus(c, s);
@@ -393,6 +400,8 @@ function openMake(c, s) {
         try { const r = await api("/api/tool/studio", { path: charPath(c) }); if (r.note) toast(r.note); if (w) w.location = r.url; }
         catch (e) { if (w) w.close(); toast(e.message, true); }
       };
+      $("#mkSendJob").onclick = () => sendToCharacter(charPath(c), $("#mkReq").value, { job: true, name: s.label }).catch((e) => toast(e.message, true));
+      $("#mkSend").onclick = () => sendToCharacter(charPath(c), $("#mkReq").value).catch((e) => toast(e.message, true));
       $("#mkCopy").onclick = async () => {
         const t = $("#mkReq"); t.select();
         try { await navigator.clipboard.writeText(t.value); } catch { document.execCommand("copy"); }
@@ -462,8 +471,7 @@ function openViewer(title, sub, tabs, info, sideFor = () => "", wire = () => {})
       return;
     }
     const path = t.media ? mediaPath(t.media) : "";
-    $("#vSide").innerHTML = sideInfo + (path ? `<dl><dt>Đường dẫn</dt><dd><code>${esc(path)}</code></dd></dl><button id="vReveal">Mở trong Explorer</button>` : "") + sideFor(t);
-    if ($("#vReveal")) $("#vReveal").onclick = () => api("/api/reveal", { path }).catch((e) => toast(e.message, true));
+    $("#vSide").innerHTML = sideInfo + (path ? `<dl><dt>Đường dẫn</dt><dd><code>${esc(path)}</code></dd></dl>` : "") + sideFor(t);
     wire(t);
     showMedia(t);
   };
@@ -726,7 +734,7 @@ async function poll() {
     const busy = $("#viewer").open;
     if (app.version && !busy) {
       if (v.fx !== app.version.fx) { app.fx = []; if (app.tab === "fx") await route(); }
-      if (v.chars !== app.version.chars && app.tab !== "fx") await route();
+      if (v.chars !== app.version.chars && !["fx", "tuner", "claude"].includes(app.tab)) await route();
     }
     if (!busy) app.version = v;
   } catch {
@@ -735,4 +743,5 @@ async function poll() {
   setTimeout(poll, 3000);
 }
 
+initClaude({ api, toast, go });
 route().then(() => { refreshTrashCount(); poll(); });

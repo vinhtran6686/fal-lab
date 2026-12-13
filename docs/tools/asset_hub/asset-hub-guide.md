@@ -17,12 +17,11 @@ python tools/asset_hub/scan.py heroes/surya  toàn bộ slot của một nhân v
 - **Trang một nhân vật**: các slot chia nhóm Ảnh tĩnh, Animation, VFX của nhân vật và Khác. Bấm vào slot có file để mở trình xem:
   - Khung hình: play/pause, xem từng hình (phím ← →, Space), kéo thanh tua, đổi fps, đổi cỡ (vừa khung, 0.5× = cỡ game với khung @2x, 1×, 2×, 3×), đổi nền (ô cờ, tối, sáng, cỏ, magenta), xem các gif có trong thư mục.
   - Ảnh nhiều pha (`_p1`, `_p2`, `_p3`) hiện cạnh nhau. Clip chưa cắt khung phát như video.
-  - "Mở trong Explorer" mở đúng file hoặc thư mục đó.
   - **Trạng thái** (khung bên phải): ✅ Duyệt / ❌ Trả lại / ⏭ Để sau / ⏳ Chờ duyệt ghi thẳng vào `brief.md` (phím A duyệt, R trả lại), có nút Hoàn tác. Slot chưa có dòng trong manifest có "Ghi là xong" / "Ghi là để sau" (thêm dòng cuối bảng). Đầu trang nhân vật có "Duyệt tất cả ⏳".
   - **✎ Sửa khung** (sheet trong `frames/<sheet>/`): xem mục "Sửa từng khung" bên dưới.
   - **✨ Ghép VFX**: xem mục "Ghép VFX lên nhân vật" bên dưới.
 - **Ô trống** (slot chưa có file): bấm vào mở bảng "Làm slot này": cách làm, chi phí dự kiến, các đường 0 USD có sẵn (cắt từ clip trong Frame Tuner, ghép VFX cho slot `fx_*`, mở Rig Studio cho slot Puppet Kit) và một yêu cầu soạn sẵn để dán vào Claude Code (skill `/fal-image` hoặc `/video-sprite`, id, slot, role, số liệu mẫu của §6, chi phí). **Hub không bao giờ gọi API trả phí**: ảnh và clip trả phí phải đi qua skill (preflight, lint, báo giá và chờ đồng ý).
-  - **✎ Chỉnh trong Frame Tuner** (slot có nhãn `FT`): slot cắt từ clip (clip của chính nhân vật trong `source/video/`, hoặc clip của một lưới có `sprite_prep.json` chứa nhân vật này) mở Frame Tuner ở đúng workspace, nhân vật và động tác. Slot đã có khung mở tab Dọn khung (tẩy từng khung, khử nhiễu), slot chưa có khung mở tab Take để cắt. Bấm thẳng vào ô trống có dòng "bấm để cắt trong Frame Tuner" cũng mở như vậy. Nếu Frame Tuner chưa chạy, Hub tự chạy nó (cổng 8767); tắt Hub thì Frame Tuner cũng tắt. Ánh xạ sheet → workspace / động tác lấy từ `scripts/sprite_prep/workspace.py` (`Workspace.discover()`), không tự đoán tên. Sheet dựng bằng Puppet Kit, ảnh tĩnh và fx không chỉnh trong Frame Tuner.
+  - **✎ Chỉnh trong Frame Tuner** (slot có nhãn `FT`): slot cắt từ clip (clip của chính nhân vật trong `source/video/`, hoặc clip của một lưới có `sprite_prep.json` chứa nhân vật này) mở tab **Frame Tuner** của Hub ở đúng workspace, nhân vật và động tác. Slot đã có khung mở tab Dọn khung (tẩy từng khung, khử nhiễu), slot chưa có khung mở tab Take để cắt. Bấm thẳng vào ô trống có dòng "bấm để cắt trong Frame Tuner" cũng mở như vậy. Hub tự chạy server của Frame Tuner (cổng 8767) lần đầu mở tab và chuyển mọi yêu cầu `/tuner/*` tới nó; tắt Hub thì Frame Tuner cũng tắt. Ánh xạ sheet → workspace / động tác lấy từ `scripts/sprite_prep/workspace.py` (`Workspace.discover()`), không tự đoán tên. Sheet dựng bằng Puppet Kit, ảnh tĩnh và fx không chỉnh trong Frame Tuner.
 
 ### Trạng thái của một slot
 
@@ -108,6 +107,57 @@ Mỗi mục là một nhân vật hoặc một asset, kèm thời gian xoá. **K
 
 Cấu trúc: `out/_trash/<thời gian>__<nhãn>/_trash.json` (`kind` = character hoặc asset, `owner`, `label`, `items` = đường dẫn gốc, `meta_states`) và `files/<đường dẫn gốc>`.
 
+## Tab Claude
+
+Claude Code chạy ngay trong Hub, trên chính repo này (nạp `CLAUDE.md`, `.claude/skills`, agents như khi dùng VS Code), mọi thao tác hiện trên Hub. Code: `tools/asset_hub/agent.py` (quản lý phiên), mod `tools/asset_hub/mod/` (cầu nối trong mỗi phiên), `static/claude.js` (giao diện). Chi phí fal.ai: `docs/scripts/hub/hub-cost-control.md`.
+
+### Check
+Nút **Check** chạy `claude auth status --json`, `claude --version` và `claude plugin validate tools/asset_hub/mod`. Không đăng nhập, thiếu CLI hoặc mod lỗi thì ô nhập, nút "💬 Phiên Claude" và các nút gửi cho Claude bị tắt, kèm lý do (ví dụ chạy `claude auth login`). Hub tự Check khi mở (kết quả giữ 10 phút); Check lại bằng tay bất cứ lúc nào.
+
+### Phiên
+| Loại | Tạo từ | Dùng cho |
+|---|---|---|
+| 🎬 Studio (một phiên) | nút Studio | lên kế hoạch cả dự án; giao việc cho phiên của từng nhân vật bằng tool `hub_delegate` (không tự sửa file nhân vật) |
+| 🧍 Nhân vật (một phiên cho mỗi `out/<class>/<id>`) | "💬 Phiên Claude" ở trang nhân vật, "Gửi vào phiên nhân vật" ở ô trống | mọi việc của nhân vật đó |
+| 🔧 Việc | "Tách việc" ở phiên nhân vật, "Gửi thành phiên việc mới" ở ô trống, "✨ Nhân vật mới" | một slot / một việc; tách từ phiên nhân vật (`--fork-session`) nên mang sẵn ngữ cảnh mà không làm phiên chính dài thêm |
+
+- Mỗi phiên là một tiến trình `claude -p --input-format stream-json --output-format stream-json` chạy trong thư mục gốc repo, với `--plugin-dir tools/asset_hub/mod`, danh sách tool cho phép, `--disallowedTools "Bash(git push...)"`, system prompt riêng của loại phiên (ghi ra `out/.work/hub_sessions/<id>.system.txt` và truyền bằng `--append-system-prompt-file`: trên Windows `claude` là `claude.CMD`, cmd.exe cắt dòng lệnh ở ký tự xuống dòng). Model và effort: mặc định trong ⚙, hoặc riêng cho từng phiên (ô model ở đầu phiên, dùng từ lần khởi động sau).
+- Phiên rảnh quá X phút (mặc định 20, chỉnh trong ⚙) thì tiến trình tắt; nhắn tiếp là chạy lại bằng `--resume` với cùng lịch sử. Hub khởi động lại cũng vậy. Dừng: tắt tiến trình (cả cây, `taskkill /T`), giữ lịch sử. Xoá: bỏ khỏi Hub (lịch sử của Claude vẫn trong `~/.claude/projects/`).
+- Một nhân vật chỉ có một phiên đang chạy: tin nhắn tới một phiên khác của cùng nhân vật xếp hàng và chạy khi phiên kia xong. Tin nhắn gửi lúc phiên đang chạy cũng xếp hàng.
+- Giao việc: `hub_delegate` trả lời ngay ("đã giao"), việc chạy trong phiên nhân vật, câu trả lời cuối của lượt đó tự gửi lại phiên Studio thành tin nhắn mới.
+- Sổ phiên: `out/.work/hub_sessions/sessions.json`; mọi sự kiện của một phiên: `<id>.events.jsonl` (git bỏ qua).
+
+### Mọi thứ hiện trên Hub
+Dòng thời gian của một phiên: tin nhắn của bạn (và tin chuyển từ phiên khác), chữ của Claude hiện dần khi đang viết, suy nghĩ (thu gọn), mỗi tool kèm đầu vào và kết quả (Bash hiện lệnh, Read / Edit / Write hiện đường dẫn, Skill hiện tên skill; ✓ hoặc ✗), việc của agent con (lùi vào), các thẻ, khoản chi fal, và cuối mỗi lượt: thời gian, số bước, token vào / ra / cache. Đầu phiên: tổng token, fal đã tiêu của phiên, và "≈API" (ước tính nếu tính theo API; gói Claude không tính tiền theo số này, nên nó không cộng vào ngân sách fal). Ô "log gốc" hiện nguyên các sự kiện. Thanh bên: trạng thái từng phiên (chạy, chờ bạn, rảnh, tắt, lỗi), số thẻ đang chờ; nút 🤖 Claude trên thanh trên có số đỏ khi có thẻ chờ.
+
+### Thẻ
+| Thẻ | Khi nào | Trả lời |
+|---|---|---|
+| ❓ Claude hỏi | skill hoặc Claude cần hỏi (trong `-p` không có AskUserQuestion: system prompt bảo dùng tool `hub_ask` cùng tham số) | chọn phương án hoặc tự gõ |
+| 💰 Lệnh trả phí cần duyệt | lệnh Bash ước giá quá ngưỡng, quality medium/high, không ước được (vòng lặp, gọi fal trực tiếp, `*.run.py`), hoặc ⚙ "Luôn xem và sửa prompt trước khi vẽ" đang bật | Duyệt (sửa được số tiền tối đa) / Từ chối. Lệnh có `--prompt-file`: thẻ hiện nội dung prompt (sửa được, bản sửa ghi lại vào file trước khi vẽ) và kết quả `scripts/prompt_lint.py` |
+| 💰 Khoản chi fal.ai cần duyệt | một `charge` quá ngưỡng hoặc quá ngân sách | Duyệt / Từ chối |
+| 🔐 Claude xin dùng ... | tool ngoài nhóm an toàn (WebFetch, WebSearch, Edit / Write ngoài repo ...) | Cho phép / Không |
+| 🖼 kết quả | Claude gọi `hub_show` với ảnh, clip hoặc thư mục khung (chỉ dưới `out/` và `lib-fx/`), kèm điểm Claude chấm và slot | xem; bật "cỡ game 60 px" và "hình bóng (tô đen)" (bỏ nền magenta, cắt sát thân); tick danh sách kiểm tra §8 của style nhân vật (`style:` trong brief: chunky hoặc heroic); **✅ Chốt / ↻ Làm lại (kèm ghi chú) / ✗ Bỏ** gửi vào phiên một tin nhắn `[Hub] ...` (system prompt nói Claude làm gì với từng loại: ghi manifest + `source_prune --keep`, thử lại một chỗ sửa, bỏ) |
+
+Mod chờ câu trả lời bằng cách hỏi Hub nhiều lần (mỗi lần tối đa 25 s): đã thử chờ 90 s, tiến trình và hook vẫn sống. Mod lỗi thì lệnh bị từ chối, không cho qua.
+
+### Đính kèm, việc đang chạy, hạn mức
+- 📎 cạnh nút Gửi, hoặc kéo thả vào ô nhập: ảnh / clip / txt / json lưu vào `out/.work/hub_uploads/` (git bỏ qua), đường dẫn chèn vào tin nhắn dạng `[đính kèm: <đường dẫn>]`. Kéo một ảnh từ tab khác của Hub (trang nhân vật, VFX) vào ô nhập thì chèn đường dẫn của nó trong repo, không tải lại.
+- "Đang chạy" ở thanh bên: tool đã gọi mà chưa có kết quả ở mọi phiên (clip fal, tách khung, build...), kèm số giây; bấm để mở phiên.
+- Hạn mức gói Claude (từ sự kiện `rate_limit_event`) hiện cạnh số token ở đầu phiên.
+
+### Quyền
+Bash, Read, Glob, Grep, Skill, ToolSearch, TodoWrite, Agent và các tool `hub_*` chạy không hỏi (Bash qua cổng chi phí). Edit / Write / NotebookEdit trong repo chạy không hỏi (trừ `.git/`); ngoài repo, và WebFetch / WebSearch: thẻ 🔐. `.env` không đọc được, lệnh có `FAL_KEY` hoặc `.env` bị từ chối. `git push` bị cấm. Tool không có trong danh sách cho phép bị từ chối luôn. (Thử dùng `--permission-prompt-tool` với một tool của mod: bản Claude Code 2.1.337 không gọi tới hook của mod, nên quyền được làm bằng hook `tool.call`.)
+
+### Tạo bằng Claude
+- Ô trống → "Làm slot này" → "🤖 Nhờ Claude làm ngay trong Hub": yêu cầu soạn sẵn (skill `/fal-image` hoặc `/video-sprite`, nhân vật, role, skill, số liệu mẫu của §6, chi phí dự kiến), sửa được, gửi thành phiên việc mới hoặc vào phiên nhân vật.
+- "✨ Nhân vật mới": ý tưởng, class, size, role, style (chunky hoặc heroic), cách làm (`--creative` đề xuất 3 concept, thường, `--manual` gói prompt ChatGPT 0 USD), ảnh tham khảo; tạo một phiên việc chạy `/fal-image ...`. Các câu hỏi của skill hiện thành thẻ.
+- Kết quả: Claude gọi `hub_show`; file mới tự hiện trong trang nhân vật nhờ tự cập nhật; duyệt / trả lại bằng nút trạng thái như mọi slot.
+
+## Tab Frame Tuner
+
+Frame Tuner (`tools/frame_tuner/`, doc `docs/tools/frame_tuner/frame-tuner-guide.md`) nằm trong Hub: tách clip thành khung, dọn, chọn khung, xem cỡ game, xuất sheet. Mở tab trực tiếp thì thấy workspace dùng lần trước; mở qua nút ✎ của một slot thì nhảy tới đúng động tác (`#tuner?ws=&hero=&sheet=&tab=`). Chuyển tab khác rồi quay lại vẫn giữ nguyên trạng thái trang; "Về trang đầu" tải lại trang.
+
 ## Tab VFX
 
 Đọc `lib-fx/catalog.json`.
@@ -126,10 +176,12 @@ Cứ 3 giây trang hỏi server có gì đổi không (`/api/version` trả hai 
 | File | Việc |
 |---|---|
 | `tools/asset_hub/scan.py` | ghép khung chuẩn, manifest và đĩa thành danh sách slot (chỉ đọc) |
-| `tools/asset_hub/server.py` | HTTP stdlib trên 127.0.0.1. GET `/api/characters`, `/api/waiting` (hàng chờ duyệt), `/api/sheet?path=&sheet=` (khung và quyền sửa), `/api/fx/palettes`, `/api/character?path=` (kèm `tuner`: sheet → workspace / nhân vật / động tác của Frame Tuner), `/api/fx`, `/api/fx/one?id=`, `/api/trash`, `/api/version`, `/file/<đường dẫn repo>` (chỉ `out/` và `lib-fx/`, hỗ trợ Range cho mp4). POST (cần header `X-Asset-Hub: 1`) `/api/delete` và `/api/asset/delete` (`mode` = trash hoặc permanent), `/api/restore`, `/api/trash/purge`, `/api/trash/clear`, `/api/pin`, `/api/reveal`, `/api/fx/build`, `/api/tool/tuner`, `/api/tool/studio`, `/api/manifest/status`, `/api/manifest/revert`, `/api/manifest/add`, `/api/manifest/approve-waiting`, `/api/sheet/save`, `/api/sheet/restore`, `/api/fx/compose` |
+| `tools/asset_hub/server.py` | HTTP stdlib trên 127.0.0.1. GET `/api/characters`, `/api/waiting` (hàng chờ duyệt), `/api/sheet?path=&sheet=` (khung và quyền sửa), `/api/fx/palettes`, `/api/character?path=` (kèm `tuner`: sheet → workspace / nhân vật / động tác của Frame Tuner), `/api/fx`, `/api/fx/one?id=`, `/api/trash`, `/api/version`, `/file/<đường dẫn repo>` (chỉ `out/` và `lib-fx/`, hỗ trợ Range cho mp4). `/tuner/*` (proxy tới Frame Tuner). POST (cần header `X-Asset-Hub: 1`) `/api/delete` và `/api/asset/delete` (`mode` = trash hoặc permanent), `/api/restore`, `/api/trash/purge`, `/api/trash/clear`, `/api/pin`, `/api/fx/build`, `/api/tool/studio`, `/api/manifest/status`, `/api/manifest/revert`, `/api/manifest/add`, `/api/manifest/approve-waiting`, `/api/sheet/save`, `/api/sheet/restore`, `/api/fx/compose`; Claude: GET `/api/agent/check`, `/api/agent/list`, `/api/agent/events?id=&since=`, POST `/api/agent/create|send|stop|delete|rename|settings|answer` (giao diện) và `/api/agent/gate|charge|wait|ask|permit|show|sessions|delegate` (mod và script trả phí) |
 | `tools/asset_hub/manifest.py` | đổi trạng thái một dòng manifest, thêm dòng, ghi `history.md`; CLI `approve-all` |
 | `tools/asset_hub/sheet_edit.py` | sửa khung, xoá khung, dựng lại @1x / sheet / preview, bản gốc trong `.work/hub_edits/` |
 | `tools/asset_hub/fx_compose.py` | ghép effect lib-fx lên một sheet (build biến thể, dán theo anchor / origin, lưu lớp fx) |
-| `tools/asset_hub/static/` | `index.html`, `style.css`, `app.js`, `editors.js` (trình sửa khung, trình ghép VFX, yêu cầu làm slot); JS thuần, không cần bước build |
+| `tools/asset_hub/agent.py` | phiên Claude: khởi động / tiếp tục / tách (`claude -p` stream-json), đọc sự kiện, thẻ, cổng chi phí và khoản chi, quyền, giao việc, tự tắt phiên rảnh, Check. API `/api/agent/*` |
+| `tools/asset_hub/mod/` | mod Claude Code nạp vào mỗi phiên (`hooks/register.ts`): Bash → `/api/agent/gate`, tool ngoài nhóm an toàn → `/api/agent/permit`, `.env` bị chặn, tool `hub_ask`, `hub_show`, `hub_sessions`, `hub_delegate`. Kiểm tra: `claude plugin validate tools/asset_hub/mod` |
+| `tools/asset_hub/static/` | `index.html`, `style.css`, `app.js`, `editors.js` (trình sửa khung, trình ghép VFX, yêu cầu làm slot), `claude.js` (tab Claude); JS thuần, không cần bước build |
 
 Thêm tính năng thì thêm endpoint vào `POSTS` của `server.py` và sửa doc này trong cùng thay đổi.

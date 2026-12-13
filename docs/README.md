@@ -39,6 +39,8 @@ docs/
 │   │   └── motion-proxy-guide.md                          bộ xương 3D proxy: chuyển động đúng vật lý cho skill, tiêu chí đo, so với tham chiếu, chữ → chuyển động (HY-Motion)
 │   ├── ref_atlas/                                         scripts/ref_atlas/
 │   │   └── ref-atlas-split-and-animations.md              tách atlas tham khảo (png + lua) thành frame, gif và animation có tên
+│   ├── hub/                                               scripts/hub/
+│   │   └── hub-cost-control.md                            duyệt chi phí fal.ai khi Claude chạy trong Asset Hub: charge.py trong script trả phí, cost_gate.py ước giá lệnh
 │   ├── sprite_prep/                                       scripts/sprite_prep/
 │   │   └── sprite-prep-guide.md                           lệnh và file của bước tách, dọn, chọn khung, xuất (dùng chung với Frame Tuner)
 │   └── lineup/                                            scripts/lineup/
@@ -56,11 +58,11 @@ docs/
 │   ├── frame_tuner/
 │   │   └── frame-tuner-guide.md                           tools/frame_tuner/: tách khung, dọn (tẩy, khử nhiễu), chọn khung, xem cỡ game, xuất sheet; trang cũ holy_commander
 │   ├── asset_hub/
-│   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận tổng thể, VFX của lib-fx, xoá vào thùng rác
+│   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận, VFX, Frame Tuner, phiên Claude ngay trong Hub (mod tools/asset_hub/mod/)
 │   ├── pose3d/
 │   │   └── pose3d-guide.md                                tools/pose3d/: chỉnh tư thế 3D bằng tay, kiểm tra vật lý, lưu tư thế để vẽ bằng fal-image
 │   └── launcher/
-│       └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub, Rig Studio, Frame Tuner
+│       └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
 ```
 
 ## Docs nằm cạnh code (không chuyển vào docs/)

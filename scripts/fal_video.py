@@ -196,6 +196,8 @@ def cmd_video(a) -> None:
         fail(f"--out-dir {out_dir} is not empty")
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    from hub.charge import charge   # asks the Asset Hub first when run inside one of its sessions; no-op otherwise
+    charge(facts["estimateUsd"], f"fal_video {key} {facts['seconds']}s {facts['resolution']} -> {out_dir}")
     import fal_client  # imported late so --help and --dry-run work without it
     for field in (spec["first"], spec.get("last")):   # free CDN uploads before the paid request
         if field and field in args:

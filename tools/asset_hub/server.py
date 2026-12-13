@@ -5,7 +5,8 @@ Guide: docs/tools/asset_hub/asset-hub-guide.md
 
 Reads the repo live (tools/asset_hub/scan.py); writes only on the user's request: trash / restore / permanent delete of a
 character or of one asset (a still, a sheet folder, a clip, with their sidecars), pins (out/.work/asset_hub.json),
-lib-fx builds (python lib-fx/build.py <effect>; frames are git-ignored) and starting the Frame Tuner.
+lib-fx builds (python lib-fx/build.py <effect>; frames are git-ignored), Claude sessions (agent.py: /api/agent/*).
+The Frame Tuner is a tab of the Hub: /tuner/* is proxied to tools/frame_tuner/serve.py, which the Hub starts on first use.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import threading
 import time
+import http.client
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -27,6 +29,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import agent  # noqa: E402
 import fx_compose  # noqa: E402
 import manifest  # noqa: E402
 import sheet_edit  # noqa: E402
@@ -44,6 +47,8 @@ CLIP_SIDECARS = (".json", ".prompt.txt", ".run.py", "_dearc.mp4", "_keyed.mp4")
 mimetypes.add_type("video/mp4", ".mp4")
 mimetypes.add_type("text/javascript", ".js")
 build_lock = threading.Lock()
+tuner_lock = threading.Lock()
+HOP = {"connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "proxy-authorization", "proxy-authenticate"}
 tuner_proc: subprocess.Popen | None = None
 studio_proc: subprocess.Popen | None = None
 
@@ -404,19 +409,6 @@ def do_pin(body: dict) -> dict:
     return {"ok": True, "pins": pins}
 
 
-def do_reveal(body: dict) -> dict:
-    p = (ROOT / body.get("path", "")).resolve()
-    if not inside(p) or not p.exists():
-        raise ValueError("đường dẫn không hợp lệ")
-    if sys.platform == "win32":
-        subprocess.Popen(["explorer", str(p)] if p.is_dir() else ["explorer", "/select,", str(p)])
-    elif sys.platform == "darwin":
-        subprocess.Popen(["open", "-R", str(p)])
-    else:
-        subprocess.Popen(["xdg-open", str(p if p.is_dir() else p.parent)])
-    return {"ok": True}
-
-
 def tuner_up() -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{TUNER_PORT}/api/ping", timeout=0.8):
@@ -425,20 +417,21 @@ def tuner_up() -> bool:
         return False
 
 
-def do_tuner(_body: dict) -> dict:
-    """Start the Frame Tuner (a child of this server: Ctrl+C stops both) unless it already answers."""
+def ensure_tuner() -> None:
+    """Start the Frame Tuner's server (a child of the Hub: Ctrl+C stops both) unless it already answers."""
     global tuner_proc
-    if tuner_up():
-        return {"ok": True, "url": f"http://127.0.0.1:{TUNER_PORT}/"}
-    if tuner_proc is None or tuner_proc.poll() is not None:
-        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
-        tuner_proc = subprocess.Popen([sys.executable, "serve.py", str(TUNER_PORT)], cwd=TUNER_DIR, env=env)
-    for _ in range(60):
+    with tuner_lock:
         if tuner_up():
-            return {"ok": True, "url": f"http://127.0.0.1:{TUNER_PORT}/", "started": True}
-        if tuner_proc.poll() is not None:
-            raise ValueError("Frame Tuner dừng ngay khi chạy (thiếu numpy / scipy / Pillow?): xem terminal của Hub")
-        time.sleep(0.5)
+            return
+        if tuner_proc is None or tuner_proc.poll() is not None:
+            env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+            tuner_proc = subprocess.Popen([sys.executable, "serve.py", str(TUNER_PORT)], cwd=TUNER_DIR, env=env)
+        for _ in range(60):
+            if tuner_up():
+                return
+            if tuner_proc.poll() is not None:
+                raise ValueError("Frame Tuner dừng ngay khi chạy (thiếu numpy / scipy / Pillow?): xem terminal của Hub")
+            time.sleep(0.5)
     raise ValueError("Frame Tuner chưa trả lời sau 30 s")
 
 
@@ -552,12 +545,58 @@ def do_studio(body: dict) -> dict:
     raise ValueError("Rig Studio chưa trả lời sau 30 s")
 
 
+AGENT: agent.Manager | None = None   # created in main() with the Hub's own URL
+
+
+def agent_post(path: str, body: dict) -> dict:
+    """Claude sessions: the UI's calls and the calls of the mod / paid scripts running inside a session."""
+    m = AGENT
+    sid = body.get("session") or body.get("id", "")
+    if path == "create":
+        s = m.create(body.get("kind", "character"), body.get("character"), body.get("name", ""), body.get("parent"),
+                     bool(body.get("fork")))
+        if body.get("text"):
+            m.send(s.id, body["text"])
+        return {"ok": True, "id": s.id}
+    if path == "send":
+        return m.send(body["id"], body.get("text", ""))
+    if path == "stop":
+        return m.stop(body["id"])
+    if path == "delete":
+        return m.delete(body["id"])
+    if path == "rename":
+        return m.rename(body["id"], body.get("name", ""), body.get("model"))
+    if path == "settings":
+        return {"ok": True, "settings": agent.save_settings(body.get("values", {}))}
+    if path == "answer":
+        return m.answer(body["card"], body.get("answer", {}))
+    if path == "upload":
+        return m.upload(body.get("name", ""), body.get("data", ""))
+    if path == "gate":
+        return m.gate(sid, body.get("command", ""), body.get("description", ""))
+    if path == "charge":
+        return m.charge(sid, body.get("amount"), body.get("what", ""), body.get("quality") or "low")
+    if path == "wait":
+        return m.wait(body.get("id", ""))
+    if path == "ask":
+        return m.ask(sid, body.get("questions") or [])
+    if path == "permit":
+        return m.permit(sid, body.get("tool", ""), body.get("input") or {})
+    if path == "show":
+        return m.show(sid, body.get("args") or {})
+    if path == "sessions":
+        return {"sessions": m.sessions_brief()}
+    if path == "delegate":
+        return m.delegate(sid, body.get("args") or {})
+    raise ValueError("không tìm thấy")
+
+
 POSTS = {"/api/sheet/save": do_sheet_save, "/api/sheet/restore": do_sheet_restore, "/api/fx/compose": do_fx_compose, "/api/fx/compose/undo": do_fx_compose_undo,
          "/api/tool/studio": do_studio, "/api/manifest/status": do_manifest_status, "/api/manifest/revert": do_manifest_revert,
          "/api/manifest/add": do_manifest_add, "/api/manifest/approve-waiting": do_manifest_approve_waiting,
          "/api/delete": do_delete, "/api/asset/delete": do_asset_delete, "/api/restore": do_restore,
          "/api/trash/purge": do_trash_purge, "/api/trash/clear": do_trash_clear, "/api/pin": do_pin,
-         "/api/reveal": do_reveal, "/api/fx/build": do_fx_build, "/api/tool/tuner": do_tuner}
+         "/api/fx/build": do_fx_build}
 
 
 # ---------------------------------------------------------------- http
@@ -614,7 +653,43 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 left -= len(chunk)
 
+    def proxy_tuner(self, method: str):
+        """/tuner/<rest> -> the Frame Tuner's server at /<rest> (same query, body and content headers)."""
+        if self.path in ("/tuner", "/tuner?") or self.path.startswith("/tuner?"):
+            self.send_response(302)
+            self.send_header("Location", "/tuner/" + self.path[len("/tuner"):])
+            self.end_headers()
+            return
+        try:
+            ensure_tuner()
+        except ValueError as e:
+            return self.send_json({"error": str(e)}, 503)
+        n = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(n) if n else None
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() != "host"}
+        conn = http.client.HTTPConnection("127.0.0.1", TUNER_PORT, timeout=600)
+        try:
+            conn.request(method, self.path[len("/tuner"):] or "/", body=body, headers=headers)
+            r = conn.getresponse()
+            data = r.read()
+        except OSError as e:
+            return self.send_json({"error": f"Frame Tuner không trả lời: {e}"}, 502)
+        finally:
+            conn.close()
+        self.send_response(r.status)
+        for k, v in r.getheaders():
+            if k.lower() not in HOP and k.lower() != "content-length":
+                self.send_header(k, v)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+
     def do_GET(self):
+        if self.path == "/tuner" or self.path.startswith(("/tuner/", "/tuner?")):
+            return self.proxy_tuner("GET")
         url = urlparse(self.path)
         path, q = unquote(url.path), parse_qs(url.query)
         try:
@@ -636,6 +711,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(api_characters())
             if path == "/api/character":
                 return self.send_json(api_character(q.get("path", [""])[0]))
+            if path == "/api/agent/check":
+                return self.send_json(AGENT.check(force=q.get("force", [""])[0] == "1"))
+            if path == "/api/agent/list":
+                return self.send_json(AGENT.list())
+            if path == "/api/agent/events":
+                return self.send_json(AGENT.events(q.get("id", [""])[0], int(q.get("since", ["0"])[0] or 0)))
             if path == "/api/waiting":
                 return self.send_json(api_waiting())
             if path == "/api/fx":
@@ -655,9 +736,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
 
     def do_POST(self):
+        if self.path.startswith("/tuner/"):
+            return self.proxy_tuner("POST")
         path = urlparse(self.path).path
         if self.headers.get("X-Asset-Hub") != "1":
             return self.send_json({"error": "thiếu header X-Asset-Hub"}, 403)
+        if path.startswith("/api/agent/"):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                return self.send_json(agent_post(path[len("/api/agent/"):], json.loads(self.rfile.read(n) or b"{}")))
+            except (ValueError, KeyError) as e:
+                return self.send_json({"error": str(e)}, 400)
+            except Exception as e:  # noqa: BLE001
+                return self.send_json({"error": f"{type(e).__name__}: {e}"}, 500)
         fn = POSTS.get(path)
         if not fn:
             return self.send_json({"error": "không tìm thấy"}, 404)
@@ -677,7 +768,10 @@ def main():
     ap.add_argument("--no-browser", action="store_true")
     args = ap.parse_args()
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    httpd.daemon_threads = True
     url = f"http://127.0.0.1:{args.port}/"
+    global AGENT
+    AGENT = agent.Manager(url.rstrip("/"))
     print(f"[Asset Hub] {url}   (Ctrl+C để dừng)", flush=True)
     if not args.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
@@ -686,6 +780,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if AGENT:
+            AGENT.stop_all()
         for proc in (tuner_proc, studio_proc):
             if proc and proc.poll() is None:
                 proc.terminate()

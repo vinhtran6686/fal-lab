@@ -1,0 +1,436 @@
+// Asset Hub: the Claude tab. Sessions (studio, characters, jobs) run by tools/asset_hub/agent.py; every event of a
+// session (text as it streams, tools and their results, subagents, cards, turns with tokens, fal charges) is drawn here.
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const file = (rel, v) => "/file/" + rel.split("/").map(encodeURIComponent).join("/") + (v ? `?v=${v}` : "");
+const fmt = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(n || 0));
+const usd = (x) => (x == null ? "?" : "$" + Number(x).toFixed(x < 0.1 ? 3 : 2));
+const KIND = { studio: "🎬 Studio", character: "🧍 Nhân vật", job: "🔧 Việc" };
+const STATUS = { running: "đang chạy", starting: "đang khởi động", waiting: "chờ bạn", idle: "rảnh", stopped: "đã tắt", error: "lỗi" };
+const MODELS = [["", "mặc định"], ["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"]];
+
+const C = { ctx: null, check: null, list: null, sid: null, seen: 0, timer: null, nodes: {}, raw: false, events: [] };
+
+export function initClaude(ctx) {
+  C.ctx = ctx;
+  $("#cxCheck").onclick = () => runCheck(true);
+  $("#cxSettings").onclick = openSettings;
+  $("#cxNewStudio").onclick = async () => { const r = await ctx.api("/api/agent/create", { kind: "studio" }); ctx.go("#claude/" + r.id); };
+  $("#cxNewChar").onclick = openWizard;
+  $("#cxRaw").onchange = (e) => { C.raw = e.target.checked; redraw(); };
+  $("#cxSend").onclick = send;
+  $("#cxInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+  $("#cxAttach").onclick = () => $("#cxFile").click();
+  $("#cxFile").onchange = (e) => { attach([...e.target.files]); e.target.value = ""; };
+  const input = $("#cxInput");
+  input.addEventListener("dragover", (e) => { e.preventDefault(); input.classList.add("drop"); });
+  input.addEventListener("dragleave", () => input.classList.remove("drop"));
+  input.addEventListener("drop", (e) => {
+    e.preventDefault(); input.classList.remove("drop");
+    if (e.dataTransfer.files.length) return attach([...e.dataTransfer.files]);
+    const url = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+    const m = url && decodeURIComponent(url).match(/\/file\/([^?#]+)/);   // an image dragged from another tab of the Hub
+    if (m) insertPath(m[1]);
+  });
+  setInterval(refreshList, 3000);
+  runCheck(false).then(refreshList);
+}
+
+// ------------------------------------------------------------------ check, list
+
+async function runCheck(force) {
+  $("#cxCheckState").textContent = "đang kiểm tra…";
+  try { C.check = await C.ctx.api("/api/agent/check" + (force ? "?force=1" : "")); }
+  catch (e) { C.check = { ok: false, reason: e.message }; }
+  const ck = C.check, a = ck.auth || {};
+  $("#cxCheckState").innerHTML = ck.ok
+    ? `<span class="ok">● Claude sẵn sàng</span><small>${esc(a.authMethod || "")} · ${esc(a.planTier || a.subscriptionType || "")} · ${esc(ck.version || "")}<br>hết hạn đăng nhập ${esc((a.loginExpiresAt || "").slice(0, 10))}</small>`
+    : `<span class="bad">● Chưa dùng được</span><small>${esc(ck.reason || "")}</small>`;
+  document.body.classList.toggle("claude-off", !ck.ok);
+  $("#cxInput").disabled = $("#cxSend").disabled = !ck.ok;
+  $("#cxInput").placeholder = ck.ok ? "Nhắn cho Claude… (Enter gửi, Shift+Enter xuống dòng)" : "Claude chưa sẵn sàng: bấm Check";
+}
+
+async function refreshList() {
+  try { C.list = await C.ctx.api("/api/agent/list"); } catch { return; }
+  const L = C.list;
+  const badge = $("#claudeBadge");
+  badge.textContent = L.pending ? String(L.pending) : ""; badge.hidden = !L.pending;
+  if (!$("#tab-claude").classList.contains("on")) return;
+  const st = L.settings;
+  $("#cxBudget").innerHTML = `fal hôm nay <b>${usd(L.spent_today)}</b> / ${usd(st.day_usd)} · ngưỡng mỗi lệnh ${usd(st.per_command_usd)}`;
+  const jobs = L.sessions.flatMap((s) => (s.inflight || []).map((j) => ({ ...j, s })));
+  const nowS = Date.now() / 1000;
+  $("#cxJobs").hidden = !jobs.length;
+  $("#cxJobs").innerHTML = `<div class="cx-group">Đang chạy</div>` + jobs.map((j) => `<div class="job" data-sid="${j.s.id}" title="${esc(j.label)}">
+    <b>${esc(j.s.name)}</b> · ${esc((j.name || "").replace("mcp__asset-hub__", "hub:"))} <span class="muted">${Math.round(nowS - j.since)} s</span><br><code>${esc(j.label.slice(0, 70))}</code></div>`).join("");
+  $$("#cxJobs .job").forEach((el) => (el.onclick = () => C.ctx.go("#claude/" + el.dataset.sid)));
+  const groups = ["studio", "character", "job"].map((k) => {
+    const ss = L.sessions.filter((s) => s.kind === k);
+    if (!ss.length) return "";
+    return `<div class="cx-group">${KIND[k]}</div>` + ss.map((s) => `<div class="cx-sess ${s.id === C.sid ? "on" : ""}" data-sid="${s.id}">
+      <span class="dot st-${s.status}"></span><span class="nm">${esc(s.name)}</span>
+      ${s.waiting ? `<span class="pill red">${s.waiting}</span>` : ""}${s.queue ? `<span class="pill">+${s.queue}</span>` : ""}
+      <small>${STATUS[s.status] || s.status} · ${s.turns} lượt · ${fmt((s.tokens.input || 0) + (s.tokens.output || 0) + (s.tokens.cache_read || 0) + (s.tokens.cache_creation || 0))} tok${s.spent ? " · fal " + usd(s.spent) : ""}</small></div>`).join("");
+  }).join("");
+  $("#cxList").innerHTML = groups || `<p class="muted">Chưa có phiên. Bấm Studio, hoặc "💬 Phiên Claude" ở trang một nhân vật.</p>`;
+  $$("#cxList .cx-sess").forEach((el) => (el.onclick = () => C.ctx.go("#claude/" + el.dataset.sid)));
+  if (C.sid) header(L.sessions.find((s) => s.id === C.sid));
+}
+
+// ------------------------------------------------------------------ one session
+
+export async function showClaude(sid) {
+  await refreshList();
+  if (C.sid !== sid) {
+    C.sid = sid; C.seen = 0; C.nodes = {}; C.events = [];
+    $("#cxTimeline").innerHTML = "";
+    $("#cxLive").textContent = "";
+  }
+  $("#cxEmpty").hidden = !!sid;
+  $("#cxMain").hidden = !sid;
+  clearInterval(C.timer);
+  if (!sid) return;
+  await poll();
+  C.timer = setInterval(poll, 800);
+}
+
+export function leaveClaude() { clearInterval(C.timer); C.timer = null; }
+
+function header(s) {
+  if (!s) return;
+  const t = s.tokens || {};
+  $("#cxHead").innerHTML = `<div><div class="cx-title">${KIND[s.kind]} · ${esc(s.name)} <span class="dot st-${s.status}"></span> <small>${STATUS[s.status] || s.status}${s.error ? " · " + esc(s.error) : ""}</small></div>
+    <div class="muted small">${s.character ? `<a href="#char/${esc(s.character)}">out/${esc(s.character)}</a> · ` : ""}${s.turns} lượt · token vào ${fmt(t.input)} / ra ${fmt(t.output)} / cache đọc ${fmt(t.cache_read)} / cache ghi ${fmt(t.cache_creation)}
+    · fal phiên ${usd(s.spent)}${s.api_usd ? ` · <span title="Ước tính nếu tính theo API; gói Claude không tính tiền theo số này">≈API ${usd(s.api_usd)}</span>` : ""}${rateText(s.rate)}</div></div>
+    <div class="cx-actions"><label class="muted small">model <select id="cxModel">${MODELS.map(([v, l]) => `<option value="${v}" ${v === (s.model || "") ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    ${s.kind === "character" ? `<button id="cxFork" title="Tách một phiên việc từ ngữ cảnh của phiên này">Tách việc</button>` : ""}
+    <button id="cxRename">Đổi tên</button><button id="cxStop" ${s.status === "stopped" ? "disabled" : ""}>Dừng</button><button class="danger" id="cxDel">Xoá</button></div>`;
+  const api = C.ctx.api;
+  $("#cxModel").onchange = (e) => api("/api/agent/rename", { id: s.id, name: "", model: e.target.value }).then(() => C.ctx.toast("Model mới dùng từ lần khởi động sau (Dừng rồi nhắn tiếp)"));
+  $("#cxRename").onclick = async () => { const n = prompt("Tên phiên", s.name); if (n) { await api("/api/agent/rename", { id: s.id, name: n }); refreshList(); } };
+  $("#cxStop").onclick = () => api("/api/agent/stop", { id: s.id }).then(refreshList);
+  $("#cxDel").onclick = async () => { if (!confirm(`Xoá phiên "${s.name}" khỏi Hub? (lịch sử Claude vẫn còn trong ~/.claude)`)) return; await api("/api/agent/delete", { id: s.id }); C.ctx.go("#claude"); };
+  if ($("#cxFork")) $("#cxFork").onclick = async () => {
+    const task = prompt("Việc cho phiên mới (vd. Làm icon theo style chunky)"); if (!task) return;
+    const r = await api("/api/agent/create", { kind: "job", parent: s.id, fork: true, name: task.slice(0, 40), text: task });
+    C.ctx.go("#claude/" + r.id);
+  };
+}
+
+function rateText(r) {   // the plan's usage limits as the last rate_limit_event reported them
+  if (!r || !Object.keys(r).length) return "";
+  const parts = [];
+  if (r.status) parts.push(r.status === "allowed" ? "trong hạn mức" : esc(r.status));
+  if (r.rateLimitType) parts.push(esc(r.rateLimitType));
+  if (r.utilization != null) parts.push(`đã dùng ${Math.round(r.utilization * 100)} %`);
+  if (r.resetsAt) parts.push("đặt lại " + new Date(r.resetsAt * (r.resetsAt < 1e12 ? 1000 : 1)).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }));
+  return parts.length ? ` · <span title="${esc(JSON.stringify(r))}">hạn mức: ${parts.join(", ")}</span>` : "";
+}
+
+async function poll() {
+  if (!C.sid || C.polling) return;   // one request at a time: overlapping polls would draw the same events twice
+  C.polling = true;
+  const sid = C.sid;
+  let d;
+  try { d = await C.ctx.api(`/api/agent/events?id=${sid}&since=${C.seen}`); } catch (e) { return; } finally { C.polling = false; }
+  if (sid !== C.sid) return;
+  const box = $("#cxTimeline");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  for (const e of d.events) {
+    if (e.seq <= C.seen) continue;
+    C.seen = e.seq; C.events.push(e); draw(e, d.open_cards);
+  }
+  $("#cxLive").textContent = d.live || "";
+  $("#cxLive").hidden = !d.live;
+  $("#cxTyping").hidden = !["running", "starting"].includes(d.session.status) || !!d.live;
+  if (d.events.length || d.live) { header(d.session); if (atBottom) box.scrollTop = box.scrollHeight; }
+}
+
+function redraw() {
+  $("#cxTimeline").innerHTML = ""; C.nodes = {};
+  C.events.forEach((e) => draw(e, []));
+}
+
+// ------------------------------------------------------------------ drawing events
+
+function add(html, cls = "") {
+  const el = document.createElement("div");
+  el.className = "ev " + cls; el.innerHTML = html;
+  $("#cxTimeline").appendChild(el);
+  return el;
+}
+
+function toolLabel(e) {
+  const i = e.input || {};
+  if (e.name === "Bash") return `<code>${esc(i.command)}</code>`;
+  if (["Read", "Edit", "Write", "NotebookEdit"].includes(e.name)) return `<code>${esc(i.file_path || i.notebook_path)}</code>`;
+  if (e.name === "Skill") return `skill <b>${esc(i.skill || i.name)}</b> ${esc(i.args || "")}`;
+  if (e.name === "Agent") return `${esc(i.description || "")} <small>(${esc(i.subagent_type || "agent")})</small>`;
+  if (e.name === "Glob" || e.name === "Grep") return `<code>${esc(i.pattern)}</code>${i.path ? " trong " + esc(i.path) : ""}`;
+  if (e.name?.startsWith("mcp__asset-hub__")) return esc(e.name.replace("mcp__asset-hub__", ""));
+  return esc(JSON.stringify(i).slice(0, 160));
+}
+
+function draw(e, openCards) {
+  if (C.raw) { add(`<pre>${esc(JSON.stringify(e, null, 1))}</pre>`, "raw"); return; }
+  const sub = e.agent ? " sub" : "";
+  switch (e.kind) {
+    case "user":
+      add(`<div class="who">${e.source === "delegate" ? "↪ chuyển từ phiên khác" : "Bạn"}${e.queued ? ` · <i>xếp hàng: ${esc(e.queued)}</i>` : ""}</div>${esc(e.text).replace(/\n/g, "<br>")}`, "user");
+      break;
+    case "text":
+      add(`<div class="who">${e.agent ? "↳ agent con" : "Claude"}</div>${md(e.text)}`, "claude" + sub);
+      break;
+    case "thinking":
+      add(`<details><summary>💭 suy nghĩ (${e.text.length} ký tự)</summary><pre>${esc(e.text)}</pre></details>`, "thinking" + sub);
+      break;
+    case "tool": {
+      const el = add(`<details><summary><span class="tname">${esc(e.name.replace("mcp__asset-hub__", "hub:"))}</span> ${toolLabel(e)} <span class="tstate">…</span></summary>
+        <pre class="tin">${esc(JSON.stringify(e.input, null, 1)).slice(0, 4000)}</pre><pre class="tout"></pre></details>`, "tool" + sub);
+      C.nodes["t" + e.id] = el;
+      break;
+    }
+    case "tool_result": {
+      const el = C.nodes["t" + e.id];
+      if (el) {
+        $(".tout", el).textContent = e.text;
+        $(".tstate", el).textContent = e.error ? "✗" : "✓";
+        el.classList.toggle("err", !!e.error);
+      } else add(`<pre>${esc(e.text.slice(0, 600))}</pre>`, "tool" + sub);
+      break;
+    }
+    case "card": drawCard(e, openCards); break;
+    case "card_answer": {
+      const el = C.nodes["c" + e.card];
+      if (el) settleCard(el, e.answer);
+      break;
+    }
+    case "show": drawShow(e); break;
+    case "charge": add(`💰 fal ${usd(e.usd)} · ${esc(e.what)} <small>(${esc(e.reason)})</small>`, "meta charge"); break;
+    case "turn":
+      add(`${e.ok ? "✔" : "✗ " + esc(e.subtype)} lượt xong · ${((e.ms || 0) / 1000).toFixed(1)} s · ${e.steps || 0} bước · token vào ${fmt(e.tokens.input)} ra ${fmt(e.tokens.output)} cache ${fmt(e.tokens.cache_read + e.tokens.cache_creation)}`, "meta turn");
+      break;
+    case "init":
+      add(`⚙ Claude khởi động · ${esc(e.model)} · ${e.skills.length} skill (${esc(e.skills.slice(0, 6).join(", "))}…) · ${e.tools} tool · plugin ${esc(e.plugins.join(", "))}`, "meta");
+      break;
+    case "delegate": add(`↗ giao cho phiên <a href="#claude/${esc(e.to)}">${esc(e.name)}</a>: ${esc(e.task)}`, "meta"); break;
+    case "stderr": add(`<code>${esc(e.text)}</code>`, "meta stderr"); break;
+    default: add(esc(e.text || JSON.stringify(e)), "meta");
+  }
+}
+
+function md(t) {   // just enough markdown for Claude's replies: code, bold, line breaks
+  return esc(t).replace(/```([\s\S]*?)```/g, "<pre>$1</pre>").replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+}
+
+// ------------------------------------------------------------------ cards
+
+function drawCard(e, openCards) {
+  const p = e.payload, k = e.card_kind;
+  let body = "";
+  if (k === "command") {
+    body = `<div class="ct">💰 Lệnh trả phí cần duyệt</div><code>${esc(p.command)}</code>
+      <div>Ước tính: <b>${p.usd == null ? "không ước được" : usd(p.usd)}</b>${p.quality && p.quality !== "low" ? ` · quality <b>${esc(p.quality)}</b>` : ""}${p.note ? " · " + esc(p.note) : ""}</div>
+      ${p.prompt_file ? `<div class="small muted">Prompt <code>${esc(p.prompt_file)}</code> (sửa được; bản sửa được ghi lại trước khi vẽ)</div>
+        <textarea class="pedit" rows="8">${esc(p.prompt)}</textarea>
+        ${p.lint ? `<pre class="lint ${p.lint_error ? "bad" : ""}">${p.lint_error ? "prompt_lint: có ERROR\n" : "prompt_lint:\n"}${esc(p.lint)}</pre>` : ""}` : ""}
+      <div class="row"><label class="small">duyệt tới $ <input type="number" step="0.01" min="0" value="${p.usd ?? ""}" class="amt" style="width:80px"></label>
+      <button class="primary" data-a="allow">Duyệt</button><button data-a="deny">Từ chối</button></div>`;
+  } else if (k === "charge") {
+    body = `<div class="ct">💰 Khoản chi fal.ai cần duyệt</div><div>${esc(p.what)}</div>
+      <div><b>${p.usd == null ? "giá chưa rõ" : usd(p.usd)}</b> · phiên đã tiêu ${usd(p.session_spent)} · hôm nay ${usd(p.day_spent)}</div>
+      <div class="row"><button class="primary" data-a="allow">Duyệt</button><button data-a="deny">Từ chối</button></div>`;
+  } else if (k === "permit") {
+    body = `<div class="ct">🔐 Claude xin dùng ${esc(p.tool)}</div><pre>${esc(JSON.stringify(p.input, null, 1)).slice(0, 1500)}</pre>
+      <div class="row"><button class="primary" data-a="allow">Cho phép</button><button data-a="deny">Không</button></div>`;
+  } else if (k === "ask") {
+    body = `<div class="ct">❓ Claude hỏi</div>` + (p.questions || []).map((q, qi) => `<div class="q" data-q="${qi}"><div><b>${esc(q.header || "")}</b> ${esc(q.question)}</div>
+      <div class="opts">${(q.options || []).map((o) => `<label class="opt-chip"><input type="${q.multiSelect ? "checkbox" : "radio"}" name="q${e.card}_${qi}" value="${esc(o.label)}"><span><b>${esc(o.label)}</b>${o.description ? `<small>${esc(o.description)}</small>` : ""}</span></label>`).join("")}</div>
+      <input class="other" placeholder="hoặc tự gõ câu trả lời"></div>`).join("") + `<div class="row"><button class="primary" data-a="answer">Trả lời</button></div>`;
+  }
+  const el = add(body, "card c-" + k);
+  C.nodes["c" + e.card] = el;
+  if (!openCards.includes(e.card)) { el.classList.add("done"); $$("button,input", el).forEach((b) => (b.disabled = true)); return; }
+  $$("button[data-a]", el).forEach((b) => (b.onclick = async () => {
+    let answer;
+    if (b.dataset.a === "answer") {
+      const answers = {};
+      (p.questions || []).forEach((q, qi) => {
+        const box = $(`.q[data-q="${qi}"]`, el);
+        const picked = $$("input:checked", box).map((i) => i.value);
+        const other = $(".other", box).value.trim();
+        answers[q.question] = other || picked.join(", ");
+      });
+      answer = { answers };
+    } else if (b.dataset.a === "allow") {
+      const amt = $(".amt", el), ped = $(".pedit", el);
+      answer = { allow: true, ...(amt && amt.value ? { usd: Number(amt.value) } : {}), ...(ped ? { prompt: ped.value } : {}) };
+    } else answer = { allow: false, reason: "Người dùng từ chối trên Asset Hub" };
+    try { await C.ctx.api("/api/agent/answer", { card: e.card, answer }); } catch (err) { C.ctx.toast(err.message, true); }
+  }));
+}
+
+function settleCard(el, answer) {
+  el.classList.add("done");
+  $$("button,input", el).forEach((b) => (b.disabled = true));
+  const txt = answer.answers ? "Đã trả lời: " + Object.values(answer.answers).join(" · ") : answer.allow ? "✔ Đã duyệt" : "✗ Từ chối" + (answer.reason ? ": " + answer.reason : "");
+  el.insertAdjacentHTML("beforeend", `<div class="settled">${esc(txt)}</div>`);
+}
+
+// ------------------------------------------------------------------ result cards: original, game size (60 px), silhouette
+
+function drawShow(e) {
+  const paths = (e.media || []).map((m) => m.path);
+  const isCandidate = e.score != null || e.slot;
+  const el = add(`<div class="ct">🖼 ${esc(e.title)}${e.score != null ? ` <span class="score">${esc(e.score)}/10</span>` : ""}${e.slot ? ` <span class="pill">${esc(e.slot)}</span>` : ""}</div>
+    ${e.note ? `<div class="muted">${esc(e.note)}</div>` : ""}<div class="shows"></div>
+    <div class="row small"><label><input type="checkbox" class="t60"> cỡ game 60 px</label><label><input type="checkbox" class="tsil"> hình bóng (tô đen)</label></div>
+    ${isCandidate && e.checklist?.length ? `<details class="chk" open><summary>Kiểm tra theo style ${esc(e.style)} §8 (tick mục đạt)</summary>${e.checklist.map((c, i) => `<label><input type="checkbox" data-i="${i}"> ${esc(c)}</label>`).join("")}</details>` : ""}
+    ${isCandidate ? `<textarea class="rnote" rows="2" placeholder="ghi chú khi Làm lại (vd. vũ khí nhỏ lại, mặt bớt chi tiết)"></textarea>
+    <div class="row"><button class="primary" data-r="keep">✅ Chốt</button><button data-r="redo">↻ Làm lại</button><button data-r="drop">✗ Bỏ</button></div>` : ""}`, "card c-show");
+  $$("button[data-r]", el).forEach((b) => (b.onclick = async () => {
+    const ok = $$(".chk input:checked", el).map((i) => e.checklist[+i.dataset.i]);
+    const miss = (e.checklist || []).filter((c) => !ok.includes(c));
+    const note = $(".rnote", el).value.trim();
+    const target = paths.join(", ");
+    const text = b.dataset.r === "keep"
+      ? `[Hub] Chốt ${target}${e.slot ? ` (slot ${e.slot})` : ""}.${ok.length ? ` Đạt: ${ok.length}/${e.checklist.length} mục checklist.` : ""}${note ? " Ghi chú: " + note : ""}`
+      : b.dataset.r === "redo"
+        ? `[Hub] Làm lại ${target}: ${note || "(không ghi chú)"}${miss.length ? `\nChưa đạt (style ${e.style} §8):\n- ${miss.join("\n- ")}` : ""}`
+        : `[Hub] Bỏ ${target}${note ? ": " + note : ""}`;
+    $$("button[data-r]", el).forEach((x) => (x.disabled = true));
+    try { await C.ctx.api("/api/agent/send", { id: C.sid, text }); el.classList.add("done"); poll(); }
+    catch (err) { C.ctx.toast(err.message, true); $$("button[data-r]", el).forEach((x) => (x.disabled = false)); }
+  }));
+  const box = $(".shows", el);
+  (e.media || []).forEach((m) => {
+    const fig = document.createElement("figure");
+    if (m.type === "video") fig.innerHTML = `<video src="${file(m.path)}" controls loop muted></video>`;
+    else if (m.type === "dir") fig.innerHTML = m.gif ? `<img src="${file(m.gif)}">` : m.frames[0] ? `<img src="${file(m.frames[Math.floor(m.frames.length / 2)])}">` : "";
+    else fig.innerHTML = `<img src="${file(m.path)}">`;
+    fig.insertAdjacentHTML("beforeend", `<figcaption>${esc(m.path)}</figcaption>`);
+    box.appendChild(fig);
+  });
+  const apply = () => $$("img", box).forEach((img) => transform(img, $(".t60", el).checked, $(".tsil", el).checked));
+  $(".t60", el).onchange = apply; $(".tsil", el).onchange = apply;
+}
+
+function transform(img, small, sil) {
+  const src = img.dataset.src || img.src;
+  img.dataset.src = src;
+  if (!small && !sil) { img.src = src; img.style.height = ""; return; }
+  const im = new Image();
+  im.onload = () => {
+    // key out the magenta background, crop to the body, then shrink and / or fill black
+    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+    const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const mag = a[i] > 200 && a[i + 2] > 200 && a[i + 1] < 90;
+      if (mag) a[i + 3] = 0;
+      if (a[i + 3] > 40) { const p = i / 4, x = p % c.width, y = (p / c.width) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      if (sil && a[i + 3] > 40) { a[i] = a[i + 1] = a[i + 2] = 15; a[i + 3] = 255; }
+    }
+    g.putImageData(d, 0, 0);
+    const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+    const out = document.createElement("canvas");
+    const H = small ? 60 : h, W = Math.round(w * H / h);
+    out.width = W; out.height = H;
+    const o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(c, x0, y0, w, h, 0, 0, W, H);
+    img.src = out.toDataURL(); img.style.height = small ? "60px" : "";
+  };
+  im.src = src;
+}
+
+// ------------------------------------------------------------------ composer
+
+function insertPath(path) {
+  const t = $("#cxInput");
+  t.value = (t.value ? t.value.replace(/\s*$/, "\n") : "") + `[đính kèm: ${path}] `;
+  t.focus();
+}
+
+async function attach(files) {
+  for (const f of files) {
+    const data = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(f); });
+    try { const r = await C.ctx.api("/api/agent/upload", { name: f.name, data }); insertPath(r.path); }
+    catch (e) { C.ctx.toast(e.message, true); }
+  }
+}
+
+async function send() {
+  const t = $("#cxInput"); const text = t.value.trim();
+  if (!text || !C.sid) return;
+  t.value = "";
+  try { await C.ctx.api("/api/agent/send", { id: C.sid, text }); poll(); }
+  catch (e) { C.ctx.toast(e.message, true); t.value = text; }
+}
+
+export async function sendToCharacter(character, text, { job = false, name = "" } = {}) {
+  const api = C.ctx.api;
+  let r = await api("/api/agent/create", { kind: "character", character });
+  if (job) r = await api("/api/agent/create", { kind: "job", parent: r.id, fork: true, name: name || text.slice(0, 40), character });
+  await api("/api/agent/send", { id: r.id, text });
+  C.ctx.go("#claude/" + r.id);
+}
+
+export async function openCharacterSession(character) {
+  const r = await C.ctx.api("/api/agent/create", { kind: "character", character });
+  C.ctx.go("#claude/" + r.id);
+}
+
+// ------------------------------------------------------------------ settings, new character
+
+function openSettings() {
+  const st = C.list?.settings || {};
+  const dlg = $("#cxDlg");
+  $("#cxDlgBody").innerHTML = `<h3>Cài đặt Claude trong Hub</h3>
+    <label class="opt">Ngưỡng mỗi lệnh (USD, dưới mức này tự chạy) <input type="number" step="0.01" min="0" id="sPer" value="${st.per_command_usd}"></label>
+    <label class="opt">Ngân sách mỗi phiên (USD) <input type="number" step="0.1" min="0" id="sSes" value="${st.session_usd}"></label>
+    <label class="opt">Ngân sách mỗi ngày (USD, mọi phiên) <input type="number" step="0.1" min="0" id="sDay" value="${st.day_usd}"></label>
+    <label class="opt">Tự tắt phiên rảnh sau (phút) <input type="number" min="1" id="sIdle" value="${st.idle_minutes}"></label>
+    <label class="opt-inline"><input type="checkbox" id="sReview" ${st.review_prompt ? "checked" : ""}> Luôn xem và sửa prompt trước khi vẽ (kể cả khi giá dưới ngưỡng)</label>
+    <label class="opt">Model mặc định <select id="sModel">${MODELS.map(([v, l]) => `<option value="${v}" ${v === st.model ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label class="opt">Effort <select id="sEffort">${["", "low", "medium", "high", "xhigh", "max"].map((v) => `<option value="${v}" ${v === st.effort ? "selected" : ""}>${v || "mặc định"}</option>`).join("")}</select></label>
+    <p class="muted small">Quality medium / high luôn hỏi. Chi phí fal.ai được giữ lại ngay trong gen_image.py, fal_video.py và text2motion.py (scripts/hub/charge.py), kể cả khi Claude chạy chúng trong vòng lặp.</p>
+    <div class="row-end"><button class="ghost" data-close>Huỷ</button><button class="primary" id="sSave">Lưu</button></div>`;
+  $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+  $("#sSave").onclick = async () => {
+    await C.ctx.api("/api/agent/settings", { values: { per_command_usd: $("#sPer").value, session_usd: $("#sSes").value, day_usd: $("#sDay").value,
+      idle_minutes: $("#sIdle").value, model: $("#sModel").value, effort: $("#sEffort").value, review_prompt: $("#sReview").checked } });
+    dlg.close(); refreshList(); C.ctx.toast("Đã lưu cài đặt");
+  };
+  dlg.showModal();
+}
+
+function openWizard() {
+  const dlg = $("#cxDlg");
+  $("#cxDlgBody").innerHTML = `<h3>Tạo nhân vật mới</h3>
+    <label class="opt">Ý tưởng <textarea id="wIdea" rows="3" placeholder="vd. hero nữ có biệt tài sử dụng gió"></textarea></label>
+    <div class="row">
+      <label class="opt">Class <select id="wClass"><option value="">để Claude hỏi</option><option value="--hero">Hero</option><option value="--ally">Ally</option><option value="--enemy">Enemy</option><option value="--enemy-flying">Enemy bay</option><option value="--boss">Boss</option></select></label>
+      <label class="opt">Size <select id="wTier"><option value="">để Claude hỏi</option>${["XS", "S", "M", "L", "XL", "XXL"].map((t) => `<option>${t}</option>`).join("")}</select></label>
+      <label class="opt">Role <select id="wRole"><option value="">để Claude hỏi</option><option>melee</option><option>ranged</option><option>flying</option><option>summoned</option></select></label>
+    </div>
+    <div class="row">
+      <label class="opt">Style <select id="wStyle"><option value="">chunky (mặc định)</option><option value="style heroic">heroic</option></select></label>
+      <label class="opt">Cách làm <select id="wMode"><option value="--creative">--creative: Claude đề xuất 3 concept</option><option value="">thường: vẽ theo mô tả</option><option value="--manual">--manual: gói prompt cho ChatGPT, 0 USD</option></select></label>
+    </div>
+    <label class="opt">Ảnh tham khảo (đường dẫn trong repo, tuỳ chọn) <input id="wRef" placeholder="ref/..."></label>
+    <p class="muted small">Một phiên việc mới chạy <code>/fal-image</code>: các câu hỏi (class, size, concept, skill) hiện thành thẻ, mọi ảnh trả phí qua thẻ duyệt hoặc dưới ngưỡng.</p>
+    <div class="row-end"><button class="ghost" data-close>Huỷ</button><button class="primary" id="wGo">Bắt đầu</button></div>`;
+  $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
+  $("#wGo").onclick = async () => {
+    const idea = $("#wIdea").value.trim(); if (!idea) return C.ctx.toast("Nhập ý tưởng", true);
+    const flags = [$("#wClass").value, $("#wTier").value && "--tier " + $("#wTier").value, $("#wRole").value && "--role " + $("#wRole").value, $("#wMode").value].filter(Boolean).join(" ");
+    const text = `/fal-image ${idea} ${flags}${$("#wStyle").value ? " " + $("#wStyle").value : ""}${$("#wRef").value.trim() ? ` (ảnh tham khảo: ${$("#wRef").value.trim()}, chỉ lấy ý, không chép thiết kế)` : ""}`.trim();
+    const r = await C.ctx.api("/api/agent/create", { kind: "job", name: "Mới: " + idea.slice(0, 30), text });
+    dlg.close(); C.ctx.go("#claude/" + r.id);
+  };
+  dlg.showModal();
+}

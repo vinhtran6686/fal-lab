@@ -11,6 +11,7 @@ Doc: docs/scripts/motion_proxy/motion-proxy-guide.md
 import argparse
 import csv
 import json
+import sys
 import os
 import pathlib
 import time
@@ -65,6 +66,10 @@ def main():
     spec = MODELS[a.model]
     import fal_client
     import requests
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+    from hub.charge import charge   # asks the Asset Hub first when run inside one of its sessions; no-op otherwise
+    charge(spec["usd"] * len(a.seeds) if spec["usd"] is not None else None,
+           f"text2motion {a.model} x{len(a.seeds)} seed(s) -> {a.name}")
     base = pathlib.Path(a.asset) / ".work" / "motion_proxy" / "t2m" / a.name
     for seed in a.seeds:
         out = base / f"seed{seed}"

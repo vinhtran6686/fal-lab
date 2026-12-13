@@ -22,7 +22,7 @@ export class FrameEditor {
     if (!this.info.editable) {
       stage.innerHTML = `<div class="ed-msg">${esc(this.info.reason)}</div>`;
       ctrl.innerHTML = "";
-      side.innerHTML = `<p>${esc(this.info.reason)}</p>` + (this.ctx.tuner ? `<button id="edTune">✎ Mở trong Frame Tuner</button><small class="muted">Tab Dọn khung: tẩy từng khung. Tab Chọn khung: bỏ khung lỗi. Rồi Xuất lại.</small>` : "");
+      side.innerHTML = `<p>${esc(this.info.reason)}</p>` + (this.ctx.tuner ? `<button id="edTune">✎ Mở tab Frame Tuner</button><small class="muted">Tab Dọn khung: tẩy từng khung. Tab Chọn khung: bỏ khung lỗi. Rồi Xuất lại.</small>` : "");
       if ($("#edTune")) $("#edTune").onclick = () => this.ctx.openTuner("clean");
       return;
     }

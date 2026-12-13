@@ -148,6 +148,9 @@ def main() -> None:
         "output_format": "png" if a.transparent or a.png else "jpeg",
     }
     endpoint = MODELS[a.model]
+    from hub.charge import charge   # asks the Asset Hub first when run inside one of its sessions; no-op otherwise
+    charge(estimate_cost(a.model, a.quality, size, a.prompt) * a.n,
+           f"gen_image {a.n} image(s) {a.model} {a.quality} {size} -> {a.name}", a.quality)
     t0 = time.time()
     try:
         if a.ref:
