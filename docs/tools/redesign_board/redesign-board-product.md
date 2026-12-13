@@ -2,6 +2,18 @@
 
 Người dùng mục tiêu: người làm game KHÔNG rành kỹ thuật, dùng điện thoại, muốn tạo hoặc chỉnh nhân vật mà không biết prompt, model, fal.ai, thư mục. Claude là bộ não chính (lên kế hoạch, viết prompt vẽ, kiểm tra); việc nhỏ và lặp nhiều thì giao cho mô hình rẻ.
 
+## 0. Toàn bộ sản phẩm: ba nơi làm việc
+
+| Nơi | Dành cho | Đã có | Cần |
+|---|---|---|---|
+| **Asset Hub, tab Claude** (máy tính) | tạo nhân vật, chỉnh nhân vật, việc dài: phiên Claude trong Hub, mọi sự kiện hiện trực tiếp, thẻ hỏi (`hub_ask`), thẻ xin phép chi tiền, trần chi phí (`charge.py`) | đủ phần lõi | giao diện đơn giản hơn cho người không rành; luồng "nhân vật mới" dẫn từng bước |
+| **Redesign Board** (điện thoại) | xem các bản, so sánh, chọn, gửi yêu cầu sửa | xem nhiều bản, chọn, tiến độ | đường gọi Claude không cần nhắn chat; tạo nhân vật mới |
+| **Frame Tuner** (máy tính) | cắt và chọn khung hình | lưới, chọn tự động | xóa vật thể tự động (xem `docs/pipeline/frame-cut-pipeline-state.md`) |
+
+Chuyển giao: Board gửi yêu cầu, Claude (phiên chat hoặc Hub) xử lý và trả ảnh, người dùng chọn trên Board, Claude ghi vào dự án, Frame Tuner dùng bản đã chọn để cắt khung.
+
+**Vị trí của mô hình rẻ**: đặt trong Asset Hub. Hub giữ khóa fal và chạy thường trực nên gọi được theo yêu cầu; người dùng thấy bước "gợi ý" chạy, thấy kết quả, và tự chọn gợi ý nào dùng. Board chỉ hiển thị kết quả đã tính trước. Đây là hướng triển khai, chưa làm (xem kế hoạch).
+
 ## 1. Hành trình hiện tại và chỗ vướng
 
 | Bước | Hôm nay | Vướng của người không rành |
@@ -43,11 +55,11 @@ Nguyên tắc: Claude cho việc phải suy luận và chịu trách nhiệm; m�
 | `qwen/qwen3-vl-30b-a3b-instruct` | 5,8 s | ~0,0002 | được, câu chữ vụng hơn |
 | `meta-llama/llama-4-scout` | 4,0 s | ~0,00005 | ngắn, ít cụ thể |
 
-30 pose chạy một lượt: 0,0105 USD (ước tính), trung bình 4 s mỗi pose. Danh sách model fal chấp nhận do máy chủ trả về khi gọi sai tên (không có `llama-3.2-3b`; có thêm `gpt-5-mini`, `grok-4-fast`, `kimi-k2.5`, các `qwen3-vl`, `claude-haiku-5.5`). Chưa so chất lượng với Claude trên cùng ảnh; nên làm trước khi tin hoàn toàn.
+30 pose chạy một lượt: 0,0105 USD (ước tính), trung bình 4 s mỗi pose. Danh sách model fal chấp nhận do máy chủ trả về khi gọi sai tên (không có `llama-3.2-3b`; có thêm `gpt-5-mini`, `grok-4-fast`, `kimi-k2.5`, các `qwen3-vl`, `claude-haiku-5.5`). Lưu ý: bảng này chạy qua `llm_assist.py` (một lần chạy hàng loạt, tổng ~0,0125 USD, đã ghi vào `out/costs.csv`). Chưa so chất lượng với Claude trên cùng ảnh; nên làm trước khi tin hoàn toàn.
 
 Trang đăng gợi ý đã tính trước vào `suggest.json` (đọc tức thì, không tốn lượt Claude, không cần worker). Nút "Gợi ý sâu (Claude)" vẫn còn, ghi rõ là tốn hơn. Khi có bản mới, chạy lại `llm_assist.py suggest` cho pose đó (3-4 s, ~0,0003 USD) rồi ghi vào bộ sưu tập `suggest` trong database; trang đọc bộ này để ghi đè.
 
-Giới hạn của kiến trúc: trang artifact không giữ khóa fal, nên mô hình rẻ chỉ chạy được ở nơi có khóa (phiên Claude Code, Asset Hub), không chạy được thẳng từ nút bấm trên điện thoại. Muốn gợi ý theo yêu cầu tức thì thì cần Asset Hub chạy thường trực.
+Giới hạn đã biết: `suggest.json` tính theo ảnh v01 của từng pose, nên sau "Làm lại từ bản này" trên v02/v03 gợi ý vẫn là của v01 (cần chạy lại cho bản mới). Giới hạn của kiến trúc: trang artifact không giữ khóa fal, nên mô hình rẻ chỉ chạy được ở nơi có khóa (phiên Claude Code, Asset Hub), không chạy được thẳng từ nút bấm trên điện thoại. Muốn gợi ý theo yêu cầu tức thì thì cần Asset Hub chạy thường trực.
 
 ## 4. Kế hoạch đề xuất
 

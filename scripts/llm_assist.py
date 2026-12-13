@@ -77,8 +77,14 @@ def call(prompt: str, system: str = "", model: str = DEFAULT_MODEL, image: str |
     t = time.time()
     r = fc.subscribe(ep, arguments=args)
     out = r.get("output") or ""
-    return {"text": out, "seconds": round(time.time() - t, 1),
-            "cost_usd": round(estimate(model, (len(prompt) + len(system)) // 4, len(out) // 4, 1 if image else 0), 5)}
+    cost = round(estimate(model, (len(prompt) + len(system)) // 4, len(out) // 4, 1 if image else 0), 5)
+    try:  # one row in the shared spend log, as gen_image.py does (estimate from token counts)
+        log = ROOT / "out" / "costs.csv"
+        with log.open("a", encoding="utf-8", newline="") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')},llm_assist:{ep},{model},text,,False,{round(time.time() - t, 1)},{cost:.4f},True\n")
+    except OSError:
+        pass
+    return {"text": out, "seconds": round(time.time() - t, 1), "cost_usd": cost}
 
 
 SYSTEM_SUGGEST = (
