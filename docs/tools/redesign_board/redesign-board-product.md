@@ -12,7 +12,7 @@ Người dùng mục tiêu: người làm game KHÔNG rành kỹ thuật, dùng 
 
 Chuyển giao: Board gửi yêu cầu, Claude (phiên chat hoặc Hub) xử lý và trả ảnh, người dùng chọn trên Board, Claude ghi vào dự án, Frame Tuner dùng bản đã chọn để cắt khung.
 
-**Vị trí của mô hình rẻ**: đặt trong Asset Hub. Hub giữ khóa fal và chạy thường trực nên gọi được theo yêu cầu; người dùng thấy bước "gợi ý" chạy, thấy kết quả, và tự chọn gợi ý nào dùng. Board chỉ hiển thị kết quả đã tính trước. Đây là hướng triển khai, chưa làm (xem kế hoạch).
+**Vị trí của mô hình rẻ**: đặt trong Asset Hub. Hub giữ khóa fal và chạy thường trực nên gọi được theo yêu cầu; người dùng thấy bước "gợi ý" chạy, thấy kết quả, và tự chọn gợi ý nào dùng. Board chỉ hiển thị kết quả đã tính trước. Đã làm cho màn hình Nhân vật mới (`POST /api/llm/ideas`, xem `docs/tools/asset_hub/asset-hub-guide.md`); chưa làm cho gợi ý chỉnh sửa theo ảnh.
 
 ## 1. Hành trình hiện tại và chỗ vướng
 
@@ -66,7 +66,7 @@ Giới hạn đã biết: `suggest.json` tính theo ảnh v01 của từng pose,
 1. (xong) Xem nhiều bản + so sánh + chọn bản chính; tiến độ chi tiết; gợi ý rẻ theo ảnh.
 2. Thử đường gọi Claude từ trang bằng bình luận (không tốn gì); nếu chạy trên điện thoại thì bỏ cảnh báo "chờ nhắn chat".
 3. Chốt bản chính tự ghi dự án (mục 2.3).
-4. Màn "Nhân vật mới" với 3 câu hỏi chọn nhanh (mục 2.2).
+4. (xong, trong Asset Hub) Màn "Nhân vật mới" bằng tiếng thường với gợi ý ý tưởng (mục 2.2).
 5. Hiện tổng chi phí và trần ngày.
 6. So chất lượng gợi ý rẻ với Claude trên 10 pose; nếu kém thì thêm bước "Claude duyệt" chỉ cho gợi ý người dùng bấm gửi.
 

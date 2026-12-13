@@ -185,3 +185,14 @@ Cứ 3 giây trang hỏi server có gì đổi không (`/api/version` trả hai 
 | `tools/asset_hub/static/` | `index.html`, `style.css`, `app.js`, `editors.js` (trình sửa khung, trình ghép VFX, yêu cầu làm slot), `claude.js` (tab Claude); JS thuần, không cần bước build |
 
 Thêm tính năng thì thêm endpoint vào `POSTS` của `server.py` và sửa doc này trong cùng thay đổi.
+
+
+## Màn hình "Nhân vật mới" cho người không rành kỹ thuật (2026-12-13)
+
+Tab Claude, nút "✨ Nhân vật mới" (`tools/asset_hub/static/claude.js`, `openWizard`). Ba mục trên một màn hình, tiếng thường, không cờ dòng lệnh:
+
+1. **Ý tưởng**: ô mô tả + nút "✨ Gợi ý ý tưởng". Nút này gọi `POST /api/llm/ideas`, chạy `scripts/llm_assist.py ideas` (mô hình rẻ `google/gemini-3.1-flash-lite`, khoảng 0,0005 USD, 2 đến 4 giây, ghi vào `out/costs.csv`), trả 6 ý (tên + một câu); bấm một ý để điền vào ô. Trần cứng 60 lần mỗi ngày (`LLM_DAILY_MAX` trong `server.py`). Claude vẫn là mô hình chính cho mọi việc còn lại.
+2. **Loại nhân vật**: thẻ lớn Anh hùng / Đồng minh / Kẻ địch / Kẻ địch bay / Trùm / Chưa biết (Claude hỏi lại). Tùy chọn thêm (gập lại): cách chiến đấu, kích cỡ, cảm giác hình vẽ, ảnh tham khảo.
+3. **Cách làm**: Claude đề xuất 3 ý (mặc định, 0 USD ở bước này) / vẽ ngay / tự vẽ bằng ChatGPT.
+
+Dưới cùng có câu tóm tắt "Bạn sẽ tạo: ..." và lộ trình ba bước; nút Bắt đầu chỉ bật khi đã mô tả. Kết quả vẫn là một phiên job chạy `/fal-image <ý> <cờ>`, các câu hỏi hiện thành thẻ như trước. Thử trên Hub dựng trong phiên cloud (Playwright, 1280 px): chọn ý, tóm tắt, nút hoạt động; chưa chạy phiên Claude thật ở bước Bắt đầu vì cần `claude` đăng nhập trên máy bạn.

@@ -397,6 +397,28 @@ def unpin(path: str) -> None:
         save_state(state)
 
 
+_LLM = {"day": "", "n": 0}
+LLM_DAILY_MAX = 60   # cheap-model calls per day from the Hub (each about 0.0005 USD); a hard stop, not a prompt
+
+
+def do_llm_ideas(body: dict) -> dict:
+    """6 character ideas from a few words, by the cheap helper model (scripts/llm_assist.py, ~0.0005 USD). Claude stays the main model."""
+    day = time.strftime("%Y-%m-%d")
+    if _LLM["day"] != day:
+        _LLM.update(day=day, n=0)
+    if _LLM["n"] >= LLM_DAILY_MAX:
+        raise ValueError(f"Hôm nay đã gợi ý {LLM_DAILY_MAX} lần, đủ rồi. Bạn vẫn có thể gõ ý tưởng của mình.")
+    _LLM["n"] += 1
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import llm_assist  # noqa: E402
+    try:
+        return llm_assist.ideas(str(body.get("seed", ""))[:300], str(body.get("kind", ""))[:60])
+    except SystemExit as e:   # FAL_KEY missing
+        raise ValueError(str(e) or "Chưa có khóa fal.ai") from None
+    except Exception as e:  # noqa: BLE001
+        raise ValueError(f"Chưa lấy được gợi ý ({type(e).__name__}). Bạn vẫn có thể gõ ý tưởng của mình.") from None
+
+
 def do_pin(body: dict) -> dict:
     path = body.get("path", "")
     character_dir(path)
@@ -591,7 +613,7 @@ def agent_post(path: str, body: dict) -> dict:
     raise ValueError("không tìm thấy")
 
 
-POSTS = {"/api/sheet/save": do_sheet_save, "/api/sheet/restore": do_sheet_restore, "/api/fx/compose": do_fx_compose, "/api/fx/compose/undo": do_fx_compose_undo,
+POSTS = {"/api/llm/ideas": do_llm_ideas, "/api/sheet/save": do_sheet_save, "/api/sheet/restore": do_sheet_restore, "/api/fx/compose": do_fx_compose, "/api/fx/compose/undo": do_fx_compose_undo,
          "/api/tool/studio": do_studio, "/api/manifest/status": do_manifest_status, "/api/manifest/revert": do_manifest_revert,
          "/api/manifest/add": do_manifest_add, "/api/manifest/approve-waiting": do_manifest_approve_waiting,
          "/api/delete": do_delete, "/api/asset/delete": do_asset_delete, "/api/restore": do_restore,

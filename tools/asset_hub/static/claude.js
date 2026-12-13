@@ -408,29 +408,66 @@ function openSettings() {
   dlg.showModal();
 }
 
+// Guided "new character" screen for people who do not know the pipeline: plain words, big choices, live summary.
+// It ends in the same job as before: a session running `/fal-image <idea> <flags>`.
+const W_ROLE = [["", "Chưa biết", "Để Claude hỏi lại bạn"], ["--hero", "Anh hùng", "Nhân vật của bạn, đặt lên bản đồ"], ["--ally", "Đồng minh", "Giúp bạn, không do bạn điều khiển"],
+  ["--enemy", "Kẻ địch", "Đi bộ trên đường tới căn cứ"], ["--enemy-flying", "Kẻ địch bay", "Bay trên không"], ["--boss", "Trùm", "Kẻ địch lớn, mạnh, hiếm"]];
+const W_FIGHT = [["", "Để Claude chọn"], ["melee", "Cận chiến"], ["ranged", "Tầm xa"], ["flying", "Bay"], ["summoned", "Triệu hồi"]];
+const W_SIZE = [["", "Để Claude chọn"], ["XS", "Rất nhỏ"], ["S", "Nhỏ"], ["M", "Vừa"], ["L", "Lớn"], ["XL", "Rất lớn"], ["XXL", "Khổng lồ"]];
+const W_MODE = [["--creative", "Claude đề xuất 3 ý tưởng cho bạn chọn", "Không tốn tiền ở bước này. Bạn bấm chọn một, rồi Claude mới vẽ ảnh gốc (khoảng 0,017 USD).", "Nên chọn"],
+  ["", "Vẽ ngay theo mô tả của tôi", "Claude vẽ ảnh gốc luôn (khoảng 0,017 USD). Nhanh hơn, ít lựa chọn hơn.", ""],
+  ["--manual", "Tôi tự vẽ bằng ChatGPT", "Claude chỉ viết sẵn lời nhắc để bạn dán vào ChatGPT. 0 USD, nhưng bạn phải tự mang ảnh về.", ""]];
+
 function openWizard() {
-  const dlg = $("#cxDlg");
-  $("#cxDlgBody").innerHTML = `<h3>Tạo nhân vật mới</h3>
-    <label class="opt">Ý tưởng <textarea id="wIdea" rows="3" placeholder="vd. hero nữ có biệt tài sử dụng gió"></textarea></label>
-    <div class="row">
-      <label class="opt">Class <select id="wClass"><option value="">để Claude hỏi</option><option value="--hero">Hero</option><option value="--ally">Ally</option><option value="--enemy">Enemy</option><option value="--enemy-flying">Enemy bay</option><option value="--boss">Boss</option></select></label>
-      <label class="opt">Size <select id="wTier"><option value="">để Claude hỏi</option>${["XS", "S", "M", "L", "XL", "XXL"].map((t) => `<option>${t}</option>`).join("")}</select></label>
-      <label class="opt">Role <select id="wRole"><option value="">để Claude hỏi</option><option>melee</option><option>ranged</option><option>flying</option><option>summoned</option></select></label>
-    </div>
-    <div class="row">
-      <label class="opt">Style <select id="wStyle"><option value="">chunky (mặc định)</option><option value="style heroic">heroic</option></select></label>
-      <label class="opt">Cách làm <select id="wMode"><option value="--creative">--creative: Claude đề xuất 3 concept</option><option value="">thường: vẽ theo mô tả</option><option value="--manual">--manual: gói prompt cho ChatGPT, 0 USD</option></select></label>
-    </div>
-    <label class="opt">Ảnh tham khảo (đường dẫn trong repo, tuỳ chọn) <input id="wRef" placeholder="ref/..."></label>
-    <p class="muted small">Một phiên việc mới chạy <code>/fal-image</code>: các câu hỏi (class, size, concept, skill) hiện thành thẻ, mọi ảnh trả phí qua thẻ duyệt hoặc dưới ngưỡng.</p>
-    <div class="row-end"><button class="ghost" data-close>Huỷ</button><button class="primary" id="wGo">Bắt đầu</button></div>`;
+  const dlg = $("#cxDlg"); dlg.classList.add("wiz");
+  const st = { role: "", fight: "", size: "", mode: "--creative", style: "" };
+  const group = (id, items, key, withDesc) => `<div class="wz-cards" id="${id}">${items.map(([v, t, d, tag]) => `<button type="button" class="wz-card${st[key] === v ? " on" : ""}" data-v="${esc(v)}"><b>${esc(t)}</b>${tag ? `<span class="wz-tag">${esc(tag)}</span>` : ""}${d ? `<small>${esc(d)}</small>` : ""}</button>`).join("")}</div>`;
+  $("#cxDlgBody").innerHTML = `<div class="wz-head"><h3>Tạo nhân vật mới</h3><button class="ghost" data-close aria-label="Đóng">✕</button></div>
+    <ol class="wz-steps"><li class="on">1 Ý tưởng</li><li>2 Loại nhân vật</li><li>3 Cách làm</li></ol>
+    <section class="wz-sec"><h4>1. Bạn hình dung nhân vật thế nào?</h4>
+      <textarea id="wIdea" rows="3" placeholder="Ví dụ: nữ cung thủ điều khiển gió, áo xanh ngọc"></textarea>
+      <div class="wz-sugrow"><button class="ghost" id="wSug">✨ Gợi ý ý tưởng</button><span class="muted small" id="wSugNote">Chưa biết viết gì? Gõ vài chữ rồi bấm gợi ý. Mô hình rẻ nghĩ giúp (~0,0005 USD).</span></div>
+      <div id="wIdeas" class="wz-ideas"></div></section>
+    <section class="wz-sec"><h4>2. Nhân vật này làm gì trong game?</h4>${group("wRole", W_ROLE, "role")}
+      <details class="wz-more"><summary>Tùy chọn thêm (không bắt buộc)</summary>
+        <div class="wz-sub">Cách chiến đấu</div>${group("wFight", W_FIGHT.map(([v, t]) => [v, t]), "fight")}
+        <div class="wz-sub">Kích cỡ</div>${group("wSize", W_SIZE.map(([v, t]) => [v, t]), "size")}
+        <div class="wz-sub">Cảm giác hình vẽ</div>${group("wStyle", [["", "Chắc nịch, dễ đọc (mặc định)"], ["style heroic", "Hùng tráng, nét sạch"]], "style")}
+        <label class="opt">Ảnh tham khảo (đường dẫn trong dự án, có thể bỏ trống)<input id="wRef" placeholder="ref/..."></label></details></section>
+    <section class="wz-sec"><h4>3. Bạn muốn làm thế nào?</h4>${group("wMode", W_MODE, "mode")}</section>
+    <section class="wz-sum"><div id="wSum"></div>
+      <ol class="wz-path small"><li><b>Ý tưởng</b> <span class="muted">Claude hỏi vài câu trên thẻ, bạn bấm chọn</span></li><li><b>Ảnh gốc</b> <span class="muted">Claude vẽ, bạn xem và duyệt, hoặc bảo sửa</span></li><li><b>Các bước sau</b> <span class="muted">ảnh khi đứng, ảnh khi dùng skill, biểu tượng... theo bảng việc của nhân vật</span></li></ol>
+      <p class="muted small">Mọi lần vẽ tốn tiền đều hiện thẻ xin phép hoặc nằm dưới ngưỡng bạn đặt ở ⚙. Bạn xem được từng bước Claude làm ngay sau khi bấm bắt đầu.</p></section>
+    <div class="row-end"><button class="ghost" data-close>Huỷ</button><button class="primary" id="wGo" disabled>Bắt đầu</button></div>`;
   $$("[data-close]", dlg).forEach((b) => (b.onclick = () => dlg.close()));
-  $("#wGo").onclick = async () => {
-    const idea = $("#wIdea").value.trim(); if (!idea) return C.ctx.toast("Nhập ý tưởng", true);
-    const flags = [$("#wClass").value, $("#wTier").value && "--tier " + $("#wTier").value, $("#wRole").value && "--role " + $("#wRole").value, $("#wMode").value].filter(Boolean).join(" ");
-    const text = `/fal-image ${idea} ${flags}${$("#wStyle").value ? " " + $("#wStyle").value : ""}${$("#wRef").value.trim() ? ` (ảnh tham khảo: ${$("#wRef").value.trim()}, chỉ lấy ý, không chép thiết kế)` : ""}`.trim();
-    const r = await C.ctx.api("/api/agent/create", { kind: "job", name: "Mới: " + idea.slice(0, 30), text });
-    dlg.close(); C.ctx.go("#claude/" + r.id);
+  const names = (items, v) => (items.find((x) => x[0] === v) || [])[1];
+  const sum = () => {
+    const idea = $("#wIdea").value.trim(), ok = idea.length >= 4;
+    $("#wGo").disabled = !ok;
+    const mode = W_MODE.find((m) => m[0] === st.mode);
+    $("#wSum").innerHTML = ok ? `<b>Bạn sẽ tạo:</b> ${esc(idea.slice(0, 120))}<br><span class="muted small">${[names(W_ROLE, st.role) && st.role ? names(W_ROLE, st.role) : "loại nhân vật: Claude sẽ hỏi", st.fight && names(W_FIGHT, st.fight), st.size && "cỡ " + names(W_SIZE, st.size).toLowerCase(), mode[1]].filter(Boolean).map(esc).join(" · ")}</span>` : `<span class="muted">Hãy mô tả nhân vật ở mục 1 (ít nhất vài chữ) để bắt đầu.</span>`;
   };
-  dlg.showModal();
+  const wire = (id, key) => $$(`#${id} .wz-card`, dlg).forEach((b) => (b.onclick = () => { st[key] = b.dataset.v; $$(`#${id} .wz-card`, dlg).forEach((x) => x.classList.toggle("on", x === b)); sum(); }));
+  [["wRole", "role"], ["wFight", "fight"], ["wSize", "size"], ["wMode", "mode"], ["wStyle", "style"]].forEach(([i, k]) => wire(i, k));
+  $("#wIdea").oninput = sum;
+  $("#wSug").onclick = async () => {
+    const b = $("#wSug"), note = $("#wSugNote"); b.disabled = true; b.textContent = "Đang nghĩ…";
+    try {
+      const r = await C.ctx.api("/api/llm/ideas", { seed: $("#wIdea").value.trim(), kind: st.role ? names(W_ROLE, st.role) : "" });
+      $("#wIdeas").innerHTML = r.ideas.map((x, i) => `<button type="button" class="wz-idea" data-i="${i}"><b>${esc(x.title)}</b><small>${esc(x.text)}</small></button>`).join("");
+      $$("#wIdeas .wz-idea", dlg).forEach((el) => (el.onclick = () => { const x = r.ideas[+el.dataset.i]; $("#wIdea").value = `${x.title}: ${x.text}`; $$("#wIdeas .wz-idea", dlg).forEach((y) => y.classList.toggle("on", y === el)); sum(); }));
+      note.textContent = `Bấm một ý để dùng, rồi sửa tùy ý. Chi phí ~${(r.cost_usd || 0.0005).toFixed(4)} USD. Bấm lại để có ý khác.`;
+    } catch (e) { note.textContent = String(e.message || e); }
+    b.disabled = false; b.textContent = "✨ Gợi ý ý tưởng";
+  };
+  $("#wGo").onclick = async () => {
+    const idea = $("#wIdea").value.trim(); if (idea.length < 4) return C.ctx.toast("Hãy mô tả nhân vật", true);
+    const ref = $("#wRef").value.trim();
+    const flags = [st.role, st.size && "--tier " + st.size, st.fight && "--role " + st.fight, st.mode].filter(Boolean).join(" ");
+    const text = `/fal-image ${idea} ${flags}${st.style ? " " + st.style : ""}${ref ? ` (ảnh tham khảo: ${ref}, chỉ lấy ý, không chép thiết kế)` : ""}`.trim();
+    $("#wGo").disabled = true; $("#wGo").textContent = "Đang mở phiên…";
+    try { const r = await C.ctx.api("/api/agent/create", { kind: "job", name: "Mới: " + idea.slice(0, 30), text }); dlg.close(); C.ctx.go("#claude/" + r.id); }
+    catch (e) { C.ctx.toast(String(e.message || e), true); $("#wGo").disabled = false; $("#wGo").textContent = "Bắt đầu"; }
+  };
+  sum(); dlg.showModal();
 }

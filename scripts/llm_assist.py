@@ -7,6 +7,7 @@ a plain-language description of an image. Cost is a fraction of a cent per call 
   python scripts/llm_assist.py ask "question" [--model M] [--system S]
   python scripts/llm_assist.py suggest --image pose.png --hero gale_archer --pose "skill arrow rain" [--note "..."] [--prompt-file p.txt]
         -> stdout: JSON {"rewrite": "...", "ideas": ["...", ...]}   (Vietnamese, short, for a non-technical user)
+  python scripts/llm_assist.py ideas "nữ cung thủ gió" [--kind "anh hùng"]   -> {"ideas": [{"title", "text"}, ...]} (6 character ideas)
   python scripts/llm_assist.py models      (the models tried, with measured time and a token-based cost estimate)
 
 Needs FAL_KEY in the environment or .env (same loader as gen_image.py; never printed). Spending goes through hub.charge.
@@ -112,12 +113,33 @@ def suggest(image: str, hero: str, pose: str, note: str = "", prompt: str = "", 
     return {"rewrite": str(d.get("rewrite") or "").strip(), "ideas": ideas, "model": model, "seconds": r["seconds"], "cost_usd": r["cost_usd"]}
 
 
+SYSTEM_IDEAS = (
+    "Bạn giúp một người làm game 2D phòng thủ tháp (không rành kỹ thuật) nghĩ ra nhân vật. Từ vài chữ họ gõ, đề xuất 6 ý tưởng nhân vật KHÁC NHAU. "
+    "Mỗi ý: tên ngắn tiếng Việt, và một câu mô tả dễ hình dung (hình dáng, vũ khí, màu chủ đạo, tính cách), tối đa 25 từ, không thuật ngữ AI. "
+    'Chỉ trả về JSON hợp lệ: {"ideas": [{"title": "...", "text": "..."}]}'
+)
+
+
+def ideas(seed: str, kind: str = "", model: str = DEFAULT_MODEL) -> dict:
+    """6 character ideas from a few words (no image). `kind` is the plain-language role the user picked, e.g. "anh hùng", "kẻ địch"."""
+    ask = f"Vai trò: {kind or 'chưa chọn'}. Gợi ý của người dùng: {seed or '(chưa gõ gì, hãy đề xuất đa dạng)'}"
+    r = call(ask, SYSTEM_IDEAS, model, None, 700)
+    m = re.search(r"\{.*\}", r["text"], re.S)
+    try:
+        d = json.loads(m.group(0)) if m else {}
+    except json.JSONDecodeError:
+        d = {}
+    out = [{"title": str(x.get("title", "")).strip()[:40], "text": str(x.get("text", "")).strip()[:220]} for x in (d.get("ideas") or []) if isinstance(x, dict) and x.get("text")][:8]
+    return {"ideas": out, "model": model, "seconds": r["seconds"], "cost_usd": r["cost_usd"]}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("ask"); a.add_argument("text"); a.add_argument("--model", default=DEFAULT_MODEL); a.add_argument("--system", default="")
     s = sub.add_parser("suggest"); s.add_argument("--image", required=True); s.add_argument("--hero", required=True); s.add_argument("--pose", required=True)
     s.add_argument("--note", default=""); s.add_argument("--prompt-file"); s.add_argument("--model", default=DEFAULT_MODEL)
+    i = sub.add_parser("ideas"); i.add_argument("seed", nargs="?", default=""); i.add_argument("--kind", default=""); i.add_argument("--model", default=DEFAULT_MODEL)
     sub.add_parser("models")
     n = ap.parse_args()
     if n.cmd == "ask":
@@ -125,6 +147,8 @@ def main() -> None:
     elif n.cmd == "suggest":
         pr = pathlib.Path(n.prompt_file).read_text(encoding="utf-8") if n.prompt_file else ""
         print(json.dumps(suggest(n.image, n.hero, n.pose, n.note, pr, n.model), ensure_ascii=False, indent=1))
+    elif n.cmd == "ideas":
+        print(json.dumps(ideas(n.seed, n.kind, n.model), ensure_ascii=False, indent=1))
     else:
         for m, (i, o) in PRICE.items():
             print(f"{m:40s} in {i:.3f}  out {o:.2f} USD / 1M tokens")
