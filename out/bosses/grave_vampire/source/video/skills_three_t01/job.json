@@ -1,0 +1,26 @@
+{
+  "prompt": "Three identical-looking fantasy bosses stand far apart in a wide empty picture, each a gaunt hulking undead brute with pale teal-grey skin, a huge wild blue-black mane and square beard, glowing white eyes and white fangs, a bare muscular chest with a cream-white cloth sash across it, a dark slate belt sash, a long cream-white torn loincloth, gold bands on the arms and wrists, bare feet and empty hands, standing in a calm upright idle stance: the LEFT one, the MIDDLE one and the RIGHT one, with empty magenta between them and to the right of the right one. Each performs his own special move with his bare hands and his muscles, and the three moves are completely different from each other: they never share a pose, a step or a gesture, and none copies another. The camera is fixed. Left and right are the screen's left and right. All three face screen right in the side view and keep their face turned toward screen right throughout; the enemy is unseen and stands just in front of each one, to screen right, at chest height. The three never touch each other.\nSIZE LOCK: each boss keeps exactly the same size, proportions and design as in the image in every frame: the body, the arms, the mane and the beard never grow, stretch or shrink, and the hand and claws never become oversized; the boss stays the same distance from the camera. Each boss is always drawn as one crisp solid figure with sharp edges, never as a blur, smear or streak.\nAll three start moving at the very first moment, at the same time, with no waiting.\n1. The LEFT boss does an upward claw sweep: the open clawed hand on the right side of the image sweeps from just above the ground up toward the sky, toward screen right, with the hips and the body turning with it.\n2. The MIDDLE boss does a lunging bite: he lunges forward toward screen right in one long step, both hands grab ahead of him, and his head bows down to bite.\n3. The RIGHT boss does a night howl: he throws his head back, thrusts his chest out and roars, and his mane is thrown out behind him.\nCreate the movement of all three freely, as natural and powerful as a real hulking brute who fights with his bare hands, using the whole body, the legs and the arms.\nNo effects of any kind: no sound wave, no ring, no breath cloud, no slash arc, no crescent, no swoosh, no motion blur, no streak, no glow, no fire, no dust, no second figure. The flat solid pure magenta background stays unchanged: no scenery, no ground, no shadows, no text, no camera movement.",
+  "model": "h3-max-turbo",
+  "endpoint": "minimax/h3-max-turbo/image-to-video",
+  "arguments": {
+    "duration": 4,
+    "prompt_expansion_mode": "disabled",
+    "resolution": "768P",
+    "image_url": "https://v3b.fal.media/files/b/0ab64b41/AVWkilzSBT1eQXdaP7KzS_lineup_input_three.png"
+  },
+  "seconds": 4,
+  "resolution": "768P",
+  "size": [
+    1920,
+    1080
+  ],
+  "estimateUsd": 0.12,
+  "lastFrameUsed": false,
+  "notes": [],
+  "reference": "E:\\work\\fal-lab\\out\\bosses\\grave_vampire\\source\\design\\lineup_input_three.png",
+  "lastFrame": null,
+  "requestId": "01a270db-a692-7de2-97f3-9891e473da61",
+  "seconds_elapsed": 7.1,
+  "source_url": "https://v3b.fal.media/files/b/0ab64b41/85CmRqlbBqTHwjnKiKvrB_minimax-h3.mp4",
+  "cost_is_estimate": true
+}

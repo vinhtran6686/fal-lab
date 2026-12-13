@@ -456,3 +456,18 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-13 15:03:26,out/heroes/dust_wanderer/source/design/master_v02.png,gpt-image-2,low,1024x1024,False,14.1,0.0184,True
 2026-12-13 15:04:05,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t01/clip.mp4,h3-max-turbo,video,768P 4s,False,9.5,0.1200,True
 2026-12-13 15:16:58,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t02/clip.mp4,h3-max-turbo,video,768P 4s,False,3.4,0.1200,True
+2026-12-14 01:23:44,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t03/clip.mp4,h3-max-turbo,video,480P 4s,False,4.5,0.0600,True
+2026-12-14 01:35:33,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t04/clip.mp4,h3-max-turbo,video,480P 4s,False,3.4,0.0600,True
+2026-12-14 01:35:33,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t05/clip.mp4,h3-max-turbo,video,480P 4s,False,4.1,0.0600,True
+2026-12-14 01:40:51,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t06/clip.mp4,h3-max-turbo,video,480P 4s,False,3.6,0.0600,True
+2026-12-14 01:45:54,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t07/clip.mp4,h3-max-turbo,video,480P 4s,False,3.0,0.0600,True
+2026-12-14 02:09:56,out/bosses/grave_vampire/source/design/master_v01.png,gpt-image-2,low,1024x1024,False,25.2,0.0162,True
+2026-12-14 02:13:12,out/bosses/grave_vampire/.work/side/actions/walk/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,4.7,0.0600,True
+2026-12-14 02:16:53,out/bosses/grave_vampire/.work/side/actions/walk/takes/t02/media/clip.mp4,h3-max-turbo,video,480P 4s,False,5.1,0.0600,True
+2026-12-14 02:23:00,out/bosses/grave_vampire/source/video/skills_three_t01/clip.mp4,h3-max-turbo,video,768P 4s,False,7.1,0.1200,True
+2026-12-14 02:26:20,out/bosses/grave_vampire/source/video/skills_three_t02/clip.mp4,h3-max-turbo,video,768P 4s,False,5.5,0.1200,True
+2026-12-14 02:28:47,out/bosses/grave_vampire/source/video/skills_three_t03/clip.mp4,h3-max-turbo,video,768P 4s,False,5.6,0.1200,True
+2026-12-14 02:33:40,out/bosses/grave_vampire/source/design/pose_skill_claw_sweep_v01.png,gpt-image-2,low,1024x1024,False,20.6,0.0159,True
+2026-12-14 02:34:28,out/bosses/grave_vampire/.work/side_skill_claw_sweep/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,20.8,0.0600,True
+2026-12-14 02:39:20,out/bosses/grave_vampire/.work/side_skill_claw/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,7.4,0.0600,True
+2026-12-14 02:44:11,out/bosses/grave_vampire/.work/side_skill_claw_v2/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.8,0.0600,True

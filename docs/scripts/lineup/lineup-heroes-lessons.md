@@ -32,3 +32,4 @@ Cách làm: một master, nhân bản 5 bản vào một khung bằng code (cao 
 - Model vẫn tự vẽ vệt trắng/hồng (cú nhảy, tiếp đất) dù đã cấm: xóa khi tách khung (`scripts/sprite_prep/objects.py`; nó tự tắt quy tắc màu trung tính khi khung 0 có thép/áo trắng, nên kiểm tay).
 - Hero ở ô sát mép phải: đòn đâm/chém ra phải chạm mép khung; cân nhắc `--x-margin` lớn hơn hoặc để trống ô cuối.
 - Clip một hero riêng (`sprite_set.py`, 480P): cổng `extra` và `edge` hay loại clip vì vệt model vẽ; lưới 5 con cho chuyển động tự nhiên hơn clip riêng.
+- **Skill của hero trong lưới (chém lên, combo nhiều hướng, 7 clip)**: các bài học (khoá tỷ lệ, khoá hướng, mô tả động tác tối thiểu, tư thế cuối bị vẽ sớm, con thứ hai chép con thứ nhất) ở `lineup-heroes-skill-design.md`.

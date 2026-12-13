@@ -48,7 +48,8 @@ docs/
 │       ├── lineup-workflow.md                             quy trình lưới nhiều nhân vật trong một clip cho mọi class: 5 bước, bảng thông số (kích thước, thời lượng, giá), bảng cấp và class
 │       ├── lineup-heroes-from-masters.md                  lưới hero ghép từ master đã chốt: các bước, khung prompt mỗi con độc lập, quy trình duyệt
 │       ├── lineup-heroes-lessons.md                       bài học từ các lần chốt / trả lại: master vẽ lại, clip, khi nào để model tự sáng tạo; §4 trọng kiếm: 5 bản clone, 5 skill
-│       ├── prompts/                                       prompt đã chạy: lưới 10 quái, đòn chém từ trên xuống, chết tại chỗ; hero-lineup-* (attack, death, run, skill 1-3)
+│       ├── lineup-heroes-skill-design.md                  viết prompt skill hero trong clip lưới: khoá tỷ lệ (SIZE LOCK), khoá hướng, mô tả động tác tối thiểu cho model tự tạo dáng
+│       ├── prompts/                                       prompt đã chạy: lưới 10 quái, đòn chém từ trên xuống, chết tại chỗ; hero-lineup-* (attack, death, run, skill 1-3, hero-lineup-two-skills-freeform: 2 skill tự do)
 │       └── lineup-split-guide.md                          tách clip lưới nhiều nhân vật thành bộ khung từng con (lineup_split.py)
 ├── tools/                                                 tài liệu cho ứng dụng trong tools/
 │   ├── studio/                                            tools/studio/ (Rig & Pose Studio)

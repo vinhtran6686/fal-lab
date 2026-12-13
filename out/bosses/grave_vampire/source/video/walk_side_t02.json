@@ -1,0 +1,26 @@
+{
+  "prompt": "The same GRAVE VAMPIRE, a gaunt hulking undead brute boss, pale teal-grey skin, huge wild blue-black mane and square beard, glowing white eyes and white fangs, bare muscular chest with a cream-white cloth sash across it, dark slate belt sash, long cream-white torn loincloth, gold bands on the arms and wrists, bare feet, no weapon, empty hands, facing RIGHT the entire time and never turning around, walks in place on a treadmill with the heavy, menacing, slouching gait of a hulking undead brute, in a pure SIDE VIEW: left and right are the screen's, and he walks toward screen RIGHT. In every frame his chest, face and both feet point toward the right edge of the screen and his body stays in the same side view as in the image, about 30 degrees toward the camera, never more: he never turns toward the camera, never shows his chest straight on, never shows his back, and never walks toward or away from the viewer. Both legs swing forward and back along the ground line, to the screen's right and left, so each step is seen from the side. His size, proportions, mane, beard, sash, loincloth and gold bands stay exactly as in the image in every frame; he never grows or shrinks. Create the stride freely as a natural, weighty step using the whole body: each bare foot plants hard on the same ground line, the knees bend to take the weight, the shoulders roll against the hips, the long arms swing opposite to the legs, and the mane and the torn loincloth lag behind and settle. He stays in the same spot; one cycle of steps repeats seamlessly. The clip starts AND ends in exactly the same pose as the still. Body motion only: no NEW light, glow, sparks, lightning, energy, magic, trails or particles beyond the shapes already drawn on the still; the game draws every effect as a separate layer. The camera never moves or zooms: the character keeps exactly the same size in every frame. Constant character size. No dust clouds, no speed lines, no effects. Every step lands on the same ground line and the body stays centered in the frame; the character never drifts forward, backward, up or down. The character stays in the same spot and never travels across the frame; the game moves the sprite. The character keeps facing RIGHT the whole time: never turns around, never shows their back and never faces the camera. camera locked, no zoom, no pan; solid flat pure magenta background only for the whole shot; keep the exact flat vector 2D cartoon game art: thick clean outlines in a dark shade of the neighbouring colour, flat colour fills with 2-3 tone hard-edged cel shading, the exact palette of the still, big simple readable shapes, high top-down camera, light from the top-left look, palette, proportions and costume of the still; single continuous action.",
+  "model": "h3-max-turbo",
+  "endpoint": "minimax/h3-max-turbo/image-to-video",
+  "arguments": {
+    "duration": 4,
+    "prompt_expansion_mode": "disabled",
+    "resolution": "480P",
+    "image_url": "https://v3b.fal.media/files/b/0ab64b1c/bgYI_Jhn_NaLNh2l-LjVH_input.png"
+  },
+  "seconds": 4,
+  "resolution": "480P",
+  "size": [
+    1024,
+    1024
+  ],
+  "estimateUsd": 0.06,
+  "lastFrameUsed": false,
+  "notes": [],
+  "reference": "E:\\work\\fal-lab\\out\\bosses\\grave_vampire\\.work\\side\\actions\\walk\\job\\input.png",
+  "lastFrame": null,
+  "requestId": "01a270d6-16c6-7a42-b3d7-ca62a3945568",
+  "seconds_elapsed": 5.1,
+  "source_url": "https://v3b.fal.media/files/b/0ab64b1d/ti3q1cR_EjvaflvcvnAuX_minimax-h3.mp4",
+  "cost_is_estimate": true
+}
