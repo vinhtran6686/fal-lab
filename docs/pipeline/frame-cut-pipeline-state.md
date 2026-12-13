@@ -58,3 +58,5 @@ Những gì nhìn thấy sau khi xuất (ảnh tổng hợp ở cỡ game):
 ## Cập nhật 2026-12-13 (tối): xóa vật thể tự động, bản đầu
 
 `scripts/sprite_prep/objects.py <thư mục khung> [--apply]` xóa phần mô hình tự vẽ thêm: (1) mảnh rời nhạt màu (vệt trăng khuyết trắng, tia sáng), (2) mảnh rất nhỏ, (3) mảng trắng/xám trung tính lớn (từ 60 px) dù dính vào thân, vì vệt chém hay chạm vào tay hoặc vũ khí nên nối liền với thân. Mảnh rời CÓ màu (đầu chùy vung xa) được giữ. Bản gốc lưu ở `<thư mục>.orig`. Thử trên `out/heroes/briar_warden` clip attack: 6 khung vệt trắng được xóa sạch, đầu chùy còn nguyên; clip skill gần như không đổi (1 px). Giới hạn: chỉ xử lý vệt trắng/xám; vệt có màu (lửa, điện) và hiệu ứng dính vào thân mà màu giống thân chưa xử lý được. Chưa nối vào Frame Tuner (mới chạy từ dòng lệnh trên thư mục khung của clip đã hoàn thiện, trước `video_to_sheet.py`).
+
+Cảnh báo: quy tắc màu trung tính của `objects.py` tự tắt khi khung đầu có mảng trắng/xám lớn (pale_seraph, holy_commander, giáp thép); lúc đó chỉ xóa mảnh rời. Vẫn nên xem lại kết quả.

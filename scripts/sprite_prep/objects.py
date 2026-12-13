@@ -11,6 +11,7 @@ sprite_set.py fails on them). Per frame, in order, the body is the connected pie
     coloured foreign piece (the club head in a wide arc, a glove) is kept, because erasing a real weapon is worse than a smear.
 
 So the rule removes what the model added and keeps what belongs to the character. Reports every frame it changed.
+WARNING: the neutral-colour rule assumes the character itself has no big white, grey or steel areas; it is switched off automatically when frame 0 has one (pale_seraph, holy_commander, steel blades). Review the result.
 Originals are copied once to <dir>.orig (inside .work, not in git). Free, no API call.
 
   python scripts/sprite_prep/objects.py <frames_dir>            # dry run: which frames and how many pixels
@@ -47,8 +48,19 @@ def _is_pale(rgb: np.ndarray, sel: np.ndarray) -> bool:
     return float(sat.mean()) < PALE_SAT and float(mx.mean()) > PALE_VAL
 
 
+def _has_neutral_body(files: list[pathlib.Path]) -> bool:
+    """True when the FIRST frame already holds a big white / grey area (a pale suit, steel armour, a white mantle): then the colour rule
+    would erase real body parts, so only the detached-piece rules run."""
+    a = np.array(Image.open(files[0]).convert("RGBA")).astype(np.int16)
+    n = (a[..., :3].max(2) - a[..., :3].min(2) < NEUTRAL_SPREAD) & (a[..., :3].min(2) > NEUTRAL_MIN) & (a[..., 3] > 24)
+    return int(n.sum()) >= NEUTRAL_AREA
+
+
 def clean_sequence(files: list[pathlib.Path], apply: bool) -> list[tuple[str, int, int]]:
     changed = []
+    use_neutral = not _has_neutral_body(files)
+    if not use_neutral:
+        print("note: the first frame has a big white / grey area (pale suit, steel, white cloth): the neutral-colour rule is OFF, only detached pieces are erased", file=sys.stderr)
     prev_body = None
     for f in files:
         im = Image.open(f).convert("RGBA")
@@ -76,7 +88,7 @@ def clean_sequence(files: list[pathlib.Path], apply: bool) -> list[tuple[str, in
         rgb = a[..., :3].astype(np.int16)
         neutral = (rgb.max(2) - rgb.min(2) < NEUTRAL_SPREAD) & (rgb.min(2) > NEUTRAL_MIN) & (a[..., 3] > 24)
         nl, nn = ndi.label(neutral)
-        if nn:
+        if nn and use_neutral:
             ns = ndi.sum(np.ones_like(nl), nl, index=np.arange(1, nn + 1))
             for i in range(1, nn + 1):
                 if ns[i - 1] >= NEUTRAL_AREA:

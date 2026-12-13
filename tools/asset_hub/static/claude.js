@@ -420,7 +420,7 @@ const W_MODE = [["--creative", "Claude đề xuất 3 ý tưởng cho bạn ch�
   ["--manual", "Tôi tự vẽ bằng ChatGPT", "Claude chỉ viết sẵn lời nhắc để bạn dán vào ChatGPT. 0 USD, nhưng bạn phải tự mang ảnh về.", ""]];
 
 function openWizard() {
-  const dlg = $("#cxDlg"); dlg.classList.add("wiz");
+  const dlg = $("#cxDlg"); dlg.classList.add("wiz"); dlg.addEventListener("close", () => dlg.classList.remove("wiz"), { once: true });
   const st = { role: "", fight: "", size: "", mode: "--creative", style: "" };
   const group = (id, items, key, withDesc) => `<div class="wz-cards" id="${id}">${items.map(([v, t, d, tag]) => `<button type="button" class="wz-card${st[key] === v ? " on" : ""}" data-v="${esc(v)}"><b>${esc(t)}</b>${tag ? `<span class="wz-tag">${esc(tag)}</span>` : ""}${d ? `<small>${esc(d)}</small>` : ""}</button>`).join("")}</div>`;
   $("#cxDlgBody").innerHTML = `<div class="wz-head"><h3>Tạo nhân vật mới</h3><button class="ghost" data-close aria-label="Đóng">✕</button></div>
@@ -478,7 +478,7 @@ function openWizard() {
 const E_PARTS = [["Mặt / đầu", "Mặt, mắt, tóc, mũ gọn và rõ hơn"], ["Vũ khí", "Vũ khí to, rõ, đúng tay cầm"], ["Trang phục", "Áo, giáp, họa tiết đơn giản"], ["Màu sắc", "Màu hợp bảng màu, rõ khối"], ["Dáng / tư thế", "Tay chân cân đối, động tác rõ"], ["Khác", ""]];
 
 async function openEditWizard() {
-  const dlg = $("#cxDlg"); dlg.classList.add("wiz");
+  const dlg = $("#cxDlg"); dlg.classList.add("wiz"); dlg.addEventListener("close", () => dlg.classList.remove("wiz"), { once: true });
   const st = { ch: null, slot: null, parts: new Set(), data: null };
   $("#cxDlgBody").innerHTML = `<div class="wz-head"><h3>Chỉnh nhân vật hiện có</h3><button class="ghost" data-close aria-label="Đóng">✕</button></div>
     <ol class="wz-steps"><li class="on">1 Nhân vật</li><li>2 Ảnh nào</li><li>3 Đổi gì</li></ol>

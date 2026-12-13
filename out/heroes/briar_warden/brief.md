@@ -12,21 +12,21 @@ Prompt: source/design/prompts/master_p01.txt, icon_p01.txt, pose_skill_*_p01.txt
 ## Asset manifest
 | Asset | Từ | Loại | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| master (= idle) | fal-image | ảnh tĩnh | ✅ v01 | 8,5/10; khiên tròn quấn gai, chùy bên trái |
-| icon | fal-image | ảnh tĩnh | ✅ v01 | 8/10; có thêm khiên và chùy trong huy hiệu |
+| master (= idle) | fal-image | ảnh tĩnh | ⏳ v01 (tự chọn, chưa duyệt) | 8,5/10; khiên tròn quấn gai, chùy bên trái |
+| icon | fal-image | ảnh tĩnh | ⏳ v01 | 8/10; có thêm khiên và chùy trong huy hiệu |
 | projectile | fal-image | ảnh tĩnh | ⏭ | melee |
-| run_side | video-sprite | loop | ✅ t01 | 13 khung 15 fps, vòng lặp; h3-max-turbo 480P 4 s, 0,06 USD; thân 114 px@2x (lệch 5% so với 120, nằm trong ngưỡng) |
-| attack_side | video-sprite | one-shot | ✅ t01 | 10 khung, đánh chùy ngang; mô hình tự vẽ vệt trăng khuyết trắng ở khung 36-41, đã xóa tự động bằng scripts/sprite_prep/objects.py (6 khung); 0,06 USD |
+| run_side | video-sprite | loop | ⏳ t01 | 13 khung 15 fps, vòng lặp; h3-max-turbo 480P 4 s, 0,06 USD; thân 114 px@2x (lệch 5% so với 120, nằm trong ngưỡng) |
+| attack_side | video-sprite | one-shot | ⏳ t01 | 10 khung, đánh chùy ngang; mô hình tự vẽ vệt trăng khuyết trắng ở khung 36-41, đã xóa tự động bằng scripts/sprite_prep/objects.py (6 khung); 0,06 USD |
 | death_side | video-sprite | one-shot | ❌ | chưa làm (hết ngân sách thử) |
 | pose_respawn | fal-image | ảnh tĩnh | ❌ | |
 | respawn_side | video-sprite | one-shot | ❌ | |
 | fx_respawn | fx-layers | hiệu ứng | ❌ | |
 | fx_levelup | fx-layers | hiệu ứng | ❌ | |
 | levelup_side | video-sprite | one-shot | ❌ | |
-| pose_skill_shield_slam | fal-image | ảnh tĩnh | ✅ v01 | 8,5/10; khiên giơ cao qua đầu, mặt phẳng dọc |
-| skill_shield_slam_side | video-sprite | one-shot | ✅ t01 | 18 khung, kết thúc đúng pose_skill_shield_slam; 0,06 USD |
-| fx_shield_slam | fx-layers | hiệu ứng | ✅ | lib-fx impact/quake/slam, bảng màu nature (14 khung, 0 USD); chưa ghép lên clip |
-| pose_skill_thorn_burst | fal-image | ảnh tĩnh | ✅ v01 | 8/10; quỳ một gối, khiên cạnh chân phải (chưa cắm sâu xuống đất) |
+| pose_skill_shield_slam | fal-image | ảnh tĩnh | ⏳ v01 (tự chọn, chưa duyệt) | 8,5/10; khiên giơ cao qua đầu, mặt phẳng dọc |
+| skill_shield_slam_side | video-sprite | one-shot | ⏳ t01 | 18 khung, kết thúc đúng pose_skill_shield_slam; 0,06 USD |
+| fx_shield_slam | fx-layers | hiệu ứng | ⏳ | lib-fx impact/quake/slam, bảng màu nature (14 khung, 0 USD); chưa ghép lên clip |
+| pose_skill_thorn_burst | fal-image | ảnh tĩnh | ⏳ v01 | 8/10; quỳ một gối, khiên cạnh chân phải (chưa cắm sâu xuống đất) |
 | skill_thorn_burst_side | video-sprite | one-shot | ❌ | |
 | fx_thorn_burst | fx-layers | hiệu ứng | ❌ | gai trồi từ đất |
 | package | export | gói | ❌ | |
