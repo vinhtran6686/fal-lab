@@ -1,0 +1,26 @@
+{
+  "prompt": "The same rugged long-haired swordsman: center-parted curtain bangs, long umber hair, stubble, glowing amber eyes; dusty rust-red long coat with torn jagged hem, three-plate steel pauldron on the left-of-image shoulder, brass buckles, sand-khaki scarf, brown boots; carries an enormous broad greatsword (blade as wide as his head, three flat steel tones, brass crossguard, amber-gem pommel), facing RIGHT the entire time and never turning around, runs in place like a looping game run cycle, but HEAVY because the greatsword is a huge heavy slab: he grips the long grip with BOTH hands low in front of his hips and drags the greatsword along the ground beside and behind him, its tip scraping the ground line and trailing behind toward the LEFT of the image; his shoulders are pulled down and forward by the weight, his body leans forward toward the RIGHT of the image, the strides are short and powerful with each boot stomping hard and the torso twisting a little against the pull of the blade; his long hair, scarf and torn coat hem stream back. He keeps facing the right of the image. No effect, no dust. The character stays in the same spot and never moves across the frame; the feet land on the same ground line. The clip starts AND ends in exactly the same pose as the still. Body motion only: no NEW light, glow, sparks, lightning, energy, magic, trails or particles beyond the shapes already drawn on the still; the game draws every effect as a separate layer. The camera never moves or zooms: the character keeps exactly the same size in every frame. Constant character size. No dust, no speed lines, no motion trails, no effects. camera locked, no zoom, no pan; solid flat pure magenta background only for the whole shot; keep the exact flat vector 2D cartoon game art: thick clean outlines in a dark shade of the neighbouring colour, flat colour fills with 2-3 tone hard-edged cel shading, the exact palette of the still, big simple readable shapes, high top-down camera, light from the top-left look, palette, proportions and costume of the still; single continuous action.",
+  "model": "h3-max-turbo",
+  "endpoint": "minimax/h3-max-turbo/image-to-video",
+  "arguments": {
+    "duration": 3,
+    "prompt_expansion_mode": "disabled",
+    "resolution": "480P",
+    "image_url": "https://v3b.fal.media/files/b/0ab644e9/9eIdR6iiF3GO665-E9A1j_input.png"
+  },
+  "seconds": 3,
+  "resolution": "480P",
+  "size": [
+    1024,
+    1024
+  ],
+  "estimateUsd": 0.045,
+  "lastFrameUsed": false,
+  "notes": [],
+  "reference": "/home/user/fal-lab/out/heroes/dust_wanderer/.work/set2/actions/run/job/input.png",
+  "lastFrame": null,
+  "requestId": "01a26fe3-f65a-7d71-9f5a-e365e428c910",
+  "seconds_elapsed": 8.3,
+  "source_url": "https://v3b.fal.media/files/b/0ab644ea/fCfDsM6q9FEZJ2ai_p6VB_minimax-h3.mp4",
+  "cost_is_estimate": true
+}

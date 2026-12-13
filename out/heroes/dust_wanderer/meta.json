@@ -1,0 +1,55 @@
+{
+  "id": "dust_wanderer",
+  "kind": "hero",
+  "cell": [
+    240,
+    144
+  ],
+  "scale_2x": 2,
+  "pivot": [
+    0.5,
+    0.88
+  ],
+  "states": {
+    "run_side": {
+      "version": "t01-w40-63",
+      "dir": "frames/run_side",
+      "source": "source/video/run_set2_t01.mp4",
+      "frames": 11,
+      "fps": 15,
+      "loop": true,
+      "files": "frames/run_side/frames/@1x/hero_dust_wanderer_run_side_NN.png",
+      "sheet": "frames/run_side/sheet.png",
+      "split": "video",
+      "video": {
+        "set": ".work/set2",
+        "action": "run",
+        "take": 1,
+        "route": "fal:minimax/h3-max-turbo/image-to-video"
+      }
+    }
+  },
+  "body_area_2x": 33326,
+  "body_height_2x": 243,
+  "shadow": {
+    "w_2x": 182,
+    "h_2x": 55,
+    "color": "#000000",
+    "alpha": 0.35
+  },
+  "mirrored": {
+    "run_left": "run_side"
+  },
+  "sources": {
+    "design": [
+      "icon_v01.png",
+      "master_v01.png",
+      "pose_skill_earthsplit_a_v01.png",
+      "pose_skill_earthsplit_b_v01.png"
+    ],
+    "video": [
+      "run_set2_t01.json",
+      "run_set2_t01.mp4"
+    ]
+  }
+}

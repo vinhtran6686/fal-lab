@@ -443,3 +443,13 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-13 12:44:32,out/heroes/briar_warden/.work/side/actions/run/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,2.3,0.0600,True
 2026-12-13 12:44:36,out/heroes/briar_warden/.work/side/actions/attack/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.5,0.0600,True
 2026-12-13 12:49:25,out/heroes/briar_warden/.work/side_skill_shield_slam/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,5.1,0.0600,True
+2026-12-13 14:40:30,out/heroes/dust_wanderer/source/design/master_v01.png,gpt-image-2,low,1024x1024,False,18.9,0.0180,True
+2026-12-13 14:41:10,out/heroes/dust_wanderer/source/design/pose_skill_earthsplit_a_v01.png,gpt-image-2,low,1024x1024,False,16.7,0.0178,True
+2026-12-13 14:41:12,out/heroes/dust_wanderer/source/design/pose_skill_earthsplit_b_v01.png,gpt-image-2,low,1024x1024,False,18.1,0.0179,True
+2026-12-13 14:41:13,out/heroes/dust_wanderer/source/design/icon_v01.png,gpt-image-2,low,1024x1024,False,19.1,0.0163,True
+2026-12-13 14:41:46,out/heroes/dust_wanderer/.work/set1/actions/run/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,4.1,0.0600,True
+2026-12-13 14:41:47,out/heroes/dust_wanderer/.work/set1/actions/attack/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.0,0.0600,True
+2026-12-13 14:41:50,out/heroes/dust_wanderer/.work/set1/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.5,0.0600,True
+2026-12-13 14:47:30,out/heroes/dust_wanderer/.work/set1/actions/skill/takes/t02/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.2,0.0600,True
+2026-12-13 14:52:29,out/heroes/dust_wanderer/.work/set2/actions/run/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 3s,False,8.3,0.0450,True
+2026-12-13 14:52:29,out/heroes/dust_wanderer/.work/set2/actions/attack/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 3s,False,5.8,0.0450,True
