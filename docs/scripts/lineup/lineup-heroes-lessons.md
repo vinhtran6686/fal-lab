@@ -22,3 +22,13 @@ Những gì rút ra từ các lần người dùng chốt hoặc trả lại khi
 ## 3. Động tác khó: để model tự sáng tạo (hiệp sĩ búa, skill 3)
 Skill 3 của `cinder_maul` thử 5 lần. Bốn lần mô tả chi tiết đều hỏng: quét ngang (búa chĩa thẳng như giáo), "vòng tiếp về phía xa" (búa dừng ở sau lưng), combo 3 nhịp viết rõ (nhịp quét dừng sai phía), hất búa từ dưới lên (cuối nâng búa ngang như nâng tạ). Lần thứ năm chỉ viết chung: "unleashes a fierce combo of THREE different powerful strikes in a row ... choose the strikes freely and make them heavy, fast and varied ... hammer staying inside his own cell" → **người dùng chốt**.
 Quy tắc: với cú vung ngang hoặc chuỗi đòn khó tả bằng hướng màn hình, sau **hai** lần mô tả chi tiết không đạt thì viết một câu mục đích (số đòn, tính chất, ràng buộc ô) và để model chọn đòn. Cú bổ và đập theo chiều dọc màn hình (attack, skill 1) model làm đúng ngay lần đầu.
+
+## 4. Trọng kiếm: 5 bản clone của một master, 5 skill khác nhau (`dust_wanderer_five`, 2026-12-13)
+Cách làm: một master, nhân bản 5 bản vào một khung bằng code (cao 0,24 ô, chân 0,70), một clip 768P 4 s (0,12 USD) cho 5 skill khác nhau; người dùng chọn con rồi tách và gen lại. Prompt: `out/heroes/_lineups/dust_wanderer_five/source/video/prompts/skills_five_p02.txt`.
+- **Vật lý trước hết**: vũ khí rất nặng thì viết "always moved with both hands, the swing starts from the legs and hips, the heavy blade lags behind the arms". Chạy với trọng kiếm = hai tay kéo lê, mũi quẹt đất (vác lên vai bị người dùng loại). Đòn đứng tại chỗ trông "giả": mỗi đòn phải có chuỗi động tác (kéo ra sau, bước, xoay hông, đánh, giữ).
+- **Mô tả từng con bằng chuỗi hướng + kết thúc cụ thể** đạt khi viết: tư thế đầu, chuyển động chính, tư thế cuối (ví dụ "kiếm gần song song mặt đất, trọng tâm hạ thấp"), hướng nhìn về địch bên phải.
+- Cả 5 con phải **bắt đầu cùng lúc**: thêm "All five heroes start moving at the very first moment, with no waiting" (lần 1 con 2-3 đứng yên gần 2 s).
+- Với 5 con giống nhau, gọi bằng vị trí ô ("far left", "second from the right"), không gọi bằng hình dáng.
+- Model vẫn tự vẽ vệt trắng/hồng (cú nhảy, tiếp đất) dù đã cấm: xóa khi tách khung (`scripts/sprite_prep/objects.py`; nó tự tắt quy tắc màu trung tính khi khung 0 có thép/áo trắng, nên kiểm tay).
+- Hero ở ô sát mép phải: đòn đâm/chém ra phải chạm mép khung; cân nhắc `--x-margin` lớn hơn hoặc để trống ô cuối.
+- Clip một hero riêng (`sprite_set.py`, 480P): cổng `extra` và `edge` hay loại clip vì vệt model vẽ; lưới 5 con cho chuyển động tự nhiên hơn clip riêng.
