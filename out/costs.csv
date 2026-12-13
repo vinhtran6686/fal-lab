@@ -455,3 +455,4 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-13 14:52:29,out/heroes/dust_wanderer/.work/set2/actions/attack/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 3s,False,5.8,0.0450,True
 2026-12-13 15:03:26,out/heroes/dust_wanderer/source/design/master_v02.png,gpt-image-2,low,1024x1024,False,14.1,0.0184,True
 2026-12-13 15:04:05,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t01/clip.mp4,h3-max-turbo,video,768P 4s,False,9.5,0.1200,True
+2026-12-13 15:16:58,out/heroes/_lineups/dust_wanderer_five/source/video/skills_t02/clip.mp4,h3-max-turbo,video,768P 4s,False,3.4,0.1200,True
