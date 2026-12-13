@@ -429,3 +429,4 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-13 10:18:11,out/heroes/gale_archer/source/design/icon_v01.png,gpt-image-2,low,1024x1024,False,17.1,0.0143,True
 2026-12-13 10:18:59,out/heroes/gale_archer/source/design/pose_skill_arrow_rain_v01.png,gpt-image-2,low,1024x1024,False,17.6,0.0155,True
 2026-12-13 10:19:23,out/heroes/gale_archer/source/design/projectile_v01.png,gpt-image-2,low,1024x1024,False,16.9,0.0119,True
+2026-12-13 09:56:22,out/heroes/gale_archer/source/design/pose_skill_arrow_rain_v02.png,gpt-image-2,low,1024x1024,False,16.4,0.0170,True
