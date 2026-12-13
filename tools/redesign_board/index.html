@@ -143,6 +143,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:#b9c1d0;ba
   <div class="tabs"><button class="chip on" id="tabPoses">Pose</button><button class="chip" id="tabAct">Hoạt động</button></div>
   <div class="worker"><span class="dot" id="wDot"></span><span id="wText">Claude: chưa rõ</span></div>
   <div id="status">Đang tải…</div>
+  <div class="sub" id="spend"></div>
 </header>
 <div id="flash" class="flash"></div>
 <main id="grid"></main>
@@ -491,6 +492,7 @@ setInterval(() => {
 
 async function init() {
   POSES = await (await fetch('poses.json')).json();
+  try { const sp = await (await fetch('spend.json')).json(); $('#spend').textContent = `Chi phí vẽ (nhật ký đến ${sp.asOf.split('-').reverse().join('/')}): hôm nay ${sp.today.toFixed(2)} USD · tổng ${sp.total.toFixed(2)} USD · mỗi ảnh ~0,017 USD`; } catch (e) { }
   try { SG = await (await fetch('suggest.json')).json(); } catch (e) { }
   renderChips(); render(); toast(`${POSES.length} pose. Bấm một nút dưới ảnh để yêu cầu vẽ lại.`); renderWorker();
   try {

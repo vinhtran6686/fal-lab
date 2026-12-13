@@ -431,4 +431,4 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-13 10:19:23,out/heroes/gale_archer/source/design/projectile_v01.png,gpt-image-2,low,1024x1024,False,16.9,0.0119,True
 2026-12-13 09:56:22,out/heroes/gale_archer/source/design/pose_skill_arrow_rain_v02.png,gpt-image-2,low,1024x1024,False,16.4,0.0170,True
 2026-12-13 11:09:52,out/heroes/gale_archer/source/design/pose_skill_arrow_rain_v03.jpg,gpt-image-2,low,1024x1024,False,17.1,0.0167,True
-2026-12-13 11:30:00,llm_assist:fal-ai/any-llm/vision (5 model trials + 30 poses, one-off),google/gemini-3.1-flash-lite,text,,False,150.0,0.0125,True
+2026-12-13 11:30:00,llm_assist:fal-ai/any-llm/vision (5 model trials + 30 poses one-off),google/gemini-3.1-flash-lite,text,,False,150.0,0.0125,True
