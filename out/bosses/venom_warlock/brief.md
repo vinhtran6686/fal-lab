@@ -29,7 +29,7 @@ Animation request: attack, walk (move), death. Size XL: --cell 308x204, --target
 | view_back | fal-image | ảnh tĩnh | ✅ v01 | user 2026-10-17 |
 | view_up_side | fal-image | ảnh tĩnh | ✅ v01 | user 2026-10-17 |
 | icon | fal-image | ảnh tĩnh | ✅ v02 | user 2026-10-17; v01 ứng viên cũ |
-| attack_side | video-sprite | one-shot | ⏳ clip t01 (chưa cắt khung) | `source/video/attack_side_attack_t01.mp4` |
-| death_side | video-sprite | one-shot | ⏳ clip t01 (chưa cắt khung) | `source/video/death_side_death_t01.mp4` |
-| walk_down | video-sprite | loop | ⏳ clip t01 (chưa cắt khung) | `source/video/walk_down_side_t01.mp4` |
+| attack_side | video-sprite | one-shot | ✅ clip t01 (chưa cắt khung) (duyệt 2026-12-13) | `source/video/attack_side_attack_t01.mp4` |
+| death_side | video-sprite | one-shot | ✅ clip t01 (chưa cắt khung) (duyệt 2026-12-13) | `source/video/death_side_death_t01.mp4` |
+| walk_down | video-sprite | loop | ✅ clip t01 (chưa cắt khung) (duyệt 2026-12-13) | `source/video/walk_down_side_t01.mp4` |
 | walk_side, walk_up | video-sprite | loop | ❌ | |

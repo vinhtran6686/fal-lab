@@ -9,3 +9,4 @@
 - `run_side`: ✅ clip run_t01 (chưa tách khung) → ⏳ exported 5 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner). Khung: `out/heroes/_lineups/heroic_ref_five/prep/magma_giant/*.seq.json`
 - `attack_side`: ⏳ exported 17 hình @15, hit 13 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) → ✅ exported 17 hình @15, hit 13 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13)
 - `death_side`: ⏳ exported 15 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) → ✅ exported 15 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13)
+- `run_side`: ⏳ exported 5 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) → ❌ exported 5 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (trả lại 2026-12-13)

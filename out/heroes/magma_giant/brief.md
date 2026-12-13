@@ -35,7 +35,7 @@
 | icon | fal-image | ảnh tĩnh | ❌ | |
 | pose_respawn | - | - | ⏭ | không cần (respawn = vfx + idle) |
 | pose_skill_lava_fist, pose_skill_stone_skin, pose_skill_stomp | fal-image | ảnh tĩnh | ❌ | |
-| run_side | video-sprite (lưới heroic_ref_five) | loop | ⏳ exported 5 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) | `out/heroes/_lineups/heroic_ref_five/source/video/run_t01` |
+| run_side | video-sprite (lưới heroic_ref_five) | loop | ❌ exported 5 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (trả lại 2026-12-13) | `out/heroes/_lineups/heroic_ref_five/source/video/run_t01` |
 | attack_side | video-sprite (lưới heroic_ref_five) | one-shot | ✅ exported 17 hình @15, hit 13 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13) | `out/heroes/_lineups/heroic_ref_five/source/video/attack_t01` |
 | death_side | video-sprite (lưới heroic_ref_five) | one-shot | ✅ exported 15 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13) | `out/heroes/_lineups/heroic_ref_five/source/video/death_t01` |
 | respawn_side | idle (rig) + lib-fx | one-shot | ❌ | không làm clip (user 2026-11-27): vfx sáng -> hiện nhân vật ở idle |

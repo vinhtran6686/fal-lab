@@ -14,4 +14,4 @@ Candidates (awaiting user): master_v04 recommended (score 8), master_v02 (7.5) a
 ## Asset manifest
 | Asset | Từ | Loại | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| master (= idle) | fal-image | ảnh tĩnh | ⏳ v01-v04 ứng viên | brief cũ đề xuất v04 (8 điểm), v02 (7,5) dự phòng; chưa chốt |
+| master (= idle) | fal-image | ảnh tĩnh | ✅ v01-v04 ứng viên (duyệt 2026-12-13) | brief cũ đề xuất v04 (8 điểm), v02 (7,5) dự phòng; chưa chốt |

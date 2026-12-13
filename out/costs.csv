@@ -425,3 +425,7 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-11-27 20:55:17,out/heroes/_lineups/heroic_ref_five/source/video/skill3_knight_ash_t03/clip.mp4,h3-max-turbo,video,768P 4s,False,3.4,0.1200,True
 2026-11-27 20:58:11,out/heroes/_lineups/heroic_ref_five/source/video/skill3_t04/clip.mp4,h3-max-turbo,video,768P 4s,False,3.9,0.1200,True
 2026-11-27 21:01:51,out/heroes/_lineups/heroic_ref_five/source/video/skill3_t05/clip.mp4,h3-max-turbo,video,768P 4s,False,3.6,0.1200,True
+2026-12-13 10:17:14,out/heroes/gale_archer/source/design/master_v01.png,gpt-image-2,low,1024x1024,False,13.3,0.0151,True
+2026-12-13 10:18:11,out/heroes/gale_archer/source/design/icon_v01.png,gpt-image-2,low,1024x1024,False,17.1,0.0143,True
+2026-12-13 10:18:59,out/heroes/gale_archer/source/design/pose_skill_arrow_rain_v01.png,gpt-image-2,low,1024x1024,False,17.6,0.0155,True
+2026-12-13 10:19:23,out/heroes/gale_archer/source/design/projectile_v01.png,gpt-image-2,low,1024x1024,False,16.9,0.0119,True

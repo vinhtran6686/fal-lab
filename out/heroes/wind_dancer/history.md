@@ -7,3 +7,6 @@
 
 ## 2026-12-13: đưa về main
 - Lấy từ nhánh cũ `ccr-b7b162c8-vo0rkh` (2026-10-17), đổi `design/` → `source/design/`, `raw/` → `source/video/`, thêm mục Asset manifest vào brief, chi phí vào `out/costs.csv`. Ứng viên chưa duyệt vẫn còn: duyệt và xoá trong Asset Hub.
+
+## 2026-12-13: Asset Hub
+- `master (= idle)`: ⏳ v01-v04 ứng viên → ✅ v01-v04 ứng viên (duyệt 2026-12-13)

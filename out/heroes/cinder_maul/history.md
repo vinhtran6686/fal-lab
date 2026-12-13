@@ -8,3 +8,4 @@
 - `run_side`: ✅ clip run_t01 (chưa tách khung) → ⏳ exported 7 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner). Khung: `out/heroes/_lineups/heroic_ref_five/prep/cinder_maul/*.seq.json`
 - `death_side`: ⏳ exported 16 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) → ✅ exported 16 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13)
 - `attack_side`: ⏳ exported 17 hình @15, hit 11 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) → ✅ exported 17 hình @15, hit 11 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (duyệt 2026-12-13)
+- `run_side`: ⏳ exported 7 hình @15 (Asset Hub 2026-12-13: khung chọn tự động, chờ duyệt; sửa trong Frame Tuner) → ❌ exported 7 hình @15 (Asset Hub 2026-12-13: khung chọn tự động; sửa trong Frame Tuner) (trả lại 2026-12-13)
