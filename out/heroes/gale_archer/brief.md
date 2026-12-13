@@ -10,7 +10,7 @@ Kỹ năng chọn: Mưa Tên Gió (skill_arrow_rain: bắn lên trời, tên rơ
 COLOUR PLAN: teal #1c4f4f / #2f9a94 / #7fd6c8 / #c4f2e4; warm #e0a77c #b9744f #8a5a3c #6b4430; accent lime-gold #d4e23a / #8c9a1a; outline #2a1a22
 Prompt đầy đủ: source/design/prompts/master_p01.txt
 
-Chốt 2026-12-13: master_v01, icon_v01, projectile_v01, pose_skill_arrow_rain_v01. Chưa làm: pose_respawn.
+Chốt 2026-12-13: master_v01, icon_v01, projectile_v01, pose_skill_arrow_rain_v02. Chưa làm: pose_respawn.
 
 ## Asset manifest
 | Asset | Từ | Loại | Trạng thái | Ghi chú |
@@ -27,7 +27,7 @@ Chốt 2026-12-13: master_v01, icon_v01, projectile_v01, pose_skill_arrow_rain_v
 | fx_respawn | fx-layers | hiệu ứng | ❌ | |
 | fx_levelup | fx-layers | hiệu ứng | ❌ | |
 | levelup_side | video-sprite | one-shot | ❌ | |
-| pose_skill_arrow_rain | fal-image | ảnh tĩnh | ⏳ v01 (thử nghiệm Asset Hub 2026-12-13 tự chọn, người dùng chưa duyệt) | chốt 2026-12-13 (user); chờ duyệt, 8/10; mặt phẳng dọc, cung chếch lên 60°, tay kéo dây hiện ra thay vì ẩn |
+| pose_skill_arrow_rain | fal-image | ảnh tĩnh | ✅ v02 (user chốt 2026-12-13 trên Redesign Board; v02 sửa vũ khí, găng tay, họa tiết áo từ v01) | chốt v02; 8/10; mặt phẳng dọc, cung chếch lên 60°, tay kéo dây hiện ra thay vì ẩn |
 | skill_arrow_rain_side | video-sprite | one-shot | ❌ | |
 | fx_arrow_rain | fx-layers | hiệu ứng | ❌ | mưa tên + xoáy gió |
 | package | export | gói | ❌ | |

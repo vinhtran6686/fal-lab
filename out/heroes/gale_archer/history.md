@@ -7,5 +7,9 @@
 | 2026-12-13 | projectile_v01 | gpt-image-2 low | ~0,0119 USD | 8 | --ref master_v01; mũi tên quấn hai dải gió; chờ duyệt |
 | 2026-12-13 | (duyệt) | - | 0 | - | user chốt projectile_v01 và pose_skill_arrow_rain_v01 |
 
+| 2026-12-13 | pose_skill_arrow_rain_v02 | gpt-image-2 low | ~0,017 USD | 8 | --ref master_v01 + v01; sửa vũ khí, găng tay, họa tiết áo; prompt p02 |
+| 2026-12-13 | pose_skill_arrow_rain_v03 | gpt-image-2 low | ~0,017 USD | - | vẽ lại từ v01 theo 6 mục; không chọn, đã xóa |
+| 2026-12-13 | (duyệt) | - | 0 | - | user chốt pose_skill_arrow_rain_v02 trên Redesign Board; v01 và v03 đã xóa |
+
 ## 2026-12-13: Asset Hub
 - Nhân vật này sinh ra từ lần thử luồng '✨ Nhân vật mới' của Asset Hub: kịch bản thử tự chọn các phương án (Recommended), 4 ảnh low (0,0568 USD) chạy dưới ngưỡng 0,05 USD/lệnh. Các dòng manifest để ⏳: người dùng chưa duyệt; giữ hay xoá là việc của người dùng.
