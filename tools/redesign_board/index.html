@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redesign Board: pose nhân vật</title>
+<meta name="claude:search" content="Bảng duyệt pose nhân vật game: xem từng ảnh tư thế, bấm nút hành động (làm lại, sửa mặt, sửa vũ khí, sửa tư thế, thiết kế lại) kèm ghi chú để gửi yêu cầu vẽ lại cho Claude, rồi so bản mới với bản cũ và duyệt. Dùng được trên điện thoại. Còn gọi là redesign board, pose review, bảng yêu cầu vẽ lại.">
+<style>
+:root{--bg:#14161b;--panel:#1d2027;--panel2:#262a33;--line:#343a46;--text:#e8eaf0;--muted:#98a1b2;--accent:#5aa9ff;--ok:#44c27a;--warn:#f2b94b;--bad:#ef5b5b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 0 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+button:active{filter:brightness(1.25)}
+button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:600}
+button.ok{background:var(--ok);border-color:var(--ok);color:#05210f;font-weight:600}
+button:disabled{opacity:.45}
+.chip{white-space:nowrap;border-radius:18px;padding:6px 12px;min-height:34px}
+#status{font-size:12px;color:var(--muted);margin-top:6px}
+main{display:grid;gap:12px;padding:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pic{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#ff00ff1a;cursor:zoom-in}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.pair figure{margin:0;position:relative;background:#241a28}
+.pair img{display:block;width:100%;aspect-ratio:1;object-fit:contain;cursor:zoom-in}
+.pair figcaption{position:absolute;left:6px;top:6px;font-size:11px;background:#000a;border-radius:6px;padding:1px 6px}
+.meta{padding:10px 12px 4px}
+.meta b{font-size:15px}
+.sub{color:var(--muted);font-size:12px}
+.badge{display:inline-block;font-size:11px;border-radius:9px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.b-pending{background:#7b5d12;color:#ffe9a8}.b-working{background:#1d4f86;color:#cfe6ff}.b-done{background:#1f6a41;color:#c9f7da}.b-failed{background:#7d2323;color:#ffd0d0}.b-approved{background:#2d7a4f;color:#d9ffe8}
+.cta{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 12px}
+.cta button{flex:1 1 auto;font-size:13px;min-height:38px}
+.note{padding:0 12px 10px;font-size:13px;color:#cdd3df;white-space:pre-wrap}
+.err{color:var(--bad)}
+
+.flash{margin:10px 12px 0;padding:10px 12px;border-radius:12px;background:#12351f;border:1px solid #2d7a4f;color:#d9ffe8;font-size:14px;display:none}
+.flash.show{display:block}.flash.bad{background:#3a1616;border-color:#7d2323;color:#ffd6d6}
+.flash .row{margin-top:8px}
+.worker{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#59606e;flex:none}.dot.working{background:var(--accent);animation:pulse 1.1s infinite}.dot.idle{background:var(--ok)}.dot.stale{background:#59606e}
+@keyframes pulse{50%{opacity:.25}}
+.prog{margin:2px 12px 8px}
+.bar{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s}
+.bar.done i{background:var(--ok)}.bar.failed i{background:var(--bad)}
+.progline{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:5px;color:#cdd3df}
+.timeline{margin:6px 12px 8px;padding:0;list-style:none}
+.timeline li{position:relative;padding:0 0 9px 24px;font-size:13px;color:var(--muted)}
+.timeline li::before{content:"";position:absolute;left:5px;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid #59606e;background:var(--panel)}
+.timeline li::after{content:"";position:absolute;left:9px;top:16px;bottom:-3px;width:2px;background:var(--line)}
+.timeline li:last-child::after{display:none}
+.timeline li.done{color:var(--text)}.timeline li.done::before{background:var(--ok);border-color:var(--ok)}
+.timeline li.now{color:#fff;font-weight:600}.timeline li.now::before{border-color:var(--accent);background:var(--accent);animation:pulse 1.1s infinite}
+.timeline li.err{color:#ffd0d0;font-weight:600}.timeline li.err::before{background:var(--bad);border-color:var(--bad)}
+.timeline small{display:block;font-weight:400;color:var(--muted);font-size:12px;white-space:pre-wrap;word-break:break-word}
+.timeline time{float:right;font-size:11px;font-weight:400;color:var(--muted)}
+.warn{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:#3b2f0d;border:1px solid #7b5d12;color:#ffe9a8;font-size:13px}
+.tabs{display:flex;gap:6px;margin-top:6px}
+.acthead{display:flex;gap:10px;align-items:center;padding:10px 12px 0}
+.acthead img{width:56px;height:56px;object-fit:contain;background:#ff00ff1a;border-radius:8px}
+.empty{padding:30px 16px;text-align:center;color:var(--muted)}
+.hl{outline:2px solid var(--accent);outline-offset:-2px}
+
+.big{width:100%;min-height:46px;font-size:15px}
+.cta.col{flex-direction:column}
+.pair.xl figure img{cursor:zoom-in}
+.mini{display:flex;gap:6px;align-items:center;padding:0 12px 6px;font-size:12px;color:var(--muted)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.sug button{font-size:12.5px;min-height:34px;padding:5px 10px;border-radius:16px;text-align:left}
+.sugsec{flex:1 1 100%;font-size:12px;color:var(--muted);margin-top:6px}
+.sug button.own{border-color:#3b8f6a;background:#173326}
+.sug button.ai{border-color:#7d6bd6;background:#2a2550}
+.sughead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.sughead b{font-size:13px}
+#cmp{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#cmp.open{display:flex}
+#cmp .top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+#cmp .top b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmp .seg{display:flex;gap:6px;padding:8px 12px}
+#cmp .seg button{flex:1;font-weight:600}
+#cmp .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#ff00ff1a;position:relative;touch-action:manipulation}
+#cmp .stage img{max-width:100%;max-height:100%;object-fit:contain}
+#cmp .tag{position:absolute;left:10px;top:10px;background:#000b;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}
+#cmp .hint{position:absolute;right:10px;bottom:8px;background:#000a;border-radius:8px;padding:2px 8px;font-size:11px;color:#cdd3df}
+#cmp .info{padding:8px 12px 0;font-size:13px;color:#cdd3df;max-height:20vh;overflow:auto;white-space:pre-wrap}
+#cmp .foot{padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+#cmp .foot button{flex:1 1 40%}
+#cmp .confirm{width:100%;font-size:14px;margin-bottom:2px}
+.stick{position:sticky;bottom:-14px;background:var(--panel);padding:10px 0 6px;margin-top:10px;border-top:1px solid var(--line)}
+
+#vw{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#vw.open{display:flex}
+#vw .top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px}
+#vw .top b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vw .top span{font-size:12px;color:var(--muted)}
+#vw .seg{display:flex;gap:6px;padding:0 12px 8px}
+#vw .seg button{flex:1;font-weight:600;min-height:36px}
+#vw .stage{flex:1;min-height:0;display:flex;gap:2px;background:var(--line);position:relative;touch-action:pan-y}
+#vw .pane{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;background:#2a1030}
+#vw .pane.act{box-shadow:inset 0 0 0 3px var(--accent)}
+#vw .pane img{max-width:100%;max-height:100%;object-fit:contain}
+#vw .tag{position:absolute;left:8px;top:8px;background:#000b;border-radius:8px;padding:2px 9px;font-weight:700;font-size:13px}
+#vw .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:64px;border-radius:12px;background:#000a;font-size:26px;padding:0;z-index:2}
+#vw .nav.l{left:6px}#vw .nav.r{right:6px}
+#vw .info{padding:8px 12px 0;font-size:13px;color:#cdd3df;max-height:22vh;overflow:auto}
+#vw .info .t{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+#vw .info pre{max-height:120px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.th{flex:none;width:66px;position:relative;border:2px solid var(--line);border-radius:10px;background:#2a1030;padding:0;overflow:hidden;min-height:0;text-align:center}
+.th img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.th span{display:block;font-size:11px;background:#000b;padding:1px 0;white-space:nowrap}
+.th.sel{border-color:var(--accent)}.th.main{border-color:var(--warn)}.th.sel.main{border-color:var(--accent)}
+.th.drop img{opacity:.3}
+.th i{position:absolute;right:2px;top:2px;font-style:normal;font-size:10px;background:var(--warn);color:#241a00;border-radius:6px;padding:0 4px;font-weight:700}
+.th.mini{width:54px}
+.card .strip{padding:6px 12px 2px}
+#vw .foot{padding:8px 12px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+#vw .foot button{flex:1 1 40%}
+#vw .confirm{width:100%;font-size:14px}
+.mainline{padding:0 12px 4px;font-size:12px;color:var(--muted)}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:20;display:none;background:#000a;align-items:flex-end;justify-content:center}
+#sheet.open{display:flex}
+#sheet .box{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px)}
+#sheet h2{font-size:16px;margin:0 0 2px}
+textarea{width:100%;min-height:110px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+details{margin:8px 0}summary{color:var(--muted);cursor:pointer}
+pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:#b9c1d0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:180px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#zoom{position:fixed;inset:0;z-index:30;background:#000d;display:none;align-items:center;justify-content:center}
+#zoom.open{display:flex}#zoom img{max-width:96vw;max-height:92vh;background:#ff00ff1a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redesign Board · pose nhân vật</h1>
+  <div class="chips" id="heroChips"></div>
+  <div class="tabs"><button class="chip on" id="tabPoses">Pose</button><button class="chip" id="tabAct">Hoạt động</button></div>
+  <div class="worker"><span class="dot" id="wDot"></span><span id="wText">Claude: chưa rõ</span></div>
+  <div id="status">Đang tải…</div>
+</header>
+<div id="flash" class="flash"></div>
+<main id="grid"></main>
+
+<div id="sheet"><div class="box">
+  <h2 id="shTitle"></h2>
+  <div class="sub" id="shSub"></div>
+  <div class="chips" id="shPresets" style="margin:10px 0 8px"></div>
+  <label class="sub" for="shNote">Nội dung cần đổi (Claude sẽ viết lại prompt từ đây, giữ nhân vật và phong cách)</label>
+  <textarea id="shNote" placeholder="Ví dụ: kiếm cầm sai tay, mặt quá dữ, chân phải chưa giống pose A…"></textarea>
+  <details><summary>Prompt hiện tại của pose này</summary><pre id="shPrompt"></pre></details>
+  <div class="sughead"><b>Gợi ý prompt</b><button id="shAi" class="chip" style="display:none">✨ Gợi ý sâu (Claude)</button></div>
+  <div class="sug" id="shSug"></div>
+  <div class="sub" id="shCost"></div>
+  <div class="row stick">
+    <button class="primary" id="shSend">Gửi cho Claude</button>
+    <button id="shCopy">Sao chép yêu cầu</button>
+    <button id="shClose">Đóng</button>
+  </div>
+  <div class="sub" id="shMsg" style="margin-top:8px"></div>
+</div></div>
+<div id="vw"><div class="top"><button id="vwClose" aria-label="Đóng">✕</button><b id="vwTitle"></b><span id="vwPos"></span></div>
+  <div class="seg"><button id="vwOne" class="on">Một bản</button><button id="vwCmp">So sánh 2 bản</button></div>
+  <div class="stage" id="vwStage"></div>
+  <div class="info" id="vwInfo"></div>
+  <div class="strip" id="vwStrip"></div>
+  <div class="foot" id="vwFoot"></div></div>
+<div id="zoom"><img alt=""></div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [n, v] of Object.entries(a)) { if (n === 'class') e.className = v; else if (n.startsWith('on')) e.addEventListener(n.slice(2), v); else if (v !== false && v != null) e.setAttribute(n, v === true ? '' : v); } for (const c of k.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); return e; };
+const ACTIONS = [
+  ['redo', 'Làm lại', 'Vẽ lại pose này, giữ đúng ý và nhân vật nhưng cho đẹp và đúng hơn.'],
+  ['ugly', 'Xấu, thiết kế lại', 'Pose này xấu: thiết kế lại hẳn, bố cục và tư thế rõ ràng hơn, silhouette đọc được ở cỡ 60 px.'],
+  ['fix', 'Sửa chi tiết', 'Chỉ sửa: '],
+  ['pose', 'Đổi tư thế', 'Đổi tư thế thành: '],
+  ['face', 'Sửa mặt / đầu', 'Sửa mặt và đầu: '],
+  ['weapon', 'Sửa vũ khí', 'Sửa vũ khí (hướng, độ dài, tay cầm): ']
+];
+const EST = 0.017;   // USD per image at quality low (from the sidecars)
+const STEPS = [['sent', 'Đã gửi', 5], ['received', 'Claude đã nhận', 15], ['reading', 'Đọc pose và prompt cũ', 30], ['prompt', 'Viết prompt mới', 45], ['check', 'Kiểm tra prompt', 55], ['drawing', 'Đang vẽ (fal.ai)', 75], ['saving', 'Xử lý ảnh', 90], ['done', 'Có bản mới', 100]];
+const stepIdx = k => Math.max(0, STEPS.findIndex(s => s[0] === k));
+let POSES = [], db = null, REQS = {}, ALL = [], WORKER = null, hero = 'all', view = 'poses', cur = null, action = 'redo', flashId = null;
+const pad = n => String(n).padStart(2, '0');
+const hms = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const dur = ms => { ms = Math.max(0, Math.round(ms / 1000)); return ms >= 60 ? `${Math.floor(ms / 60)} p ${pad(ms % 60)} s` : `${ms} s`; };
+const poseOf = id => POSES.find(p => p.id === id);
+
+function toast(m, bad) { const s = $('#status'); s.textContent = m; s.className = bad ? 'err' : ''; }
+const lastReq = id => (REQS[id] || [])[0];
+const isOpen = r => r && ['pending', 'working'].includes(r.status);
+function flash(html, bad) { const f = $('#flash'); f.className = 'flash show' + (bad ? ' bad' : ''); f.replaceChildren(...html); }
+function renderChips() {
+  const heroes = ['all', ...new Set(POSES.map(p => p.hero))];
+  const box = $('#heroChips'); box.replaceChildren(...heroes.map(h => el('button', { class: 'chip' + (h === hero ? ' on' : ''), onclick: () => { hero = h; renderChips(); render(); } }, h === 'all' ? `Tất cả (${POSES.length})` : `${h} (${POSES.filter(p => p.hero === h).length})`)));
+  $('#heroChips').style.display = view === 'poses' ? '' : 'none';
+}
+function setView(v) { view = v; $('#tabPoses').classList.toggle('on', v === 'poses'); $('#tabAct').classList.toggle('on', v === 'act'); renderChips(); render(); }
+$('#tabPoses').onclick = () => setView('poses'); $('#tabAct').onclick = () => setView('act');
+function badge(r) {
+  if (!r) return null;
+  const t = { pending: ['b-pending', 'chờ Claude'], working: ['b-working', 'đang làm'], done: r.seenAt ? ['b-approved', 'đã xem'] : ['b-done', 'có bản mới'], failed: ['b-failed', 'lỗi'], approved: ['b-approved', 'đã duyệt'], rejected: ['b-failed', 'đã bỏ'] }[r.status];
+  return t ? el('span', { class: 'badge ' + t[0] }, t[1]) : null;
+}
+// progress block of one request: bar, current step, elapsed, optional full timeline
+function progress(r, full) {
+  const out = [];
+  const si = r.status === 'done' || r.status === 'approved' ? STEPS.length - 1 : stepIdx(r.step || 'sent');
+  const pct = r.status === 'done' || r.status === 'approved' ? 100 : Math.max(r.progress || 0, STEPS[si][2]);
+  const cls = r.status === 'failed' ? 'failed' : (r.status === 'done' || r.status === 'approved') ? 'done' : '';
+  const label = r.status === 'failed' ? 'Lỗi: ' + (r.error || 'không rõ') : r.status === 'pending' ? 'Đã gửi, chờ Claude nhận' : r.status === 'done' ? 'Hoàn tất' : (r.stepText || STEPS[si][1]);
+  const end = r.finishedAt || null;
+  out.push(el('div', { class: 'prog' },
+    el('div', { class: 'bar ' + cls }, el('i', { style: `width:${pct}%` })),
+    el('div', { class: 'progline' }, el('span', {}, label), el('span', { 'data-since': r.createdAt, 'data-end': end || '' }, end ? dur(end - r.createdAt) : dur(Date.now() - r.createdAt)))));
+  if (r.status === 'pending' && Date.now() - r.createdAt > 90000)
+    out.push(el('div', { class: 'warn' }, 'Claude chưa nhận yêu cầu (đã ', dur(Date.now() - r.createdAt), '). Yêu cầu vẫn được lưu an toàn; hãy nhắn trong phiên chat: ', el('b', {}, '"xử lý yêu cầu"'), '. ', el('button', { class: 'chip', onclick: copyPhrase }, 'Sao chép câu này')));
+  const ev = r.events || [];
+  const det = el('details', full ? { open: true } : {}, el('summary', {}, 'Chi tiết các bước'));
+  const ul = el('ul', { class: 'timeline' });
+  ul.append(el('li', { class: 'done' }, 'Đã gửi', el('time', {}, hms(r.createdAt)), el('small', {}, `Mã ${r.id}`)));
+  for (let i = 1; i < STEPS.length; i++) {
+    const e = [...ev].reverse().find(x => x.step === STEPS[i][0]);
+    const reached = i <= si && (r.status !== 'pending');
+    let c = '';
+    if (r.status === 'failed' && i === si) c = 'err'; else if (e && i < si || r.status === 'done' && i <= si) c = 'done'; else if (reached && i === si) c = 'now';
+    if (!c && !e) { if (r.status === 'pending' || i > si) { ul.append(el('li', {}, STEPS[i][1])); continue; } }
+    ul.append(el('li', { class: c }, e && e.title || STEPS[i][1], e ? el('time', {}, hms(e.at)) : null, e && e.text ? el('small', {}, e.text) : null));
+  }
+  det.append(ul); out.push(det);
+  return out;
+}
+const hasResult = r => r && r.resultImg && ['done', 'approved', 'rejected'].includes(r.status);
+function pairEl(p, r, onclick) {
+  return el('div', { class: 'pair xl' },
+    el('figure', {}, el('img', { src: p.img, alt: 'bản cũ', onclick: () => onclick('old') }), el('figcaption', {}, 'CŨ v' + pad(p.version))),
+    el('figure', {}, el('img', { src: r.resultImg, alt: 'bản mới', onclick: () => onclick('new') }), el('figcaption', {}, 'MỚI ' + (r.resultName || ''))));
+}
+function requestBlock(r, p, full) {
+  const out = [];
+  if (r.note) out.push(el('div', { class: 'note' }, 'Yêu cầu: ' + r.note));
+  if (['pending', 'working', 'failed'].includes(r.status) || full) out.push(...progress(r, full));
+  if (r.status === 'done' && r.resultNote) out.push(el('div', { class: 'note' }, 'Claude: ' + r.resultNote));
+  if (r.newPrompt && hasResult(r)) out.push(el('details', {}, el('summary', {}, 'Prompt mới Claude đã dùng'), el('pre', {}, r.newPrompt)));
+  if (hasResult(r) && r.finishedAt) out.push(el('div', { class: 'sub', style: 'padding:0 12px 6px' }, `Mất ${dur(r.finishedAt - r.createdAt)}${r.cost ? ' · ' + Number(r.cost).toFixed(3) + ' USD' : ''}`));
+  const cta = [];
+  if (hasResult(r)) cta.push(el('button', { class: 'primary big', onclick: () => p && openViewer(p, r.id) }, r.status === 'done' && !r.seenAt ? '👁 Xem bản mới (' + (r.resultName || '') + ')' : '👁 Xem các bản'));
+  else if (r.status === 'pending') cta.push(el('button', { onclick: () => decide(r, 'rejected') }, 'Hủy yêu cầu'));
+  else if (r.status === 'failed') cta.push(el('button', { class: 'primary', onclick: () => p && openSheet(p, r.action, r.note) }, 'Gửi lại'), el('button', { onclick: () => decide(r, 'rejected') }, 'Bỏ'));
+  if (cta.length) out.push(el('div', { class: 'cta' }, cta));
+  return out;
+}
+function poseCard(p) {
+  const r = lastReq(p.id), vs = versionsOf(p), mv = mainVer(p), news = vs.filter(isNewV).length;
+  const card = el('div', { class: 'card' + (r && r.id === flashId ? ' hl' : ''), 'data-id': p.id });
+  card.append(el('img', { class: 'pic', src: mv.img, alt: p.name, loading: 'lazy', onclick: () => openViewer(p, mv.key) }));
+  card.append(el('div', { class: 'meta' }, el('b', {}, p.name), isOpen(r) || (r && r.status === 'failed') ? badge(r) : (news ? el('span', { class: 'badge b-pending' }, news + ' bản mới') : null),
+    el('div', { class: 'sub' }, `${p.hero} · ${vs.length} bản · bản chính ${mv.name}`)));
+  if (vs.length > 1) card.append(el('div', { class: 'strip' }, vs.map(v => thumb(p, v, '', () => openViewer(p, v.key), true))));
+  if (r && (isOpen(r) || r.status === 'failed')) card.append(...requestBlock(r, p, false));
+  else {
+    if (vs.length > 1) card.append(el('div', { class: 'cta' }, el('button', { class: 'primary big', onclick: () => openViewer(p, (vs.find(isNewV) || mv).key) }, news ? `👁 Xem ${news} bản mới` : `👁 Xem ${vs.length} bản, so sánh`)));
+    card.append(el('div', { class: 'cta' }, ACTIONS.map(([k, label]) => el('button', { onclick: () => openSheet(p, k) }, label))));
+  }
+  return card;
+}
+function actCard(r) {
+  const p = poseOf(r.poseId) || { id: r.poseId, name: r.pose, hero: r.hero, img: '', version: r.baseVersion, refs: [] };
+  const card = el('div', { class: 'card' + (r.id === flashId ? ' hl' : '') });
+  card.append(el('div', { class: 'meta' }, el('b', {}, p.name), badge(r), el('div', { class: 'sub' }, `${p.hero} · ${ACTIONS.find(a => a[0] === r.action)?.[1] || r.action} · ${hms(r.createdAt)}`)));
+  if (hasResult(r) && p.img) card.append(pairEl(p, r, w => openViewer(p, r.id)));
+  card.append(...requestBlock(r, p, true));
+  return card;
+}
+// ---- versions: every pose has its base image plus one version per finished request
+let MAIN = {}, seenSent = new Set();
+const mainDocId = id => id.replace(/\//g, '__');
+const pnum = n => parseInt(String(n).replace(/\D/g, '')) || 1;
+function versionsOf(p) {
+  const vs = [{ key: 'base', name: 'v' + pad(p.version), img: p.img, base: true, at: 0, note: 'Bản gốc trong dự án.', prompt: p.prompt }];
+  for (const r of (REQS[p.id] || []).filter(hasResult).sort((a, b) => a.createdAt - b.createdAt))
+    vs.push({ key: r.id, name: r.resultName || '?', img: r.resultImg, r, at: r.finishedAt || r.createdAt, note: r.resultNote, prompt: r.newPrompt, cost: r.cost, ask: r.note, dropped: !!r.dropped || r.status === 'rejected' });
+  return vs;
+}
+function mainKeyOf(p) {
+  if (MAIN[p.id]) return MAIN[p.id];
+  const a = (REQS[p.id] || []).filter(r => r.status === 'approved' && r.resultImg).sort((x, y) => y.createdAt - x.createdAt)[0];
+  return a ? a.id : 'base';
+}
+const isNewV = v => v.r && v.r.status === 'done' && !v.r.seenAt && !v.dropped;
+function mainVer(p) { const vs = versionsOf(p), k = mainKeyOf(p); return vs.find(v => v.key === k) || vs[0]; }
+function thumb(p, v, cls, onclick, mini) {
+  const isMain = v.key === mainKeyOf(p);
+  return el('button', { class: 'th ' + (mini ? 'mini ' : '') + (cls || '') + (isMain ? ' main' : '') + (v.dropped ? ' drop' : ''), onclick },
+    el('img', { src: v.img, alt: v.name, loading: 'lazy' }), isNewV(v) ? el('i', {}, 'MỚI') : null, el('span', {}, (isMain ? '★ ' : '') + v.name));
+}
+let vw = null;
+function openViewer(p, key) {
+  const vs = versionsOf(p); let i = vs.findIndex(v => v.key === key); if (i < 0) i = vs.findIndex(v => v.key === mainKeyOf(p)); if (i < 0) i = 0;
+  vw = { p, mode: 'one', sel: i, a: 0, b: i, slot: 'b', confirm: null };
+  $('#vw').classList.add('open'); paintViewer();
+}
+function closeViewer() { $('#vw').classList.remove('open'); vw = null; }
+function paintViewer() {
+  if (!vw) return;
+  const p = poseOf(vw.p.id) || vw.p, vs = versionsOf(p), n = vs.length;
+  vw.p = p; vw.sel = Math.min(vw.sel, n - 1); vw.a = Math.min(vw.a, n - 1); vw.b = Math.min(vw.b, n - 1);
+  const cmp = vw.mode === 'cmp', mk = mainKeyOf(p);
+  const idx = cmp ? (vw.slot === 'a' ? vw.a : vw.b) : vw.sel, v = vs[idx];
+  $('#vwTitle').textContent = `${p.name} · ${p.hero}`; $('#vwPos').textContent = `${n} bản`;
+  $('#vwOne').classList.toggle('on', !cmp); $('#vwCmp').classList.toggle('on', cmp); $('#vwCmp').disabled = n < 2;
+  const lab = x => (x.key === mk ? '★ ' : '') + x.name + (x.base ? ' · gốc' : '');
+  const stage = $('#vwStage'); stage.replaceChildren();
+  if (!cmp) {
+    stage.append(el('div', { class: 'pane' }, el('img', { src: v.img, alt: v.name, onclick: () => zoom(v.img) }), el('span', { class: 'tag' }, lab(v))));
+    if (vw.sel > 0) stage.append(el('button', { class: 'nav l', onclick: () => { vw.sel--; vw.confirm = null; paintViewer(); } }, '‹'));
+    if (vw.sel < n - 1) stage.append(el('button', { class: 'nav r', onclick: () => { vw.sel++; vw.confirm = null; paintViewer(); } }, '›'));
+  } else for (const s of ['a', 'b']) {
+    const x = vs[vw[s]];
+    stage.append(el('div', { class: 'pane' + (vw.slot === s ? ' act' : ''), onclick: () => { vw.slot = s; vw.confirm = null; paintViewer(); } }, el('img', { src: x.img, alt: x.name }), el('span', { class: 'tag' }, lab(x))));
+  }
+  // info of the selected version
+  const info = $('#vwInfo'); info.replaceChildren();
+  const t = el('div', { class: 't' }, el('b', {}, lab(v)));
+  if (v.key === mk) t.append(el('span', { class: 'badge b-approved' }, 'bản chính'));
+  if (isNewV(v)) t.append(el('span', { class: 'badge b-pending' }, 'mới'));
+  if (v.dropped) t.append(el('span', { class: 'badge b-failed' }, 'đã bỏ'));
+  if (v.at) t.append(el('span', { class: 'sub' }, hms(v.at) + (v.cost ? ' · ' + Number(v.cost).toFixed(3) + ' USD' : '')));
+  info.append(t);
+  if (v.ask) info.append(el('div', {}, 'Bạn yêu cầu: ' + v.ask));
+  if (v.note) info.append(el('div', {}, (v.base ? '' : 'Claude: ') + v.note));
+  if (v.prompt) info.append(el('details', {}, el('summary', {}, 'Prompt của bản này'), el('pre', {}, v.prompt)));
+  if (!cmp) { /* hint */ } else info.append(el('div', { class: 'sub' }, 'Chạm một khung (A trái, B phải) rồi chọn bản ở dải bên dưới để đổi.'));
+  // strip
+  const st = $('#vwStrip'); st.replaceChildren(...vs.map((x, i) => thumb(p, x, (cmp ? (i === vw.a || i === vw.b) : i === vw.sel) ? 'sel' : '', () => {
+    vw.confirm = null;
+    if (cmp) { vw[vw.slot] = i; vw.slot = vw.slot === 'a' ? 'b' : 'a'; } else vw.sel = i;
+    paintViewer();
+  })));
+  st.children[idx]?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  // mark as seen once
+  if (v.r && !v.r.seenAt && db && !seenSent.has(v.key)) { seenSent.add(v.key); db.doc('requests/' + v.key).update({ seenAt: Date.now() }).catch(() => { }); }
+  // actions
+  const f = $('#vwFoot'); f.replaceChildren();
+  if (vw.confirm) {
+    f.append(el('div', { class: 'confirm' }, vw.confirm === 'main' ? `Chọn ${v.name} làm BẢN CHÍNH của pose này? Claude sẽ lưu vào dự án. Bạn đổi lại được bất cứ lúc nào.` : `Bỏ ${v.name}? (khôi phục được)`),
+      el('button', { class: 'ok', onclick: async () => { const c = vw.confirm; vw.confirm = null; if (c === 'main') await pickMain(p, v); else await setDropped(v, true); paintViewer(); } }, 'Xác nhận'),
+      el('button', { onclick: () => { vw.confirm = null; paintViewer(); } }, 'Quay lại'));
+    return;
+  }
+  if (v.key === mk) f.append(el('div', { class: 'confirm' }, '★ Đang là bản chính của pose này.'));
+  else f.append(el('button', { class: 'ok', onclick: () => { vw.confirm = 'main'; paintViewer(); } }, '★ Chọn làm bản chính'));
+  if (!v.base) f.append(el('button', { onclick: () => v.dropped ? setDropped(v, false) : (vw.confirm = 'drop', paintViewer()) }, v.dropped ? 'Khôi phục' : 'Bỏ bản này'));
+  f.append(el('button', { onclick: () => { const q = { ...p, version: pnum(v.name), file: v.base ? p.file : p.id.split('/')[1] + '_' + v.name + '.*', img: v.img, prompt: v.prompt || p.prompt }; closeViewer(); openSheet(q, 'redo'); } }, 'Làm lại từ bản này'),
+    el('button', { onclick: closeViewer }, 'Đóng'));
+}
+async function pickMain(p, v) {
+  if (!db) return toast('Chưa kết nối database.', true);
+  try { await db.doc('main/' + mainDocId(p.id)).set({ key: v.key, at: Date.now() }); MAIN[p.id] = v.key; if (v.r && v.r.status === 'done') await db.doc('requests/' + v.key).update({ status: 'approved', decidedAt: Date.now() }); toast(`Đã chọn ${v.name} làm bản chính.`); render(); }
+  catch (e) { toast('Không lưu được: ' + (e.message || e), true); }
+}
+async function setDropped(v, on) {
+  if (!db || !v.r) return;
+  try { await db.doc('requests/' + v.key).update(on ? { dropped: true } : { dropped: { __delete__: true }, ...(v.r.status === 'rejected' ? { status: 'done' } : {}) }); } catch (e) { toast('Không lưu được: ' + (e.message || e), true); }
+}
+$('#vwClose').onclick = closeViewer;
+$('#vwOne').onclick = () => { if (!vw) return; vw.sel = vw.slot === 'a' ? vw.a : vw.b; vw.mode = 'one'; vw.confirm = null; paintViewer(); };
+$('#vwCmp').onclick = () => {
+  if (!vw) return; const vs = versionsOf(vw.p), mk = mainKeyOf(vw.p), m = Math.max(0, vs.findIndex(v => v.key === mk));
+  vw.a = m; vw.b = vw.sel !== m ? vw.sel : (m === vs.length - 1 ? m - 1 : vs.length - 1); if (vw.b < 0) vw.b = 0; vw.slot = 'b'; vw.mode = 'cmp'; vw.confirm = null; paintViewer();
+};
+{ let x0 = null; const st = $('#vwStage');
+  st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  st.addEventListener('touchend', e => { if (x0 == null || !vw || vw.mode !== 'one') return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { vw.sel = Math.max(0, Math.min(versionsOf(vw.p).length - 1, vw.sel + (dx < 0 ? 1 : -1))); vw.confirm = null; paintViewer(); } }, { passive: true }); }
+document.addEventListener('keydown', e => { if (!vw || vw.mode !== 'one') return; if (e.key === 'Escape') closeViewer(); else if (e.key === 'ArrowLeft' && vw.sel > 0) { vw.sel--; paintViewer(); } else if (e.key === 'ArrowRight') { vw.sel = Math.min(versionsOf(vw.p).length - 1, vw.sel + 1); paintViewer(); } });
+function render() {
+  const g = $('#grid'); g.replaceChildren();
+  if (view === 'poses') { for (const p of POSES.filter(p => hero === 'all' || p.hero === hero)) g.append(poseCard(p)); return; }
+  if (!ALL.length) { g.append(el('div', { class: 'empty' }, 'Chưa có yêu cầu nào. Mở tab Pose và bấm một nút dưới ảnh.')); return; }
+  for (const r of ALL) g.append(actCard(r));
+}
+function zoom(src) { $('#zoom img').src = src; $('#zoom').classList.add('open'); }
+$('#zoom').onclick = () => $('#zoom').classList.remove('open');
+
+
+const SUG = {
+  redo: ['Giữ y tư thế, vẽ đường nét sạch và đều hơn', 'Cân đối lại tay chân hai bên cho bằng nhau', 'Mặt rõ và quyết liệt hơn, mắt sắc', 'Silhouette dễ đọc hơn khi thu nhỏ còn 60 px', 'Màu đậm nhạt rõ khối hơn, ít chi tiết nhỏ'],
+  ugly: ['Thiết kế lại tư thế mạnh mẽ và rõ động tác hơn', 'Bố cục thoáng: tay, vũ khí và thân không chồng vào nhau', 'Tỉ lệ cơ thể gọn và đẹp hơn, bớt méo', 'Bỏ chi tiết rối, chỉ giữ vài mảng lớn rõ ràng', 'Đổi góc nghiêng người để động tác dễ nhìn'],
+  fix: ['Làm vũ khí to và rõ hơn', 'Thêm họa tiết cho áo (xoáy, viền) nhưng đơn giản', 'Găng tay / bracer rõ hình hơn', 'Đổi màu phụ cho hợp bảng màu', 'Bỏ chi tiết thừa ở '],
+  pose: ['Chân dạng rộng hơn, hạ thấp trọng tâm', 'Thân xoay thêm khoảng 15 độ về phía mục tiêu', 'Tay duỗi hết cỡ theo hướng đánh', 'Nhìn thẳng vào mục tiêu', 'Giữ nguyên chân, chỉ đổi tay và vũ khí'],
+  face: ['Mắt sắc hơn, lông mày dày và rõ', 'Biểu cảm quyết liệt, không dễ thương', 'Mặt nhìn đúng hướng mục tiêu', 'Tóc / mũ gọn hơn để không che mặt', 'Da hai tông phẳng, môi một mảng nhỏ'],
+  weapon: ['Kéo dài vũ khí thêm khoảng 20%', 'Đổi sang cầm bằng tay còn lại', 'Phần đầu vũ khí to và rõ hơn', 'Hướng mũi vũ khí chếch lên 60 độ', 'Thêm viền hoặc nắp kim loại ở đầu vũ khí']
+};
+let sample = null;
+function addToNote(t, replace) {
+  const n = $('#shNote'); const v = n.value.trim();
+  n.value = replace ? t : (v && !/[:：]\s*$/.test(v) ? v.replace(/[.;]\s*$/, '') + '; ' + t : (v ? v + ' ' : '') + t);
+  n.focus();
+}
+let SG = {};
+function paintSug(extra) {
+  const box = $('#shSug'); box.replaceChildren();
+  for (const t of (extra || [])) box.append(el('button', { class: 'ai', onclick: () => addToNote(t.text, t.replace) }, (t.replace ? '↻ Viết lại: ' : '✨ ') + t.text));
+  const own = cur && SG[cur.id];
+  if (own && own.ideas && own.ideas.length) {
+    box.append(el('div', { class: 'sugsec' }, `Gợi ý riêng cho ảnh này · trợ lý nhìn ảnh, ~${Math.max(0.0001, own.cost_usd || 0.0003).toFixed(4)} USD`));
+    for (const t of own.ideas) box.append(el('button', { class: 'own', onclick: () => addToNote(t.replace(/[.。]\s*$/, '')) }, '+ ' + t));
+  }
+  box.append(el('div', { class: 'sugsec' }, 'Gợi ý chung cho loại này'));
+  for (const t of (SUG[action] || [])) box.append(el('button', { onclick: () => addToNote(t) }, '+ ' + t));
+}
+async function askClaude() {
+  if (!sample || !cur) return;
+  const b = $('#shAi'); b.disabled = true; b.textContent = '✨ Đang nghĩ…';
+  const label = ACTIONS.find(a => a[0] === action)?.[1] || action;
+  const q = `Bạn giúp một người làm game viết yêu cầu vẽ lại ảnh tư thế nhân vật (2D vector, chunky, đọc được ở cỡ 60 px).\nNhân vật: ${cur.hero}. Pose: ${cur.name}. Kiểu yêu cầu: ${label}.\nGhi chú hiện tại của người dùng: "${$('#shNote').value.trim()}".\nPrompt hiện tại của pose (rút gọn): ${(cur.prompt || '').slice(0, 1400)}\n\nTrả về DUY NHẤT một JSON, không giải thích: {"rewrite": "...", "ideas": ["...", "...", "...", "...", "..."]}.\n- "rewrite": viết lại ghi chú của người dùng thành một yêu cầu rõ ràng, cụ thể, đo được (nếu ghi chú trống hoặc chỉ là câu mẫu thì để chuỗi rỗng).\n- "ideas": đúng 5 gợi ý ngắn (tối đa 14 từ, tiếng Việt), mỗi gợi ý là MỘT thay đổi cụ thể, hợp với pose và nhân vật này, không trùng nhau, không đòi hiệu ứng hay chi tiết nhỏ.`;
+  try {
+    const res = await sample(q, { modelTier: 'quick' });
+    const m = (res.text || '').match(/\{[\s\S]*\}/); const j = JSON.parse(m ? m[0] : res.text);
+    const items = (j.ideas || []).slice(0, 6).map(text => ({ text: String(text).slice(0, 160) }));
+    if (j.rewrite && String(j.rewrite).trim().length > 3) items.unshift({ text: String(j.rewrite).slice(0, 400), replace: true });
+    paintSug(items); $('#shMsg').textContent = ''; 
+  } catch (e) {
+    if (e && e.code === 'not_granted') { b.style.display = 'none'; }
+    $('#shMsg').textContent = e && e.code === 'rate_limited' ? 'Claude đang bận, thử lại sau ít phút.' : 'Chưa lấy được gợi ý từ Claude. Dùng các gợi ý có sẵn bên dưới.'; $('#shMsg').className = 'sub err';
+  }
+  b.disabled = false; b.textContent = '✨ Gợi ý sâu (Claude)';
+}
+$('#shAi').onclick = askClaude;
+
+function openSheet(p, k, note) {
+  cur = p; action = k;
+  $('#shTitle').textContent = `${p.name} · ${p.hero}`;
+  $('#shSub').textContent = `Bản hiện tại v${pad(p.version)} (${p.file})`;
+  $('#shPrompt').textContent = p.prompt || '(chưa có prompt lưu)';
+  $('#shCost').textContent = `Ước tính ~${EST.toFixed(3)} USD cho một ảnh (quality low). Claude chỉ vẽ khi nhận yêu cầu này.`;
+  $('#shMsg').textContent = ''; $('#shMsg').className = 'sub';
+  $('#shPresets').replaceChildren(...ACTIONS.map(([key, label, text]) => el('button', { class: 'chip' + (key === k ? ' on' : ''), onclick: () => { action = key; $('#shNote').value = text; setPresetOn(); paintSug(); $('#shNote').focus(); } }, label)));
+  const a = ACTIONS.find(x => x[0] === k); $('#shNote').value = note || (a ? a[2] : '');
+  paintSug(); $('#shAi').style.display = sample ? '' : 'none';
+  $('#sheet').classList.add('open');
+}
+function setPresetOn() { [...$('#shPresets').children].forEach((b, i) => b.classList.toggle('on', ACTIONS[i][0] === action)); }
+$('#shClose').onclick = () => $('#sheet').classList.remove('open');
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('#sheet').classList.remove('open'); });
+function buildReq() {
+  const note = $('#shNote').value.trim(), t = Date.now();
+  return { poseId: cur.id, hero: cur.hero, pose: cur.name, baseFile: cur.file, baseVersion: cur.version, action, note, status: 'pending', step: 'sent', progress: 5, createdAt: t, events: [{ at: t, step: 'sent', title: 'Đã gửi', text: note }] };
+}
+$('#shCopy').onclick = async () => {
+  const r = buildReq(), txt = `Làm lại pose ${r.hero}/${r.pose} (${r.baseFile}), kiểu "${ACTIONS.find(a => a[0] === r.action)[1]}": ${r.note}`;
+  try { await navigator.clipboard.writeText(txt); $('#shMsg').textContent = 'Đã sao chép: dán vào chat với Claude.'; } catch (e) { $('#shMsg').textContent = txt; }
+};
+$('#shSend').onclick = async () => {
+  const r = buildReq(), msg = $('#shMsg'), btn = $('#shSend');
+  if (r.note.length < 4) { msg.textContent = 'Hãy ghi nội dung cần đổi.'; msg.className = 'sub err'; return; }
+  if (!db) { msg.textContent = 'Chưa kết nối database: dùng "Sao chép yêu cầu" rồi dán vào chat.'; msg.className = 'sub err'; return; }
+  btn.disabled = true; btn.textContent = 'Đang gửi…'; msg.textContent = 'Đang lưu yêu cầu…'; msg.className = 'sub';
+  try {
+    const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    await db.doc('requests/' + id).set(r);
+    flashId = id; $('#sheet').classList.remove('open');
+    flash([el('b', {}, '✓ Đã lưu yêu cầu lúc ' + hms(r.createdAt)), el('div', {}, `${cur.name} · ${ACTIONS.find(a => a[0] === r.action)[1]}. Mã ${id}.`),
+      el('div', {}, 'Bước tiếp theo: nhắn Claude trong phiên chat "xử lý yêu cầu". Tiến độ hiện ngay dưới thẻ pose và trong tab Hoạt động.'),
+      el('div', { class: 'row' }, el('button', { onclick: () => { setView('act'); } }, 'Xem hoạt động'), el('button', { onclick: copyPhrase }, 'Sao chép "xử lý yêu cầu"'))]);
+    setTimeout(() => document.querySelector('.hl')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+  } catch (e) { msg.textContent = 'GỬI THẤT BẠI, chưa lưu được: ' + (e.message || e) + '. Thử lại, hoặc dùng "Sao chép yêu cầu".'; msg.className = 'sub err'; }
+  btn.disabled = false; btn.textContent = 'Gửi cho Claude';
+};
+async function copyPhrase() { try { await navigator.clipboard.writeText('xử lý yêu cầu'); toast('Đã sao chép "xử lý yêu cầu": dán vào chat.'); } catch (e) { toast('Hãy nhắn: xử lý yêu cầu'); } }
+async function decide(r, status, msg) {
+  if (!db) return;
+  try { await db.doc('requests/' + r.id).update(status === 'done' ? { status, decidedAt: { __delete__: true } } : { status, decidedAt: Date.now() }); if (msg) toast(msg); } catch (e) { toast('Không lưu được: ' + (e.message || e), true); }
+}
+function renderWorker() {
+  const d = $('#wDot'), t = $('#wText'), w = WORKER, fresh = w && Date.now() - w.at < 180000;
+  d.className = 'dot ' + (fresh ? (w.state === 'working' ? 'working' : 'idle') : 'stale');
+  t.textContent = !w ? 'Claude: chưa có tín hiệu từ phiên chat' : fresh ? `Claude: ${w.text || (w.state === 'working' ? 'đang làm việc' : 'sẵn sàng')} (${hms(w.at)})` : `Claude: không có tín hiệu từ ${hms(w.at)}. Nhắn "xử lý yêu cầu" trong chat để gọi.`;
+}
+setInterval(() => {
+  for (const e of document.querySelectorAll('[data-since]')) if (!e.dataset.end) e.textContent = dur(Date.now() - +e.dataset.since);
+  renderWorker();
+}, 1000);
+
+async function init() {
+  POSES = await (await fetch('poses.json')).json();
+  try { SG = await (await fetch('suggest.json')).json(); } catch (e) { }
+  renderChips(); render(); toast(`${POSES.length} pose. Bấm một nút dưới ảnh để yêu cầu vẽ lại.`); renderWorker();
+  try {
+    claude.use('sample').then(sm => { sample = sm; }).catch(() => { });
+    db = await claude.use('db');
+    if (!db) { toast('Chưa kết nối database: vẫn xem được, gửi yêu cầu bằng nút "Sao chép yêu cầu".', true); return; }
+    const timer = setTimeout(() => toast('Database chưa trả lời…', true), 10000);
+    db.doc('meta/worker').onSnapshot(s => { WORKER = s.exists ? s.data() : null; renderWorker(); });
+    db.collection('suggest').onSnapshot(sn => { for (const d of sn.docs) { const x = d.data(); if (x.poseId) SG[x.poseId] = x; } }, () => { });
+    db.collection('main').onSnapshot(sn => { MAIN = {}; for (const d of sn.docs) { const x = d.data(), id = d.id.replace(/__/g, '/'); MAIN[id] = x.key; } render(); paintViewer(); }, () => { });
+    db.collection('requests').onSnapshot(snap => {
+      clearTimeout(timer);
+      REQS = {}; ALL = [];
+      for (const d of snap.docs) { const x = { ...d.data(), id: d.id }; ALL.push(x); (REQS[x.poseId] = REQS[x.poseId] || []).push(x); }
+      ALL.sort((a, b) => b.createdAt - a.createdAt);
+      for (const k in REQS) REQS[k].sort((a, b) => b.createdAt - a.createdAt);
+      const f = flashId && ALL.find(x => x.id === flashId);
+      if (f && f.status === 'done') flash([el('b', {}, '✓ Có bản mới cho ' + f.pose), el('div', {}, 'Xem hai bản cạnh nhau ở thẻ pose và duyệt.')]);
+      else if (f && f.status === 'failed') flash([el('b', {}, 'Yêu cầu lỗi: ' + (f.error || 'không rõ'))], true);
+      else if (f && f.status === 'working') flash([el('b', {}, 'Claude đang làm: ' + (f.stepText || f.title || '')), el('div', {}, 'Mở "Chi tiết các bước" để xem từng bước.')]);
+      render();
+          const open = ALL.filter(isOpen).length;
+      toast(`${POSES.length} pose · ${open ? open + ' yêu cầu đang xử lý' : 'không có yêu cầu đang chờ'}`);
+      $('#tabAct').textContent = ALL.length ? `Hoạt động (${ALL.length})` : 'Hoạt động';
+    }, e => toast('Lỗi đọc yêu cầu: ' + (e.message || e), true));
+  } catch (e) { toast('Database lỗi: ' + (e.message || e), true); }
+}
+init().catch(e => toast('Không tải được: ' + e.message, true));
+</script>
+</body>
+</html>

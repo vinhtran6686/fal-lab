@@ -58,6 +58,8 @@ docs/
 │   │   └── puppet-studio-limits.md                        tính năng đã có và giới hạn của rig cắt từ một ảnh
 │   ├── frame_tuner/
 │   │   └── frame-tuner-guide.md                           tools/frame_tuner/: tách khung, dọn (tẩy, khử nhiễu), chọn khung, xem cỡ game, xuất sheet; trang cũ holy_commander
+│   ├── redesign_board/
+│   │   └── redesign-board-product.md                      tools/redesign_board/: trang điện thoại xem nhiều bản của pose, so sánh, chọn; luồng, khoảng trống, mô hình rẻ (llm_assist.py), kế hoạch
 │   ├── asset_hub/
 │   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận, VFX, Frame Tuner, phiên Claude ngay trong Hub (mod tools/asset_hub/mod/)
 │   ├── pose3d/
