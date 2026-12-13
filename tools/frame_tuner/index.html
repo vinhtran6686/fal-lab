@@ -29,31 +29,26 @@
   </aside>
   <section id="work">
     <nav id="tabs">
-      <button data-tab="takes" class="on">1 · Take</button>
-      <button data-tab="clean">2 · Dọn khung</button>
-      <button data-tab="seq">3 · Chọn khung</button>
-      <button data-tab="view">4 · Xem</button>
-      <button data-tab="export">5 · Xuất</button>
+      <button data-tab="frames" class="on">Khung</button>
+      <button data-tab="export">Xuất</button>
     </nav>
-    <div id="pane-takes" class="pane on"></div>
-    <div id="pane-clean" class="pane"></div>
-    <div id="pane-seq" class="pane"></div>
-    <div id="pane-view" class="pane"></div>
+    <div id="pane-frames" class="pane on"></div>
     <div id="pane-export" class="pane"></div>
   </section>
 </main>
 <div id="help" class="modal hidden"><div class="box">
   <b>Phím tắt</b>
   <table>
-    <tr><td>Space</td><td>chạy / dừng (Take, Xem)</td></tr>
-    <tr><td>← →</td><td>khung trước / sau (Dọn khung, Chọn khung, Xem)</td></tr>
-    <tr><td>N</td><td>khung nghi ngờ tiếp theo (Dọn khung)</td></tr>
+    <tr><td>Space</td><td>chạy / dừng bản xem trước</td></tr>
+    <tr><td>← → ↑ ↓</td><td>đi qua các khung trong lưới</td></tr>
+    <tr><td>K</td><td>giữ / bỏ khung đang chọn (hoặc bấm đúp, hoặc bấm dấu ✓ trên hình)</td></tr>
+    <tr><td>Shift + bấm</td><td>giữ / bỏ cả khoảng từ khung đang chọn đến khung bấm</td></tr>
+    <tr><td>H</td><td>đánh dấu khung va chạm</td></tr>
+    <tr><td>N</td><td>khung nghi ngờ tiếp theo</td></tr>
     <tr><td>B / L / E / G / R</td><td>cọ xóa / vòng chọn xóa / xóa mảnh / chỉ giữ mảnh / cọ khôi phục</td></tr>
     <tr><td>[ ]</td><td>cọ nhỏ / to</td></tr>
-    <tr><td>O</td><td>bật tắt onion skin</td></tr>
+    <tr><td>O</td><td>onion skin</td></tr>
     <tr><td>Ctrl+Z / Ctrl+Y</td><td>hoàn tác / làm lại</td></tr>
-    <tr><td>K</td><td>giữ / bỏ khung đang chọn (Chọn khung)</td></tr>
-    <tr><td>H</td><td>đánh dấu khung va chạm (Chọn khung)</td></tr>
   </table>
   <p class="muted">Mọi chỉnh sửa lưu ngay vào <code>prep/</code> của workspace (không sửa ảnh gốc). Ảnh cache nằm trong <code>.work/</code>.</p>
   <button id="helpClose">Đóng</button>

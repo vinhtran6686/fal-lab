@@ -5,7 +5,7 @@ Tool cục bộ để biến clip động tác (một lưới nhiều nhân vậ
 ## Mở tool
 Frame Tuner là một tab của Asset Hub: `npm start` → 1 → tab **Frame Tuner** (`docs/tools/launcher/launcher-guide.md`). Launcher kiểm tra Python, numpy, scipy, Pillow và ffmpeg (thiếu ffmpeg thì chỉ cảnh báo: không tách được clip mới, `winget install Gyan.FFmpeg`). Lần đầu mở tab, Hub chạy `serve.py` (127.0.0.1:8767, chỉ nghe máy này) và hiện trang qua đường `/tuner/` của Hub; tắt Hub là tắt luôn. Chạy riêng để gỡ lỗi: `python tools/frame_tuner/serve.py`.
 
-Mở thẳng một động tác: trong Hub, nút "✎ Chỉnh trong Frame Tuner" của một slot đưa tới tab Frame Tuner với `?ws=<workspace>&hero=<id>&sheet=<sheet>&tab=<takes|clean|seq|view|export>`. `ws` là đường dẫn workspace từ gốc repo (`out/heroes/holy_commander`, `out/heroes/_lineups/heroic_ref_five`). Động tác được tìm theo tên sheet. Sau khi mở, URL được xoá các tham số để tải lại trang không chọn lại. Mọi đường dẫn trong `app.js` là tương đối (`api/prep/...`), nên trang chạy được cả ở `/` (chạy riêng) lẫn `/tuner/` (trong Hub).
+Mở thẳng một động tác: trong Hub, nút "✎ Chỉnh trong Frame Tuner" của một slot đưa tới tab Frame Tuner với `?ws=<workspace>&hero=<id>&sheet=<sheet>&tab=<frames|export>`. `ws` là đường dẫn workspace từ gốc repo (`out/heroes/holy_commander`, `out/heroes/_lineups/heroic_ref_five`). Động tác được tìm theo tên sheet. Sau khi mở, URL được xoá các tham số để tải lại trang không chọn lại. Mọi đường dẫn trong `app.js` là tương đối (`api/prep/...`), nên trang chạy được cả ở `/` (chạy riêng) lẫn `/tuner/` (trong Hub).
 
 ## Workspace
 Chọn ở góc trên: một **lưới** (`out/<class>/_lineups/<tên>/sprite_prep.json`: lưới cột × hàng, các hero, các clip, mỗi hero × động tác có tên sheet, các take và take đang chọn) hoặc một **asset** có clip trong `source/video/` (lưới 1 × 1, cấu hình tự dựng từ tên clip).
@@ -13,26 +13,22 @@ Chọn ở góc trên: một **lưới** (`out/<class>/_lineups/<tên>/sprite_pr
 ## Bảng trạng thái (bên trái)
 Mỗi hàng một hero, mỗi cột một động tác: `–` chưa tách, `tách` đã tách, `dọn` đã dọn khung, `N kh` đã chọn N khung, `xuất` đã xuất. Bấm một ô để làm động tác đó. **Tách tất cả clip** xếp mọi clip chưa tách vào hàng đợi (chạy ngầm, ~40 s mỗi clip lưới 5 con, tiến độ ở góc trên phải).
 
-## 1 · Take
-Mọi take của động tác chạy cạnh nhau cùng nhịp 24 fps để so sánh. **Tách clip này** cho take chưa tách. **Chọn take này** ghi take đó cho động tác (và tạo chuỗi khung mặc định: 1 trong 2 khung, 83 ms, nếu chưa có).
+## Tab Khung (một màn hình cho tách, dọn, chọn, xem)
+Từ 2026-12-13 bốn tab cũ (Take, Dọn khung, Chọn khung, Xem) gộp thành một màn hình để nhìn cả động tác cùng lúc. Chỉ còn hai tab: **Khung** và **Xuất**.
 
-## 2 · Dọn khung
-Dải hình = mọi khung gốc của take (24 fps). Chấm màu = cờ tự động: đỏ chạm mép, hồng còn màu hồng, vàng diện tích vọt (thường là vệt chém, hiệu ứng, vũ khí hàng xóm), xanh nhiều mảnh rời. **N** nhảy tới khung nghi ngờ tiếp theo.
-- Công cụ: **B** cọ xóa, **L** vòng chọn xóa, **E** bấm xóa một mảnh, **G** chỉ giữ mảnh được bấm, **R** cọ khôi phục (trả lại điểm ảnh gốc), **[ ]** cỡ cọ, **O** onion skin (khung trước và sau mờ), **Ctrl+Z / Ctrl+Y**.
-- **Chép thao tác sang N khung sau**: vệt thừa ở cùng chỗ trong vài khung liền nhau.
-- **Khử nhiễu** (cho cả clip của hero): bỏ mảnh lẻ nhỏ hơn N px, khử viền hồng còn sót, xóa vệt chém tím nhạt. Áp cho clip này, mọi clip của hero hoặc cả workspace.
-- Không sửa ảnh gốc: thao tác lưu vào `prep/<hero>/<clip>.edits.json` (theo số khung gốc), ảnh gốc đã tách nằm trong `.work/` và dựng lại được từ clip.
+**Bên trái, lưới mọi khung gốc (24 fps) của take đang chọn**, xếp thành hàng nhiều cột (thanh *Cỡ hình* đổi cỡ hình, hết cỡ thì lưới cuộn dọc). Mỗi hình có: số khung, chấm màu cờ (đỏ chạm mép, hồng còn màu hồng, vàng diện tích vọt, xanh nhiều mảnh rời), ô tròn **✓** (giữ / bỏ), ô ms (chỉ khung đang giữ), nhãn **HIT** (khung va chạm), chấm tím (khung đã có thao tác dọn). Khung bỏ thì mờ; khung đang phát ở bản xem trước có viền xanh dương.
+- **Chọn**: bấm hình; ← → ↑ ↓ đi qua lưới. **Giữ / bỏ**: bấm ✓, bấm đúp, hoặc K; Shift+bấm giữ / bỏ cả khoảng từ khung đang chọn. **H**: khung va chạm (khung phải đang giữ). **N**: khung nghi ngờ tiếp theo; ô *chỉ làm nổi khung nghi ngờ* làm mờ phần còn lại.
+- **Thanh Take** (hàng đầu): mỗi take một nút (★ = take chính, số xanh = số khung đang giữ); bấm một take chưa tách để tách; *★ làm take chính* chỉ đổi take chính, không đổi chuỗi khung.
+- **Thanh chuỗi khung** (hàng hai): tổng khung và thời lượng, lặp vòng, *Giữ 1 trong N*, *Giữ hết*, *Bỏ hết*, thời gian đều (ms hoặc 8, 10, 12, 15 fps), *Kiểm tra vòng lặp* (chấm chỗ nối cuối → đầu, gợi ý điểm cắt). Ghép nhiều take: giữ khung ở một take khác thì tự thành một đoạn mới, chạy sau đoạn trước; mỗi đoạn hiện thành một nút có **dx, dy** (nhích cho khớp chỗ nối) và × để bỏ đoạn.
+- Mọi thay đổi lưu ngay vào `prep/<hero>/<động tác>.seq.json`; thời gian gõ tay lưu sau 0,4 s.
 
-## 3 · Chọn khung
-Bấm hình để **chọn**; bấm đúp hoặc **K** để giữ / bỏ; Shift+bấm giữ / bỏ cả khoảng từ hình đang chọn; ô số dưới khung giữ = thời gian (ms); **H** = khung va chạm (khung đang chọn phải là khung giữ). Nút nhanh: giữ 1 trong N trong khoảng, chỉ giữ / bỏ một khoảng, thời gian đều (ms hoặc 8, 10, 12, 15 fps).
-- **Ghép nhiều take**: *Thêm đoạn từ take* thêm một đoạn từ take khác, chạy tiếp đoạn trước; *Xem chỗ nối* chồng khung cuối đoạn trước lên khung đầu đoạn sau, chỉnh **dx, dy** cho khớp.
-- **Lặp vòng** (run, idle): *Kiểm tra vòng lặp* chấm chỗ nối cuối → đầu và gợi ý điểm cắt cho vòng mượt.
-- Lưu vào `prep/<hero>/<động tác>.seq.json`.
+**Bên phải, hai thẻ luôn hiện:**
+- **Xem trước**: chạy cả chuỗi đã chọn theo đúng ms, cập nhật ngay khi giữ / bỏ khung hay sửa ảnh. Cỡ: nguồn, game @2x, game @1x phóng ×3, thân 60 px phóng ×3; nền ca-rô, tối, sáng, cỏ, magenta; tốc độ. Space chạy / dừng.
+- **Sửa khung đang chọn**: **B** cọ xóa, **L** vòng chọn xóa, **E** bấm xóa một mảnh, **G** chỉ giữ mảnh bấm, **R** cọ khôi phục, **[ ]** cỡ cọ, **O** onion skin, *bản gốc*, Ctrl+Z / Ctrl+Y, *Xóa thao tác* của khung, *Chép thao tác sang N khung sau* (vệt thừa cùng chỗ). *Khử nhiễu cả clip* (bỏ mảnh lẻ, viền hồng, vệt chém tím nhạt; áp cho clip này, mọi clip của hero hoặc cả workspace). Không sửa ảnh gốc: thao tác lưu vào `prep/<hero>/<clip>.edits.json`; ảnh gốc đã tách nằm trong `.work/` và dựng lại được từ clip.
 
-## 4 · Xem
-Chạy chuỗi đã chọn theo đúng thời gian: cỡ nguồn, cỡ game @2x và @1x (phóng ×3), thân 60 px; nền ca-rô, tối, sáng, cỏ, magenta; lật trái phải; onion skin; tốc độ. Khung va chạm có viền vàng.
+**Đã bỏ khỏi bản cũ** (ít dùng, hoặc lưới và xem trước làm thay): tab so các take chạy cạnh nhau, ô nhập "từ … đến …" (thay bằng Shift+bấm), *Chỉ giữ / Bỏ khoảng*, nút sắp thứ tự đoạn và *Xem chỗ nối* chồng hai đoạn, lật trái phải và onion của bản xem trước.
 
-## 5 · Xuất
+## Tab Xuất
 - Thiết lập hero: canvas @1x (theo tier, L = 220 × 196), chiều cao thân @2x (L = 168), bóng dưới chân (hero bay như `pale_seraph`: tắt, bóng là decal riêng).
 - **Canvas và cỡ thân**: đo mọi động tác đã chọn khung. Lần xuất đầu tiên của một asset chốt canvas và cỡ thân cho mọi động tác (`video_to_sheet.py`), nên tool đo trước và gợi ý canvas đủ lớn; cỡ thân khung đầu của các động tác phải lệch nhau ≤ 4%.
 - **Xuất**: sheet đã có trong asset mà không xuất từ workspace này (ví dụ bản đã duyệt làm bằng cách khác) thì trang hỏi trước khi ghi đè. Thứ tự an toàn (động tác một lần trước, `attack` đầu tiên, vòng lặp sau). Đổi *Thư mục asset đích* sang thư mục khác để xuất thử (đường dẫn tương đối tính từ gốc repo). Kết quả: `frames/<sheet>/` (@2x, @1x, sheet, preview), `meta.json` ghi động tác lấy từ workspace và chuỗi nào.

@@ -13,6 +13,8 @@ Quy trình đi qua ba công cụ: `scripts/sprite_prep/` (tách, cờ, xuất; d
 | Xuất | `prep.py export <ws> <hero> <action ...>` hoặc tab Xuất | `out/<class>/<id>/frames/<sheet>/` qua `video_to_sheet.py`; lần xuất đầu chốt canvas và cỡ thân |
 | Sửa sau xuất | trình sửa khung của Hub | chỉ cho sheet KHÔNG xuất từ sprite_prep (sheet sprite_prep phải sửa trong Frame Tuner rồi xuất lại) |
 
+Giao diện (2026-12-13): Frame Tuner chỉ còn hai tab, **Khung** (lưới mọi khung + xem trước + sửa khung đang chọn trên một màn hình) và **Xuất**; chi tiết trong `docs/tools/frame_tuner/frame-tuner-guide.md`. Việc cải thiện tách và chọn khung tự động (mục 3 dưới đây) chưa làm.
+
 ## 2. Lần chạy làm mẫu: lưới `heroic_ref_five`, 2026-12-13
 
 15 sheet (run, attack hoặc shoot, death × ash_ranger, cinder_maul, pale_seraph, red_axe, magma_giant) được chọn khung **bằng script viết tay**, không qua giao diện: run = một chu kỳ tìm bằng độ khác ảnh nhỏ nhất giữa khung đầu và cuối, lấy 1 trong 3 khung; attack = bỏ các khung có cờ `spike` / `pink` quanh cú đánh; death = bỏ khung 5-14 (lửa do model vẽ). Mọi khung 67 ms. Các dòng manifest của 15 sheet đang ⏳.
