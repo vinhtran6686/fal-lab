@@ -285,7 +285,7 @@ The user picks the smoothest frames, per-frame durations and the hit frame of ea
 (with the Python fx composited), saves a **recipe** (`A/frames/export_recipe.json`: per state `clip`, `fps`, `keep`, `durationsMs`, `hit`
 = index in the kept list, optional `shake`), and `apply_recipe.py <state> --write` exports it through `video_to_sheet.py` (one canvas,
 one body size, `--rest-last` where the state asks); `export_fx.py` exports the fx for the same kept frames. Run it as an artifact
-(recipes saved in its db; the first Claude-side copy is `export_recipe.json`) or locally with `frame_tuner.bat` + `serve.py`. Offer it after a
+(recipes saved in its db; the first Claude-side copy is `export_recipe.json`) or locally in the Asset Hub's Frame Tuner tab (`npm start` → 1). Offer it after a
 one-shot is accepted; with no recipe, the old `retime` default applies.
 - Recipes replace `retime --auto-oneshot` for a state that has one. `hit_frame` in `meta.json` counts from 1.
 - **Source rate**: the tuner offers the project's 15 fps and the clip's native 24 fps (about 1.6x the frames to choose from); the recipe

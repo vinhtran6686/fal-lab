@@ -1,6 +1,6 @@
-// Launcher: `npm start` at the repo root shows a menu of the local tools and opens the one you pick in the browser.
+// Launcher: `npm start` at the repo root shows a menu of the local tools (the Frame Tuner is a tab of the Asset Hub) and opens the one you pick in the browser.
 //   npm start                 menu (type 1, 2 or 3, then Enter)
-//   npm start -- hub          straight to one tool (hub | studio | tuner); also `npm run hub|studio|tuner`
+//   npm start -- hub          straight to one tool (hub | studio); also `npm run hub|studio`
 //   --no-browser              start (or find) the server without opening a browser tab
 // When the tool already runs, the browser is just opened again. Ctrl+C stops the server. No npm packages needed.
 // Guide: docs/tools/launcher/launcher-guide.md
@@ -15,22 +15,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 
 const TOOLS = {
   hub: {
-    name: "Asset Hub", desc: "xem toàn bộ nhân vật (đã có / còn thiếu) và VFX của lib-fx",
+    name: "Asset Hub", desc: "nhân vật (đã có / còn thiếu), VFX của lib-fx, Frame Tuner",
     port: 8766, probe: "/api/ping", cwd: ROOT, args: (port) => ["tools/asset_hub/server.py", "--port", port, "--no-browser"],
-    needs: [],
+    needs: ["numpy", "scipy", "PIL"], ffmpeg: true,
   },
   studio: {
     name: "Rig & Pose Studio", desc: "dựng rig, tạo pose, khớp, dây chằng (Puppet Kit)",
     port: 8765, probe: "/api/state", cwd: ROOT, args: (port) => ["tools/studio/server.py", "--port", port, "--no-browser"],
     needs: ["numpy", "scipy", "PIL"],
   },
-  tuner: {
-    name: "Frame Tuner", desc: "tách khung từ clip, dọn, chọn khung, xuất sheet",
-    port: 8767, probe: "/api/ping", cwd: path.join(ROOT, "tools", "frame_tuner"), args: (port) => ["serve.py", port],
-    needs: ["numpy", "scipy", "PIL"], ffmpeg: true,
-  },
 };
-const ORDER = ["hub", "studio", "tuner"];
+const ORDER = ["hub", "studio"];
 
 function findPython() {
   const local = process.env.LOCALAPPDATA;
@@ -107,7 +102,7 @@ async function menu() {
   ORDER.forEach((k, i) => console.log(`  ${i + 1}. ${TOOLS[k].name.padEnd(18)} ${TOOLS[k].desc}`));
   console.log("");
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await new Promise((res) => rl.question("  Chọn 1-3 (Enter = 1): ", res));
+  const answer = await new Promise((res) => rl.question("  Chọn 1-2 (Enter = 1): ", res));
   rl.close();
   const a = answer.trim().toLowerCase() || "1";
   const key = ORDER[+a - 1] || (TOOLS[a] ? a : null);

@@ -5,7 +5,6 @@
   "scripts": {
     "start": "node tools/launcher/launch.mjs",
     "hub": "node tools/launcher/launch.mjs hub",
-    "studio": "node tools/launcher/launch.mjs studio",
-    "tuner": "node tools/launcher/launch.mjs tuner"
+    "studio": "node tools/launcher/launch.mjs studio"
   }
 }

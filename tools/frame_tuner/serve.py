@@ -1,5 +1,5 @@
 """Local server of the Frame Tuner (sprite prep): serves this folder and the API; every step is done by scripts/sprite_prep/.
-Usage: python serve.py [port]        (frame_tuner.bat checks python, the packages and ffmpeg, starts this, then opens the browser)
+Usage: python serve.py [port]        (the Asset Hub starts this on 8767 and shows it as its Frame Tuner tab, proxied under /tuner/)
 Binds to 127.0.0.1 only.
 
 Pages: /            Sprite prep (index.html): split clips, clean frames, choose frames, preview, export sheets

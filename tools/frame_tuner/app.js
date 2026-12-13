@@ -11,8 +11,8 @@ const el = (tag, attrs = {}, ...kids) => {
   return e;
 };
 const qs = o => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
-async function api(path, params = {}) { const r = await fetch(`/api/prep/${path}?${qs(params)}`); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; }
-async function post(path, body) { const r = await fetch(`/api/prep/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok || j.ok === false) { const e = new Error(j.error || r.status); e.data = j; throw e; } return j; }
+async function api(path, params = {}) { const r = await fetch(`api/prep/${path}?${qs(params)}`); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; }
+async function post(path, body) { const r = await fetch(`api/prep/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok || j.ok === false) { const e = new Error(j.error || r.status); e.data = j; throw e; } return j; }
 const loadImg = src => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
 const clone = o => JSON.parse(JSON.stringify(o));
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -31,11 +31,11 @@ const S = {
 const key = (h, c) => `${h}|${c}`;
 const ver = (h, c) => S.ver[key(h, c)] || 0;
 const bump = (h, c) => { S.ver[key(h, c)] = ver(h, c) + 1; delete S.strips[`${key(h, c)}|80`]; delete S.strips[`${key(h, c)}|200`]; };
-const frameUrl = (h, c, f, raw = false) => `/api/prep/frame?${qs({ ws: S.ws, clip: c, hero: h, f, raw: raw ? 1 : 0, v: ver(h, c) })}`;
+const frameUrl = (h, c, f, raw = false) => `api/prep/frame?${qs({ ws: S.ws, clip: c, hero: h, f, raw: raw ? 1 : 0, v: ver(h, c) })}`;
 async function info(h, c) { const k = key(h, c); if (!S.infos[k]) S.infos[k] = await api('info', { ws: S.ws, clip: c, hero: h }); return S.infos[k]; }
 async function strip(h, c, height) {
   const k = `${key(h, c)}|${height}`;
-  if (!S.strips[k]) S.strips[k] = (async () => { const meta = await api('stripmeta', { ws: S.ws, clip: c, hero: h, h: height }); const img = await loadImg(`/api/prep/strip?${qs({ ws: S.ws, clip: c, hero: h, h: height, v: ver(h, c) })}`); return { img, ...meta }; })();
+  if (!S.strips[k]) S.strips[k] = (async () => { const meta = await api('stripmeta', { ws: S.ws, clip: c, hero: h, h: height }); const img = await loadImg(`api/prep/strip?${qs({ ws: S.ws, clip: c, hero: h, h: height, v: ver(h, c) })}`); return { img, ...meta }; })();
   return S.strips[k];
 }
 const act = () => S.sum.actions[S.hero][S.action];
@@ -59,7 +59,7 @@ async function pollJobs() {
         if (j.kind === 'split' || j.kind === 'export') { S.infos = {}; S.strips = {}; await refreshSummary(); renderTab(); }
         if (j.kind === 'export' && j.result) exportLog(Object.entries(j.result).map(([a, o]) => `${a}: ${o}`).join('\n'));
         if (j.kind === 'export' && j.error) exportLog('LỖI: ' + j.error);
-        if (j.kind === 'legacy' && j.status === 'done') location.href = '/legacy.html';
+        if (j.kind === 'legacy' && j.status === 'done') location.href = 'legacy.html';
       }
     }
   } catch (e) { /* server restarting */ }
@@ -95,9 +95,9 @@ async function init() {
   $('#helpBtn').onclick = () => $('#help').classList.remove('hidden');
   $('#helpClose').onclick = () => $('#help').classList.add('hidden');
   $('#legacyBtn').onclick = async () => {
-    const p = await (await fetch('/api/ping')).json();
-    if (p.legacy_built) location.href = '/legacy.html';
-    else { await fetch('/api/legacy/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); toast('Đang dựng dữ liệu trang cũ (lần đầu ~80 s), xong sẽ tự mở.', 'warn'); }
+    const p = await (await fetch('api/ping')).json();
+    if (p.legacy_built) location.href = 'legacy.html';
+    else { await fetch('api/legacy/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); toast('Đang dựng dữ liệu trang cũ (lần đầu ~80 s), xong sẽ tự mở.', 'warn'); }
   };
   document.addEventListener('keydown', onKey);
   pollJobs();

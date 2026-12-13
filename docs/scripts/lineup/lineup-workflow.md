@@ -108,7 +108,7 @@ Quy trình chung cho mọi class có nhiều đơn vị cùng tộc/hệ (enemy,
 | Bỏ mảnh lạ | giữ mảnh lớn nhất qua cột giữa cửa sổ + mảnh cách nó ≤ `--gap` 14 px |
 | Ra | `<tên>/frames/f01..f13.png` (RGBA 396×512), `sheet.png` (5148×512), `preview.gif` |
 
-**Công cụ xem, dọn và chọn khung: Frame Tuner** (`tools/frame_tuner/frame_tuner.bat`, cách dùng `docs/tools/frame_tuner/frame-tuner-guide.md`, code `scripts/sprite_prep/`). Lưới cần một `sprite_prep.json` (mẫu: `out/heroes/_lineups/heroic_ref_five/sprite_prep.json`). Tool tách mọi khung (không lấy mẫu 13 khung), tẩy và khử nhiễu không phá ảnh (`prep/<hero>/<clip>.edits.json`), ghép khung từ nhiều take, kiểm tra vòng lặp, canvas và cỡ thân, rồi xuất qua `video_to_sheet.py`. `lineup_split.py` vẫn dùng được để xem nhanh 13 khung.
+**Công cụ xem, dọn và chọn khung: Frame Tuner** (tab của Asset Hub: `npm start` → 1, cách dùng `docs/tools/frame_tuner/frame-tuner-guide.md`, code `scripts/sprite_prep/`). Lưới cần một `sprite_prep.json` (mẫu: `out/heroes/_lineups/heroic_ref_five/sprite_prep.json`). Tool tách mọi khung (không lấy mẫu 13 khung), tẩy và khử nhiễu không phá ảnh (`prep/<hero>/<clip>.edits.json`), ghép khung từ nhiều take, kiểm tra vòng lặp, canvas và cỡ thân, rồi xuất qua `video_to_sheet.py`. `lineup_split.py` vẫn dùng được để xem nhanh 13 khung.
 
 ## Hình dáng theo loại quái (vai trò đọc được từ hình bóng)
 Thử ngày 2026-11-26 trên Hàn Tộc (`out/enemies/_lineups/ice/`). Mỗi vai một kiểu thân; viết dáng bằng số và hình khối, tránh các chữ làm model đổi thân (`stout, massive, huge, round` đẩy về dáng mập: lint báo khi `--body slender`).

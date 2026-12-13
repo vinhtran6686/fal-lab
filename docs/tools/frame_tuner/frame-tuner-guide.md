@@ -3,15 +3,9 @@
 Tool cục bộ để biến clip động tác (một lưới nhiều nhân vật hoặc clip của một asset) thành sheet sprite sạch trong `out/<class>/<id>/frames/<sheet>/`. Chỉ lo phần sprite; hiệu ứng (fx) ghép ở tool khác. Không gọi model, không tốn tiền. Mọi bước chạy bằng `scripts/sprite_prep/` (doc: `docs/scripts/sprite_prep/sprite-prep-guide.md`), nên làm trên trang hay bằng lệnh đều cho ra cùng file.
 
 ## Mở tool
-Double-click `tools/frame_tuner/frame_tuner.bat`. File `.bat`:
-1. tìm Python 3.10+ (bỏ qua bản stub của Microsoft Store nếu có bản cài thật);
-2. kiểm tra numpy, scipy, Pillow (thiếu thì hỏi để `pip install numpy scipy pillow`);
-3. kiểm tra ffmpeg (thiếu thì báo, tool vẫn mở nhưng không tách được clip mới: `winget install Gyan.FFmpeg`);
-4. chạy `serve.py` (chỉ nghe 127.0.0.1:8767) và mở trình duyệt khi server đã trả lời. Đã chạy rồi thì chỉ mở trình duyệt.
-Đóng cửa sổ đen để tắt tool.
-Hoặc `npm start` ở gốc repo rồi chọn 3 (`docs/tools/launcher/launcher-guide.md`).
+Frame Tuner là một tab của Asset Hub: `npm start` → 1 → tab **Frame Tuner** (`docs/tools/launcher/launcher-guide.md`). Launcher kiểm tra Python, numpy, scipy, Pillow và ffmpeg (thiếu ffmpeg thì chỉ cảnh báo: không tách được clip mới, `winget install Gyan.FFmpeg`). Lần đầu mở tab, Hub chạy `serve.py` (127.0.0.1:8767, chỉ nghe máy này) và hiện trang qua đường `/tuner/` của Hub; tắt Hub là tắt luôn. Chạy riêng để gỡ lỗi: `python tools/frame_tuner/serve.py`.
 
-Mở thẳng một động tác qua URL (Asset Hub dùng cách này cho nút "Chỉnh trong Frame Tuner"): `http://127.0.0.1:8767/?ws=<workspace>&hero=<id>&sheet=<sheet>&tab=<takes|clean|seq|view|export>`. `ws` là đường dẫn workspace từ gốc repo (`out/heroes/holy_commander`, `out/heroes/_lineups/heroic_ref_five`). Động tác được tìm theo tên sheet. Sau khi mở, URL được xoá các tham số để tải lại trang không chọn lại.
+Mở thẳng một động tác: trong Hub, nút "✎ Chỉnh trong Frame Tuner" của một slot đưa tới tab Frame Tuner với `?ws=<workspace>&hero=<id>&sheet=<sheet>&tab=<takes|clean|seq|view|export>`. `ws` là đường dẫn workspace từ gốc repo (`out/heroes/holy_commander`, `out/heroes/_lineups/heroic_ref_five`). Động tác được tìm theo tên sheet. Sau khi mở, URL được xoá các tham số để tải lại trang không chọn lại. Mọi đường dẫn trong `app.js` là tương đối (`api/prep/...`), nên trang chạy được cả ở `/` (chạy riêng) lẫn `/tuner/` (trong Hub).
 
 ## Workspace
 Chọn ở góc trên: một **lưới** (`out/<class>/_lineups/<tên>/sprite_prep.json`: lưới cột × hàng, các hero, các clip, mỗi hero × động tác có tên sheet, các take và take đang chọn) hoặc một **asset** có clip trong `source/video/` (lưới 1 × 1, cấu hình tự dựng từ tên clip).
@@ -55,9 +49,9 @@ Tool để bật/tắt từng frame, chỉnh thời gian mỗi frame và đặt 
 
 ### Hai cách dùng
 
-| | Cục bộ (`frame_tuner.bat`) | Artifact (máy khác, không cần repo) |
+| | Cục bộ (Asset Hub, tab Frame Tuner) | Artifact (máy khác, không cần repo) |
 |---|---|---|
-| Chạy | double-click `tools/frame_tuner/frame_tuner.bat`, bấm **Trang cũ** (lần đầu dựng dữ liệu ~80 s) | mở link artifact |
+| Chạy | tab Frame Tuner của Asset Hub, bấm **Trang cũ** (lần đầu dựng dữ liệu ~80 s) | mở link artifact |
 | Lưu công thức | thẳng vào `out/heroes/holy_commander/frames/export_recipe.json` | trong db của trang (Claude đọc lại được), kèm nút Tải JSON / Sao chép JSON |
 | Cần | python (numpy, Pillow) và ffmpeg trên PATH, như các tool video khác | trình duyệt |
 
@@ -108,5 +102,5 @@ với bản đã export trong repo (23/23, 39/39, 67/67). Vậy công thức tá
 
 ### File
 `sources.json` (state, clip, bản đã chốt) · `build_states.py` (dựng sheet và `data/states.json`, thư mục `data/` không vào git) · `legacy.html` (trang cũ) ·
-`serve.py` (server cục bộ + API lưu) · `frame_tuner.bat` · `apply_recipe.py` · `build_artifact.py` (dựng bản đăng artifact).
+`serve.py` (server cục bộ + API lưu, Hub chạy và proxy dưới `/tuner/`) · `apply_recipe.py` · `build_artifact.py` (dựng bản đăng artifact).
 Thêm state mới: thêm một dòng vào `sources.json` rồi chạy lại `build_states.py`.
