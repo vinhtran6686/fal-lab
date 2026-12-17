@@ -1,7 +1,7 @@
 {
  "id": "force/beam/rail_ember",
  "name": "Súng ray lửa",
- "desc": "a fire rail shot (sheet row 3): orange rim, pink halo, two long blade strands, a hit with fewer, longer spikes",
+ "desc": "a fire rail shot (sheet row 3): a thicker ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
  "status": "draft",
  "tags": [
   "force",
@@ -37,7 +37,7 @@
  "layers": [
   {
    "id": "beam",
-   "kind": "rf_beam",
+   "kind": "rf_ray",
    "role": "primary",
    "z": "front",
    "start": 0.0,
@@ -81,7 +81,7 @@
   "frames": 29,
   "peak_frame": 6,
   "peak_size_1x": [
-   201,
+   200,
    67
   ],
   "last_frame_pct": 0.0

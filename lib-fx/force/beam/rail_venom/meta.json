@@ -1,7 +1,7 @@
 {
  "id": "force/beam/rail_venom",
  "name": "Súng ray độc",
- "desc": "the same rail shot in toxic green (sheet row 2): green rim and halo, four strands that loop out wide in front of the muzzle",
+ "desc": "the same rail shot in toxic green (sheet row 2): a green-glowing ray, four green bolts that swing out wide in front of the muzzle",
  "status": "draft",
  "tags": [
   "force",
@@ -37,7 +37,7 @@
  "layers": [
   {
    "id": "beam",
-   "kind": "rf_beam",
+   "kind": "rf_ray",
    "role": "primary",
    "z": "front",
    "start": 0.0,
@@ -79,9 +79,9 @@
   "fail": [],
   "warn": [],
   "frames": 29,
-  "peak_frame": 6,
+  "peak_frame": 4,
   "peak_size_1x": [
-   211,
+   210,
    64
   ],
   "last_frame_pct": 0.0

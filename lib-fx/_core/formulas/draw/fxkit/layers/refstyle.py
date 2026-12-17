@@ -161,7 +161,7 @@ def flat(c, order, alpha=1.0):
         na = op + a[mm] * (1 - op)
         rgb[mm] = (np.asarray(cc, np.float32) * op + rgb[mm] * (a[mm] * (1 - op))[:, None]) / np.maximum(na, 1e-6)[:, None]
         a[mm] = na
-    _put(c, sl, rgb, a * alpha)
+    _put(c, sl, rgb, a * (alpha[sl] if isinstance(alpha, np.ndarray) else alpha))
 
 
 def soft(c, m, rgb, sigma, amax):
@@ -265,6 +265,68 @@ def rf_beam(c, ph, width=9.0, rim=None, halo=None, orb=None, orb_r=15.0, strands
             flat(c, [(dots.mask() & o.mask(), orbc, 1.0)])
 
 
+def bolt_pts(P, ua, ub, amp, rng, step, cross=True):
+    """A lightning bolt along the axis from u=ua to u=ub (P(u, o) gives a point at offset o px): kinks every `step` of u,
+    a random walk to the side that stays within +-amp and may cross the axis; returns the polyline."""
+    n = max(3, int((ub - ua) / step)); o = rng.uniform(-amp, amp) * 0.6; pts = []
+    for i in range(n + 1):
+        u = ua + (ub - ua) * i / n
+        o += rng.uniform(-amp, amp) * 0.9
+        if not cross: o = abs(o)
+        o = max(-amp, min(amp, o)) * (0.4 + 0.6 * abs(math.sin(math.pi * i / n)) ** 0.5)
+        pts.append(P(u, o))
+    return pts
+
+
+@kind("rf_ray")
+def rf_ray(c, ph, width=13.0, rim=None, halo=None, orb=None, orb_r=14.0, bolts=3, amp=16.0, loop=0.0, tip=0.08, halo_px=8.0,
+           bolt_w=2.2, forks=2, step=30.0):
+    """ENERGY. The rail / laser ray a -> b, round 2 of the reference formula (the user's reading of the rail gun sheet): the
+    laser is ONE very straight ray of light (a white core of even width, a crisp pale rim and a soft halo, both in the halo colour; a short ramp at the muzzle,
+    a point at the end), and lightning runs AROUND it only to add power: `bolts` thin jagged white-cored bolts that crawl
+    along stretches of the ray in the rim colour, crossing it, within +-amp px, kinks every `step` px, a few short forks,
+    redrawn on twos. loop > 0: the bolts
+    near the muzzle swing out that many px further. The ray shoots out in the attack and holds; then it thins and is eaten
+    from the muzzle end while the bolts thin out. role primary; Life(0, 0.066, 0.2, 0.3)."""
+    sp, s = c.sp, c.s
+    rimc, haloc = col(c, rim, "body"), col(c, halo, "light"); orbc = hx(orb) if orb else haloc
+    f = out_expo(ph.grow) if ph.decay <= 0 else 1.0
+    d = ph.decay; u0 = in_quad(d) * 0.97; thin = (1 - d) ** 1.2
+    L = sp.len
+    def P(u, o): return (sp.a[0] + sp.ux * u * L + sp.nx * o * s, sp.a[1] + sp.uy * u * L + sp.ny * o * s)
+    if f - u0 > 0.01:
+        core = Pen(c); N = 40; us = [u0 + (f - u0) * i / N for i in range(N + 1)]; wid = []
+        for u in us:
+            w = width * (0.45 + 0.55 * smooth(0.0, 0.06, u)) * thin
+            if u > f - tip: w *= max(0.0, (f - u) / tip) ** 0.7
+            wid.append(max(0.0, w * s / 2 * 2))
+        core.stroke([P(u, 0) for u in us], wid)
+        energy(c, core.mask(), mix(haloc, WHITE, 0.35), haloc, rim=2.0, halo=halo_px, halo_a=0.8, halo2=(haloc, halo_px * 2.6, 0.4))
+        if f > 0.15 and bolts:
+            rng = c.rng("bolt", frame_no(c, ph)); lines = Pen(c); n = max(1, int(round(bolts * (1 - 0.6 * d))))
+            for j in range(n):
+                span = rng.uniform(0.3, 0.75) * (f - u0); ua = rng.uniform(u0, max(u0, f - span)); ub = min(f * 0.98, ua + span)
+                if ub - ua < 0.05: continue
+                A = (width * 0.5 + amp * rng.uniform(0.6, 1.0))
+                def Pl(u, o, A=A):
+                    k = loop * math.sin(math.pi * clamp((u - 0.0) / 0.3)) ** 1.5 * (1 - smooth(0.2, 0.35, u)) if loop else 0.0
+                    return P(u, o * (1 + k / max(1.0, A)))
+                pts = bolt_pts(Pl, ua, ub, A, rng, step / max(1.0, L / s))
+                wb = bolt_w * s * thin
+                lines.stroke(pts, [wb * (0.35 + 0.65 * bell(i / (len(pts) - 1))) for i in range(len(pts))])
+                for _ in range(forks if rng.random() < 0.7 else 0):
+                    i = rng.randrange(1, len(pts) - 1); a_ = rng.uniform(-2.4, 2.4); ln = rng.uniform(6, 16) * s
+                    p0 = pts[i]; p1 = (p0[0] + math.cos(a_) * ln * 0.5 + rng.uniform(-3, 3) * s, p0[1] + math.sin(a_) * ln * 0.5 + rng.uniform(-3, 3) * s)
+                    p2 = (p0[0] + math.cos(a_) * ln, p0[1] + math.sin(a_) * ln)
+                    lines.stroke([p0, p1, p2], [wb * 0.8, wb * 0.6, 0.2 * s])
+            energy(c, lines.mask(), rimc, rimc, rim=1.3, halo=4, halo_a=0.45)
+    if orb_r > 0:
+        r = orb_r * (1.35 if ph.first else 1.0) * (1 - d) ** 0.8 * (0.6 + 0.4 * out_back(min(1.0, ph.grow * 2)))
+        if r > 0.5:
+            o = Pen(c); o.disc(sp.a, r * s)
+            energy(c, o.mask(), orbc, orbc, rim=1.6, halo=9, halo_a=0.85, halo2=(orbc, 18, 0.4))
+
+
 @kind("rf_hit")
 def rf_hit(c, ph, r=18.0, spikes=5, length=90.0, dots=True, arcs=2, rocks=10, spread=60.0, style="rail", rim=None, halo=None,
            debris=6, squash=0.55, puffs=5):
@@ -329,7 +391,8 @@ def rf_bolt(c, ph, style="lines", r=11.0, length=70.0, bend=0.0, rim=None, halo=
     """ENERGY. A laser bolt that flies a -> b over its attack (reference: Laser Blasts, middle and right columns). A white egg
     head with a strong halo of `head` colour; behind it, by style: "lines" thin wavy outline lines of the rim colour that close
     to a point behind, then two small dashes; "spray" a ragged spray of white splashes and droplets; "dots" a long white body
-    full of small holes breaking into a line of shrinking dots; "needle" a long thin tapered spindle with one loose dash. All
+    full of small holes breaking into a line of shrinking dots; "needle" a long thin tapered spindle with one loose dash; "ray" (round 2, the user's reading: a laser shot is a streak of
+    light) a long straight white streak, brightest and widest at the head, with two thin lightning bolts crawling round it. All
     white parts carry the rim colour. role primary; Life(-0.25, 0.25, 0, 0.08)."""
     sp, s = c.sp, c.s
     rimc, haloc = col(c, rim, "body"), col(c, halo, "light"); headc = hx(head) if head else haloc
@@ -345,6 +408,19 @@ def rf_bolt(c, ph, style="lines", r=11.0, length=70.0, bend=0.0, rim=None, halo=
         pen.stroke(pts, [rr * 1.1 * (1 - k / 20) ** 1.4 * min(1.0, k / 2 + 0.25) for k in range(21)])
         g0 = Ln * 1.15; pen.stroke([B(g0, 0), B(g0 + 10, 0), B(g0 + 22, 0)], [0.3, rr * 0.35, 0.3])
         energy(c, pen.mask(), rimc, haloc, rim=2.0, halo=7, halo_a=0.55)
+        return
+    if style == "ray":                                                   # round 2: the shot is a streak of light, lightning around it
+        Ln = length * min(1.0, u * 2.5 + 0.35); W = r * fade
+        pts = [B(Ln * k / 24 - W * 0.6, 0) for k in range(25)]
+        pen.stroke(pts, [W * (1 - k / 24) ** 1.1 * min(1.0, k / 1.5 + 0.35) for k in range(25)])
+        energy(c, pen.mask(), rimc, headc, rim=1.8, halo=7, halo_a=0.8, halo2=(headc, 18, 0.35))
+        lines = Pen(c)
+        def Pb(v, o): return B(v, o)
+        for j in range(2):
+            a0 = rng.uniform(0.0, 0.25) * Ln; b0 = a0 + rng.uniform(0.35, 0.7) * Ln
+            q = bolt_pts(Pb, a0, b0, W * 0.9 + 4, rng, 7.0)
+            lines.stroke(q, [1.6 * s * fade * (0.4 + 0.6 * bell(i / (len(q) - 1))) for i in range(len(q))])
+        energy(c, lines.mask(), rimc, rimc, rim=1.2, halo=4, halo_a=0.45)
         return
     # the head: an egg, round in front, longer behind
     egg = [B(-rr * math.cos(t) if math.cos(t) > 0 else -rr * math.cos(t) * 1.9, rr * 0.82 * math.sin(t)) for t in (2 * math.pi * i / 32 for i in range(32))]
@@ -478,19 +554,24 @@ def rf_muzzle(c, ph, length=70.0, width=40.0, spikes=7, outer="#f87c0c", mid="#f
 
 # ================================================================================================================ SMOKE kinds
 @kind("rf_trail")
-def rf_trail(c, ph, bend=0.45, width=24.0, teeth=13.0, lean=0.7, tone="#adadab", under="#8f8f8d", rise=14.0):
+def rf_trail(c, ph, bend=0.45, width=24.0, teeth=13.0, lean=0.7, tone="#adadab", under="#8f8f8d", rise=14.0, fade="cut", flow=1.2, tufts=1.0):
     """SMOKE. The smoke trail of a lobbed shot (reference: Explosive Thrower projectile): one flat grey ribbon along the whole
     flight, thin at the launcher, widest after the middle, thin again behind the shell; its upper edge is torn into tufts that
     lean back against the flight, the lower edge has small tufts, a darker band runs along the underside. The trail grows behind the
     shell; then it is cut into pieces from the launcher end, the pieces drift up and narrow. role smoke;
-    Life(-0.35, 0.35, 0.15, 0.6) (the same start and attack as the shell)."""
+    Life(-0.35, 0.35, 0.15, 0.6) (the same start and attack as the shell).
+    fade="flow" (round 2, the user's note: the smoke must fade along the flight, not break into pieces): one unbroken ribbon
+    whose every point fades `flow` flight-times after the shell passed it, so the launcher end fades first and the fade runs
+    after the shell toward the target; a fading part thins and lifts. tufts scales the backward tufts (heavy stone: fewer,
+    smaller). Life(-0.35, 0.35, 0, 0.5) or longer: the release must outlast 1 + flow flight-times."""
     sp, s = c.sp, c.s
     f = ph.grow if ph.decay <= 0 else 1.0; d = ph.decay
     if f < 0.02: return
-    rng = c.rng("design"); top, bot, und = [], [], []
+    rng = c.rng("design"); top, bot, und, ops = [], [], [], []
     L = sp.len * f; N = max(24, int(L / (3 * s)))
+    P = ph.sec / max(1e-6, c.layer.life.attack)                           # time in flight-times (the shell passes u at P = u)
     ph1, ph2, ph3 = (rng.uniform(0, 6.28) for _ in range(3)); f1 = sp.len / (teeth * 7.0); f2 = f1 * 2.3
-    nfl = max(2, int(sp.len / (teeth * 4.5)))                             # backward flicks on the top edge
+    nfl = max(1, int(sp.len / (teeth * 4.5) * tufts))                     # backward flicks on the top edge
     flicks = [((j + rng.uniform(0.2, 0.8)) / nfl, rng.uniform(0.7, 1.4)) for j in range(nfl)]
     for k in range(N + 1):
         u = f * k / N; (x, y), a = sp.path(u, bend)
@@ -498,7 +579,11 @@ def rf_trail(c, ph, bend=0.45, width=24.0, teeth=13.0, lean=0.7, tone="#adadab",
         if ny > 0: nx, ny = -nx, -ny
         tx, ty = math.cos(a), math.sin(a)
         env = math.sin(math.pi * clamp(u / f * 0.94 + 0.03)) ** 0.7 * (0.3 + 0.7 * smooth(0, 0.3, u))
-        w = width * s * env * (1 + 0.4 * d)
+        if fade == "flow":
+            op = clamp(1 - (P - u) / flow) * (1 - smooth(0.75, 1.0, d)); ops.append(op)
+            w = width * s * env * (0.55 + 0.45 * op) * (1 + 0.25 * (1 - op))
+        else:
+            w = width * s * env * (1 + 0.4 * d)
         lump = 1 + 0.32 * math.sin(6.283 * u * f1 + ph1) + 0.18 * math.sin(6.283 * u * f2 + ph2)
         h = w * 0.62 * lump
         back = 0.0
@@ -506,13 +591,25 @@ def rf_trail(c, ph, bend=0.45, width=24.0, teeth=13.0, lean=0.7, tone="#adadab",
             dz = (u - fu) * sp.len / (teeth * s * 1.2)
             if -1.0 < dz < 0.35:
                 tri = (1 + dz) if dz < 0 else (1 - dz / 0.35)
-                h += w * 0.75 * fh * tri ** 2.2; back -= teeth * s * lean * tri ** 2
-        lift = rise * s * d
+                h += w * 0.75 * fh * min(1.0, tufts) * tri ** 2.2; back -= teeth * s * lean * tri ** 2
+        lift = rise * s * (d if fade != "flow" else (1 - ops[-1]) * 0.8)
         top.append((x + nx * h + tx * back, y + ny * h + ty * back - lift))
         lo = w * 0.38 * (1 + 0.25 * math.sin(6.283 * u * f1 * 1.7 + ph3))
         bot.append((x - nx * lo, y - ny * lo - lift)); und.append((x + nx * lo * 0.05, y + ny * lo * 0.05 - lift))
     body, dark = Pen(c), Pen(c)
     body.poly(top + bot[::-1]); dark.poly(und + bot[::-1])
+    if fade == "flow":                                                   # per-point opacity, painted as quads across the ribbon
+        if max(ops) <= 0.01: return
+        am = Image.new("L", c.cv.img.size, 0); dr = ImageDraw.Draw(am); ss = c.cv.ss; M = width * s * 3
+        for k in range(N):
+            (x1, y1), a1 = sp.path(f * k / N, bend); (x2, y2), a2 = sp.path(f * (k + 1) / N, bend)
+            o = (ops[k] + ops[k + 1]) / 2
+            if o <= 0: continue
+            dr.polygon([((x1 - math.sin(a1) * M) * ss, (y1 + math.cos(a1) * M) * ss), ((x2 - math.sin(a2) * M) * ss, (y2 + math.cos(a2) * M) * ss),
+                        ((x2 + math.sin(a2) * M) * ss, (y2 - math.cos(a2) * M) * ss), ((x1 + math.sin(a1) * M) * ss, (y1 - math.cos(a1) * M) * ss)],
+                       fill=int(round(o * 255)))
+        amap = ndimage.uniform_filter(np.asarray(am, np.float32) / 255, size=int(6 * ss * s) | 1)
+        mb = body.mask(); flat(c, [(mb, hx(tone), 1.0), (dark.mask() & mb, hx(under), 1.0)], alpha=amap); return
     if d > 0:                                                          # cut into pieces from the launcher end
         cut = Pen(c); gaps = 6
         for j in range(gaps):

@@ -908,15 +908,15 @@
    "space:travel",
    "weight:medium"
   ],
-  "desc": "a white egg-shaped bolt with a salmon halo flies to the target trailing thin lime lines (laser sheet row 1) and bursts into a white blob with a jagged shell, a few long spikes, small grey puffs and rock chips; sparks fall",
+  "desc": "the shot is a streak of light: a long straight white streak, brightest at the head, with a salmon glow, two thin lime lightning bolts crawl round it (laser sheet row 1); it bursts into a white blob with a jagged shell, a few long spikes, small grey puffs and rock chips; sparks fall",
   "fps": 30.0,
   "frames": 31,
   "frame_size_2x": [
-   536,
+   526,
    292
   ],
   "anchor_2x": [
-   108.0,
+   98.0,
    152.0
   ],
   "dir": "force/beam/laser",
@@ -940,15 +940,15 @@
    "space:travel",
    "weight:medium"
   ],
-  "desc": "the laser bolt in cyan with a ragged spray of droplets behind it (laser sheet row 2)",
+  "desc": "the laser streak in pale blue with cyan lightning round it (laser sheet row 2)",
   "fps": 30.0,
   "frames": 31,
   "frame_size_2x": [
-   530,
+   508,
    252
   ],
   "anchor_2x": [
-   120.0,
+   98.0,
    110.0
   ],
   "dir": "force/beam/laser_ice",
@@ -971,15 +971,15 @@
    "space:travel",
    "weight:medium"
   ],
-  "desc": "the laser bolt in violet with a tail of cyan dots (laser sheet row 3)",
+  "desc": "the laser streak in violet with cyan lightning round it (laser sheet row 3)",
   "fps": 30.0,
   "frames": 31,
   "frame_size_2x": [
-   560,
+   534,
    220
   ],
   "anchor_2x": [
-   124.0,
+   98.0,
    108.0
   ],
   "dir": "force/beam/laser_rose",
@@ -1035,7 +1035,7 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "a white orb flares at the muzzle, a white beam (thin at the muzzle, a spear point at the end) with a pale violet sleeve shoots to the target in two frames, three thin blue strands wind round it; the target bursts into a white blob with a crisp violet rim, long thin spikes with dots on their ends, swirl arcs, grey puffs and grey rock chunks thrown out; violet sparks fall; the beam retracts from the muzzle",
+  "desc": "a white orb flares at the muzzle, ONE straight white ray of light with a pale violet rim and a violet glow shoots to the target in two frames, three thin blue lightning bolts crawl round it and cross it, redrawn every two frames; the target bursts into a white blob with a crisp violet rim, long thin spikes with dots on their ends, swirl arcs, grey puffs and grey rock chunks thrown out; violet sparks fall; the beam retracts from the muzzle",
   "fps": 30.0,
   "frames": 29,
   "frame_size_2x": [
@@ -1067,7 +1067,7 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "a fire rail shot (sheet row 3): orange rim, pink halo, two long blade strands, a hit with fewer, longer spikes",
+  "desc": "a fire rail shot (sheet row 3): a thicker ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
   "fps": 30.0,
   "frames": 29,
   "frame_size_2x": [
@@ -1099,7 +1099,7 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "the same rail shot in toxic green (sheet row 2): green rim and halo, four strands that loop out wide in front of the muzzle",
+  "desc": "the same rail shot in toxic green (sheet row 2): a green-glowing ray, four green bolts that swing out wide in front of the muzzle",
   "fps": 30.0,
   "frames": 29,
   "frame_size_2x": [
@@ -4419,16 +4419,16 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "the same thrust in fire colours: a thicker white streak with an orange rim and a pink halo, three strands, a wider burst of spikes at the tip",
+  "desc": "the same thrust in fire colours: a thicker white ray with a pink glow and three orange bolts round it, a wider burst of spikes at the tip",
   "fps": 30.0,
-  "frames": 24,
+  "frames": 23,
   "frame_size_2x": [
-   496,
-   294
+   438,
+   250
   ],
   "anchor_2x": [
-   86.0,
-   156.0
+   50.0,
+   144.0
   ],
   "dir": "melee/polearm/flame",
   "qa": "warn",
@@ -4452,16 +4452,16 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "redrawn with the reference formula (rail gun sheet): the thrust is a white streak, thin at the hand and ending in a spear point, with a thin blue rim, a pale halo and two straight blade strands; the tip bursts into a white blob with long thin spikes, swirl arcs and grey rock chunks; a cartoon dust puff (grey back, cream front, curl hooks) is kicked at the feet; sparks fall at the tip",
+  "desc": "round 3 (the user found round 2 ugly): the thrust is ONE straight white ray of light, even and thin, with a pale blue rim and glow and a point at the tip, shot out in two frames; two thin blue lightning bolts crawl round it; the tip bursts into a small white star with a few long thin spikes and two grey chips; a small grey puff stays behind the tip; a few sparks fall",
   "fps": 30.0,
-  "frames": 24,
+  "frames": 23,
   "frame_size_2x": [
-   470,
-   274
+   422,
+   254
   ],
   "anchor_2x": [
-   86.0,
-   140.0
+   48.0,
+   128.0
   ],
   "dir": "melee/polearm/lance",
   "qa": "warn",
@@ -4482,15 +4482,15 @@
    "space:span",
    "weight:medium"
   ],
-  "desc": "a very thin fast stab: a hair-thin white streak with a cyan rim and one strand, a small spiky hit with no rocks",
+  "desc": "a very thin fast stab: a hair-thin white ray with a cyan glow and one bolt round it, a small spiky hit with no rocks",
   "fps": 30.0,
-  "frames": 24,
+  "frames": 20,
   "frame_size_2x": [
-   420,
+   400,
    224
   ],
   "anchor_2x": [
-   66.0,
+   44.0,
    114.0
   ],
   "dir": "melee/polearm/needle",
@@ -5188,6 +5188,38 @@
   "hit_frame": 12,
   "kit": true
  },
+ "ranged/siege/catapult_flow": {
+  "name": "Máy bắn đá (vệt liền)",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "stone",
+   "flow",
+   "space:travel",
+   "weight:heavy"
+  ],
+  "desc": "the boulder with a thick, smooth, unbroken dust ribbon (few, small tufts: a heavy stone) that fades along the flight; the same landing",
+  "fps": 30.0,
+  "frames": 46,
+  "frame_size_2x": [
+   590,
+   348
+  ],
+  "anchor_2x": [
+   10.0,
+   266.0
+  ],
+  "dir": "ranged/siege/catapult_flow",
+  "qa": "warn",
+  "hit_frame": 12,
+  "kit": true
+ },
  "ranged/siege/mortar": {
   "name": "Cối độc",
   "status": "draft",
@@ -5215,6 +5247,38 @@
    218.0
   ],
   "dir": "ranged/siege/mortar",
+  "qa": "warn",
+  "hit_frame": 12,
+  "kit": true
+ },
+ "ranged/siege/mortar_flow": {
+  "name": "Cối độc (vệt liền)",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "medium",
+   "gas",
+   "flow",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "the mortar with ONE unbroken smoke ribbon that fades along the flight; the same landing",
+  "fps": 30.0,
+  "frames": 40,
+  "frame_size_2x": [
+   550,
+   402
+  ],
+  "anchor_2x": [
+   26.0,
+   214.0
+  ],
+  "dir": "ranged/siege/mortar_flow",
   "qa": "warn",
   "hit_frame": 12,
   "kit": true
@@ -5248,6 +5312,38 @@
    212.0
   ],
   "dir": "ranged/siege/shell",
+  "qa": "warn",
+  "hit_frame": 12,
+  "kit": true
+ },
+ "ranged/siege/shell_flow": {
+  "name": "Đạn pháo (vệt liền)",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "lob",
+   "flow",
+   "space:travel",
+   "weight:heavy"
+  ],
+  "desc": "the shell with ONE unbroken smoke ribbon that fades from the launcher end toward the target as the shell flies; the same landing",
+  "fps": 30.0,
+  "frames": 40,
+  "frame_size_2x": [
+   582,
+   366
+  ],
+  "anchor_2x": [
+   26.0,
+   208.0
+  ],
+  "dir": "ranged/siege/shell_flow",
   "qa": "warn",
   "hit_frame": 12,
   "kit": true

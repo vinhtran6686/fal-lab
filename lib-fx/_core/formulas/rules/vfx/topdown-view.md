@@ -33,3 +33,6 @@ Người dùng gửi 6 bảng VFX vẽ tay (rail gun, laser, chớp nòng và đ
 **Vòng 2 (cùng ngày):** người dùng chê vòng 1 không giống ảnh vì vẫn dùng công thức cũ. Đã đo lại từng ảnh và viết công thức riêng
 [reference-formula.md](reference-formula.md) (kind `rf_*` trong `layers/refstyle.py`): năng lượng = thân trắng + viền màu mảnh sắc + quầng rộng mềm; khói / bụi / nước
 = tông phẳng không viền; đá = mảnh hai tông xám. Bốn họ trên đã làm lại hoàn toàn bằng các kind này (`glow=None`); bảng trên giữ lại để biết vòng 1 đã thử gì.
+
+**Vòng 3:** laser vẽ lại thành một tia thẳng có sét chạy quanh (`rf_ray`, `rf_bolt style="ray"`), đâm thương làm lại cùng cách;
+công thành thêm 3 bản vệt liền mờ dần theo chiều bay (`*_flow`, `rf_trail fade="flow"`), giữ nguyên hiệu ứng khi chạm đất. Chi tiết: reference-formula.md §7.

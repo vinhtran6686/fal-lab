@@ -1,7 +1,7 @@
 {
  "id": "force/beam/laser",
  "name": "Đạn laser",
- "desc": "a white egg-shaped bolt with a salmon halo flies to the target trailing thin lime lines (laser sheet row 1) and bursts into a white blob with a jagged shell, a few long spikes, small grey puffs and rock chips; sparks fall",
+ "desc": "the shot is a streak of light: a long straight white streak, brightest at the head, with a salmon glow, two thin lime lightning bolts crawl round it (laser sheet row 1); it bursts into a white blob with a jagged shell, a few long spikes, small grey puffs and rock chips; sparks fall",
  "status": "draft",
  "tags": [
   "force",
@@ -20,15 +20,15 @@
  "fps": 30.0,
  "frames": 31,
  "frame_size_2x": [
-  536,
+  526,
   292
  ],
  "anchor_2x": [
-  108.0,
+  98.0,
   152.0
  ],
  "target_2x": [
-  408.0,
+  398.0,
   152.0
  ],
  "hit_frame": 9,
@@ -76,7 +76,7 @@
   "frames": 31,
   "peak_frame": 10,
   "peak_size_1x": [
-   130,
+   110,
    84
   ],
   "last_frame_pct": 0.0

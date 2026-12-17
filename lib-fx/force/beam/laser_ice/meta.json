@@ -1,7 +1,7 @@
 {
  "id": "force/beam/laser_ice",
  "name": "Đạn laser băng",
- "desc": "the laser bolt in cyan with a ragged spray of droplets behind it (laser sheet row 2)",
+ "desc": "the laser streak in pale blue with cyan lightning round it (laser sheet row 2)",
  "status": "draft",
  "tags": [
   "force",
@@ -19,15 +19,15 @@
  "fps": 30.0,
  "frames": 31,
  "frame_size_2x": [
-  530,
+  508,
   252
  ],
  "anchor_2x": [
-  120.0,
+  98.0,
   110.0
  ],
  "target_2x": [
-  420.0,
+  398.0,
   110.0
  ],
  "hit_frame": 9,
@@ -75,7 +75,7 @@
   "frames": 31,
   "peak_frame": 10,
   "peak_size_1x": [
-   102,
+   103,
    72
   ],
   "last_frame_pct": 0.0

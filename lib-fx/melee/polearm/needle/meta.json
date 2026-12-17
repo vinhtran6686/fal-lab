@@ -1,7 +1,7 @@
 {
  "id": "melee/polearm/needle",
  "name": "Đâm kim",
- "desc": "a very thin fast stab: a hair-thin white streak with a cyan rim and one strand, a small spiky hit with no rocks",
+ "desc": "a very thin fast stab: a hair-thin white ray with a cyan glow and one bolt round it, a small spiky hit with no rocks",
  "status": "draft",
  "tags": [
   "melee",
@@ -15,17 +15,17 @@
   "weight:medium"
  ],
  "fps": 30.0,
- "frames": 24,
+ "frames": 20,
  "frame_size_2x": [
-  420,
+  400,
   224
  ],
  "anchor_2x": [
-  66.0,
+  44.0,
   114.0
  ],
  "target_2x": [
-  306.0,
+  284.0,
   114.0
  ],
  "hit_frame": 1,
@@ -34,16 +34,8 @@
  "seed": 0,
  "layers": [
   {
-   "id": "dust",
-   "kind": "rf_dust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.65
-  },
-  {
    "id": "lance",
-   "kind": "rf_beam",
+   "kind": "rf_ray",
    "role": "primary",
    "z": "front",
    "start": 0.0,
@@ -54,8 +46,8 @@
    "kind": "rf_hit",
    "role": "core",
    "z": "front",
-   "start": 0.04,
-   "end": 0.49
+   "start": 0.033,
+   "end": 0.423
   },
   {
    "id": "sparks",
@@ -63,7 +55,7 @@
    "role": "particles",
    "z": "front",
    "start": 0.066,
-   "end": 0.736
+   "end": 0.616
   }
  ],
  "lint": [],
@@ -78,10 +70,10 @@
   "warn": [
    "empty0: the first frame is empty"
   ],
-  "frames": 24,
-  "peak_frame": 3,
+  "frames": 20,
+  "peak_frame": 4,
   "peak_size_1x": [
-   171,
+   153,
    58
   ],
   "last_frame_pct": 0.0

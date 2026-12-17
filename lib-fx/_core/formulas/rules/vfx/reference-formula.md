@@ -42,11 +42,12 @@ Effect dùng công thức này đặt `glow=None` (mỗi kind tự vẽ quầng 
 |---|---|---|
 | `rf_beam` | rail gun (`style` wave / blade / loop) | primary |
 | `rf_hit` | va chạm rail / laser (`style` rail / laser) | core |
-| `rf_bolt` | đạn laser (`style` lines / spray / dots / needle) | primary |
+| `rf_ray` | tia laser thẳng + sét quanh (vòng 3) | primary |
+| `rf_bolt` | đạn laser (`style` lines / spray / dots / needle / ray) | primary |
 | `rf_sparks` | tia lửa hàn | particles |
 | `rf_explode` | vụ nổ | primary / core |
 | `rf_muzzle` | chớp nòng (`smoke` > 0: quạt khói xám của súng phóng) | flash |
-| `rf_trail` | dải khói của đạn ném | smoke |
+| `rf_trail` | dải khói của đạn ném (`fade` cut / flow) | smoke |
 | `rf_shell` | đạn ném (`style` canister / boulder) | core |
 | `rf_dust` | bụi bước chân / bụi rơi (`tone` light / dark / warm) | smoke / primary |
 | `rf_splash` | nước bước chân / rơi | primary |
@@ -54,10 +55,21 @@ Effect dùng công thức này đặt `glow=None` (mỗi kind tự vẽ quầng 
 ## 5. Đã áp vào
 
 `force/beam` (`rail`, `rail_venom`, `rail_ember`, `laser`, `laser_rose`, `laser_ice`), `melee/polearm` (`lance`, `flame`, `needle`),
-`ranged/siege` (`shell`, `mortar`, `catapult`), `life/dash` (`dash`, `blaze`, `slide` = lướt nước, `shadow`).
+`ranged/siege` (`shell`, `mortar`, `catapult` và bản vệt liền `shell_flow`, `mortar_flow`, `catapult_flow`), `life/dash` (`dash`, `blaze`, `slide` = lướt nước, `shadow`).
 Các kind vòng 1 (`railbeam`, `sparkhit`, `muzzleflash`, `smoketrail`, `fireball`, `celdust`, `plasma` trong `layers/blast.py`) vẫn còn nhưng không effect nào dùng nữa.
 
 ## 6. Cách kiểm
 
 Đặt từng effect cạnh đúng ô của ảnh tham khảo, trên nền xám gần nền ảnh, chọn vài khung (bắn, chạm, tan). So: tỉ lệ trắng / viền / quầng, độ mảnh nét,
 khoảng trống, tông phẳng của khói, hướng các sợi ngả. Xem cả `preview_game.gif` (cỡ trong game).
+
+## 7. Vòng 3 (góp ý của Vinh, 2026-12-17)
+
+- **Laser là tia sáng, không phải chùm sét.** Ảnh gốc vẽ MỘT tia rất thẳng đại diện cho laser, rồi thêm sét chạy quanh tia để tăng uy lực.
+  Vòng 2 (`rf_beam`) trông như bó sợi sét. Nay dùng `rf_ray`: thân thẳng bề rộng đều, nhọn ở đầu; sét gãy khúc (`bolt_pts`) nằm hai bên tia,
+  đổi hình mỗi 2 khung. Đạn laser ngắn dùng `rf_bolt style="ray"`: vệt thẳng dài, đầu to nhất, 2 sét mảnh quanh. `rf_beam` giữ lại, không effect nào dùng.
+- **Đâm thương** (`melee/polearm` lance / flame / needle): làm lại cùng cách, tia mảnh thẳng + sét nhỏ, va chạm nhỏ, bỏ bụi ở tay.
+- **Vệt đạn ném phải liền và mờ dần theo chiều bay.** Bay trái sang phải thì phần gần nòng mờ trước, mờ đều về phía đạn, không cắt khúc.
+  Vật nặng (đá) cần vệt liền mạch, ít sợi. `rf_trail fade="flow"`: độ mờ theo từng điểm `op = 1 - (P - u)/flow`, vẽ thành mặt nạ alpha rồi làm mịn.
+  Ba bản mới `shell_flow`, `mortar_flow`, `catapult_flow` giữ nguyên hiệu ứng khi chạm đất của bản gốc; bản cũ giữ để so 6 bản.
+- **Lướt** (`life/dash`) được đánh giá ổn nhất: giữ nguyên.

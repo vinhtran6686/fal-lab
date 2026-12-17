@@ -43,3 +43,14 @@ EFFECTS["catapult"].layers += [
     Layer("rf_hit",  id="land_rocks", role="secondary", at="b", life=Life(0.0, 0.04, 0.03, 0.4), r=8, spikes=0, arcs=0, dots=False, rocks=12, spread=80, puffs=0,
           rim="#d8cfbe", halo="#d8cfbe"),
     Layer("rf_dust", id="land_haze", role="smoke", at="b", z="back", life=Life(0.066, 0.15, 0.1, 0.8), reach=120, height=30, groups=2, front=False, curls=0, tone="light")]
+# Round 3 (the user's note): the three landings stay as they are; three NEW versions (the old ones kept, to compare all six) whose smoke trail is
+# ONE unbroken ribbon that fades along the flight, from the launcher end toward the target (rf_trail fade="flow"), instead of breaking into pieces.
+_FLOW = {"trail": {"fade": "flow", "flow": 1.2, "life": Life(-0.35, 0.35, 0.0, 0.5)}}
+EFFECTS["shell_flow"] = EFFECTS["shell"].variant("shell_flow", title="Đạn pháo (vệt liền)", tags=["heavy", "lob", "flow"],
+    desc="the shell with ONE unbroken smoke ribbon that fades from the launcher end toward the target as the shell flies; the same landing",
+    layers=_FLOW)
+EFFECTS["mortar_flow"] = EFFECTS["mortar"].variant("mortar_flow", title="Cối độc (vệt liền)", tags=["medium", "gas", "flow"],
+    desc="the mortar with ONE unbroken smoke ribbon that fades along the flight; the same landing", layers=_FLOW)
+EFFECTS["catapult_flow"] = EFFECTS["catapult"].variant("catapult_flow", title="Máy bắn đá (vệt liền)", tags=["heavy", "stone", "flow"],
+    desc="the boulder with a thick, smooth, unbroken dust ribbon (few, small tufts: a heavy stone) that fades along the flight; the same landing",
+    layers={"trail": {"fade": "flow", "flow": 1.3, "tufts": 0.35, "lean": 0.4, "life": Life(-0.35, 0.35, 0.0, 0.55)}})

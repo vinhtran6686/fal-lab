@@ -1,7 +1,7 @@
 {
  "id": "melee/polearm/flame",
  "name": "Đâm thương lửa",
- "desc": "the same thrust in fire colours: a thicker white streak with an orange rim and a pink halo, three strands, a wider burst of spikes at the tip",
+ "desc": "the same thrust in fire colours: a thicker white ray with a pink glow and three orange bolts round it, a wider burst of spikes at the tip",
  "status": "draft",
  "tags": [
   "melee",
@@ -15,18 +15,18 @@
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 24,
+ "frames": 23,
  "frame_size_2x": [
-  496,
-  294
+  438,
+  250
  ],
  "anchor_2x": [
-  86.0,
-  156.0
+  50.0,
+  144.0
  ],
  "target_2x": [
-  326.0,
-  156.0
+  290.0,
+  144.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -34,28 +34,28 @@
  "seed": 0,
  "layers": [
   {
-   "id": "dust",
-   "kind": "rf_dust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.65
-  },
-  {
    "id": "lance",
-   "kind": "rf_beam",
+   "kind": "rf_ray",
    "role": "primary",
    "z": "front",
    "start": 0.0,
-   "end": 0.416
+   "end": 0.366
   },
   {
    "id": "star",
    "kind": "rf_hit",
    "role": "core",
    "z": "front",
-   "start": 0.04,
-   "end": 0.49
+   "start": 0.033,
+   "end": 0.423
+  },
+  {
+   "id": "puff",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.066,
+   "end": 0.716
   },
   {
    "id": "sparks",
@@ -63,7 +63,7 @@
    "role": "particles",
    "z": "front",
    "start": 0.066,
-   "end": 0.736
+   "end": 0.616
   }
  ],
  "lint": [],
@@ -76,14 +76,14 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 8 of 24 frames carry under 2 % of the peak",
+   "linger: the last 6 of 23 frames carry under 2 % of the peak",
    "empty0: the first frame is empty"
   ],
-  "frames": 24,
+  "frames": 23,
   "peak_frame": 3,
   "peak_size_1x": [
-   204,
-   95
+   170,
+   73
   ],
   "last_frame_pct": 0.0
  },

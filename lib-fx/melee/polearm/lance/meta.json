@@ -1,7 +1,7 @@
 {
  "id": "melee/polearm/lance",
  "name": "Đâm thương",
- "desc": "redrawn with the reference formula (rail gun sheet): the thrust is a white streak, thin at the hand and ending in a spear point, with a thin blue rim, a pale halo and two straight blade strands; the tip bursts into a white blob with long thin spikes, swirl arcs and grey rock chunks; a cartoon dust puff (grey back, cream front, curl hooks) is kicked at the feet; sparks fall at the tip",
+ "desc": "round 3 (the user found round 2 ugly): the thrust is ONE straight white ray of light, even and thin, with a pale blue rim and glow and a point at the tip, shot out in two frames; two thin blue lightning bolts crawl round it; the tip bursts into a small white star with a few long thin spikes and two grey chips; a small grey puff stays behind the tip; a few sparks fall",
  "status": "draft",
  "tags": [
   "melee",
@@ -18,18 +18,18 @@
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 24,
+ "frames": 23,
  "frame_size_2x": [
-  470,
-  274
+  422,
+  254
  ],
  "anchor_2x": [
-  86.0,
-  140.0
+  48.0,
+  128.0
  ],
  "target_2x": [
-  326.0,
-  140.0
+  288.0,
+  128.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -37,28 +37,28 @@
  "seed": 0,
  "layers": [
   {
-   "id": "dust",
-   "kind": "rf_dust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.65
-  },
-  {
    "id": "lance",
-   "kind": "rf_beam",
+   "kind": "rf_ray",
    "role": "primary",
    "z": "front",
    "start": 0.0,
-   "end": 0.416
+   "end": 0.366
   },
   {
    "id": "star",
    "kind": "rf_hit",
    "role": "core",
    "z": "front",
-   "start": 0.04,
-   "end": 0.49
+   "start": 0.033,
+   "end": 0.423
+  },
+  {
+   "id": "puff",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.066,
+   "end": 0.716
   },
   {
    "id": "sparks",
@@ -66,7 +66,7 @@
    "role": "particles",
    "z": "front",
    "start": 0.066,
-   "end": 0.736
+   "end": 0.616
   }
  ],
  "lint": [],
@@ -79,14 +79,14 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 7 of 24 frames carry under 2 % of the peak",
+   "linger: the last 5 of 23 frames carry under 2 % of the peak",
    "empty0: the first frame is empty"
   ],
-  "frames": 24,
-  "peak_frame": 3,
+  "frames": 23,
+  "peak_frame": 4,
   "peak_size_1x": [
-   192,
-   84
+   163,
+   74
   ],
   "last_frame_pct": 0.0
  },
