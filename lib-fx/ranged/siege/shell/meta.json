@@ -1,0 +1,104 @@
+{
+ "id": "ranged/siege/shell",
+ "name": "Đạn pháo",
+ "desc": "a muzzle blast, a dark shell on a high bowed path with a string of smoke puffs left behind it, then a blast, debris and a flat ring where it lands",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "siege",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "heavy",
+  "lob",
+  "space:travel",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 32,
+ "frame_size_2x": [
+  584,
+  302
+ ],
+ "anchor_2x": [
+  98.0,
+  172.0
+ ],
+ "target_2x": [
+  398.0,
+  172.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "muzzle",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": -0.3,
+   "end": -0.147
+  },
+  {
+   "id": "puffs",
+   "kind": "puffs",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.7
+  },
+  {
+   "id": "bolt",
+   "kind": "bolt",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.1
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.399
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.716
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/shell_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 32,
+  "peak_frame": 13,
+  "peak_size_1x": [
+   204,
+   82
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/siege/siege.py: EFFECTS['shell']"
+}

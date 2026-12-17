@@ -1,0 +1,82 @@
+{
+ "id": "melee/blade/cross",
+ "name": "Chém chữ X",
+ "desc": "two long thin cuts cross one after the other and a white star flashes where they meet; sparks fly",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "blade",
+  "one-shot",
+  "anchor:contact",
+  "medium",
+  "cross",
+  "space:aim",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 21,
+ "frame_size_2x": [
+  278,
+  268
+ ],
+ "anchor_2x": [
+  128.0,
+  134.0
+ ],
+ "target_2x": [
+  268.0,
+  134.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "steel",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "claw",
+   "kind": "claw",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.55
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.219
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.649
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/cross_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 8 of 21 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
+  ],
+  "frames": 21,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   77,
+   70
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/blade/blade.py: EFFECTS['cross']"
+}

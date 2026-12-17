@@ -1,0 +1,91 @@
+{
+ "id": "ranged/thrown/wheel",
+ "name": "Vòng dao xoay",
+ "desc": "a pinwheel of three crescent blades spins to the target with three after-images; a cross of sparks at the hit",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "thrown",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "medium",
+  "spin",
+  "space:travel",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 27,
+ "frame_size_2x": [
+  488,
+  272
+ ],
+ "anchor_2x": [
+  90.0,
+  136.0
+ ],
+ "target_2x": [
+  350.0,
+  136.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "steel",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "spinner",
+   "kind": "spinner",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.12
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.313
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.566
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/wheel_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 8 of 27 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
+  ],
+  "frames": 27,
+  "peak_frame": 13,
+  "peak_size_1x": [
+   60,
+   60
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/thrown/thrown.py: EFFECTS['wheel']"
+}

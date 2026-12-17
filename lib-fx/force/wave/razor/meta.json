@@ -1,0 +1,99 @@
+{
+ "id": "force/wave/razor",
+ "name": "Sóng lưỡi mỏng",
+ "desc": "a thin fast blade of air, one echo",
+ "status": "draft",
+ "tags": [
+  "force",
+  "wave",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "light",
+  "thin",
+  "space:travel",
+  "weight:light"
+ ],
+ "fps": 30.0,
+ "frames": 30,
+ "frame_size_2x": [
+  562,
+  240
+ ],
+ "anchor_2x": [
+  116.0,
+  118.0
+ ],
+ "target_2x": [
+  416.0,
+  118.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "wind",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.35
+  },
+  {
+   "id": "arcwave",
+   "kind": "arcwave",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.25
+  },
+  {
+   "id": "streaks",
+   "kind": "streaks",
+   "role": "accent",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.0
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.33
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.666
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/razor_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 9 of 30 frames carry under 2 % of the peak",
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+  ],
+  "frames": 30,
+  "peak_frame": 11,
+  "peak_size_1x": [
+   232,
+   46
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/wave/wave.py: EFFECTS['razor']"
+}

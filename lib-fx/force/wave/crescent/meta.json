@@ -1,0 +1,98 @@
+{
+ "id": "force/wave/crescent",
+ "name": "Sóng liềm",
+ "desc": "a crescent of force with two echoes sweeps to the target; speed lines in front of it, a ground puff at the cast and a burst where it ends",
+ "status": "draft",
+ "tags": [
+  "force",
+  "wave",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "medium",
+  "crescent",
+  "space:travel",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 30,
+ "frame_size_2x": [
+  578,
+  288
+ ],
+ "anchor_2x": [
+  116.0,
+  144.0
+ ],
+ "target_2x": [
+  416.0,
+  144.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "sun",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.35
+  },
+  {
+   "id": "arcwave",
+   "kind": "arcwave",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.25
+  },
+  {
+   "id": "streaks",
+   "kind": "streaks",
+   "role": "accent",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.0
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.33
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.666
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/crescent_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 11 of 30 frames carry under 2 % of the peak"
+  ],
+  "frames": 30,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   218,
+   72
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/wave/wave.py: EFFECTS['crescent']"
+}

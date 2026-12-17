@@ -798,6 +798,183 @@
   "hit_frame": 1,
   "kit": true
  },
+ "force/beam/arc": {
+  "name": "Tia điện bện",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "sustained-ish",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "thin",
+   "space:span",
+   "weight:medium"
+  ],
+  "desc": "two thin fast strands: a crackling cable",
+  "fps": 30.0,
+  "frames": 34,
+  "frame_size_2x": [
+   548,
+   286
+  ],
+  "anchor_2x": [
+   118.0,
+   130.0
+  ],
+  "dir": "force/beam/arc",
+  "qa": "warn",
+  "hit_frame": 4,
+  "kit": true
+ },
+ "force/beam/braid": {
+  "name": "Tia bện",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "sustained-ish",
+   "anchor:caster",
+   "target:b",
+   "heavy",
+   "braid",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "three strands twist around a bright straight core and race out to the target; a flash blooms at the source, a pointed burst and ring at the end; the strands un-twist and the beam is eaten from the source",
+  "fps": 30.0,
+  "frames": 34,
+  "frame_size_2x": [
+   586,
+   348
+  ],
+  "anchor_2x": [
+   116.0,
+   172.0
+  ],
+  "dir": "force/beam/braid",
+  "qa": "warn",
+  "hit_frame": 4,
+  "kit": true
+ },
+ "force/beam/inferno": {
+  "name": "Tia lửa dày",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "sustained-ish",
+   "anchor:caster",
+   "target:b",
+   "heavy",
+   "thick",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "four fat strands in fire colours: a flamethrower line",
+  "fps": 30.0,
+  "frames": 34,
+  "frame_size_2x": [
+   576,
+   346
+  ],
+  "anchor_2x": [
+   104.0,
+   168.0
+  ],
+  "dir": "force/beam/inferno",
+  "qa": "warn",
+  "hit_frame": 4,
+  "kit": true
+ },
+ "force/charge/dark": {
+  "name": "Tụ bóng tối",
+  "status": "draft",
+  "tags": [
+   "force",
+   "charge",
+   "one-shot",
+   "anchor:caster",
+   "heavy",
+   "dark",
+   "space:point",
+   "weight:heavy"
+  ],
+  "desc": "a slower, bigger gathering in shadow colours",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   508,
+   518
+  ],
+  "anchor_2x": [
+   254.0,
+   260.0
+  ],
+  "dir": "force/charge/dark",
+  "qa": "warn",
+  "hit_frame": 16,
+  "kit": true
+ },
+ "force/charge/ground": {
+  "name": "Tụ khí dưới chân",
+  "status": "draft",
+  "tags": [
+   "force",
+   "charge",
+   "one-shot",
+   "anchor:caster",
+   "medium",
+   "ground",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "the same gathering lying flat on the ground around the feet: a wide disc of slivers",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   488,
+   372
+  ],
+  "anchor_2x": [
+   246.0,
+   184.0
+  ],
+  "dir": "force/charge/ground",
+  "qa": "warn",
+  "hit_frame": 16,
+  "kit": true
+ },
+ "force/charge/orb": {
+  "name": "Tụ khí xoáy",
+  "status": "draft",
+  "tags": [
+   "force",
+   "charge",
+   "one-shot",
+   "anchor:caster",
+   "medium",
+   "spiral",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "slivers spiral inward and an orb swells at the centre; when they arrive the orb pops into a burst of needles and a ring",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   424,
+   416
+  ],
+  "anchor_2x": [
+   210.0,
+   206.0
+  ],
+  "dir": "force/charge/orb",
+  "qa": "warn",
+  "hit_frame": 16,
+  "kit": true
+ },
  "force/shock/bloom": {
   "name": "Hoa nổ",
   "status": "draft",
@@ -956,6 +1133,182 @@
   ],
   "dir": "force/shock/vapor",
   "qa": "ok"
+ },
+ "force/wave/crescent": {
+  "name": "Sóng liềm",
+  "status": "draft",
+  "tags": [
+   "force",
+   "wave",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "crescent",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "a crescent of force with two echoes sweeps to the target; speed lines in front of it, a ground puff at the cast and a burst where it ends",
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   578,
+   288
+  ],
+  "anchor_2x": [
+   116.0,
+   144.0
+  ],
+  "dir": "force/wave/crescent",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "force/wave/great": {
+  "name": "Sóng liềm lớn",
+  "status": "draft",
+  "tags": [
+   "force",
+   "wave",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "heavy",
+   "space:travel",
+   "weight:heavy"
+  ],
+  "desc": "a bigger, thicker crescent with three echoes",
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   588,
+   376
+  ],
+  "anchor_2x": [
+   84.0,
+   188.0
+  ],
+  "dir": "force/wave/great",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "force/wave/razor": {
+  "name": "Sóng lưỡi mỏng",
+  "status": "draft",
+  "tags": [
+   "force",
+   "wave",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "light",
+   "thin",
+   "space:travel",
+   "weight:light"
+  ],
+  "desc": "a thin fast blade of air, one echo",
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   562,
+   240
+  ],
+  "anchor_2x": [
+   116.0,
+   118.0
+  ],
+  "dir": "force/wave/razor",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "impact/crit/ember": {
+  "name": "Nứt dung nham",
+  "status": "draft",
+  "tags": [
+   "impact",
+   "crit",
+   "one-shot",
+   "anchor:contact",
+   "heavy",
+   "lava",
+   "space:point",
+   "weight:heavy"
+  ],
+  "desc": "a lava crack: more ring cracks, fat roots",
+  "fps": 30.0,
+  "frames": 25,
+  "frame_size_2x": [
+   334,
+   322
+  ],
+  "anchor_2x": [
+   162.0,
+   158.0
+  ],
+  "dir": "impact/crit/ember",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "impact/crit/frost": {
+  "name": "Băng nứt",
+  "status": "draft",
+  "tags": [
+   "impact",
+   "crit",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "ice",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "the same crack in ice colours with fewer, longer arms",
+  "fps": 30.0,
+  "frames": 25,
+  "frame_size_2x": [
+   336,
+   330
+  ],
+  "anchor_2x": [
+   166.0,
+   168.0
+  ],
+  "dir": "impact/crit/frost",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "impact/crit/shatter": {
+  "name": "Vỡ kính",
+  "status": "draft",
+  "tags": [
+   "impact",
+   "crit",
+   "one-shot",
+   "anchor:contact",
+   "heavy",
+   "glass",
+   "space:point",
+   "weight:heavy"
+  ],
+  "desc": "a white core blooms and cracks race out from it with side branches and ring cracks; the plates between them pop off and fall as shards",
+  "fps": 30.0,
+  "frames": 25,
+  "frame_size_2x": [
+   330,
+   324
+  ],
+  "anchor_2x": [
+   160.0,
+   152.0
+  ],
+  "dir": "impact/crit/shatter",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
  },
  "impact/dash/comet": {
   "name": "Sao chổi",
@@ -1658,6 +2011,150 @@
   "dir": "magic/spirit/soulstrike",
   "qa": "fail"
  },
+ "melee/beast/double": {
+  "name": "Vuốt chéo",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "beast",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "cross",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "two marks crossing into an X",
+  "fps": 30.0,
+  "frames": 22,
+  "frame_size_2x": [
+   252,
+   268
+  ],
+  "anchor_2x": [
+   110.0,
+   136.0
+  ],
+  "dir": "melee/beast/double",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/beast/maul": {
+  "name": "Vồ nặng",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "beast",
+   "one-shot",
+   "anchor:contact",
+   "heavy",
+   "space:aim",
+   "weight:heavy"
+  ],
+  "desc": "five wide marks, heavier and longer",
+  "fps": 30.0,
+  "frames": 22,
+  "frame_size_2x": [
+   344,
+   346
+  ],
+  "anchor_2x": [
+   176.0,
+   160.0
+  ],
+  "dir": "melee/beast/maul",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/beast/rake": {
+  "name": "Ba vệt vuốt",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "beast",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "claw",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "three parallel marks tear across one after another, each with a sharp start, a fat middle and a needle end; drops fly off the cut",
+  "fps": 30.0,
+  "frames": 22,
+  "frame_size_2x": [
+   292,
+   276
+  ],
+  "anchor_2x": [
+   144.0,
+   128.0
+  ],
+  "dir": "melee/beast/rake",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/blade/cross": {
+  "name": "Chém chữ X",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blade",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "cross",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "two long thin cuts cross one after the other and a white star flashes where they meet; sparks fly",
+  "fps": 30.0,
+  "frames": 21,
+  "frame_size_2x": [
+   278,
+   268
+  ],
+  "anchor_2x": [
+   128.0,
+   134.0
+  ],
+  "dir": "melee/blade/cross",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/blade/fire": {
+  "name": "Chém chữ X lửa",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blade",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "fire",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "the cross in flame colours, fatter",
+  "fps": 30.0,
+  "frames": 21,
+  "frame_size_2x": [
+   302,
+   292
+  ],
+  "anchor_2x": [
+   142.0,
+   146.0
+  ],
+  "dir": "melee/blade/fire",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
  "melee/blade/swirl_fire": {
   "name": "Xoáy chém lửa",
   "status": "draft",
@@ -1715,6 +2212,35 @@
   "dir": "melee/blade/swirl_frost",
   "qa": "warn"
  },
+ "melee/blade/triple": {
+  "name": "Ba nhát song song",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blade",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "triple",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "three parallel cuts, stepping closer",
+  "fps": 30.0,
+  "frames": 21,
+  "frame_size_2x": [
+   340,
+   278
+  ],
+  "anchor_2x": [
+   168.0,
+   128.0
+  ],
+  "dir": "melee/blade/triple",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
  "melee/blade_aura/charge_blue": {
   "name": "Tụ lực lưỡi đao (xanh)",
   "status": "approved",
@@ -1771,6 +2297,152 @@
   ],
   "dir": "melee/blade_aura/charge_fire",
   "qa": "ok"
+ },
+ "melee/blunt/hammer": {
+  "name": "Búa nện nhẹ",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blunt",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a smaller hammer blow: fewer cracks, less dust",
+  "fps": 30.0,
+  "frames": 29,
+  "frame_size_2x": [
+   446,
+   244
+  ],
+  "anchor_2x": [
+   218.0,
+   120.0
+  ],
+  "dir": "melee/blunt/hammer",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/blunt/smash": {
+  "name": "Nện nứt đất",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blunt",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "crack",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "cracks tear across the ground from the point of impact on a flat plane, a dust cloud rolls out low, chunks fly and land",
+  "fps": 30.0,
+  "frames": 29,
+  "frame_size_2x": [
+   450,
+   266
+  ],
+  "anchor_2x": [
+   222.0,
+   134.0
+  ],
+  "dir": "melee/blunt/smash",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/drill": {
+  "name": "Đâm xoắn",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "thrust",
+   "space:span",
+   "weight:medium"
+  ],
+  "desc": "two strands wind tight around the line of the thrust and close at the tip, which flares in a pointed burst; air rings spread back",
+  "fps": 30.0,
+  "frames": 20,
+  "frame_size_2x": [
+   446,
+   294
+  ],
+  "anchor_2x": [
+   76.0,
+   148.0
+  ],
+  "dir": "melee/polearm/drill",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/pierce": {
+  "name": "Đâm xuyên",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "light",
+   "space:span",
+   "weight:light"
+  ],
+  "desc": "a thin fast stab",
+  "fps": 30.0,
+  "frames": 20,
+  "frame_size_2x": [
+   426,
+   246
+  ],
+  "anchor_2x": [
+   66.0,
+   134.0
+  ],
+  "dir": "melee/polearm/pierce",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/storm": {
+  "name": "Đâm lốc lửa",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "heavy",
+   "fire",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "a fat burning drill with a wide spiral",
+  "fps": 30.0,
+  "frames": 20,
+  "frame_size_2x": [
+   464,
+   292
+  ],
+  "anchor_2x": [
+   86.0,
+   142.0
+  ],
+  "dir": "melee/polearm/storm",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
  },
  "melee/slash/axe": {
   "name": "Chém rìu",
@@ -2367,6 +3039,323 @@
   "dir": "ranged/bow/ice_arrow",
   "qa": "warn",
   "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/siege/mortar": {
+  "name": "Cối phóng",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "gas",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "a lighter lobbed shell in toxic colours",
+  "fps": 30.0,
+  "frames": 32,
+  "frame_size_2x": [
+   572,
+   320
+  ],
+  "anchor_2x": [
+   96.0,
+   166.0
+  ],
+  "dir": "ranged/siege/mortar",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/siege/shell": {
+  "name": "Đạn pháo",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "heavy",
+   "lob",
+   "space:travel",
+   "weight:heavy"
+  ],
+  "desc": "a muzzle blast, a dark shell on a high bowed path with a string of smoke puffs left behind it, then a blast, debris and a flat ring where it lands",
+  "fps": 30.0,
+  "frames": 32,
+  "frame_size_2x": [
+   584,
+   302
+  ],
+  "anchor_2x": [
+   98.0,
+   172.0
+  ],
+  "dir": "ranged/siege/shell",
+  "qa": "ok",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/thrown/boomerang": {
+  "name": "Rìu bay cong",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "thrown",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "arc",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "a bowed flight with a bigger two-blade wheel",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   494,
+   290
+  ],
+  "anchor_2x": [
+   94.0,
+   158.0
+  ],
+  "dir": "ranged/thrown/boomerang",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/thrown/frost": {
+  "name": "Phi tiêu băng",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "thrown",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "light",
+   "ice",
+   "space:travel",
+   "weight:light"
+  ],
+  "desc": "four small ice stars",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   482,
+   272
+  ],
+  "anchor_2x": [
+   84.0,
+   142.0
+  ],
+  "dir": "ranged/thrown/frost",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/thrown/wheel": {
+  "name": "Vòng dao xoay",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "thrown",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "spin",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "a pinwheel of three crescent blades spins to the target with three after-images; a cross of sparks at the hit",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   488,
+   272
+  ],
+  "anchor_2x": [
+   90.0,
+   136.0
+  ],
+  "dir": "ranged/thrown/wheel",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "status/buff/barrier": {
+  "name": "Khiên lục giác",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "heavy",
+   "shield",
+   "space:point",
+   "weight:heavy"
+  ],
+  "desc": "a dome of hexagon cells assembles around the character from the middle outward, a lighting wave rings through it, a ring at the feet; the cells then die one by one",
+  "fps": 30.0,
+  "frames": 43,
+  "frame_size_2x": [
+   376,
+   300
+  ],
+  "anchor_2x": [
+   188.0,
+   192.0
+  ],
+  "dir": "status/buff/barrier",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "status/buff/boost": {
+  "name": "Tăng sức",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "medium",
+   "power",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "stacked arrow-heads climb off the character one after another with a ring at the feet",
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   270,
+   298
+  ],
+  "anchor_2x": [
+   130.0,
+   200.0
+  ],
+  "dir": "status/buff/boost",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "status/buff/heal": {
+  "name": "Hồi máu",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "medium",
+   "heal",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "slow soft arrows climb and green motes drift up around the character",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   294,
+   298
+  ],
+  "anchor_2x": [
+   142.0,
+   200.0
+  ],
+  "dir": "status/buff/heal",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "status/debuff/curse": {
+  "name": "Nguyền rủa",
+  "status": "draft",
+  "tags": [
+   "status",
+   "debuff",
+   "anchor:target",
+   "medium",
+   "curse",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "dark arrow-heads sink down onto the character and violet motes sink with them",
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   266,
+   298
+  ],
+  "anchor_2x": [
+   140.0,
+   200.0
+  ],
+  "dir": "status/debuff/curse",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "status/debuff/dazed": {
+  "name": "Quay cuồng",
+  "status": "draft",
+  "tags": [
+   "status",
+   "debuff",
+   "anchor:target",
+   "light",
+   "space:point",
+   "weight:light"
+  ],
+  "desc": "two slow green wisps circling the head",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   216,
+   186
+  ],
+  "anchor_2x": [
+   108.0,
+   160.0
+  ],
+  "dir": "status/debuff/dazed",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "status/debuff/stun": {
+  "name": "Choáng",
+  "status": "draft",
+  "tags": [
+   "status",
+   "debuff",
+   "anchor:target",
+   "medium",
+   "stun",
+   "space:point",
+   "weight:medium"
+  ],
+  "desc": "four stars circle above the head on a tilted ellipse, near ones big and bright, far ones small and dark; a small flash at the start",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   246,
+   192
+  ],
+  "anchor_2x": [
+   122.0,
+   160.0
+  ],
+  "dir": "status/debuff/stun",
+  "qa": "ok",
+  "hit_frame": 1,
   "kit": true
  }
 }

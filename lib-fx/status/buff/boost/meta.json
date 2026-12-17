@@ -1,0 +1,90 @@
+{
+ "id": "status/buff/boost",
+ "name": "Tăng sức",
+ "desc": "stacked arrow-heads climb off the character one after another with a ring at the feet",
+ "status": "draft",
+ "tags": [
+  "status",
+  "buff",
+  "anchor:target",
+  "medium",
+  "power",
+  "space:point",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 30,
+ "frame_size_2x": [
+  270,
+  298
+ ],
+ "anchor_2x": [
+  130.0,
+  200.0
+ ],
+ "target_2x": [
+  270.0,
+  200.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "chevrons",
+   "kind": "chevrons",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.75
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.95
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/boost_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "cut: frame 23 still holds 19 % of the peak, frame 24 is empty",
+   "linger: the last 7 of 30 frames carry under 2 % of the peak",
+   "flicker: the weight reverses 5 times by more than 12 % of the peak"
+  ],
+  "frames": 30,
+  "peak_frame": 9,
+  "peak_size_1x": [
+   55,
+   63
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/buff/buff.py: EFFECTS['boost']"
+}
