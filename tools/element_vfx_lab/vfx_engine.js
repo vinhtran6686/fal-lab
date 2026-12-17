@@ -178,6 +178,216 @@
     c.restore();
   }
 
+  // ---------- organic kit (v2): noise fields, curl flow, erosion ----------
+  // Real-time VFX gets organic shapes from noise, not from hand-made curves:
+  // a soft mask is eroded by scrolling, domain-warped fBm, then mapped through
+  // a colour ramp (gradient map). Particles move through a curl-noise flow.
+  const PERM = new Uint8Array(512);
+  {
+    const r = rng(1337), p = Array.from({ length: 256 }, (_, i) => i);
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+  }
+  const GX = [1, -1, 1, -1, 1.4142, -1.4142, 0, 0], GY = [1, 1, -1, -1, 0, 0, 1.4142, -1.4142];
+  // 2D gradient noise in about -1..1
+  function n2(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const X = xi & 255, Y = yi & 255;
+    const a = PERM[PERM[X] + Y] & 7, b = PERM[PERM[X + 1] + Y] & 7, cc = PERM[PERM[X] + Y + 1] & 7, d = PERM[PERM[X + 1] + Y + 1] & 7;
+    const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10), v = yf * yf * yf * (yf * (yf * 6 - 15) + 10);
+    const ga = GX[a] * xf + GY[a] * yf, gb = GX[b] * (xf - 1) + GY[b] * yf;
+    const gc = GX[cc] * xf + GY[cc] * (yf - 1), gd = GX[d] * (xf - 1) + GY[d] * (yf - 1);
+    const top = ga + (gb - ga) * u, bot = gc + (gd - gc) * u;
+    return (top + (bot - top) * v) * 1.25;
+  }
+  // fractal sum, each octave rotated so no grid lines show
+  function fbm(x, y, oct = 4, gain = .5) {
+    let s = 0, a = 1, n = 0;
+    for (let i = 0; i < oct; i++) {
+      s += a * n2(x, y); n += a; a *= gain;
+      const nx = x * 1.6 + y * 1.2 + 17.3, ny = -x * 1.2 + y * 1.6 + 9.1; x = nx; y = ny;
+    }
+    return s / n;
+  }
+  // ridged fBm: sharp creases (cracks, crystal veins, wisps)
+  function ridge(x, y, oct = 4) {
+    let s = 0, a = 1, n = 0;
+    for (let i = 0; i < oct; i++) {
+      s += a * (1 - Math.abs(n2(x, y))); n += a; a *= .5;
+      const nx = x * 1.7 + y * 1.1 + 5.7, ny = -x * 1.1 + y * 1.7 + 3.3; x = nx; y = ny;
+    }
+    return s / n;
+  }
+  // curl of a noise potential: a swirling, divergence-free flow (vortices, no sinks).
+  // sc = feature size in 1/px, returns velocity in units of about 1
+  function curl(x, y, t, sc = .012) {
+    const e = 1.5;
+    const psi = (a, b) => n2(a * sc + t * .37, b * sc - t * .29) + .45 * n2(a * sc * 2.3 - t * .7 + 31, b * sc * 2.3 + t * .4 + 11);
+    const dy = (psi(x, y + e) - psi(x, y - e)) / (2 * e), dx = (psi(x + e, y) - psi(x - e, y)) / (2 * e);
+    return [dy / sc, -dx / sc];
+  }
+  // integrate a particle from its spawn (pure function of age, so scrubbing works):
+  // o = { drag, g (px/s^2, + down), turb (px/s), sc, lift (px/s^2 up, buoyancy), pull:[cx,cy,k] }
+  function advect(p, age, o = {}) {
+    const dt = 1 / 60, drag = o.drag || 0, g = o.g || 0, turb = o.turb || 0, sc = o.sc || .012;
+    let x = p.x, y = p.y, vx = p.vx || 0, vy = p.vy || 0, t = p.t0 || 0, left = Math.max(0, age);
+    const kd = Math.exp(-drag * dt);
+    while (left > 1e-6) {
+      const h = Math.min(dt, left);
+      vy += (g - (o.lift || 0)) * h;
+      if (o.pull) { vx += (o.pull[0] - x) * o.pull[2] * h; vy += (o.pull[1] - y) * o.pull[2] * h; }
+      const k = h === dt ? kd : Math.exp(-drag * h); vx *= k; vy *= k;
+      let fx = 0, fy = 0;
+      if (turb) { const f = curl(x, y, t + (p.seed || 0), sc); fx = f[0] * turb; fy = f[1] * turb; }
+      x += (vx + fx) * h; y += (vy + fy) * h; t += h; left -= h;
+      if (o.floor != null && y > o.floor) { y = o.floor; vy = -vy * (o.bounce || 0); vx *= .6; }
+    }
+    return { x, y, vx, vy };
+  }
+  const smooth = (a, b, v) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+
+  // colour ramp lookup table: stops [[value, '#hex', alpha], ...] in rising order.
+  // soft = half width of the blend at each band edge (0.01 = crisp toon band, 0.3 = smooth gradient)
+  function lut(stops, soft = .02) {
+    const L = new Uint8ClampedArray(256 * 4), cs = stops.map(s => [s[0], hex(s[1]), s[2] == null ? 1 : s[2]]);
+    for (let i = 0; i < 256; i++) {
+      const d = i / 255; let r = cs[0][1][0], g = cs[0][1][1], b = cs[0][1][2], a = 0;
+      for (const s of cs) {
+        const k = smooth(s[0] - soft, s[0] + soft, d);
+        r += (s[1][0] - r) * k; g += (s[1][1] - g) * k; b += (s[1][2] - b) * k; a += (s[2] - a) * k;
+      }
+      L[i * 4] = r; L[i * 4 + 1] = g; L[i * 4 + 2] = b; L[i * 4 + 3] = a * 255;
+    }
+    return L;
+  }
+  // sample fn(x, y) on a coarse grid over the box (res = logical px per cell)
+  function field(x0, y0, x1, y1, res, fn) {
+    const cols = Math.max(1, Math.ceil((x1 - x0) / res)), rows = Math.max(1, Math.ceil((y1 - y0) / res));
+    const g = new Float32Array(cols * rows);
+    for (let j = 0; j < rows; j++) {
+      const y = y0 + (j + .5) * res;
+      for (let i = 0; i < cols; i++) g[j * cols + i] = fn(x0 + (i + .5) * res, y);
+    }
+    return { x0, y0, cols, rows, res, g };
+  }
+  // metaballs: each blob adds r^2/d^2 to the grid (surface where the sum is 1). Blobs merge when close
+  // and pinch apart when they separate, which is how liquid behaves. A blob stretches along its
+  // velocity (st = stretch factor >= 1) and can be squashed flat (sy < 1, for drops that land).
+  function metaballs(x0, y0, x1, y1, res, blobs, reach = 3.2) {
+    const cols = Math.max(1, Math.ceil((x1 - x0) / res)), rows = Math.max(1, Math.ceil((y1 - y0) / res));
+    const g = new Float32Array(cols * rows);
+    for (const b of blobs) {
+      if (!(b.r > 0)) continue;
+      const st = b.st || 1, sy = b.sy || 1, sp = Math.hypot(b.vx || 0, b.vy || 0);
+      const ux = sp > 1e-3 ? b.vx / sp : 1, uy = sp > 1e-3 ? b.vy / sp : 0, R = b.r * reach * Math.max(st, 1);
+      const i0 = Math.max(0, Math.floor((b.x - R - x0) / res)), i1 = Math.min(cols - 1, Math.ceil((b.x + R - x0) / res));
+      const j0 = Math.max(0, Math.floor((b.y - R - y0) / res)), j1 = Math.min(rows - 1, Math.ceil((b.y + R - y0) / res));
+      const r2 = b.r * b.r, w = b.w == null ? 1 : b.w;
+      for (let j = j0; j <= j1; j++) {
+        const dy0 = (y0 + (j + .5) * res - b.y) / sy;
+        for (let i = i0; i <= i1; i++) {
+          const dx0 = x0 + (i + .5) * res - b.x;
+          const al = (dx0 * ux + dy0 * uy) / st, pe = (-dx0 * uy + dy0 * ux) * Math.sqrt(st);
+          const d2 = al * al + pe * pe;
+          const f = 1 - d2 / (r2 * reach * reach);
+          if (f > 0) g[j * cols + i] += w * r2 / (d2 + r2 * .05) * f * f;
+        }
+      }
+    }
+    return { x0, y0, cols, rows, res, g };
+  }
+  // paint a grid through a lut; map(v, i, j) turns the stored value into 0..1 (default: identity)
+  // one shared scratch canvas (grows as needed) and a small cache of pixel buffers by grid size:
+  // fields whose size changes every frame (a growing funnel) must not create a canvas per frame
+  const OFF = { cv: null, cx: null, img: {}, n: 0 };
+  function paint(c, G, L, map, alpha = 1) {
+    if (!OFF.cv) { OFF.cv = document.createElement('canvas'); OFF.cv.width = 64; OFF.cv.height = 64; OFF.cx = OFF.cv.getContext('2d'); }
+    if (OFF.cv.width < G.cols || OFF.cv.height < G.rows) { OFF.cv.width = Math.max(OFF.cv.width, G.cols); OFF.cv.height = Math.max(OFF.cv.height, G.rows); }
+    const key = G.cols + 'x' + G.rows;
+    let img = OFF.img[key];
+    if (!img) { if (++OFF.n > 48) { OFF.img = {}; OFF.n = 1; } img = OFF.img[key] = OFF.cx.createImageData(G.cols, G.rows); }
+    const d = img.data, g = G.g, n = g.length;
+    for (let k = 0; k < n; k++) {
+      let v = map ? map(g[k], k % G.cols, (k / G.cols) | 0) : g[k];
+      v = v < 0 ? 0 : v > 1 ? 1 : v;
+      const i = (v * 255) | 0, q = k * 4, l = i * 4;
+      d[q] = L[l]; d[q + 1] = L[l + 1]; d[q + 2] = L[l + 2]; d[q + 3] = L[l + 3] * alpha;
+    }
+    OFF.cx.putImageData(img, 0, 0);
+    c.save(); c.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in c) c.imageSmoothingQuality = 'high';
+    c.drawImage(OFF.cv, 0, 0, G.cols, G.rows, G.x0, G.y0, G.cols * G.res, G.rows * G.res);
+    c.restore();
+  }
+  // grid value at a point (bilinear), used for fake lighting and for reading density
+  function sampleGrid(G, x, y) {
+    const fx = (x - G.x0) / G.res - .5, fy = (y - G.y0) / G.res - .5;
+    const i = clamp(Math.floor(fx), 0, G.cols - 2), j = clamp(Math.floor(fy), 0, G.rows - 2), u = clamp(fx - i, 0, 1), v = clamp(fy - j, 0, 1);
+    const g = G.g, a = g[j * G.cols + i], b = g[j * G.cols + i + 1], cc = g[(j + 1) * G.cols + i], d = g[(j + 1) * G.cols + i + 1];
+    return lerp(lerp(a, b, u), lerp(cc, d, u), v);
+  }
+  // memo per frame: the same field can feed several layers (body, core, rim) without recomputing
+  function memo(S, key, t, make) {
+    const m = S._memo || (S._memo = {});
+    if (m[key] && m[key].t === t) return m[key].v;
+    const v = make(); m[key] = { t, v }; return v;
+  }
+  // a band whose width and presence follow noise along its length (broken, uneven rings and trails)
+  // pts: centre line; w(u) base width; seed, t: noise; cut: below this noise the band breaks
+  function ribbon(c, pts, w, seed = 0, t = 0, amt = .6, cut = -1, freq = 3) {
+    const n = pts.length; if (n < 2) return;
+    let seg = [];
+    const flush = () => {
+      if (seg.length > 1) {
+        c.beginPath(); c.moveTo(seg[0].l[0], seg[0].l[1]);
+        for (let i = 1; i < seg.length; i++) c.lineTo(seg[i].l[0], seg[i].l[1]);
+        for (let i = seg.length - 1; i >= 0; i--) c.lineTo(seg[i].r[0], seg[i].r[1]);
+        c.closePath(); c.fill();
+      }
+      seg = [];
+    };
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1), nz = fbm(u * freq + seed * 3.1, t * 1.3 + seed, 2);
+      if (nz < cut) { flush(); continue; }
+      const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+      let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      const ww = Math.max(0, w(u) * (1 + amt * nz) * smooth(cut, cut + .15, nz)) / 2;
+      seg.push({ l: [pts[i][0] - dy * ww, pts[i][1] + dx * ww], r: [pts[i][0] + dy * ww, pts[i][1] - dx * ww] });
+    }
+    flush();
+  }
+  // ground ellipse as a centre line, radius wobbling with noise (no perfect circles in nature)
+  function wobbleLoop(cx, cy, r, seed, t, amt = .08, n = 72, k = K, a0 = 0, a1 = 6.2832) {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (a1 - a0) * i / n, rr = r * (1 + amt * fbm(Math.cos(a) * 1.3 + seed, Math.sin(a) * 1.3 + t * .8, 2));
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * k]);
+    }
+    return pts;
+  }
+  // irregular closed shape: radius r modulated by noise around the outline (rocks, blobs, puffs)
+  function lumpy(c, x, y, r, seed, amt = .25, n = 28, sy = 1, rot = 0) {
+    c.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const a = i / n * 6.2832, rr = r * (1 + amt * fbm(Math.cos(a) * 1.1 + seed * 7.7, Math.sin(a) * 1.1 + seed * 3.3, 3));
+      const px = Math.cos(a) * rr, py = Math.sin(a) * rr * sy;
+      const X = x + px * Math.cos(rot) - py * Math.sin(rot), Y = y + px * Math.sin(rot) + py * Math.cos(rot);
+      i ? c.lineTo(X, Y) : c.moveTo(X, Y);
+    }
+    c.closePath();
+  }
+  // cached texture canvas of size w x h built from fn(x, y) -> [r,g,b,a] (rock grain, frost)
+  const TEX = {};
+  function texture(key, w, h, fn) {
+    if (TEX[key]) return TEX[key];
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = fn(x, y), q = (y * w + x) * 4; d[q] = v[0]; d[q + 1] = v[1]; d[q + 2] = v[2]; d[q + 3] = v[3]; }
+    cx.putImageData(img, 0, 0);
+    return (TEX[key] = cv);
+  }
+  // log-normal-ish size: many small, a few big (how particle sizes look in nature)
+  const skew = (r, lo, hi, p = 2.2) => lo + (hi - lo) * Math.pow(r(), p);
+
   // ---------- stage ----------
   const BG = {
     dark: c => {
@@ -243,5 +453,6 @@
     W, H, P, K, clamp, lerp, inv, ease, env, rng, noise, hex, ramp, rgba,
     glow, puff, ellipse, ring, taper, tongue, bolt, polyline, poly, star, ball, ballVel,
     distortRows, distortCols, BG, render, shake, dummy,
+    n2, fbm, ridge, curl, advect, smooth, lut, field, paint, sampleGrid, memo, ribbon, wobbleLoop, lumpy, texture, skew, metaballs,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

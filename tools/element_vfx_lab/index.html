@@ -252,8 +252,13 @@
     V.render(c, E, t, opt);
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
+  let lastKey = '';
   function frame() {
     size();
+    // a still frame is drawn once: noise fields are costly, so a paused view must not redraw every tick
+    const key = [st.el, st.t, st.bg, st.dummy, st.game, st.solo, JSON.stringify(st.on), cv.width].join('|');
+    if (key === lastKey) return;
+    lastKey = key;
     if (st.game) {
       draw(octx, st.t);
       ctx.setTransform(cv.width / V.W, 0, 0, cv.width / V.W, 0, 0); V.BG[st.bg](ctx);
