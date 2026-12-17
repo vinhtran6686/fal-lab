@@ -1,7 +1,7 @@
 {
  "id": "ranged/siege/shell",
  "name": "Đạn pháo cầu vồng",
- "desc": "a muzzle blast and smoke, a dark shell on a high arc leaving a long string of smoke puffs, its shadow slides along the floor under it, a seal opens at the target, the shell lands in a blast with a flat ring, dust and debris",
+ "desc": "redrawn from the explosive-thrower and explosion sheets: a jagged flame-star muzzle flash and a dark cel smoke puff, the shell on a high arc leaving ONE long grey smoke ribbon strung along the whole arc (born thin at the shell, swelling and ragged behind it), its shadow sliding along the floor, a seal opening at the target; the landing is a white-yellow fireball with swirl lines over a dark brown smoke mass, fire blobs with comet tails, a flat ring and a ring of cel dust",
  "status": "draft",
  "tags": [
   "ranged",
@@ -12,24 +12,25 @@
   "topdown",
   "heavy",
   "lob",
+  "ref-2026-12-17",
   "space:travel",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 37,
+ "frames": 39,
  "frame_size_2x": [
-  676,
-  400
+  660,
+  408
  ],
  "anchor_2x": [
-  100.0,
-  272.0
+  84.0,
+  270.0
  ],
  "target_2x": [
-  480.0,
-  272.0
+  464.0,
+  270.0
  ],
- "hit_frame": 10,
+ "hit_frame": 12,
  "direction": "a -> b (set with --from / --to)",
  "palette": "fire",
  "seed": 0,
@@ -39,39 +40,39 @@
    "kind": "runecircle",
    "role": "ground",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
+   "end": 0.3
+  },
+  {
+   "id": "muzzle_smoke",
+   "kind": "celdust",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.35,
    "end": 0.3
   },
   {
    "id": "muzzle",
-   "kind": "star",
+   "kind": "muzzleflash",
    "role": "flash",
    "z": "front",
-   "start": -0.3,
-   "end": -0.147
-  },
-  {
-   "id": "muzzle_smoke",
-   "kind": "dust",
-   "role": "smoke",
-   "z": "back",
-   "start": -0.3,
-   "end": 0.3
+   "start": -0.35,
+   "end": -0.164
   },
   {
    "id": "groundshadow",
    "kind": "groundshadow",
    "role": "accent",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.12
   },
   {
-   "id": "puffs",
-   "kind": "puffs",
+   "id": "trail",
+   "kind": "smoketrail",
    "role": "smoke",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.75
   },
   {
@@ -79,7 +80,7 @@
    "kind": "bolt",
    "role": "primary",
    "z": "front",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.1
   },
   {
@@ -91,28 +92,20 @@
    "end": 0.32
   },
   {
-   "id": "star",
-   "kind": "star",
+   "id": "blast",
+   "kind": "fireball",
    "role": "core",
    "z": "front",
    "start": 0.0,
-   "end": 0.399
+   "end": 0.59
   },
   {
    "id": "blast_dust",
-   "kind": "dust",
+   "kind": "celdust",
    "role": "smoke",
    "z": "back",
-   "start": 0.033,
-   "end": 0.883
-  },
-  {
-   "id": "scraps",
-   "kind": "scraps",
-   "role": "particles",
-   "z": "front",
-   "start": 0.033,
-   "end": 0.816
+   "start": 0.05,
+   "end": 0.87
   }
  ],
  "lint": [],
@@ -124,12 +117,14 @@
  },
  "qa": {
   "fail": [],
-  "warn": [],
-  "frames": 37,
-  "peak_frame": 13,
+  "warn": [
+   "empty0: the first frame is empty"
+  ],
+  "frames": 39,
+  "peak_frame": 16,
   "peak_size_1x": [
-   272,
-   128
+   291,
+   134
   ],
   "last_frame_pct": 0.0
  },

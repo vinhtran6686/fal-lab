@@ -13,3 +13,19 @@ Camera cao, nhìn xuống; mặt đất là một mặt phẳng bị ép (y ≈ 
 Kind mới: `groundslash lance lines groundshadow pool jaws bubble` (`layers/topdown.py`), `runecircle sx` (cổng dựng đứng).
 
 Nguồn tham khảo: SlashFX tutorials (jasontomlee.itch.io), freegamesprites.com (game-feel juice), Slynyrd Pixelblog 56 (top-down attack animation), aztez.com (anatomy of an attack), gdquest (juicy attack), 80.lv (stylized 2D effects, projectile trails).
+
+## Vòng ảnh tham khảo (2026-12-17)
+
+Người dùng gửi 6 bảng VFX vẽ tay (rail gun, laser, chớp nòng và đạn, tia lửa / điện / khói / lửa / nổ, bụi bước chân và bụi rơi, bụi / đá / kim loại nóng chảy / nước). Ảnh không lưu trong repo; các điểm học được, đã thành kind trong `layers/blast.py`:
+
+| Từ ảnh | Luật | Kind |
+|---|---|---|
+| Rail gun | lõi trắng dày, viền màu mỏng, màu nằm chủ yếu ở quầng; mũi giáo ở đầu tới; 2-4 đường điện gấp khúc ôm thân, vòng rộng ra ngay trước nòng, vẽ lại mỗi 2 khung | `railbeam` |
+| Va chạm rail / laser | khối trắng có cung xoáy quanh, vài gai RẤT dài và mảnh (có chấm ở đầu), tia điện ngắn, mảnh đá xám văng trên sàn | `sparkhit` |
+| Chớp nòng | ngôi sao lửa răng cưa (mũi trước dài nhất), lỗ trắng méo gần gốc, viền tối, vài gạch bay trước | `muzzleflash` |
+| Đạn ném nổ | MỘT dải khói xám dài trải theo cả cung bay: mảnh ở đầu đạn, phồng dần phía sau, mép trên gồ ghề có sợi ngả về sau, dải tối bên dưới | `smoketrail` |
+| Vụ nổ | lõi trắng vàng có đường xoáy, khối khói nâu sẫm phồng và bốc lên phía sau, cục lửa văng có đuôi sao chổi và chấm khói | `fireball` |
+| Bụi bước chân / bụi rơi | khối tối xám phía sau + múi kem sáng phía trước, móc cuộn trong múi, bóng tròn nhỏ bật lên; đáy phẳng; `depth` > 0 xếp các cụm thành vòng quanh điểm rơi (nhìn từ trên) | `celdust` |
+| Laser | đầu hình trứng trắng viền màu, đuôi rách thành tia nước và gạch | `plasma` |
+
+Đã áp vào: `force/beam` (`rail`, `rail_venom`, `rail_ember`, `laser`, `laser_rose`), `melee/polearm` (`lance`, `flame`, `needle`), `ranged/siege` (`shell`, `mortar`, `catapult`), `life/dash` (cả 4).

@@ -1,7 +1,7 @@
 {
  "id": "life/dash/shadow",
  "name": "Lướt bóng",
- "desc": "two thick dark ribbons and wisps; the stop leaves a dark seal",
+ "desc": "two thick dark ribbons, dark footstep puffs and wisps; the stop leaves a dark seal",
  "status": "draft",
  "tags": [
   "life",
@@ -42,6 +42,22 @@
    "end": 0.47
   },
   {
+   "id": "step1",
+   "kind": "celdust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.04,
+   "end": 0.52
+  },
+  {
+   "id": "step2",
+   "kind": "celdust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.07,
+   "end": 0.55
+  },
+  {
    "id": "stop_ring",
    "kind": "ring",
    "role": "secondary",
@@ -56,6 +72,14 @@
    "z": "front",
    "start": 0.1,
    "end": 0.233
+  },
+  {
+   "id": "dust_stop",
+   "kind": "celdust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.85
   },
   {
    "id": "scraps",
@@ -84,14 +108,13 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 18 of 30 frames carry under 2 % of the peak",
    "empty0: the first frame is empty"
   ],
   "frames": 30,
   "peak_frame": 6,
   "peak_size_1x": [
-   164,
-   29
+   195,
+   41
   ],
   "last_frame_pct": 0.0
  },

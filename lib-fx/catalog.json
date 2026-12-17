@@ -804,9 +804,10 @@
   "tags": [
    "force",
    "beam",
-   "sustained-ish",
+   "one-shot",
    "anchor:caster",
    "target:b",
+   "topdown",
    "medium",
    "thin",
    "space:span",
@@ -814,18 +815,18 @@
   ],
   "desc": "two thin fast strands: a crackling cable",
   "fps": 30.0,
-  "frames": 34,
+  "frames": 43,
   "frame_size_2x": [
-   548,
-   286
+   556,
+   312
   ],
   "anchor_2x": [
-   118.0,
-   130.0
+   130.0,
+   134.0
   ],
   "dir": "force/beam/arc",
   "qa": "warn",
-  "hit_frame": 4,
+  "hit_frame": 10,
   "kit": true
  },
  "force/beam/braid": {
@@ -834,28 +835,29 @@
   "tags": [
    "force",
    "beam",
-   "sustained-ish",
+   "one-shot",
    "anchor:caster",
    "target:b",
+   "topdown",
    "heavy",
    "braid",
    "space:span",
    "weight:heavy"
   ],
-  "desc": "three strands twist around a bright straight core and race out to the target; a flash blooms at the source, a pointed burst and ring at the end; the strands un-twist and the beam is eaten from the source",
+  "desc": "a small orb gathers at the muzzle, then three strands twist around a bright core and race to the target; a scorch line is burned on the floor under the beam, a pointed burst and a flat ring at the end; the strands un-twist and the beam is eaten from the source",
   "fps": 30.0,
-  "frames": 34,
+  "frames": 43,
   "frame_size_2x": [
-   586,
-   348
+   606,
+   284
   ],
   "anchor_2x": [
-   116.0,
-   172.0
+   136.0,
+   134.0
   ],
   "dir": "force/beam/braid",
   "qa": "warn",
-  "hit_frame": 4,
+  "hit_frame": 10,
   "kit": true
  },
  "force/beam/inferno": {
@@ -864,28 +866,219 @@
   "tags": [
    "force",
    "beam",
-   "sustained-ish",
+   "one-shot",
    "anchor:caster",
    "target:b",
+   "topdown",
    "heavy",
    "thick",
    "space:span",
    "weight:heavy"
   ],
-  "desc": "four fat strands in fire colours: a flamethrower line",
+  "desc": "four fat strands in fire colours: a flamethrower line that scorches the floor",
   "fps": 30.0,
-  "frames": 34,
+  "frames": 43,
   "frame_size_2x": [
-   576,
-   346
+   612,
+   304
   ],
   "anchor_2x": [
-   104.0,
-   168.0
+   138.0,
+   132.0
   ],
   "dir": "force/beam/inferno",
   "qa": "warn",
-  "hit_frame": 4,
+  "hit_frame": 10,
+  "kit": true
+ },
+ "force/beam/laser": {
+  "name": "Đạn laser",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "medium",
+   "laser",
+   "ref-2026-12-17",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "a short flash at the muzzle, a white egg-shaped bolt with a cyan rim flies to the target trailing a ragged spray of droplets and dashes, and bursts into a small white blob with long thin spikes, swirl arcs and a few grey chips",
+  "fps": 30.0,
+  "frames": 25,
+  "frame_size_2x": [
+   518,
+   276
+  ],
+  "anchor_2x": [
+   92.0,
+   154.0
+  ],
+  "dir": "force/beam/laser",
+  "qa": "warn",
+  "hit_frame": 9,
+  "kit": true
+ },
+ "force/beam/laser_rose": {
+  "name": "Đạn laser hồng",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "medium",
+   "laser",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "the laser bolt in violet with a longer spray",
+  "fps": 30.0,
+  "frames": 25,
+  "frame_size_2x": [
+   560,
+   286
+  ],
+  "anchor_2x": [
+   94.0,
+   116.0
+  ],
+  "dir": "force/beam/laser_rose",
+  "qa": "warn",
+  "hit_frame": 9,
+  "kit": true
+ },
+ "force/beam/prism": {
+  "name": "Tia lăng kính",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "light",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "five slow strands of pale light, a wide scorch of light on the floor",
+  "fps": 30.0,
+  "frames": 43,
+  "frame_size_2x": [
+   602,
+   318
+  ],
+  "anchor_2x": [
+   128.0,
+   134.0
+  ],
+  "dir": "force/beam/prism",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "force/beam/rail": {
+  "name": "Súng ray",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "rail",
+   "ref-2026-12-17",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "an orb flares at the muzzle, a white-cored beam with a thin violet edge shoots to the target in two frames and ends in a spear point; jagged electric outlines hug it and loop out wide in front of the muzzle; the target bursts into a white blob with swirl arcs, very long thin spikes with dots on their ends and grey rock chunks thrown over the floor; a flat ring and a scorch line on the floor; the beam is eaten from the muzzle end",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   638,
+   282
+  ],
+  "anchor_2x": [
+   122.0,
+   134.0
+  ],
+  "dir": "force/beam/rail",
+  "qa": "warn",
+  "hit_frame": 9,
+  "kit": true
+ },
+ "force/beam/rail_ember": {
+  "name": "Súng ray lửa",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "rail",
+   "fire",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "a fire-coloured rail shot: a thicker core, two long straight outlines, a hit with fewer, longer spikes",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   648,
+   300
+  ],
+  "anchor_2x": [
+   126.0,
+   158.0
+  ],
+  "dir": "force/beam/rail_ember",
+  "qa": "warn",
+  "hit_frame": 9,
+  "kit": true
+ },
+ "force/beam/rail_venom": {
+  "name": "Súng ray độc",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "rail",
+   "green",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "the same rail shot in toxic green: the outlines loop wider at the muzzle and wander more",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   622,
+   278
+  ],
+  "anchor_2x": [
+   124.0,
+   132.0
+  ],
+  "dir": "force/beam/rail_venom",
+  "qa": "warn",
+  "hit_frame": 9,
   "kit": true
  },
  "force/charge/dark": {
@@ -1192,6 +1385,114 @@
   "qa": "warn",
   "hit_frame": 10,
   "kit": true
+ },
+ "force/wave/quake": {
+  "id": "force/wave/quake",
+  "name": "Sóng chấn",
+  "desc": "a ground wave that breaks the floor as it runs: a crack trail behind a wide low crescent and heavy dust",
+  "status": "draft",
+  "tags": [
+   "force",
+   "wave",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "quake",
+   "space:travel",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   650,
+   264
+  ],
+  "anchor_2x": [
+   132.0,
+   132.0
+  ],
+  "target_2x": [
+   452.0,
+   132.0
+  ],
+  "hit_frame": 10,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "earth",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "lines",
+    "kind": "lines",
+    "role": "accent",
+    "z": "front",
+    "start": -0.3,
+    "end": 0.3
+   },
+   {
+    "id": "dust",
+    "kind": "dust",
+    "role": "smoke",
+    "z": "back",
+    "start": -0.3,
+    "end": 0.35
+   },
+   {
+    "id": "arcwave",
+    "kind": "arcwave",
+    "role": "primary",
+    "z": "front",
+    "start": -0.3,
+    "end": 0.25
+   },
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.28
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "core",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.33
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.033,
+    "end": 0.666
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/quake_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 12 of 30 frames carry under 2 % of the peak"
+   ],
+   "frames": 30,
+   "peak_frame": 6,
+   "peak_size_1x": [
+    257,
+    58
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/force/wave/wave.py: EFFECTS['quake']",
+  "dir": "force/wave/quake"
  },
  "force/wave/razor": {
   "name": "Sóng lưỡi mỏng",
@@ -1752,24 +2053,56 @@
    "dash",
    "one-shot",
    "anchor:feet",
+   "topdown",
    "heavy",
    "fire",
-   "space:aim",
+   "space:span",
    "weight:heavy"
   ],
-  "desc": "six fat burning ribbons",
+  "desc": "fat burning streaks, flames lick up at the start, dark dust",
   "fps": 30.0,
-  "frames": 18,
+  "frames": 27,
   "frame_size_2x": [
-   332,
-   226
+   538,
+   230
   ],
   "anchor_2x": [
-   240.0,
-   112.0
+   130.0,
+   122.0
   ],
   "dir": "life/dash/blaze",
-  "qa": "warn",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/dash/dash": {
+  "name": "Lướt gió",
+  "status": "draft",
+  "tags": [
+   "life",
+   "dash",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "heavy",
+   "ground",
+   "ref-2026-12-17",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "redrawn from the footstep and fall-dust sheet: a cel dust kick at the start (grey back, cream lobes, curl hooks, ball puffs), two small footstep puffs along the path, long streaks lying on the floor, and at the stop a skid ring with a ring of cel dust thrown round the feet (seen from above)",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   546,
+   214
+  ],
+  "anchor_2x": [
+   138.0,
+   106.0
+  ],
+  "dir": "life/dash/dash",
+  "qa": "ok",
   "hit_frame": 1,
   "kit": true
  },
@@ -1781,23 +2114,55 @@
    "dash",
    "one-shot",
    "anchor:feet",
-   "light",
-   "space:aim",
-   "weight:light"
+   "topdown",
+   "medium",
+   "dark",
+   "space:span",
+   "weight:medium"
   ],
-  "desc": "two long thin dark ribbons",
+  "desc": "two thick dark ribbons, dark footstep puffs and wisps; the stop leaves a dark seal",
   "fps": 30.0,
-  "frames": 18,
+  "frames": 30,
   "frame_size_2x": [
-   284,
-   198
+   470,
+   210
   ],
   "anchor_2x": [
-   204.0,
-   100.0
+   56.0,
+   102.0
   ],
   "dir": "life/dash/shadow",
   "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/dash/slide": {
+  "name": "Trượt băng",
+  "status": "draft",
+  "tags": [
+   "life",
+   "dash",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "heavy",
+   "ice",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "a slide on ice: very long thin streaks, no footsteps, and a crown of crystals at the stop",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   540,
+   250
+  ],
+  "anchor_2x": [
+   134.0,
+   142.0
+  ],
+  "dir": "life/dash/slide",
+  "qa": "ok",
   "hit_frame": 1,
   "kit": true
  },
@@ -1830,6 +2195,119 @@
   "hit_frame": 1,
   "kit": true
  },
+ "life/death/crumble": {
+  "id": "life/death/crumble",
+  "name": "Vỡ vụn",
+  "desc": "a stone body crumbles: chunks fall and bounce, dust rolls out, a grey stain",
+  "status": "draft",
+  "tags": [
+   "life",
+   "death",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "heavy",
+   "stone",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   340,
+   394
+  ],
+  "anchor_2x": [
+   168.0,
+   272.0
+  ],
+  "target_2x": [
+   308.0,
+   272.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "earth",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "pool",
+    "kind": "pool",
+    "role": "ground",
+    "z": "back",
+    "start": 0.0,
+    "end": 1.25
+   },
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.35
+   },
+   {
+    "id": "motes",
+    "kind": "motes",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.95
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "dust",
+    "kind": "dust",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.033,
+    "end": 0.833
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.033,
+    "end": 0.766
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.15,
+    "end": 1.2
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/crumble_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [],
+   "frames": 39,
+   "peak_frame": 6,
+   "peak_size_1x": [
+    119,
+    113
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/life/death/death.py: EFFECTS['crumble']",
+  "dir": "life/death/crumble"
+ },
  "life/death/dissolve": {
   "name": "Tan thành mảnh",
   "status": "draft",
@@ -1858,6 +2336,239 @@
   "qa": "warn",
   "hit_frame": 1,
   "kit": true
+ },
+ "life/death/gore": {
+  "id": "life/death/gore",
+  "name": "Nổ tung",
+  "desc": "a bloody burst: a big star, a crimson stain, drops thrown out and falling, smoke and a ring",
+  "status": "draft",
+  "tags": [
+   "life",
+   "death",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "heavy",
+   "blood",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   342,
+   392
+  ],
+  "anchor_2x": [
+   168.0,
+   272.0
+  ],
+  "target_2x": [
+   308.0,
+   272.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "blood",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "pool",
+    "kind": "pool",
+    "role": "ground",
+    "z": "back",
+    "start": 0.0,
+    "end": 1.25
+   },
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.35
+   },
+   {
+    "id": "motes",
+    "kind": "motes",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.95
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "dust",
+    "kind": "dust",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.033,
+    "end": 0.833
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.033,
+    "end": 0.766
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.15,
+    "end": 1.2
+   },
+   {
+    "id": "bloom",
+    "kind": "smoke",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.78
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/gore_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [],
+   "frames": 39,
+   "peak_frame": 6,
+   "peak_size_1x": [
+    118,
+    115
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/life/death/death.py: EFFECTS['gore']",
+  "dir": "life/death/gore"
+ },
+ "life/death/remains": {
+  "id": "life/death/remains",
+  "name": "Tan xác",
+  "desc": "the body comes apart upward while a dark stain spreads under it, a shock ring, dust, debris and rising wisps",
+  "status": "draft",
+  "tags": [
+   "life",
+   "death",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "heavy",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   338,
+   378
+  ],
+  "anchor_2x": [
+   176.0,
+   258.0
+  ],
+  "target_2x": [
+   316.0,
+   258.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "shadow",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "pool",
+    "kind": "pool",
+    "role": "ground",
+    "z": "back",
+    "start": 0.0,
+    "end": 1.25
+   },
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.35
+   },
+   {
+    "id": "motes",
+    "kind": "motes",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.95
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "dust",
+    "kind": "dust",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.033,
+    "end": 0.833
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.033,
+    "end": 0.766
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.15,
+    "end": 1.2
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/remains_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [],
+   "frames": 39,
+   "peak_frame": 6,
+   "peak_size_1x": [
+    120,
+    105
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/life/death/death.py: EFFECTS['remains']",
+  "dir": "life/death/remains"
  },
  "life/death/soul": {
   "name": "Linh hồn bay",
@@ -2061,6 +2772,105 @@
   "hit_frame": 1,
   "kit": true
  },
+ "life/teleport/blink": {
+  "id": "life/teleport/blink",
+  "name": "Chớp dịch chuyển",
+  "desc": "a long white cross flares at the body, a double flat ring spreads on the floor and violet motes hang where it was",
+  "status": "draft",
+  "tags": [
+   "life",
+   "teleport",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "medium",
+   "flash",
+   "space:ground",
+   "weight:medium"
+  ],
+  "fps": 30.0,
+  "frames": 30,
+  "frame_size_2x": [
+   340,
+   348
+  ],
+  "anchor_2x": [
+   174.0,
+   224.0
+  ],
+  "target_2x": [
+   314.0,
+   224.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "arcane",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.35
+   },
+   {
+    "id": "ring2",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.066,
+    "end": 0.416
+   },
+   {
+    "id": "cross",
+    "kind": "star",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.4
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "motes",
+    "kind": "motes",
+    "role": "particles",
+    "z": "front",
+    "start": 0.05,
+    "end": 0.95
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/blink_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 13 of 30 frames carry under 2 % of the peak"
+   ],
+   "frames": 30,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    129,
+    135
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/life/teleport/teleport.py: EFFECTS['blink']",
+  "dir": "life/teleport/blink"
+ },
  "life/teleport/in": {
   "name": "Xuất hiện",
   "status": "draft",
@@ -2118,6 +2928,202 @@
   "qa": "warn",
   "hit_frame": 1,
   "kit": true
+ },
+ "life/teleport/portal": {
+  "id": "life/teleport/portal",
+  "name": "Cổng dịch chuyển",
+  "desc": "a tall narrow gate seal opens in front of the body, turns, flares and closes; a seal lies on the floor in front of it and motes stream through",
+  "status": "draft",
+  "tags": [
+   "life",
+   "teleport",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "heavy",
+   "gate",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   272,
+   322
+  ],
+  "anchor_2x": [
+   136.0,
+   212.0
+  ],
+  "target_2x": [
+   276.0,
+   212.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "holy",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "floor",
+    "kind": "runecircle",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.8
+   },
+   {
+    "id": "gate",
+    "kind": "runecircle",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.8
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.15,
+    "end": 0.303
+   },
+   {
+    "id": "motes",
+    "kind": "motes",
+    "role": "particles",
+    "z": "front",
+    "start": 0.15,
+    "end": 1.05
+   },
+   {
+    "id": "dust",
+    "kind": "dust",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.15,
+    "end": 0.85
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/portal_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 10 of 33 frames carry under 2 % of the peak"
+   ],
+   "frames": 33,
+   "peak_frame": 6,
+   "peak_size_1x": [
+    69,
+    87
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/life/teleport/teleport.py: EFFECTS['portal']",
+  "dir": "life/teleport/portal"
+ },
+ "life/teleport/smoke_step": {
+  "id": "life/teleport/smoke_step",
+  "name": "Biến mất trong khói",
+  "desc": "a dark cloud boils up round the body and hides it, stars fly out of it, the cloud tears and is eaten",
+  "status": "draft",
+  "tags": [
+   "life",
+   "teleport",
+   "one-shot",
+   "anchor:feet",
+   "topdown",
+   "medium",
+   "smoke",
+   "space:ground",
+   "weight:medium"
+  ],
+  "fps": 30.0,
+  "frames": 28,
+  "frame_size_2x": [
+   296,
+   248
+  ],
+  "anchor_2x": [
+   142.0,
+   140.0
+  ],
+  "target_2x": [
+   282.0,
+   140.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "shadow",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.3
+   },
+   {
+    "id": "smoke",
+    "kind": "smoke",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.88
+   },
+   {
+    "id": "cap",
+    "kind": "smoke",
+    "role": "smoke",
+    "z": "front",
+    "start": 0.05,
+    "end": 0.78
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.05,
+    "end": 0.683
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/smoke_step_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [],
+   "frames": 28,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    93,
+    74
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/life/teleport/teleport.py: EFFECTS['smoke_step']",
+  "dir": "life/teleport/smoke_step"
  },
  "magic/arcane/aoe/crystals": {
   "name": "Pha lê bùng",
@@ -2446,6 +3452,97 @@
   "dir": "magic/spirit/soulstrike",
   "qa": "fail"
  },
+ "melee/beast/bite": {
+  "id": "melee/beast/bite",
+  "name": "Cắn",
+  "desc": "two toothed jaws snap shut on the contact point, a flat ring and a few drops fly; the jaws are eaten from the teeth",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "beast",
+   "one-shot",
+   "anchor:contact",
+   "topdown",
+   "medium",
+   "bite",
+   "space:aim",
+   "weight:medium"
+  ],
+  "fps": 30.0,
+  "frames": 22,
+  "frame_size_2x": [
+   276,
+   344
+  ],
+  "anchor_2x": [
+   138.0,
+   172.0
+  ],
+  "target_2x": [
+   278.0,
+   172.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "blood",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.033,
+    "end": 0.313
+   },
+   {
+    "id": "jaws",
+    "kind": "jaws",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.5
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.066,
+    "end": 0.199
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.066,
+    "end": 0.699
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/bite_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 8 of 22 frames carry under 2 % of the peak"
+   ],
+   "frames": 22,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    70,
+    44
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/melee/beast/beast.py: EFFECTS['bite']",
+  "dir": "melee/beast/bite"
+ },
  "melee/beast/double": {
   "name": "Vuốt chéo",
   "status": "draft",
@@ -2531,6 +3628,105 @@
   "qa": "warn",
   "hit_frame": 1,
   "kit": true
+ },
+ "melee/beast/scratch": {
+  "id": "melee/beast/scratch",
+  "name": "Cào xuống đất",
+  "desc": "four claw marks are torn into the floor, lying flat on the ground plane, dust and chunks fly and a flat ring spreads",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "beast",
+   "one-shot",
+   "anchor:contact",
+   "topdown",
+   "heavy",
+   "claw",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 24,
+  "frame_size_2x": [
+   324,
+   230
+  ],
+  "anchor_2x": [
+   172.0,
+   112.0
+  ],
+  "target_2x": [
+   312.0,
+   112.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "earth",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.28
+   },
+   {
+    "id": "claw",
+    "kind": "claw",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.62
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.05,
+    "end": 0.183
+   },
+   {
+    "id": "scraps",
+    "kind": "scraps",
+    "role": "particles",
+    "z": "front",
+    "start": 0.05,
+    "end": 0.733
+   },
+   {
+    "id": "dust",
+    "kind": "dust",
+    "role": "smoke",
+    "z": "back",
+    "start": 0.05,
+    "end": 0.75
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/scratch_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 7 of 24 frames carry under 2 % of the peak"
+   ],
+   "frames": 24,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    111,
+    45
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/melee/beast/beast.py: EFFECTS['scratch']",
+  "dir": "melee/beast/scratch"
  },
  "melee/blade/backhand": {
   "name": "Chém ngược tay",
@@ -2765,6 +3961,242 @@
   "hit_frame": 1,
   "kit": true
  },
+ "melee/blade/swirl_fire": {
+  "id": "melee/blade/swirl_fire",
+  "name": "Xoáy chém lửa",
+  "desc": "a pink-fire swirl slash: a thick yellow band outside, pink then crimson inside, an amber rim, each boundary smooth with a few hand-placed flame licks pointing back along the sweep; a straight needle tail; it sweeps 330 degrees in four drawings, curls into the centre, cools (yellow first) and breaks into four claw pieces of different sizes; stepped flat glow",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blade",
+   "slash",
+   "swirl",
+   "one-shot",
+   "anchor:centre",
+   "fire",
+   "medium",
+   "field"
+  ],
+  "fps": 30,
+  "frames": 13,
+  "frame_size_2x": [
+   380,
+   380
+  ],
+  "anchor_2x": [
+   190,
+   190
+  ],
+  "direction": "+x (mirror for -x)",
+  "palette": {
+   "rim": [
+    209,
+    47,
+    87
+   ],
+   "body": [
+    255,
+    98,
+    140
+   ],
+   "light": [
+    255,
+    152,
+    58
+   ],
+   "core": [
+    255,
+    215,
+    113
+   ],
+   "white": [
+    255,
+    236,
+    180
+   ],
+   "crimson": [
+    209,
+    47,
+    87
+   ],
+   "hotpink": [
+    254,
+    68,
+    123
+   ],
+   "pink": [
+    255,
+    98,
+    140
+   ],
+   "amber": [
+    254,
+    172,
+    76
+   ],
+   "yellow": [
+    255,
+    214,
+    112
+   ],
+   "glow1": [
+    96,
+    26,
+    52
+   ],
+   "glow2": [
+    160,
+    36,
+    76
+   ],
+   "glow3": [
+    232,
+    60,
+    112
+   ]
+  },
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/swirl_fire_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [],
+   "frames": 13,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    138,
+    155
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/melee/blade/blade.py: swirl_fire",
+  "dir": "melee/blade/swirl_fire"
+ },
+ "melee/blade/swirl_frost": {
+  "id": "melee/blade/swirl_frost",
+  "name": "Xoáy chém băng",
+  "desc": "a frost swirl slash made of two shapes side by side: a white blade on the outside and a blue flame on the inside with a few large cyan feathers and deep streaks, split by a thin dark seam; it sweeps over a flat see-through after-image, the white shrinks, holes open, it breaks into pieces and thin cracks fade in steps; stepped flat glow",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "blade",
+   "slash",
+   "swirl",
+   "one-shot",
+   "anchor:centre",
+   "ice",
+   "water",
+   "medium",
+   "field"
+  ],
+  "fps": 30,
+  "frames": 30,
+  "frame_size_2x": [
+   380,
+   380
+  ],
+  "anchor_2x": [
+   190,
+   190
+  ],
+  "direction": "+x (mirror for -x)",
+  "palette": {
+   "rim": [
+    30,
+    109,
+    157
+   ],
+   "body": [
+    59,
+    169,
+    226
+   ],
+   "light": [
+    105,
+    231,
+    254
+   ],
+   "core": [
+    239,
+    255,
+    255
+   ],
+   "white": [
+    250,
+    255,
+    255
+   ],
+   "deep": [
+    30,
+    109,
+    157
+   ],
+   "blue": [
+    34,
+    119,
+    172
+   ],
+   "mid": [
+    59,
+    169,
+    226
+   ],
+   "cyan": [
+    105,
+    231,
+    254
+   ],
+   "ice": [
+    239,
+    255,
+    255
+   ],
+   "ghost": [
+    28,
+    74,
+    104
+   ],
+   "glow1": [
+    18,
+    52,
+    80
+   ],
+   "glow2": [
+    30,
+    90,
+    140
+   ],
+   "glow3": [
+    60,
+    170,
+    227
+   ]
+  },
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/swirl_frost_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 19 of 30 frames carry under 2 % of the peak"
+   ],
+   "frames": 30,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    126,
+    149
+   ],
+   "last_frame_pct": 0.05
+  },
+  "source": "lib-fx/melee/blade/blade.py: swirl_frost",
+  "dir": "melee/blade/swirl_frost"
+ },
  "melee/blade/triple": {
   "name": "Ba nhát song song",
   "status": "draft",
@@ -2935,6 +4367,129 @@
   ],
   "dir": "melee/blunt/smash",
   "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/flame": {
+  "name": "Đâm thương lửa",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "heavy",
+   "fire",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "the same thrust in fire colours: a thicker streak, three outlines, a wider burst of spikes at the tip",
+  "fps": 30.0,
+  "frames": 19,
+  "frame_size_2x": [
+   458,
+   318
+  ],
+  "anchor_2x": [
+   78.0,
+   188.0
+  ],
+  "dir": "melee/polearm/flame",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/lance": {
+  "name": "Đâm thương",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "thrust",
+   "ref-2026-12-17",
+   "space:span",
+   "weight:heavy"
+  ],
+  "desc": "redrawn from the rail gun sheet: the spear's thrust is a white-cored streak with a thin coloured edge that shoots out in two frames and ends in a spear point, two jagged outlines hug it; the tip bursts into long thin spikes, swirl arcs and grey chips thrown over the floor; speed lines lie on the floor beside it and a cel dust puff is kicked at the feet",
+  "fps": 30.0,
+  "frames": 19,
+  "frame_size_2x": [
+   462,
+   262
+  ],
+  "anchor_2x": [
+   76.0,
+   116.0
+  ],
+  "dir": "melee/polearm/lance",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/needle": {
+  "name": "Đâm kim",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "fast",
+   "space:span",
+   "weight:medium"
+  ],
+  "desc": "a very thin fast stab: a hair-thin white streak with one outline and a small spiky hit",
+  "fps": 30.0,
+  "frames": 20,
+  "frame_size_2x": [
+   436,
+   214
+  ],
+  "anchor_2x": [
+   64.0,
+   110.0
+  ],
+  "dir": "melee/polearm/needle",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "melee/polearm/sweep": {
+  "name": "Quét giáo",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "polearm",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "sweep",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a long halberd sweep: a wide thin arc on the floor at the full reach of the pole with wind lines following it, a flat ring and dust",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   404,
+   278
+  ],
+  "anchor_2x": [
+   174.0,
+   152.0
+  ],
+  "dir": "melee/polearm/sweep",
+  "qa": "warn",
   "hit_frame": 1,
   "kit": true
  },
@@ -3535,8 +5090,8 @@
   "hit_frame": 10,
   "kit": true
  },
- "ranged/siege/mortar": {
-  "name": "Cối phóng",
+ "ranged/siege/ballista": {
+  "name": "Nỏ công thành",
   "status": "draft",
   "tags": [
    "ranged",
@@ -3544,29 +5099,92 @@
    "one-shot",
    "anchor:caster",
    "target:b",
+   "topdown",
+   "medium",
+   "bolt",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "a long fast bolt on a flat path with a thin streak behind it and a long shadow line, lands with a small blast stuck in the ground",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   598,
+   214
+  ],
+  "anchor_2x": [
+   84.0,
+   110.0
+  ],
+  "dir": "ranged/siege/ballista",
+  "qa": "ok",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/siege/catapult": {
+  "name": "Máy bắn đá",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "heavy",
+   "stone",
+   "space:travel",
+   "weight:heavy"
+  ],
+  "desc": "a huge boulder on a very high slow arc: a thick dusty trail, no muzzle flash, a heavy landing with a big dust ring and chunks",
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   670,
+   464
+  ],
+  "anchor_2x": [
+   94.0,
+   336.0
+  ],
+  "dir": "ranged/siege/catapult",
+  "qa": "warn",
+  "hit_frame": 12,
+  "kit": true
+ },
+ "ranged/siege/mortar": {
+  "name": "Cối độc",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "siege",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
    "medium",
    "gas",
    "space:travel",
    "weight:medium"
   ],
-  "desc": "a lighter lobbed shell in toxic colours",
+  "desc": "a lighter lobbed canister in toxic colours: a thinner trail, a green fireball with less smoke",
   "fps": 30.0,
-  "frames": 32,
+  "frames": 39,
   "frame_size_2x": [
-   572,
-   320
+   646,
+   392
   ],
   "anchor_2x": [
-   96.0,
-   166.0
+   82.0,
+   264.0
   ],
   "dir": "ranged/siege/mortar",
   "qa": "warn",
-  "hit_frame": 10,
+  "hit_frame": 12,
   "kit": true
  },
  "ranged/siege/shell": {
-  "name": "Đạn pháo",
+  "name": "Đạn pháo cầu vồng",
   "status": "draft",
   "tags": [
    "ranged",
@@ -3574,25 +5192,27 @@
    "one-shot",
    "anchor:caster",
    "target:b",
+   "topdown",
    "heavy",
    "lob",
+   "ref-2026-12-17",
    "space:travel",
    "weight:heavy"
   ],
-  "desc": "a muzzle blast, a dark shell on a high bowed path with a string of smoke puffs left behind it, then a blast, debris and a flat ring where it lands",
+  "desc": "redrawn from the explosive-thrower and explosion sheets: a jagged flame-star muzzle flash and a dark cel smoke puff, the shell on a high arc leaving ONE long grey smoke ribbon strung along the whole arc (born thin at the shell, swelling and ragged behind it), its shadow sliding along the floor, a seal opening at the target; the landing is a white-yellow fireball with swirl lines over a dark brown smoke mass, fire blobs with comet tails, a flat ring and a ring of cel dust",
   "fps": 30.0,
-  "frames": 32,
+  "frames": 39,
   "frame_size_2x": [
-   584,
-   302
+   660,
+   408
   ],
   "anchor_2x": [
-   98.0,
-   172.0
+   84.0,
+   270.0
   ],
   "dir": "ranged/siege/shell",
-  "qa": "ok",
-  "hit_frame": 10,
+  "qa": "warn",
+  "hit_frame": 12,
   "kit": true
  },
  "ranged/thrown/boomerang": {
@@ -3713,6 +5333,96 @@
   "hit_frame": 1,
   "kit": true
  },
+ "status/buff/bless": {
+  "id": "status/buff/bless",
+  "name": "Ban phước",
+  "desc": "a large golden seal turns on the floor, a soft column of light stands over the character and motes rise along it",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "topdown",
+   "heavy",
+   "holy",
+   "space:point",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 42,
+  "frame_size_2x": [
+   320,
+   314
+  ],
+  "anchor_2x": [
+   160.0,
+   198.0
+  ],
+  "target_2x": [
+   300.0,
+   198.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "holy",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "runecircle",
+    "kind": "runecircle",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 1.05
+   },
+   {
+    "id": "flames",
+    "kind": "flames",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 1.05
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.1,
+    "end": 1.35
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/bless_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 11 of 42 frames carry under 2 % of the peak"
+   ],
+   "frames": 42,
+   "peak_frame": 13,
+   "peak_size_1x": [
+    90,
+    94
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/status/buff/buff.py: EFFECTS['bless']",
+  "dir": "status/buff/bless"
+ },
  "status/buff/boost": {
   "name": "Tăng sức",
   "status": "draft",
@@ -3741,6 +5451,186 @@
   "hit_frame": 1,
   "kit": true
  },
+ "status/buff/bubble": {
+  "id": "status/buff/bubble",
+  "name": "Cầu bảo hộ",
+  "desc": "a glossy sphere with a rim, a faint body, a highlight arc and a glint wobbles around the character and pops from the rim; a small ring on the floor under it",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "topdown",
+   "heavy",
+   "shield",
+   "space:point",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 43,
+  "frame_size_2x": [
+   280,
+   298
+  ],
+  "anchor_2x": [
+   140.0,
+   198.0
+  ],
+  "target_2x": [
+   280.0,
+   198.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "water",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "ring",
+    "kind": "ring",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.57
+   },
+   {
+    "id": "bubble",
+    "kind": "bubble",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 1.1
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.15,
+    "end": 1.4
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/bubble_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 12 of 43 frames carry under 2 % of the peak"
+   ],
+   "frames": 43,
+   "peak_frame": 4,
+   "peak_size_1x": [
+    68,
+    77
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/status/buff/buff.py: EFFECTS['bubble']",
+  "dir": "status/buff/bubble"
+ },
+ "status/buff/haste": {
+  "id": "status/buff/haste",
+  "name": "Tăng tốc",
+  "desc": "thin speed lines rise round the character in a loose cage and a spinning seal lies on the floor",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "topdown",
+   "medium",
+   "speed",
+   "space:point",
+   "weight:medium"
+  ],
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   252,
+   278
+  ],
+  "anchor_2x": [
+   126.0,
+   174.0
+  ],
+  "target_2x": [
+   266.0,
+   174.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "wind",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "runecircle",
+    "kind": "runecircle",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.7
+   },
+   {
+    "id": "lines",
+    "kind": "lines",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.7
+   },
+   {
+    "id": "star",
+    "kind": "star",
+    "role": "flash",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.133
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.1,
+    "end": 1.05
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/haste_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 13 of 33 frames carry under 2 % of the peak"
+   ],
+   "frames": 33,
+   "peak_frame": 8,
+   "peak_size_1x": [
+    53,
+    75
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/status/buff/buff.py: EFFECTS['haste']",
+  "dir": "status/buff/haste"
+ },
  "status/buff/heal": {
   "name": "Hồi máu",
   "status": "draft",
@@ -3768,6 +5658,96 @@
   "qa": "warn",
   "hit_frame": 1,
   "kit": true
+ },
+ "status/buff/rage": {
+  "id": "status/buff/rage",
+  "name": "Cuồng nộ",
+  "desc": "red tongues of flame lick up around the feet, arrow-heads climb, a seal burns on the floor",
+  "status": "draft",
+  "tags": [
+   "status",
+   "buff",
+   "anchor:target",
+   "topdown",
+   "heavy",
+   "aura",
+   "space:point",
+   "weight:heavy"
+  ],
+  "fps": 30.0,
+  "frames": 40,
+  "frame_size_2x": [
+   312,
+   298
+  ],
+  "anchor_2x": [
+   154.0,
+   190.0
+  ],
+  "target_2x": [
+   294.0,
+   190.0
+  ],
+  "hit_frame": 1,
+  "direction": "a -> b (set with --from / --to)",
+  "palette": "blood",
+  "seed": 0,
+  "layers": [
+   {
+    "id": "runecircle",
+    "kind": "runecircle",
+    "role": "secondary",
+    "z": "back",
+    "start": 0.0,
+    "end": 0.85
+   },
+   {
+    "id": "flames",
+    "kind": "flames",
+    "role": "primary",
+    "z": "front",
+    "start": 0.0,
+    "end": 0.95
+   },
+   {
+    "id": "chevrons",
+    "kind": "chevrons",
+    "role": "core",
+    "z": "front",
+    "start": 0.1,
+    "end": 0.8
+   },
+   {
+    "id": "embers",
+    "kind": "embers",
+    "role": "particles",
+    "z": "front",
+    "start": 0.15,
+    "end": 1.3
+   }
+  ],
+  "lint": [],
+  "files": {
+   "sheet": "sheet.png",
+   "frames": "frames/rage_NN.png",
+   "preview": "preview.gif",
+   "preview_game": "preview_game.gif"
+  },
+  "qa": {
+   "fail": [],
+   "warn": [
+    "linger: the last 14 of 40 frames carry under 2 % of the peak"
+   ],
+   "frames": 40,
+   "peak_frame": 14,
+   "peak_size_1x": [
+    85,
+    65
+   ],
+   "last_frame_pct": 0.0
+  },
+  "source": "lib-fx/status/buff/buff.py: EFFECTS['rage']",
+  "dir": "status/buff/rage"
  },
  "status/debuff/bleed": {
   "name": "Chảy máu",
@@ -3996,2533 +5976,5 @@
   "qa": "ok",
   "hit_frame": 1,
   "kit": true
- },
- "ranged/siege/catapult": {
-  "id": "ranged/siege/catapult",
-  "name": "Máy bắn đá",
-  "desc": "a huge boulder on a very high slow arc: short trail, a heavy landing with big chunks",
-  "status": "draft",
-  "tags": [
-   "ranged",
-   "siege",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "topdown",
-   "heavy",
-   "stone",
-   "space:travel",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 37,
-  "frame_size_2x": [
-   674,
-   430
-  ],
-  "anchor_2x": [
-   110.0,
-   300.0
-  ],
-  "target_2x": [
-   490.0,
-   300.0
-  ],
-  "hit_frame": 10,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "earth",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "mark",
-    "kind": "runecircle",
-    "role": "ground",
-    "z": "back",
-    "start": -0.3,
-    "end": 0.3
-   },
-   {
-    "id": "muzzle_smoke",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": -0.3,
-    "end": 0.3
-   },
-   {
-    "id": "groundshadow",
-    "kind": "groundshadow",
-    "role": "accent",
-    "z": "back",
-    "start": -0.3,
-    "end": 0.12
-   },
-   {
-    "id": "puffs",
-    "kind": "puffs",
-    "role": "smoke",
-    "z": "back",
-    "start": -0.3,
-    "end": 0.75
-   },
-   {
-    "id": "bolt",
-    "kind": "bolt",
-    "role": "primary",
-    "z": "front",
-    "start": -0.3,
-    "end": 0.1
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.32
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "core",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.399
-   },
-   {
-    "id": "blast_dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.033,
-    "end": 0.883
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.033,
-    "end": 0.816
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/catapult_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [
-    "clip: touches the frame border (alpha 0.08)"
-   ],
-   "warn": [
-    "flicker: the weight reverses 3 times by more than 12 % of the peak"
-   ],
-   "frames": 37,
-   "peak_frame": 13,
-   "peak_size_1x": [
-    265,
-    157
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/ranged/siege/siege.py: EFFECTS['catapult']",
-  "dir": "ranged/siege/catapult"
- },
- "ranged/siege/ballista": {
-  "id": "ranged/siege/ballista",
-  "name": "Nỏ công thành",
-  "desc": "a long fast bolt on a flat path with a thin streak behind it and a long shadow line, lands with a small blast stuck in the ground",
-  "status": "draft",
-  "tags": [
-   "ranged",
-   "siege",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "topdown",
-   "medium",
-   "bolt",
-   "space:travel",
-   "weight:medium"
-  ],
-  "fps": 30.0,
-  "frames": 31,
-  "frame_size_2x": [
-   598,
-   214
-  ],
-  "anchor_2x": [
-   84.0,
-   110.0
-  ],
-  "target_2x": [
-   464.0,
-   110.0
-  ],
-  "hit_frame": 10,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "steel",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "groundshadow",
-    "kind": "groundshadow",
-    "role": "accent",
-    "z": "back",
-    "start": -0.3,
-    "end": 0.12
-   },
-   {
-    "id": "bolt",
-    "kind": "bolt",
-    "role": "primary",
-    "z": "front",
-    "start": -0.3,
-    "end": 0.1
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.28
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "core",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.3
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.033,
-    "end": 0.683
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.033,
-    "end": 0.666
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/ballista_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [],
-   "frames": 31,
-   "peak_frame": 10,
-   "peak_size_1x": [
-    135,
-    22
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/ranged/siege/siege.py: EFFECTS['ballista']",
-  "dir": "ranged/siege/ballista"
- },
- "status/buff/bubble": {
-  "id": "status/buff/bubble",
-  "name": "Cầu bảo hộ",
-  "desc": "a glossy sphere with a rim, a faint body, a highlight arc and a glint wobbles around the character and pops from the rim; a small ring on the floor under it",
-  "status": "draft",
-  "tags": [
-   "status",
-   "buff",
-   "anchor:target",
-   "topdown",
-   "heavy",
-   "shield",
-   "space:point",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 43,
-  "frame_size_2x": [
-   280,
-   298
-  ],
-  "anchor_2x": [
-   140.0,
-   198.0
-  ],
-  "target_2x": [
-   280.0,
-   198.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "water",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.57
-   },
-   {
-    "id": "bubble",
-    "kind": "bubble",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 1.1
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.15,
-    "end": 1.4
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/bubble_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 12 of 43 frames carry under 2 % of the peak"
-   ],
-   "frames": 43,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    68,
-    77
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/status/buff/buff.py: EFFECTS['bubble']",
-  "dir": "status/buff/bubble"
- },
- "status/buff/rage": {
-  "id": "status/buff/rage",
-  "name": "Cuồng nộ",
-  "desc": "red tongues of flame lick up around the feet, arrow-heads climb, a seal burns on the floor",
-  "status": "draft",
-  "tags": [
-   "status",
-   "buff",
-   "anchor:target",
-   "topdown",
-   "heavy",
-   "aura",
-   "space:point",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 40,
-  "frame_size_2x": [
-   312,
-   298
-  ],
-  "anchor_2x": [
-   154.0,
-   190.0
-  ],
-  "target_2x": [
-   294.0,
-   190.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "blood",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "runecircle",
-    "kind": "runecircle",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.85
-   },
-   {
-    "id": "flames",
-    "kind": "flames",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.95
-   },
-   {
-    "id": "chevrons",
-    "kind": "chevrons",
-    "role": "core",
-    "z": "front",
-    "start": 0.1,
-    "end": 0.8
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.15,
-    "end": 1.3
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/rage_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 14 of 40 frames carry under 2 % of the peak"
-   ],
-   "frames": 40,
-   "peak_frame": 14,
-   "peak_size_1x": [
-    85,
-    65
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/status/buff/buff.py: EFFECTS['rage']",
-  "dir": "status/buff/rage"
- },
- "status/buff/bless": {
-  "id": "status/buff/bless",
-  "name": "Ban phước",
-  "desc": "a large golden seal turns on the floor, a soft column of light stands over the character and motes rise along it",
-  "status": "draft",
-  "tags": [
-   "status",
-   "buff",
-   "anchor:target",
-   "topdown",
-   "heavy",
-   "holy",
-   "space:point",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 42,
-  "frame_size_2x": [
-   320,
-   314
-  ],
-  "anchor_2x": [
-   160.0,
-   198.0
-  ],
-  "target_2x": [
-   300.0,
-   198.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "holy",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "runecircle",
-    "kind": "runecircle",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 1.05
-   },
-   {
-    "id": "flames",
-    "kind": "flames",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 1.05
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.1,
-    "end": 1.35
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/bless_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 11 of 42 frames carry under 2 % of the peak"
-   ],
-   "frames": 42,
-   "peak_frame": 13,
-   "peak_size_1x": [
-    90,
-    94
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/status/buff/buff.py: EFFECTS['bless']",
-  "dir": "status/buff/bless"
- },
- "status/buff/haste": {
-  "id": "status/buff/haste",
-  "name": "Tăng tốc",
-  "desc": "thin speed lines rise round the character in a loose cage and a spinning seal lies on the floor",
-  "status": "draft",
-  "tags": [
-   "status",
-   "buff",
-   "anchor:target",
-   "topdown",
-   "medium",
-   "speed",
-   "space:point",
-   "weight:medium"
-  ],
-  "fps": 30.0,
-  "frames": 33,
-  "frame_size_2x": [
-   252,
-   278
-  ],
-  "anchor_2x": [
-   126.0,
-   174.0
-  ],
-  "target_2x": [
-   266.0,
-   174.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "wind",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "runecircle",
-    "kind": "runecircle",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.7
-   },
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.7
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.1,
-    "end": 1.05
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/haste_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 13 of 33 frames carry under 2 % of the peak"
-   ],
-   "frames": 33,
-   "peak_frame": 8,
-   "peak_size_1x": [
-    53,
-    75
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/status/buff/buff.py: EFFECTS['haste']",
-  "dir": "status/buff/haste"
- },
- "melee/polearm/sweep": {
-  "id": "melee/polearm/sweep",
-  "name": "Quét giáo",
-  "desc": "a long halberd sweep: a wide thin arc on the floor at the full reach of the pole with wind lines following it, a flat ring and dust",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "polearm",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "topdown",
-   "heavy",
-   "sweep",
-   "space:ground",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 23,
-  "frame_size_2x": [
-   404,
-   278
-  ],
-  "anchor_2x": [
-   174.0,
-   152.0
-  ],
-  "target_2x": [
-   314.0,
-   152.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "wind",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.28
-   },
-   {
-    "id": "groundslash",
-    "kind": "groundslash",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.49
-   },
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "accent",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.47
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.07,
-    "end": 0.203
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.07,
-    "end": 0.72
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/sweep_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 6 of 23 frames carry under 2 % of the peak"
-   ],
-   "frames": 23,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    140,
-    63
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/polearm/polearm.py: EFFECTS['sweep']",
-  "dir": "melee/polearm/sweep"
- },
- "melee/polearm/lance": {
-  "id": "melee/polearm/lance",
-  "name": "Đâm thương",
-  "desc": "a sharp spear streak shoots ahead with arrow-head pressure waves running along it, speed lines on the floor beside it, a flat ring and a burst at the tip, dust kicked at the feet",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "polearm",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "topdown",
-   "heavy",
-   "thrust",
-   "space:span",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 20,
-  "frame_size_2x": [
-   472,
-   246
-  ],
-  "anchor_2x": [
-   84.0,
-   132.0
-  ],
-  "target_2x": [
-   324.0,
-   132.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "steel",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "accent",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.43
-   },
-   {
-    "id": "lance",
-    "kind": "lance",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.486
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "core",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.35
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.05,
-    "end": 0.33
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.6
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.633
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/lance_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 7 of 20 frames carry under 2 % of the peak"
-   ],
-   "frames": 20,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    188,
-    62
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/polearm/polearm.py: EFFECTS['lance']",
-  "dir": "melee/polearm/lance"
- },
- "melee/polearm/needle": {
-  "id": "melee/polearm/needle",
-  "name": "Đâm kim",
-  "desc": "a very thin fast stab: one streak and two chevrons",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "polearm",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "medium",
-   "fast",
-   "space:span",
-   "weight:medium"
-  ],
-  "fps": 30.0,
-  "frames": 20,
-  "frame_size_2x": [
-   430,
-   240
-  ],
-  "anchor_2x": [
-   48.0,
-   120.0
-  ],
-  "target_2x": [
-   288.0,
-   120.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "frost",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "accent",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.43
-   },
-   {
-    "id": "lance",
-    "kind": "lance",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.35
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "core",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.35
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.05,
-    "end": 0.33
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.633
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/needle_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 10 of 20 frames carry under 2 % of the peak",
-    "empty0: the first frame is empty"
-   ],
-   "frames": 20,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    162,
-    57
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/polearm/polearm.py: EFFECTS['needle']",
-  "dir": "melee/polearm/needle"
- },
- "melee/polearm/flame": {
-  "id": "melee/polearm/flame",
-  "name": "Đâm thương lửa",
-  "desc": "the same thrust in fire colours with a wider tip burst",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "polearm",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "heavy",
-   "fire",
-   "space:span",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 20,
-  "frame_size_2x": [
-   466,
-   266
-  ],
-  "anchor_2x": [
-   84.0,
-   144.0
-  ],
-  "target_2x": [
-   324.0,
-   144.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "fire",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "accent",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.43
-   },
-   {
-    "id": "lance",
-    "kind": "lance",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.486
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "core",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.35
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.05,
-    "end": 0.33
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.6
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.633
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/flame_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 7 of 20 frames carry under 2 % of the peak"
-   ],
-   "frames": 20,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    195,
-    65
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/polearm/polearm.py: EFFECTS['flame']",
-  "dir": "melee/polearm/flame"
- },
- "melee/beast/bite": {
-  "id": "melee/beast/bite",
-  "name": "Cắn",
-  "desc": "two toothed jaws snap shut on the contact point, a flat ring and a few drops fly; the jaws are eaten from the teeth",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "beast",
-   "one-shot",
-   "anchor:contact",
-   "topdown",
-   "medium",
-   "bite",
-   "space:aim",
-   "weight:medium"
-  ],
-  "fps": 30.0,
-  "frames": 22,
-  "frame_size_2x": [
-   276,
-   344
-  ],
-  "anchor_2x": [
-   138.0,
-   172.0
-  ],
-  "target_2x": [
-   278.0,
-   172.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "blood",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.033,
-    "end": 0.313
-   },
-   {
-    "id": "jaws",
-    "kind": "jaws",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.5
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.066,
-    "end": 0.199
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.066,
-    "end": 0.699
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/bite_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 8 of 22 frames carry under 2 % of the peak"
-   ],
-   "frames": 22,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    70,
-    44
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/beast/beast.py: EFFECTS['bite']",
-  "dir": "melee/beast/bite"
- },
- "melee/beast/scratch": {
-  "id": "melee/beast/scratch",
-  "name": "Cào xuống đất",
-  "desc": "four claw marks are torn into the floor, lying flat on the ground plane, dust and chunks fly and a flat ring spreads",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "beast",
-   "one-shot",
-   "anchor:contact",
-   "topdown",
-   "heavy",
-   "claw",
-   "space:ground",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 24,
-  "frame_size_2x": [
-   324,
-   230
-  ],
-  "anchor_2x": [
-   172.0,
-   112.0
-  ],
-  "target_2x": [
-   312.0,
-   112.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "earth",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.28
-   },
-   {
-    "id": "claw",
-    "kind": "claw",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.62
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.183
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.733
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.05,
-    "end": 0.75
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/scratch_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 7 of 24 frames carry under 2 % of the peak"
-   ],
-   "frames": 24,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    111,
-    45
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/beast/beast.py: EFFECTS['scratch']",
-  "dir": "melee/beast/scratch"
- },
- "melee/blade/swirl_fire": {
-  "id": "melee/blade/swirl_fire",
-  "name": "Xoáy chém lửa",
-  "desc": "a pink-fire swirl slash: a thick yellow band outside, pink then crimson inside, an amber rim, each boundary smooth with a few hand-placed flame licks pointing back along the sweep; a straight needle tail; it sweeps 330 degrees in four drawings, curls into the centre, cools (yellow first) and breaks into four claw pieces of different sizes; stepped flat glow",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "blade",
-   "slash",
-   "swirl",
-   "one-shot",
-   "anchor:centre",
-   "fire",
-   "medium",
-   "field"
-  ],
-  "fps": 30,
-  "frames": 13,
-  "frame_size_2x": [
-   380,
-   380
-  ],
-  "anchor_2x": [
-   190,
-   190
-  ],
-  "direction": "+x (mirror for -x)",
-  "palette": {
-   "rim": [
-    209,
-    47,
-    87
-   ],
-   "body": [
-    255,
-    98,
-    140
-   ],
-   "light": [
-    255,
-    152,
-    58
-   ],
-   "core": [
-    255,
-    215,
-    113
-   ],
-   "white": [
-    255,
-    236,
-    180
-   ],
-   "crimson": [
-    209,
-    47,
-    87
-   ],
-   "hotpink": [
-    254,
-    68,
-    123
-   ],
-   "pink": [
-    255,
-    98,
-    140
-   ],
-   "amber": [
-    254,
-    172,
-    76
-   ],
-   "yellow": [
-    255,
-    214,
-    112
-   ],
-   "glow1": [
-    96,
-    26,
-    52
-   ],
-   "glow2": [
-    160,
-    36,
-    76
-   ],
-   "glow3": [
-    232,
-    60,
-    112
-   ]
-  },
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/swirl_fire_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [],
-   "frames": 13,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    138,
-    155
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/melee/blade/blade.py: swirl_fire",
-  "dir": "melee/blade/swirl_fire"
- },
- "melee/blade/swirl_frost": {
-  "id": "melee/blade/swirl_frost",
-  "name": "Xoáy chém băng",
-  "desc": "a frost swirl slash made of two shapes side by side: a white blade on the outside and a blue flame on the inside with a few large cyan feathers and deep streaks, split by a thin dark seam; it sweeps over a flat see-through after-image, the white shrinks, holes open, it breaks into pieces and thin cracks fade in steps; stepped flat glow",
-  "status": "draft",
-  "tags": [
-   "melee",
-   "blade",
-   "slash",
-   "swirl",
-   "one-shot",
-   "anchor:centre",
-   "ice",
-   "water",
-   "medium",
-   "field"
-  ],
-  "fps": 30,
-  "frames": 30,
-  "frame_size_2x": [
-   380,
-   380
-  ],
-  "anchor_2x": [
-   190,
-   190
-  ],
-  "direction": "+x (mirror for -x)",
-  "palette": {
-   "rim": [
-    30,
-    109,
-    157
-   ],
-   "body": [
-    59,
-    169,
-    226
-   ],
-   "light": [
-    105,
-    231,
-    254
-   ],
-   "core": [
-    239,
-    255,
-    255
-   ],
-   "white": [
-    250,
-    255,
-    255
-   ],
-   "deep": [
-    30,
-    109,
-    157
-   ],
-   "blue": [
-    34,
-    119,
-    172
-   ],
-   "mid": [
-    59,
-    169,
-    226
-   ],
-   "cyan": [
-    105,
-    231,
-    254
-   ],
-   "ice": [
-    239,
-    255,
-    255
-   ],
-   "ghost": [
-    28,
-    74,
-    104
-   ],
-   "glow1": [
-    18,
-    52,
-    80
-   ],
-   "glow2": [
-    30,
-    90,
-    140
-   ],
-   "glow3": [
-    60,
-    170,
-    227
-   ]
-  },
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/swirl_frost_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 19 of 30 frames carry under 2 % of the peak"
-   ],
-   "frames": 30,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    126,
-    149
-   ],
-   "last_frame_pct": 0.05
-  },
-  "source": "lib-fx/melee/blade/blade.py: swirl_frost",
-  "dir": "melee/blade/swirl_frost"
- },
- "life/teleport/smoke_step": {
-  "id": "life/teleport/smoke_step",
-  "name": "Biến mất trong khói",
-  "desc": "a dark cloud boils up round the body and hides it, stars fly out of it, the cloud tears and is eaten",
-  "status": "draft",
-  "tags": [
-   "life",
-   "teleport",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "medium",
-   "smoke",
-   "space:ground",
-   "weight:medium"
-  ],
-  "fps": 30.0,
-  "frames": 28,
-  "frame_size_2x": [
-   296,
-   248
-  ],
-  "anchor_2x": [
-   142.0,
-   140.0
-  ],
-  "target_2x": [
-   282.0,
-   140.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "shadow",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.3
-   },
-   {
-    "id": "smoke",
-    "kind": "smoke",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.88
-   },
-   {
-    "id": "cap",
-    "kind": "smoke",
-    "role": "smoke",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.78
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.683
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/smoke_step_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [],
-   "frames": 28,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    93,
-    74
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/teleport/teleport.py: EFFECTS['smoke_step']",
-  "dir": "life/teleport/smoke_step"
- },
- "life/teleport/blink": {
-  "id": "life/teleport/blink",
-  "name": "Chớp dịch chuyển",
-  "desc": "a long white cross flares at the body, a double flat ring spreads on the floor and violet motes hang where it was",
-  "status": "draft",
-  "tags": [
-   "life",
-   "teleport",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "medium",
-   "flash",
-   "space:ground",
-   "weight:medium"
-  ],
-  "fps": 30.0,
-  "frames": 30,
-  "frame_size_2x": [
-   340,
-   348
-  ],
-  "anchor_2x": [
-   174.0,
-   224.0
-  ],
-  "target_2x": [
-   314.0,
-   224.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "arcane",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.35
-   },
-   {
-    "id": "ring2",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.066,
-    "end": 0.416
-   },
-   {
-    "id": "cross",
-    "kind": "star",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.4
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "motes",
-    "kind": "motes",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 0.95
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/blink_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 13 of 30 frames carry under 2 % of the peak"
-   ],
-   "frames": 30,
-   "peak_frame": 4,
-   "peak_size_1x": [
-    129,
-    135
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/teleport/teleport.py: EFFECTS['blink']",
-  "dir": "life/teleport/blink"
- },
- "life/teleport/portal": {
-  "id": "life/teleport/portal",
-  "name": "Cổng dịch chuyển",
-  "desc": "a tall narrow gate seal opens in front of the body, turns, flares and closes; a seal lies on the floor in front of it and motes stream through",
-  "status": "draft",
-  "tags": [
-   "life",
-   "teleport",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "heavy",
-   "gate",
-   "space:ground",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 33,
-  "frame_size_2x": [
-   272,
-   322
-  ],
-  "anchor_2x": [
-   136.0,
-   212.0
-  ],
-  "target_2x": [
-   276.0,
-   212.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "holy",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "floor",
-    "kind": "runecircle",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.8
-   },
-   {
-    "id": "gate",
-    "kind": "runecircle",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.8
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.15,
-    "end": 0.303
-   },
-   {
-    "id": "motes",
-    "kind": "motes",
-    "role": "particles",
-    "z": "front",
-    "start": 0.15,
-    "end": 1.05
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.15,
-    "end": 0.85
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/portal_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 10 of 33 frames carry under 2 % of the peak"
-   ],
-   "frames": 33,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    69,
-    87
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/teleport/teleport.py: EFFECTS['portal']",
-  "dir": "life/teleport/portal"
- },
- "life/dash/slide": {
-  "id": "life/dash/slide",
-  "name": "Trượt băng",
-  "desc": "a slide on ice: very long thin streaks and a crown of crystals at the stop",
-  "status": "draft",
-  "tags": [
-   "life",
-   "dash",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "heavy",
-   "ice",
-   "space:span",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 25,
-  "frame_size_2x": [
-   556,
-   250
-  ],
-  "anchor_2x": [
-   134.0,
-   142.0
-  ],
-  "target_2x": [
-   394.0,
-   142.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "ice",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "start_ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.28
-   },
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.47
-   },
-   {
-    "id": "stop_ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.1,
-    "end": 0.38
-   },
-   {
-    "id": "stop",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.1,
-    "end": 0.233
-   },
-   {
-    "id": "dust_stop",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.1,
-    "end": 0.8
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.1,
-    "end": 0.733
-   },
-   {
-    "id": "stop_ice",
-    "kind": "crystals",
-    "role": "primary",
-    "z": "front",
-    "start": 0.1,
-    "end": 0.583
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/slide_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 7 of 25 frames carry under 2 % of the peak"
-   ],
-   "frames": 25,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    237,
-    65
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/dash/dash.py: EFFECTS['slide']",
-  "dir": "life/dash/slide"
- },
- "life/dash/dash": {
-  "id": "life/dash/dash",
-  "name": "Lướt gió",
-  "desc": "a ring pops at the start, long streaks lie on the floor along the path (staggered, thin at both ends), flat dust is kicked along it, and at the stop a skid ring and a fan of dust open",
-  "status": "draft",
-  "tags": [
-   "life",
-   "dash",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "heavy",
-   "ground",
-   "space:span",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 25,
-  "frame_size_2x": [
-   560,
-   214
-  ],
-  "anchor_2x": [
-   138.0,
-   106.0
-  ],
-  "target_2x": [
-   398.0,
-   106.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "wind",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "start_ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.28
-   },
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.47
-   },
-   {
-    "id": "dust_start",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.65
-   },
-   {
-    "id": "stop_ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.1,
-    "end": 0.38
-   },
-   {
-    "id": "stop",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.1,
-    "end": 0.233
-   },
-   {
-    "id": "dust_stop",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.1,
-    "end": 0.8
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.1,
-    "end": 0.733
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/dash_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 7 of 25 frames carry under 2 % of the peak"
-   ],
-   "frames": 25,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    241,
-    31
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/dash/dash.py: EFFECTS['dash']",
-  "dir": "life/dash/dash"
- },
- "life/death/gore": {
-  "id": "life/death/gore",
-  "name": "Nổ tung",
-  "desc": "a bloody burst: a big star, a crimson stain, drops thrown out and falling, smoke and a ring",
-  "status": "draft",
-  "tags": [
-   "life",
-   "death",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "heavy",
-   "blood",
-   "space:ground",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 39,
-  "frame_size_2x": [
-   342,
-   392
-  ],
-  "anchor_2x": [
-   168.0,
-   272.0
-  ],
-  "target_2x": [
-   308.0,
-   272.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "blood",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "pool",
-    "kind": "pool",
-    "role": "ground",
-    "z": "back",
-    "start": 0.0,
-    "end": 1.25
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.35
-   },
-   {
-    "id": "motes",
-    "kind": "motes",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.95
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.033,
-    "end": 0.833
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.033,
-    "end": 0.766
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.15,
-    "end": 1.2
-   },
-   {
-    "id": "bloom",
-    "kind": "smoke",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.78
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/gore_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [],
-   "frames": 39,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    118,
-    115
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/death/death.py: EFFECTS['gore']",
-  "dir": "life/death/gore"
- },
- "life/death/crumble": {
-  "id": "life/death/crumble",
-  "name": "Vỡ vụn",
-  "desc": "a stone body crumbles: chunks fall and bounce, dust rolls out, a grey stain",
-  "status": "draft",
-  "tags": [
-   "life",
-   "death",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "heavy",
-   "stone",
-   "space:ground",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 39,
-  "frame_size_2x": [
-   340,
-   394
-  ],
-  "anchor_2x": [
-   168.0,
-   272.0
-  ],
-  "target_2x": [
-   308.0,
-   272.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "earth",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "pool",
-    "kind": "pool",
-    "role": "ground",
-    "z": "back",
-    "start": 0.0,
-    "end": 1.25
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.35
-   },
-   {
-    "id": "motes",
-    "kind": "motes",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.95
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.033,
-    "end": 0.833
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.033,
-    "end": 0.766
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.15,
-    "end": 1.2
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/crumble_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [],
-   "frames": 39,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    119,
-    113
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/death/death.py: EFFECTS['crumble']",
-  "dir": "life/death/crumble"
- },
- "life/death/remains": {
-  "id": "life/death/remains",
-  "name": "Tan xác",
-  "desc": "the body comes apart upward while a dark stain spreads under it, a shock ring, dust, debris and rising wisps",
-  "status": "draft",
-  "tags": [
-   "life",
-   "death",
-   "one-shot",
-   "anchor:feet",
-   "topdown",
-   "heavy",
-   "space:ground",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 39,
-  "frame_size_2x": [
-   338,
-   378
-  ],
-  "anchor_2x": [
-   176.0,
-   258.0
-  ],
-  "target_2x": [
-   316.0,
-   258.0
-  ],
-  "hit_frame": 1,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "shadow",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "pool",
-    "kind": "pool",
-    "role": "ground",
-    "z": "back",
-    "start": 0.0,
-    "end": 1.25
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.35
-   },
-   {
-    "id": "motes",
-    "kind": "motes",
-    "role": "primary",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.95
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.133
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": 0.033,
-    "end": 0.833
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.033,
-    "end": 0.766
-   },
-   {
-    "id": "embers",
-    "kind": "embers",
-    "role": "particles",
-    "z": "front",
-    "start": 0.15,
-    "end": 1.2
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/remains_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [],
-   "frames": 39,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    120,
-    105
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/life/death/death.py: EFFECTS['remains']",
-  "dir": "life/death/remains"
- },
- "force/beam/prism": {
-  "id": "force/beam/prism",
-  "name": "Tia lăng kính",
-  "desc": "five slow strands of pale light, a wide scorch of light on the floor",
-  "status": "draft",
-  "tags": [
-   "force",
-   "beam",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "topdown",
-   "heavy",
-   "light",
-   "space:span",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 43,
-  "frame_size_2x": [
-   602,
-   318
-  ],
-  "anchor_2x": [
-   128.0,
-   134.0
-  ],
-  "target_2x": [
-   428.0,
-   134.0
-  ],
-  "hit_frame": 10,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "holy",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "converge",
-    "kind": "converge",
-    "role": "core",
-    "z": "front",
-    "start": -0.3,
-    "end": 0.2
-   },
-   {
-    "id": "scorch",
-    "kind": "lines",
-    "role": "ground",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.9
-   },
-   {
-    "id": "braid",
-    "kind": "braid",
-    "role": "primary",
-    "z": "front",
-    "start": -0.1,
-    "end": 0.75
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.45
-   },
-   {
-    "id": "impact",
-    "kind": "star",
-    "role": "flash",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.666
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.05,
-    "end": 1.083
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/prism_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 13 of 43 frames carry under 2 % of the peak"
-   ],
-   "frames": 43,
-   "peak_frame": 16,
-   "peak_size_1x": [
-    208,
-    59
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/force/beam/beam.py: EFFECTS['prism']",
-  "dir": "force/beam/prism"
- },
- "force/wave/quake": {
-  "id": "force/wave/quake",
-  "name": "Sóng chấn",
-  "desc": "a ground wave that breaks the floor as it runs: a crack trail behind a wide low crescent and heavy dust",
-  "status": "draft",
-  "tags": [
-   "force",
-   "wave",
-   "one-shot",
-   "anchor:caster",
-   "target:b",
-   "topdown",
-   "heavy",
-   "quake",
-   "space:travel",
-   "weight:heavy"
-  ],
-  "fps": 30.0,
-  "frames": 30,
-  "frame_size_2x": [
-   650,
-   264
-  ],
-  "anchor_2x": [
-   132.0,
-   132.0
-  ],
-  "target_2x": [
-   452.0,
-   132.0
-  ],
-  "hit_frame": 10,
-  "direction": "a -> b (set with --from / --to)",
-  "palette": "earth",
-  "seed": 0,
-  "layers": [
-   {
-    "id": "lines",
-    "kind": "lines",
-    "role": "accent",
-    "z": "front",
-    "start": -0.3,
-    "end": 0.3
-   },
-   {
-    "id": "dust",
-    "kind": "dust",
-    "role": "smoke",
-    "z": "back",
-    "start": -0.3,
-    "end": 0.35
-   },
-   {
-    "id": "arcwave",
-    "kind": "arcwave",
-    "role": "primary",
-    "z": "front",
-    "start": -0.3,
-    "end": 0.25
-   },
-   {
-    "id": "ring",
-    "kind": "ring",
-    "role": "secondary",
-    "z": "back",
-    "start": 0.0,
-    "end": 0.28
-   },
-   {
-    "id": "star",
-    "kind": "star",
-    "role": "core",
-    "z": "front",
-    "start": 0.0,
-    "end": 0.33
-   },
-   {
-    "id": "scraps",
-    "kind": "scraps",
-    "role": "particles",
-    "z": "front",
-    "start": 0.033,
-    "end": 0.666
-   }
-  ],
-  "lint": [],
-  "files": {
-   "sheet": "sheet.png",
-   "frames": "frames/quake_NN.png",
-   "preview": "preview.gif",
-   "preview_game": "preview_game.gif"
-  },
-  "qa": {
-   "fail": [],
-   "warn": [
-    "linger: the last 12 of 30 frames carry under 2 % of the peak"
-   ],
-   "frames": 30,
-   "peak_frame": 6,
-   "peak_size_1x": [
-    257,
-    58
-   ],
-   "last_frame_pct": 0.0
-  },
-  "source": "lib-fx/force/wave/wave.py: EFFECTS['quake']",
-  "dir": "force/wave/quake"
  }
 }

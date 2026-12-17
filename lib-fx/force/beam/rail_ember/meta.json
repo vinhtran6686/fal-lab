@@ -1,0 +1,110 @@
+{
+ "id": "force/beam/rail_ember",
+ "name": "Súng ray lửa",
+ "desc": "a fire-coloured rail shot: a thicker core, two long straight outlines, a hit with fewer, longer spikes",
+ "status": "draft",
+ "tags": [
+  "force",
+  "beam",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "rail",
+  "fire",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 33,
+ "frame_size_2x": [
+  648,
+  300
+ ],
+ "anchor_2x": [
+  126.0,
+  158.0
+ ],
+ "target_2x": [
+  446.0,
+  158.0
+ ],
+ "hit_frame": 9,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "converge",
+   "kind": "converge",
+   "role": "core",
+   "z": "front",
+   "start": -0.25,
+   "end": 0.12
+  },
+  {
+   "id": "scorch",
+   "kind": "lines",
+   "role": "ground",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.8
+  },
+  {
+   "id": "railbeam",
+   "kind": "railbeam",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.566
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.383
+  },
+  {
+   "id": "sparkhit",
+   "kind": "sparkhit",
+   "role": "core",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.515
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.8
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/rail_ember_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 8 of 33 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty",
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+  ],
+  "frames": 33,
+  "peak_frame": 13,
+  "peak_size_1x": [
+   248,
+   79
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/beam/beam.py: EFFECTS['rail_ember']"
+}

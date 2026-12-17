@@ -1,7 +1,7 @@
 {
  "id": "life/dash/slide",
  "name": "Trượt băng",
- "desc": "a slide on ice: very long thin streaks and a crown of crystals at the stop",
+ "desc": "a slide on ice: very long thin streaks, no footsteps, and a crown of crystals at the stop",
  "status": "draft",
  "tags": [
   "life",
@@ -15,9 +15,9 @@
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 25,
+ "frames": 27,
  "frame_size_2x": [
-  556,
+  540,
   250
  ],
  "anchor_2x": [
@@ -67,11 +67,11 @@
   },
   {
    "id": "dust_stop",
-   "kind": "dust",
+   "kind": "celdust",
    "role": "smoke",
    "z": "back",
    "start": 0.1,
-   "end": 0.8
+   "end": 0.85
   },
   {
    "id": "scraps",
@@ -99,13 +99,11 @@
  },
  "qa": {
   "fail": [],
-  "warn": [
-   "linger: the last 7 of 25 frames carry under 2 % of the peak"
-  ],
-  "frames": 25,
+  "warn": [],
+  "frames": 27,
   "peak_frame": 6,
   "peak_size_1x": [
-   237,
+   229,
    65
   ],
   "last_frame_pct": 0.0

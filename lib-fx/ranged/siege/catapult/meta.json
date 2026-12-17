@@ -1,7 +1,7 @@
 {
  "id": "ranged/siege/catapult",
  "name": "Máy bắn đá",
- "desc": "a huge boulder on a very high slow arc: short trail, a heavy landing with big chunks",
+ "desc": "a huge boulder on a very high slow arc: a thick dusty trail, no muzzle flash, a heavy landing with a big dust ring and chunks",
  "status": "draft",
  "tags": [
   "ranged",
@@ -16,20 +16,20 @@
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 37,
+ "frames": 39,
  "frame_size_2x": [
-  674,
-  430
+  670,
+  464
  ],
  "anchor_2x": [
-  110.0,
-  300.0
+  94.0,
+  336.0
  ],
  "target_2x": [
-  490.0,
-  300.0
+  474.0,
+  336.0
  ],
- "hit_frame": 10,
+ "hit_frame": 12,
  "direction": "a -> b (set with --from / --to)",
  "palette": "earth",
  "seed": 0,
@@ -39,15 +39,15 @@
    "kind": "runecircle",
    "role": "ground",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.3
   },
   {
    "id": "muzzle_smoke",
-   "kind": "dust",
+   "kind": "celdust",
    "role": "smoke",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.3
   },
   {
@@ -55,15 +55,15 @@
    "kind": "groundshadow",
    "role": "accent",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.12
   },
   {
-   "id": "puffs",
-   "kind": "puffs",
+   "id": "trail",
+   "kind": "smoketrail",
    "role": "smoke",
    "z": "back",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.75
   },
   {
@@ -71,7 +71,7 @@
    "kind": "bolt",
    "role": "primary",
    "z": "front",
-   "start": -0.3,
+   "start": -0.35,
    "end": 0.1
   },
   {
@@ -83,28 +83,20 @@
    "end": 0.32
   },
   {
-   "id": "star",
-   "kind": "star",
+   "id": "blast",
+   "kind": "fireball",
    "role": "core",
    "z": "front",
    "start": 0.0,
-   "end": 0.399
+   "end": 0.59
   },
   {
    "id": "blast_dust",
-   "kind": "dust",
+   "kind": "celdust",
    "role": "smoke",
    "z": "back",
-   "start": 0.033,
-   "end": 0.883
-  },
-  {
-   "id": "scraps",
-   "kind": "scraps",
-   "role": "particles",
-   "z": "front",
-   "start": 0.033,
-   "end": 0.816
+   "start": 0.05,
+   "end": 0.87
   }
  ],
  "lint": [],
@@ -115,17 +107,15 @@
   "preview_game": "preview_game.gif"
  },
  "qa": {
-  "fail": [
-   "clip: touches the frame border (alpha 0.08)"
-  ],
+  "fail": [],
   "warn": [
-   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+   "empty0: the first frame is empty"
   ],
-  "frames": 37,
-  "peak_frame": 13,
+  "frames": 39,
+  "peak_frame": 16,
   "peak_size_1x": [
-   265,
-   157
+   308,
+   162
   ],
   "last_frame_pct": 0.0
  },

@@ -120,6 +120,13 @@ vẽ hình vào `Ink` theo tông → **mòn** theo phần diện tích còn lạ
 | `scraps` | `layers/scraps.py` | mảnh cong (dấu phẩy) văng ra, có lực cản và trọng lực | particles | `0.033, 0.033, 0, 0.5` |
 | `embers` | `layers/scraps.py` | tàn nhỏ bay lên lần lượt | particles | `0.1, 0.05, 0.3, 0.45` |
 | `lightning` | `layers/lightning.py` | tia sét gấp khúc đánh xuống điểm neo: nét thon (midpoint displacement), lõi trắng, vài nhánh phụ; nhấp nháy đổi dáng mỗi 2 khung khi giữ, rồi mòn từ trên xuống (`height`, `width`, `forks`, `spread`, `drift`) | primary | `0, 0.066, 0.1, 0.4` |
+| `railbeam` | `layers/blast.py` | phát rail gun a → b: lõi trắng dày, viền màu mỏng, mũi giáo ở b, 2-4 đường điện gấp khúc ôm thân và vòng ra trước nòng (vẽ lại mỗi 2 khung), quả cầu ở a; tàn từ phía nòng (`width`, `edge`, `strands`, `amp`, `loop`, `orb`, `tip`) | primary | `0, 0.066, 0.2, 0.3` |
+| `sparkhit` | `layers/blast.py` | va chạm rail / laser: khối trắng, cung xoáy, gai rất dài mảnh có chấm, tia điện, mảnh đá xám văng trên sàn (`r`, `spikes`, `length`, `chunks`, `arcs`, `swirl`, `throw`) | core | `0, 0.066, 0.066, 0.35` |
+| `muzzleflash` | `layers/blast.py` | chớp nòng: sao lửa răng cưa hướng a → b, lỗ trắng méo, gạch bay trước (`length`, `width`, `points`, `dashes`) | flash | `0, 0.033, 0.033, 0.13` |
+| `smoketrail` | `layers/blast.py` | dải khói xám dọc cả đường bay (cùng `bend` với đạn): mảnh ở đầu đạn, phồng phía sau, mép trên gồ ghề, dải tối dưới, bốc lên và rách (`width`, `rough`, `rise`, `tone`) | smoke | đời của đường bay + release dài |
+| `fireball` | `layers/blast.py` | vụ nổ: lõi trắng vàng có đường xoáy trên khối khói nâu, tia nhọn, cục lửa văng có đuôi (`r`, `blobs`, `rays`, `smoke`, `throw`) | primary / core | `0, 0.08, 0.06, 0.45` |
+| `celdust` | `layers/blast.py` | bụi cel: khối xám tối sau, múi kem trước, móc cuộn, bóng tròn bật lên; `groups` cụm, `depth` > 0 = vòng quanh điểm rơi nhìn từ trên (`reach`, `height`, `puffs`, `tone`) | smoke | `0.033, 0.1, 0.08, 0.5` |
+| `plasma` | `layers/blast.py` | đạn laser a → b: đầu trứng trắng viền màu, đuôi rách thành giọt và gạch (`r`, `tail`, `spray`, `bend`) | primary | `-0.25, 0.25, 0, 0.08` |
 
 ## 6. Dùng cho nhân vật
 
