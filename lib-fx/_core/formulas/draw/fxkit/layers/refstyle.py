@@ -280,7 +280,7 @@ def bolt_pts(P, ua, ub, amp, rng, step, cross=True):
 
 @kind("rf_ray")
 def rf_ray(c, ph, width=13.0, rim=None, halo=None, orb=None, orb_r=14.0, bolts=3, amp=16.0, loop=0.0, tip=0.08, halo_px=8.0,
-           bolt_w=2.2, forks=2, step=30.0):
+           bolt_w=2.2, forks=2, step=30.0, core_rim=2.0, bolt_halo=4.0, halo2_k=2.6):
     """ENERGY. The rail / laser ray a -> b, round 2 of the reference formula (the user's reading of the rail gun sheet): the
     laser is ONE very straight ray of light (a white core of even width, a crisp pale rim and a soft halo, both in the halo colour; a short ramp at the muzzle,
     a point at the end), and lightning runs AROUND it only to add power: `bolts` thin jagged white-cored bolts that crawl
@@ -301,7 +301,7 @@ def rf_ray(c, ph, width=13.0, rim=None, halo=None, orb=None, orb_r=14.0, bolts=3
             if u > f - tip: w *= max(0.0, (f - u) / tip) ** 0.7
             wid.append(max(0.0, w * s / 2 * 2))
         core.stroke([P(u, 0) for u in us], wid)
-        energy(c, core.mask(), mix(haloc, WHITE, 0.35), haloc, rim=2.0, halo=halo_px, halo_a=0.8, halo2=(haloc, halo_px * 2.6, 0.4))
+        energy(c, core.mask(), mix(haloc, WHITE, 0.35), haloc, rim=core_rim, halo=halo_px, halo_a=0.8, halo2=(haloc, halo_px * halo2_k, 0.4))
         if f > 0.15 and bolts:
             rng = c.rng("bolt", frame_no(c, ph)); lines = Pen(c); n = max(1, int(round(bolts * (1 - 0.6 * d))))
             for j in range(n):
@@ -319,7 +319,7 @@ def rf_ray(c, ph, width=13.0, rim=None, halo=None, orb=None, orb_r=14.0, bolts=3
                     p0 = pts[i]; p1 = (p0[0] + math.cos(a_) * ln * 0.5 + rng.uniform(-3, 3) * s, p0[1] + math.sin(a_) * ln * 0.5 + rng.uniform(-3, 3) * s)
                     p2 = (p0[0] + math.cos(a_) * ln, p0[1] + math.sin(a_) * ln)
                     lines.stroke([p0, p1, p2], [wb * 0.8, wb * 0.6, 0.2 * s])
-            energy(c, lines.mask(), rimc, rimc, rim=1.3, halo=4, halo_a=0.45)
+            energy(c, lines.mask(), rimc, rimc, rim=1.3, halo=bolt_halo, halo_a=0.45)
     if orb_r > 0:
         r = orb_r * (1.35 if ph.first else 1.0) * (1 - d) ** 0.8 * (0.6 + 0.4 * out_back(min(1.0, ph.grow * 2)))
         if r > 0.5:

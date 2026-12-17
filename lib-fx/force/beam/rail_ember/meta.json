@@ -1,7 +1,7 @@
 {
  "id": "force/beam/rail_ember",
  "name": "Súng ray lửa",
- "desc": "a fire rail shot (sheet row 3): a thicker ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
+ "desc": "a fire rail shot (sheet row 3): a slightly wider thin ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
  "status": "draft",
  "tags": [
   "force",

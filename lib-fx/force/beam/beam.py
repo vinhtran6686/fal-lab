@@ -41,7 +41,7 @@ _rail = Effect("rail", title="Súng ray", space="span", weight="heavy", pal="arc
          "frames, three thin blue lightning bolts crawl round it and cross it, redrawn every two frames; the target bursts into a white blob with a crisp violet rim, long thin spikes with dots on "
          "their ends, swirl arcs, grey puffs and grey rock chunks thrown out; violet sparks fall; the beam retracts from the muzzle",
     layers=[
-        Layer("rf_ray",    id="beam", role="primary", life=Life(0.0, 0.066, 0.2, 0.3), width=13, bolts=3, amp=18, bolt_w=2.8, **_RAIL),
+        Layer("rf_ray",    id="beam", role="primary", life=Life(0.0, 0.066, 0.2, 0.3), width=6, bolts=3, amp=13, bolt_w=1.3, halo_px=5, halo2_k=2.0, core_rim=1.4, bolt_halo=2.5, step=34, **_RAIL),
         Layer("rf_hit",    id="hit", role="core", at="b", life=Life(0.033, 0.05, 0.08, 0.45), rim="#c070ff", halo="#c080ff", r=18, spikes=6, length=80, spread=55),
         Layer("rf_sparks", id="sparks", role="particles", at="b", life=Life(0.066, 0.05, 0.15, 0.5), n=8, speed=160, core="#ffffff", rim="#c070ff", halo="#b070ff"),
         Layer("rf_dust",   id="smoke", role="smoke", at="b", z="back", life=Life(0.1, 0.12, 0.1, 0.6), reach=46, height=26, groups=1, front=False, curls=0, puffs=2)])
@@ -51,8 +51,8 @@ EFFECTS["rail_venom"] = _rail.variant("rail_venom", title="Súng ray độc", pa
     layers={"beam": {"rim": "#10e060", "halo": "#10e060", "orb": "#7dff9a", "bolts": 4, "loop": 16},
             "hit": {"rim": "#10e060", "halo": "#30e070", "spikes": 7}, "sparks": {"rim": "#10e060", "halo": "#10e060"}})
 EFFECTS["rail_ember"] = _rail.variant("rail_ember", title="Súng ray lửa", pal="fire", tags=["heavy", "rail", "fire"],
-    desc="a fire rail shot (sheet row 3): a thicker ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
-    layers={"beam": {"rim": "#ff9a10", "halo": "#ff80d0", "orb": "#ff80d0", "bolts": 2, "width": 15, "step": 44, "amp": 12},
+    desc="a fire rail shot (sheet row 3): a slightly wider thin ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
+    layers={"beam": {"rim": "#ff9a10", "halo": "#ff80d0", "orb": "#ff80d0", "bolts": 2, "width": 7.5, "step": 44, "amp": 10},
             "hit": {"rim": "#ff9a10", "halo": "#ff80d0", "spikes": 4, "length": 120}, "sparks": {"rim": "#ff9a10", "halo": "#ff9a10", "core": "#fff2b8"}})
 _laser = Effect("laser", title="Đạn laser", space="travel", weight="medium", pal="poison", reach=300, extent=220, glow=None,
     tags=["topdown", "medium", "laser", "ref-2026-12-17", "refstyle"],

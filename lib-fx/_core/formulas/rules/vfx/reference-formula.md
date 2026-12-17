@@ -73,3 +73,4 @@ khoảng trống, tông phẳng của khói, hướng các sợi ngả. Xem cả
   Vật nặng (đá) cần vệt liền mạch, ít sợi. `rf_trail fade="flow"`: độ mờ theo từng điểm `op = 1 - (P - u)/flow`, vẽ thành mặt nạ alpha rồi làm mịn.
   Ba bản mới `shell_flow`, `mortar_flow`, `catapult_flow` giữ nguyên hiệu ứng khi chạm đất của bản gốc; bản cũ giữ để so 6 bản.
 - **Lướt** (`life/dash`) được đánh giá ổn nhất: giữ nguyên.
+- **Sau vòng 3:** công thành và 3 đạn laser được duyệt. Súng ray còn dày: tia rail nay mỏng và dẹt (`width` 6, viền 1.4, quầng 5), sét quanh mảnh hơn (`bolt_w` 1.3, quầng sét 2.5). Tham số mới của `rf_ray`: `core_rim`, `bolt_halo`, `halo2_k`.
