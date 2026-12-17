@@ -1,7 +1,7 @@
 {
  "id": "life/dash/dash",
  "name": "Lướt gió",
- "desc": "redrawn from the footstep and fall-dust sheet: a cel dust kick at the start (grey back, cream lobes, curl hooks, ball puffs), two small footstep puffs along the path, long streaks lying on the floor, and at the stop a skid ring with a ring of cel dust thrown round the feet (seen from above)",
+ "desc": "redrawn with the reference formula (footstep and fall-dust sheet): flat cartoon dust only, no glow: a dust kick at the start (mid-grey back domes on a flat bottom, cream front lobes, curl hooks, a few loose puffs), two small footstep puffs along the path, and at the stop a wide fall-dust cloud of three groups that lingers, lifts a little and breaks into loose puffs",
  "status": "draft",
  "tags": [
   "life",
@@ -12,22 +12,23 @@
   "heavy",
   "ground",
   "ref-2026-12-17",
+  "refstyle",
   "space:span",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 27,
+ "frames": 34,
  "frame_size_2x": [
-  546,
-  214
+  520,
+  72
  ],
  "anchor_2x": [
-  138.0,
-  106.0
+  86.0,
+  62.0
  ],
  "target_2x": [
-  398.0,
-  106.0
+  346.0,
+  62.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -35,76 +36,44 @@
  "seed": 0,
  "layers": [
   {
-   "id": "start_ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.28
-  },
-  {
    "id": "dust_start",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.65
-  },
-  {
-   "id": "lines",
-   "kind": "lines",
-   "role": "primary",
+   "kind": "rf_dust",
+   "role": "core",
    "z": "front",
    "start": 0.0,
-   "end": 0.47
+   "end": 0.58
   },
   {
    "id": "step1",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
+   "kind": "rf_dust",
+   "role": "secondary",
+   "z": "front",
    "start": 0.04,
-   "end": 0.52
+   "end": 0.48
   },
   {
    "id": "step2",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.07,
-   "end": 0.55
-  },
-  {
-   "id": "stop_ring",
-   "kind": "ring",
+   "kind": "rf_dust",
    "role": "secondary",
-   "z": "back",
-   "start": 0.1,
-   "end": 0.38
-  },
-  {
-   "id": "stop",
-   "kind": "star",
-   "role": "flash",
    "z": "front",
-   "start": 0.1,
-   "end": 0.233
+   "start": 0.07,
+   "end": 0.51
   },
   {
    "id": "dust_stop",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.1,
-   "end": 0.85
-  },
-  {
-   "id": "scraps",
-   "kind": "scraps",
-   "role": "particles",
+   "kind": "rf_dust",
+   "role": "primary",
    "z": "front",
    "start": 0.1,
-   "end": 0.733
+   "end": 0.83
+  },
+  {
+   "id": "haze",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.13,
+   "end": 1.08
   }
  ],
  "lint": [],
@@ -116,12 +85,14 @@
  },
  "qa": {
   "fail": [],
-  "warn": [],
-  "frames": 27,
-  "peak_frame": 6,
+  "warn": [
+   "empty0: the first frame is empty"
+  ],
+  "frames": 34,
+  "peak_frame": 10,
   "peak_size_1x": [
-   243,
-   44
+   229,
+   26
   ],
   "last_frame_pct": 0.0
  },

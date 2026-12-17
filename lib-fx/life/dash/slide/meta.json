@@ -1,7 +1,7 @@
 {
  "id": "life/dash/slide",
- "name": "Trượt băng",
- "desc": "a slide on ice: very long thin streaks, no footsteps, and a crown of crystals at the stop",
+ "name": "Lướt nước",
+ "desc": "a dash through shallow water (footstep and fall-splash water rows): a water crown kicked at the start, small splashes on the steps and a big crown of curved blades with thrown drops at the stop",
  "status": "draft",
  "tags": [
   "life",
@@ -10,23 +10,23 @@
   "anchor:feet",
   "topdown",
   "heavy",
-  "ice",
+  "water",
   "space:span",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 27,
+ "frames": 26,
  "frame_size_2x": [
-  540,
-  250
+  418,
+  94
  ],
  "anchor_2x": [
-  134.0,
-  142.0
+  66.0,
+  72.0
  ],
  "target_2x": [
-  394.0,
-  142.0
+  326.0,
+  72.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -34,60 +34,44 @@
  "seed": 0,
  "layers": [
   {
-   "id": "start_ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
+   "id": "splash_go",
+   "kind": "rf_splash",
+   "role": "core",
+   "z": "front",
    "start": 0.0,
-   "end": 0.28
+   "end": 0.53
   },
   {
-   "id": "lines",
-   "kind": "lines",
+   "id": "step1",
+   "kind": "rf_splash",
+   "role": "secondary",
+   "z": "front",
+   "start": 0.04,
+   "end": 0.43
+  },
+  {
+   "id": "step2",
+   "kind": "rf_splash",
+   "role": "secondary",
+   "z": "front",
+   "start": 0.07,
+   "end": 0.46
+  },
+  {
+   "id": "splash_stop",
+   "kind": "rf_splash",
    "role": "primary",
    "z": "front",
-   "start": 0.0,
-   "end": 0.47
-  },
-  {
-   "id": "stop_ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
    "start": 0.1,
-   "end": 0.38
+   "end": 0.7
   },
   {
-   "id": "stop",
-   "kind": "star",
-   "role": "flash",
-   "z": "front",
-   "start": 0.1,
-   "end": 0.233
-  },
-  {
-   "id": "dust_stop",
-   "kind": "celdust",
+   "id": "rebound",
+   "kind": "rf_splash",
    "role": "smoke",
-   "z": "back",
-   "start": 0.1,
-   "end": 0.85
-  },
-  {
-   "id": "scraps",
-   "kind": "scraps",
-   "role": "particles",
    "z": "front",
-   "start": 0.1,
-   "end": 0.733
-  },
-  {
-   "id": "stop_ice",
-   "kind": "crystals",
-   "role": "primary",
-   "z": "front",
-   "start": 0.1,
-   "end": 0.583
+   "start": 0.2,
+   "end": 0.83
   }
  ],
  "lint": [],
@@ -99,12 +83,14 @@
  },
  "qa": {
   "fail": [],
-  "warn": [],
-  "frames": 27,
-  "peak_frame": 6,
+  "warn": [
+   "empty0: the first frame is empty"
+  ],
+  "frames": 26,
+  "peak_frame": 7,
   "peak_size_1x": [
-   229,
-   65
+   200,
+   31
   ],
   "last_frame_pct": 0.0
  },

@@ -1,7 +1,7 @@
 {
  "id": "melee/polearm/lance",
  "name": "Đâm thương",
- "desc": "redrawn from the rail gun sheet: the spear's thrust is a white-cored streak with a thin coloured edge that shoots out in two frames and ends in a spear point, two jagged outlines hug it; the tip bursts into long thin spikes, swirl arcs and grey chips thrown over the floor; speed lines lie on the floor beside it and a cel dust puff is kicked at the feet",
+ "desc": "redrawn with the reference formula (rail gun sheet): the thrust is a white streak, thin at the hand and ending in a spear point, with a thin blue rim, a pale halo and two straight blade strands; the tip bursts into a white blob with long thin spikes, swirl arcs and grey rock chunks; a cartoon dust puff (grey back, cream front, curl hooks) is kicked at the feet; sparks fall at the tip",
  "status": "draft",
  "tags": [
   "melee",
@@ -13,22 +13,23 @@
   "heavy",
   "thrust",
   "ref-2026-12-17",
+  "refstyle",
   "space:span",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 19,
+ "frames": 24,
  "frame_size_2x": [
-  462,
-  262
+  470,
+  274
  ],
  "anchor_2x": [
-  76.0,
-  116.0
+  86.0,
+  140.0
  ],
  "target_2x": [
-  316.0,
-  116.0
+  326.0,
+  140.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -36,24 +37,16 @@
  "seed": 0,
  "layers": [
   {
-   "id": "lines",
-   "kind": "lines",
-   "role": "accent",
-   "z": "front",
-   "start": 0.0,
-   "end": 0.43
-  },
-  {
    "id": "dust",
-   "kind": "celdust",
+   "kind": "rf_dust",
    "role": "smoke",
    "z": "back",
    "start": 0.0,
-   "end": 0.6
+   "end": 0.65
   },
   {
    "id": "lance",
-   "kind": "railbeam",
+   "kind": "rf_beam",
    "role": "primary",
    "z": "front",
    "start": 0.0,
@@ -61,19 +54,19 @@
   },
   {
    "id": "star",
-   "kind": "sparkhit",
+   "kind": "rf_hit",
    "role": "core",
    "z": "front",
    "start": 0.04,
-   "end": 0.439
+   "end": 0.49
   },
   {
-   "id": "ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
-   "start": 0.05,
-   "end": 0.33
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.736
   }
  ],
  "lint": [],
@@ -86,13 +79,14 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 4 of 19 frames carry under 2 % of the peak"
+   "linger: the last 7 of 24 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
   ],
-  "frames": 19,
-  "peak_frame": 5,
+  "frames": 24,
+  "peak_frame": 3,
   "peak_size_1x": [
-   182,
-   61
+   192,
+   84
   ],
   "last_frame_pct": 0.0
  },

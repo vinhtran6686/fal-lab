@@ -1,7 +1,7 @@
 {
  "id": "life/dash/blaze",
  "name": "Lướt lửa",
- "desc": "fat burning streaks, flames lick up at the start, dark dust",
+ "desc": "the dash in warm, sooty dust with pale yellow welding sparks thrown from every step and a spray of sparks at the stop",
  "status": "draft",
  "tags": [
   "life",
@@ -15,18 +15,18 @@
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 27,
+ "frames": 34,
  "frame_size_2x": [
-  538,
-  230
+  540,
+  112
  ],
  "anchor_2x": [
-  130.0,
-  122.0
+  96.0,
+  72.0
  ],
  "target_2x": [
-  390.0,
-  122.0
+  356.0,
+  72.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -34,84 +34,60 @@
  "seed": 0,
  "layers": [
   {
-   "id": "start_ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.28
-  },
-  {
    "id": "dust_start",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.65
-  },
-  {
-   "id": "lines",
-   "kind": "lines",
-   "role": "primary",
+   "kind": "rf_dust",
+   "role": "core",
    "z": "front",
    "start": 0.0,
-   "end": 0.47
+   "end": 0.58
   },
   {
    "id": "step1",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
+   "kind": "rf_dust",
+   "role": "secondary",
+   "z": "front",
    "start": 0.04,
-   "end": 0.52
+   "end": 0.48
   },
   {
    "id": "step2",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.07,
-   "end": 0.55
-  },
-  {
-   "id": "stop_ring",
-   "kind": "ring",
+   "kind": "rf_dust",
    "role": "secondary",
-   "z": "back",
-   "start": 0.1,
-   "end": 0.38
-  },
-  {
-   "id": "stop",
-   "kind": "star",
-   "role": "flash",
    "z": "front",
-   "start": 0.1,
-   "end": 0.233
+   "start": 0.07,
+   "end": 0.51
   },
   {
    "id": "dust_stop",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.1,
-   "end": 0.85
-  },
-  {
-   "id": "scraps",
-   "kind": "scraps",
-   "role": "particles",
+   "kind": "rf_dust",
+   "role": "primary",
    "z": "front",
    "start": 0.1,
-   "end": 0.733
+   "end": 0.83
   },
   {
-   "id": "start_fire",
-   "kind": "flames",
-   "role": "primary",
+   "id": "haze",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.13,
+   "end": 1.08
+  },
+  {
+   "id": "sparks_go",
+   "kind": "rf_sparks",
+   "role": "particles",
    "z": "front",
    "start": 0.0,
    "end": 0.55
+  },
+  {
+   "id": "sparks_stop",
+   "kind": "rf_sparks",
+   "role": "flash",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.7
   }
  ],
  "lint": [],
@@ -124,11 +100,11 @@
  "qa": {
   "fail": [],
   "warn": [],
-  "frames": 27,
-  "peak_frame": 6,
+  "frames": 34,
+  "peak_frame": 9,
   "peak_size_1x": [
-   245,
-   43
+   225,
+   30
   ],
   "last_frame_pct": 0.0
  },

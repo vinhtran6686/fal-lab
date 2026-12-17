@@ -26,35 +26,43 @@ EFFECTS = {
         layers={"braid": {"strands": 5, "width": 8, "amp": 34, "freq": 1.6, "speed": 6}, "scorch": {"width": 44}}),
 }
 
-# 2026-12-17 reference round (the user's rail gun / laser sheets): a white core in a thin coloured edge, jagged electric outlines hugging it and
-# looping out at the muzzle, a hit of long thin spikes, swirl arcs and grey rock chunks thrown over the floor.
-_rail = Effect("rail", title="Súng ray", space="span", weight="heavy", pal="arcane", reach=320, extent=250, tags=["topdown", "heavy", "rail", "ref-2026-12-17"],
-    desc="an orb flares at the muzzle, a white-cored beam with a thin violet edge shoots to the target in two frames and ends in a spear point; jagged electric outlines "
-         "hug it and loop out wide in front of the muzzle; the target bursts into a white blob with swirl arcs, very long thin spikes with dots on their ends and grey "
-         "rock chunks thrown over the floor; a flat ring and a scorch line on the floor; the beam is eaten from the muzzle end",
+# 2026-12-17 reference round 2 (the user's rail gun / laser sheets, redrawn with the reference formula `refstyle`, not the old kit):
+# every bright shape is a WHITE body with a thin crisp coloured rim and a wide soft halo of its own colour; thin tapered strokes, much empty space.
+# Rail (sheet row 1-3): a white core that is thin at the muzzle and ends in a spear point, a pale sleeve of halo, 2-4 thin coloured strands that
+# wander round it, a white orb at the muzzle; the hit is a white blob with long thin spikes (dots on their ends), swirl arcs, grey puffs and
+# two-grey rock chunks thrown out. Laser (sheet 5): a white egg-shaped head with a coloured halo and a tail of lines / spray / dots.
+_RAIL = dict(rim="#1a8cff", halo="#b070ff", orb="#ff70e8")
+_rail = Effect("rail", title="Súng ray", space="span", weight="heavy", pal="arcane", reach=320, extent=250, glow=None,
+    tags=["topdown", "heavy", "rail", "ref-2026-12-17", "refstyle"],
+    desc="a white orb flares at the muzzle, a white beam (thin at the muzzle, a spear point at the end) with a pale violet sleeve shoots to the target in "
+         "two frames, three thin blue strands wind round it; the target bursts into a white blob with a crisp violet rim, long thin spikes with dots on "
+         "their ends, swirl arcs, grey puffs and grey rock chunks thrown out; violet sparks fall; the beam retracts from the muzzle",
     layers=[
-        Layer("converge", role="core", at="a", life=Life(-0.25, 0.25, 0.0, 0.12), n=7, radius=50, orb=12, spin=1.6),
-        Layer("lines",    id="scorch", role="ground", z="back", plane=("ground", 0.5), at=("a", 0, -4), life=Life(0.0, 0.1, 0.25, 0.45), n=2, length=0, width=14, spread=8, dir=0),
-        Layer("railbeam", role="primary", life=Life(0.0, 0.066, 0.2, 0.3)),
-        Layer("ring",     role="secondary", at="b", z="back", life=Life(0.033, 0.1, 0.0, 0.25), r=(14, 90), width=8, squash=0.4),
-        Layer("sparkhit", role="core", at="b", life=Life(0.033, 0.066, 0.066, 0.35)),
-        Layer("embers",   role="particles", at="b", life=Life(0.1, 0.05, 0.2, 0.45), n=6, area=(50, 20), rise=(20, 50))])
+        Layer("rf_beam",   id="beam", role="primary", life=Life(0.0, 0.066, 0.2, 0.3), width=11, strands=3, amp=26, style="wave", **_RAIL),
+        Layer("rf_hit",    id="hit", role="core", at="b", life=Life(0.033, 0.05, 0.08, 0.45), rim="#c070ff", halo="#c080ff", r=18, spikes=6, length=80, spread=55),
+        Layer("rf_sparks", id="sparks", role="particles", at="b", life=Life(0.066, 0.05, 0.15, 0.5), n=8, speed=160, core="#ffffff", rim="#c070ff", halo="#b070ff"),
+        Layer("rf_dust",   id="smoke", role="smoke", at="b", z="back", life=Life(0.1, 0.12, 0.1, 0.6), reach=46, height=26, groups=1, front=False, curls=0, puffs=2)])
 EFFECTS["rail"] = _rail
 EFFECTS["rail_venom"] = _rail.variant("rail_venom", title="Súng ray độc", pal="poison", tags=["heavy", "rail", "green"],
-    desc="the same rail shot in toxic green: the outlines loop wider at the muzzle and wander more",
-    layers={"railbeam": {"loop": 44, "amp": 20, "strands": 4}, "sparkhit": {"spikes": 7, "arcs": 4}})
+    desc="the same rail shot in toxic green (sheet row 2): green rim and halo, four strands that loop out wide in front of the muzzle",
+    layers={"beam": {"rim": "#10e060", "halo": "#10e060", "orb": "#7dff9a", "style": "loop", "strands": 4, "amp": 30},
+            "hit": {"rim": "#10e060", "halo": "#30e070", "spikes": 7}, "sparks": {"rim": "#10e060", "halo": "#10e060"}})
 EFFECTS["rail_ember"] = _rail.variant("rail_ember", title="Súng ray lửa", pal="fire", tags=["heavy", "rail", "fire"],
-    desc="a fire-coloured rail shot: a thicker core, two long straight outlines, a hit with fewer, longer spikes",
-    layers={"railbeam": {"width": 15, "strands": 2, "amp": 10, "loop": 18}, "sparkhit": {"spikes": 4, "length": 150, "swirl": 1}})
-_laser = Effect("laser", title="Đạn laser", space="travel", weight="medium", pal="frost", reach=300, extent=220, tags=["topdown", "medium", "laser", "ref-2026-12-17"],
-    desc="a short flash at the muzzle, a white egg-shaped bolt with a cyan rim flies to the target trailing a ragged spray of droplets and dashes, "
-         "and bursts into a small white blob with long thin spikes, swirl arcs and a few grey chips",
+    desc="a fire rail shot (sheet row 3): orange rim, pink halo, two long blade strands, a hit with fewer, longer spikes",
+    layers={"beam": {"rim": "#ff9a10", "halo": "#ff80d0", "orb": "#ff80d0", "style": "blade", "strands": 2, "width": 14},
+            "hit": {"rim": "#ff9a10", "halo": "#ff80d0", "spikes": 4, "length": 120}, "sparks": {"rim": "#ff9a10", "halo": "#ff9a10", "core": "#fff2b8"}})
+_laser = Effect("laser", title="Đạn laser", space="travel", weight="medium", pal="poison", reach=300, extent=220, glow=None,
+    tags=["topdown", "medium", "laser", "ref-2026-12-17", "refstyle"],
+    desc="a white egg-shaped bolt with a salmon halo flies to the target trailing thin lime lines (laser sheet row 1) and bursts into a white blob with a "
+         "jagged shell, a few long spikes, small grey puffs and rock chips; sparks fall",
     layers=[
-        Layer("muzzleflash", role="flash", at="a", life=Life(-0.25, 0.033, 0.0, 0.1), length=46, width=30, points=5, dashes=0),
-        Layer("plasma",   role="primary", life=Life(-0.25, 0.25, 0.0, 0.08)),
-        Layer("sparkhit", role="core", at="b", life=Life(0.0, 0.066, 0.033, 0.3), r=22, spikes=5, length=90, chunks=5, arcs=2, throw=110),
-        Layer("ring",     role="secondary", at="b", z="back", life=Life(0.033, 0.08, 0.0, 0.2), r=(10, 60), width=6, squash=0.4),
-        Layer("scraps",   role="particles", at="b", life=Life(0.033, 0.033, 0.0, 0.45), n=6, arc=(-180, 180), speed=(140, 300), gravity=300, size=10)])
+        Layer("rf_bolt",   id="bolt", role="primary", life=Life(-0.25, 0.25, 0.0, 0.07), style="lines", r=16, length=120, rim="#8ee02a", head="#ff9070"),
+        Layer("rf_hit",    id="hit", role="core", at="b", life=Life(0.0, 0.05, 0.06, 0.4), style="laser", rim="#ff9070", halo="#ff9070", r=14, spikes=3, length=45, dots=False, arcs=1, spread=45, rocks=8),
+        Layer("rf_sparks", id="sparks", role="particles", at="b", life=Life(0.033, 0.05, 0.12, 0.5), n=6, speed=140, core="#ffffff", rim="#ff9070", halo="#ff9070")])
 EFFECTS["laser"] = _laser
-EFFECTS["laser_rose"] = _laser.variant("laser_rose", title="Đạn laser hồng", pal="arcane", tags=["medium", "laser"],
-    desc="the laser bolt in violet with a longer spray", layers={"plasma": {"tail": 200, "spray": 12}})
+EFFECTS["laser_rose"] = _laser.variant("laser_rose", title="Đạn laser tím", pal="arcane", tags=["medium", "laser"],
+    desc="the laser bolt in violet with a tail of cyan dots (laser sheet row 3)",
+    layers={"bolt": {"style": "dots", "rim": "#24c8f0", "head": "#c080ff"}, "hit": {"rim": "#c080ff", "halo": "#c080ff"}, "sparks": {"rim": "#c080ff", "halo": "#c080ff"}})
+EFFECTS["laser_ice"] = _laser.variant("laser_ice", title="Đạn laser băng", pal="frost", tags=["medium", "laser", "ice"],
+    desc="the laser bolt in cyan with a ragged spray of droplets behind it (laser sheet row 2)",
+    layers={"bolt": {"style": "spray", "rim": "#22d8f2", "head": "#8ab8ff"}, "hit": {"rim": "#22d8f2", "halo": "#8ab8ff"}, "sparks": {"rim": "#22d8f2", "halo": "#8ab8ff"}})

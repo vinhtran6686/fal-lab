@@ -4,30 +4,30 @@ then a blast with a flat ring, dust and debris."""
 from fxkit import Effect, Layer, Life
 
 TAGS = ["ranged", "siege", "one-shot", "anchor:caster", "target:b", "topdown"]
-_shell = Effect("shell", title="Đạn pháo cầu vồng", space="travel", weight="heavy", pal="fire", reach=380, extent=300, tags=["heavy", "lob", "ref-2026-12-17"],
-    desc="redrawn from the explosive-thrower and explosion sheets: a jagged flame-star muzzle flash and a dark cel smoke puff, the shell on a high arc leaving ONE long "
-         "grey smoke ribbon strung along the whole arc (born thin at the shell, swelling and ragged behind it), its shadow sliding along the floor, a seal opening at the "
-         "target; the landing is a white-yellow fireball with swirl lines over a dark brown smoke mass, fire blobs with comet tails, a flat ring and a ring of cel dust",
+_shell = Effect("shell", title="Đạn pháo cầu vồng", space="travel", weight="heavy", pal="fire", reach=380, extent=320, glow=None,
+    tags=["heavy", "lob", "ref-2026-12-17", "refstyle"],
+    desc="redrawn with the reference formula (explosive-thrower and explosion sheets): a jagged flat flame (orange, yellow, cream hole) in a fan of grey "
+         "smoke at the muzzle, a red-and-yellow canister on a high arc leaving ONE long flat grey smoke ribbon with a darker underside, lumpy along its "
+         "top and torn into tufts that lean back; the landing is a white fireball with a yellow band, an orange rim and white swirls over a dark brown "
+         "lobed smoke mass, sharp spikes, fire drops thrown out with dark dot trails; the ribbon breaks up and drifts",
     layers=[
-        Layer("runecircle", id="mark", role="ground", at="b", z="back", plane=("ground", 0.4), life=Life(-0.35, 0.2, 0.15, 0.3), r=46, points=6, skip=2, ticks=16, spin=0.4, width=3),
-        Layer("celdust",    id="muzzle_smoke", role="smoke", at="a", z="back", life=Life(-0.35, 0.1, 0.05, 0.5), tone="dark", reach=60, height=40, groups=1, puffs=3),
-        Layer("muzzleflash", id="muzzle", role="flash", at=("a", 0, 10), life=Life(-0.35, 0.033, 0.033, 0.12), length=80, width=56),
-        Layer("groundshadow", role="accent", z="back", life=Life(-0.35, 0.35, 0.0, 0.12), r=22),
-        Layer("smoketrail", id="trail", role="smoke", z="back", life=Life(-0.35, 0.35, 0.15, 0.6), bend=0.45, width=28),
-        Layer("bolt",       role="primary", life=Life(-0.35, 0.35, 0.0, 0.1), bend=0.45, r=13, tail=60, width=0.7),
-        Layer("ring",       role="secondary", at="b", z="back", life=Life(0.0, 0.1, 0.0, 0.22), r=(18, 120), width=12, squash=0.4),
-        Layer("fireball",   id="blast", role="core", at=("b", 0, 18), life=Life(0.0, 0.08, 0.06, 0.45), r=58),
-        Layer("celdust",    id="blast_dust", role="smoke", at="b", z="back", life=Life(0.05, 0.12, 0.1, 0.6), tone="light", reach=150, height=46, groups=5, depth=0.8, puffs=5),
-    ])
+        Layer("rf_muzzle",  id="muzzle", role="flash", at="a", life=Life(-0.35, 0.04, 0.06, 0.2), length=80, width=50, smoke=1.0),
+        Layer("rf_trail",   id="trail", role="smoke", z="back", life=Life(-0.33, 0.33, 0.1, 0.55), bend=0.45, width=26),
+        Layer("rf_shell",   id="bolt", role="core", life=Life(-0.35, 0.35, 0.0, 0.07), bend=0.45),
+        Layer("rf_explode", id="blast", role="primary", at="b", life=Life(0.0, 0.06, 0.1, 0.7), r=40, smoke=1.5),
+        Layer("rf_sparks",  id="sparks", role="particles", at="b", life=Life(0.033, 0.05, 0.25, 0.6), n=7, speed=200)])
 EFFECTS = {
     "shell": _shell,
     "mortar": _shell.variant("mortar", title="Cối độc", pal="poison", weight="medium", tags=["medium", "gas"],
-        desc="a lighter lobbed canister in toxic colours: a thinner trail, a green fireball with less smoke",
-        layers={"trail": {"width": 20}, "bolt": {"r": 10}, "mark": {"r": 36}, "blast": {"r": 44, "smoke": 0.7}, "blast_dust": {"reach": 110, "groups": 4}}),
+        desc="a lighter lobbed canister in toxic colours: a thinner trail, a green can, a white fireball with a lime band and a green rim over dark green smoke",
+        layers={"trail": {"width": 20}, "bolt": {"r": 8, "body": "#3c8a2a", "band": "#c8f04a"}, "muzzle": {"outer": "#5cc81c", "mid": "#c8f04a", "hot": "#f4ffdc"},
+                "blast": {"r": 34, "smoke": 1.2, "inner": "#c8f04a", "rim": "#5cc81c", "halo": "#8ee02a", "smoke_dark": "#34402e", "smoke_mid": "#4c5a40"},
+                "sparks": {"core": "#f4ffdc", "rim": "#8ee02a", "halo": "#5cc81c"}}),
     "catapult": _shell.variant("catapult", title="Máy bắn đá", pal="earth", weight="heavy", extent=360, tags=["heavy", "stone"],
-        desc="a huge boulder on a very high slow arc: a thick dusty trail, no muzzle flash, a heavy landing with a big dust ring and chunks",
-        layers={"bolt": {"bend": 0.6, "r": 20, "tail": 40, "width": 1.0}, "trail": {"bend": 0.6, "width": 30, "rough": 0.4}, "muzzle": False,
-                "muzzle_smoke": {"reach": 90, "height": 50}, "blast": {"r": 40, "blobs": 0, "rays": 0, "smoke": 1.2}, "blast_dust": {"height": 50, "groups": 5}}),
+        desc="a huge two-grey boulder spinning on a very high slow arc with a thick dusty ribbon, no muzzle flash; it lands in a wide cartoon dust cloud "
+             "(grey back domes, cream front, curl hooks) with grey rock chunks thrown out",
+        layers={"bolt": {"bend": 0.6, "r": 18, "style": "boulder"}, "trail": {"bend": 0.6, "width": 32, "tone": "#b4ad9f", "under": "#958d7f"}, "muzzle": False,
+                "blast": False, "sparks": False}),
     "ballista": Effect("ballista", title="Nỏ công thành", space="travel", weight="medium", pal="steel", reach=380, extent=260, tags=["medium", "bolt", "topdown"],
         desc="a long fast bolt on a flat path with a thin streak behind it and a long shadow line, lands with a small blast stuck in the ground",
         layers=[
@@ -38,3 +38,8 @@ EFFECTS = {
             Layer("dust",   role="smoke", at="b", z="back", life=Life(0.033, 0.1, 0.05, 0.5), tone="light", reach=100, height=34),
             Layer("scraps", role="particles", at="b", life=Life(0.033, 0.033, 0.0, 0.6), n=8, arc=(30, 150), speed=(160, 380), gravity=700, floor=True, r0=20)]),
 }
+EFFECTS["catapult"].layers += [
+    Layer("rf_dust", id="land_dust", role="primary", at="b", life=Life(0.0, 0.1, 0.1, 0.6), reach=90, height=48, groups=3, puffs=3, tone="light"),
+    Layer("rf_hit",  id="land_rocks", role="secondary", at="b", life=Life(0.0, 0.04, 0.03, 0.4), r=8, spikes=0, arcs=0, dots=False, rocks=12, spread=80, puffs=0,
+          rim="#d8cfbe", halo="#d8cfbe"),
+    Layer("rf_dust", id="land_haze", role="smoke", at="b", z="back", life=Life(0.066, 0.15, 0.1, 0.8), reach=120, height=30, groups=2, front=False, curls=0, tone="light")]

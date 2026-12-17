@@ -1,7 +1,7 @@
 {
  "id": "force/beam/rail_ember",
  "name": "Súng ray lửa",
- "desc": "a fire-coloured rail shot: a thicker core, two long straight outlines, a hit with fewer, longer spikes",
+ "desc": "a fire rail shot (sheet row 3): orange rim, pink halo, two long blade strands, a hit with fewer, longer spikes",
  "status": "draft",
  "tags": [
   "force",
@@ -17,71 +17,55 @@
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 33,
+ "frames": 29,
  "frame_size_2x": [
-  648,
-  300
+  490,
+  240
  ],
  "anchor_2x": [
-  126.0,
-  158.0
+  64.0,
+  136.0
  ],
  "target_2x": [
-  446.0,
-  158.0
+  384.0,
+  136.0
  ],
- "hit_frame": 9,
+ "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
  "palette": "fire",
  "seed": 0,
  "layers": [
   {
-   "id": "converge",
-   "kind": "converge",
-   "role": "core",
-   "z": "front",
-   "start": -0.25,
-   "end": 0.12
-  },
-  {
-   "id": "scorch",
-   "kind": "lines",
-   "role": "ground",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.8
-  },
-  {
-   "id": "railbeam",
-   "kind": "railbeam",
+   "id": "beam",
+   "kind": "rf_beam",
    "role": "primary",
    "z": "front",
    "start": 0.0,
    "end": 0.566
   },
   {
-   "id": "ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
-   "start": 0.033,
-   "end": 0.383
-  },
-  {
-   "id": "sparkhit",
-   "kind": "sparkhit",
+   "id": "hit",
+   "kind": "rf_hit",
    "role": "core",
    "z": "front",
    "start": 0.033,
-   "end": 0.515
+   "end": 0.613
   },
   {
-   "id": "embers",
-   "kind": "embers",
+   "id": "sparks",
+   "kind": "rf_sparks",
    "role": "particles",
    "z": "front",
+   "start": 0.066,
+   "end": 0.766
+  },
+  {
+   "id": "smoke",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
    "start": 0.1,
-   "end": 0.8
+   "end": 0.92
   }
  ],
  "lint": [],
@@ -93,16 +77,12 @@
  },
  "qa": {
   "fail": [],
-  "warn": [
-   "linger: the last 8 of 33 frames carry under 2 % of the peak",
-   "empty0: the first frame is empty",
-   "flicker: the weight reverses 3 times by more than 12 % of the peak"
-  ],
-  "frames": 33,
-  "peak_frame": 13,
+  "warn": [],
+  "frames": 29,
+  "peak_frame": 6,
   "peak_size_1x": [
-   248,
-   79
+   201,
+   67
   ],
   "last_frame_pct": 0.0
  },

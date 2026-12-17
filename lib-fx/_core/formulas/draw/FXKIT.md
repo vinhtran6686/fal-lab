@@ -127,6 +127,16 @@ vẽ hình vào `Ink` theo tông → **mòn** theo phần diện tích còn lạ
 | `fireball` | `layers/blast.py` | vụ nổ: lõi trắng vàng có đường xoáy trên khối khói nâu, tia nhọn, cục lửa văng có đuôi (`r`, `blobs`, `rays`, `smoke`, `throw`) | primary / core | `0, 0.08, 0.06, 0.45` |
 | `celdust` | `layers/blast.py` | bụi cel: khối xám tối sau, múi kem trước, móc cuộn, bóng tròn bật lên; `groups` cụm, `depth` > 0 = vòng quanh điểm rơi nhìn từ trên (`reach`, `height`, `puffs`, `tone`) | smoke | `0.033, 0.1, 0.08, 0.5` |
 | `plasma` | `layers/blast.py` | đạn laser a → b: đầu trứng trắng viền màu, đuôi rách thành giọt và gạch (`r`, `tail`, `spray`, `bend`) | primary | `-0.25, 0.25, 0, 0.08` |
+| `rf_beam` | `layers/refstyle.py` | **công thức ảnh tham khảo** ([rules/vfx/reference-formula.md](../rules/vfx/reference-formula.md)): tia rail a → b, thân trắng mảnh ở nòng, mũi giáo ở b, ống quầng nhạt, 2-4 sợi màu mảnh quấn quanh (`style` wave / blade / loop), cầu trắng ở a; co từ nòng (`width`, `rim`, `halo`, `orb`, `strands`, `amp`, `sparks`) | primary | `0, 0.066, 0.2, 0.3` |
+| `rf_hit` | `layers/refstyle.py` | va chạm rail / laser: khối trắng viền mảnh, gai dài có chấm, cung xoáy, cụm khói xám phẳng, đá hai tông văng thành vòng (`style`, `r`, `spikes`, `length`, `rocks`, `spread`) | core | `0, 0.05, 0.08, 0.45` |
+| `rf_bolt` | `layers/refstyle.py` | đạn laser: đầu trứng trắng có quầng màu, đuôi vạch / tia nước / chấm (`style`, `r`, `length`, `rim`, `head`) | primary | `-0.25, 0.25, 0, 0.07` |
+| `rf_sparks` | `layers/refstyle.py` | tia lửa hàn: nét mảnh đầu tròn, bay cong rồi rơi (`n`, `speed`, `spread`, màu) | particles | `0, 0.05, 0.1, 0.4` |
+| `rf_explode` | `layers/refstyle.py` | vụ nổ: lõi trắng, dải vàng, viền cam, xoáy trắng, gai, giọt lửa văng có chấm khói, khối khói nâu nhiều múi (`r`, `smoke`, màu) | primary | `0, 0.06, 0.1, 0.7` |
+| `rf_muzzle` | `layers/refstyle.py` | chớp nòng lửa phẳng răng cưa cam / vàng / lỗ kem; `smoke` > 0 thêm quạt khói xám (`length`, `width`, `spikes`) | flash | `0, 0.04, 0.06, 0.2` |
+| `rf_trail` | `layers/refstyle.py` | dải khói xám phẳng theo cả cung bay, gồ ghề, mép dưới tối, sợi nhọn ngả về sau; cắt khúc từ phía nòng (`bend`, `width`, `teeth`, `lean`, `tone`, `under`) | smoke | đời của đường bay + release dài |
+| `rf_shell` | `layers/refstyle.py` | đạn ném bay a → b: hộp đỏ vàng xoay hoặc tảng đá hai tông (`style`, `bend`, `r`) | core | `-0.35, 0.35, 0, 0.05` |
+| `rf_dust` | `layers/refstyle.py` | bụi hoạt hình phẳng: vòm xám sau, múi kem trước, móc cuộn, đáy phẳng, cục rời; `groups` cụm (`reach`, `height`, `tone` light / dark / warm, `front`, `curls`, `puffs`) | smoke | `0, 0.1, 0.08, 0.55` |
+| `rf_splash` | `layers/refstyle.py` | nước: vương miện lưỡi dày nhọn xòe ra, lõi tối, giọt bầu dục (`reach`, `height`, `tongues`, `drops`) | primary | `0, 0.1, 0.05, 0.45` |
 
 ## 6. Dùng cho nhân vật
 

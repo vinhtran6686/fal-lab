@@ -1,7 +1,7 @@
 {
  "id": "ranged/siege/shell",
  "name": "Đạn pháo cầu vồng",
- "desc": "redrawn from the explosive-thrower and explosion sheets: a jagged flame-star muzzle flash and a dark cel smoke puff, the shell on a high arc leaving ONE long grey smoke ribbon strung along the whole arc (born thin at the shell, swelling and ragged behind it), its shadow sliding along the floor, a seal opening at the target; the landing is a white-yellow fireball with swirl lines over a dark brown smoke mass, fire blobs with comet tails, a flat ring and a ring of cel dust",
+ "desc": "redrawn with the reference formula (explosive-thrower and explosion sheets): a jagged flat flame (orange, yellow, cream hole) in a fan of grey smoke at the muzzle, a red-and-yellow canister on a high arc leaving ONE long flat grey smoke ribbon with a darker underside, lumpy along its top and torn into tufts that lean back; the landing is a white fireball with a yellow band, an orange rim and white swirls over a dark brown lobed smoke mass, sharp spikes, fire drops thrown out with dark dot trails; the ribbon breaks up and drifts",
  "status": "draft",
  "tags": [
   "ranged",
@@ -13,22 +13,23 @@
   "heavy",
   "lob",
   "ref-2026-12-17",
+  "refstyle",
   "space:travel",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 39,
+ "frames": 40,
  "frame_size_2x": [
-  660,
-  408
+  508,
+  414
  ],
  "anchor_2x": [
-  84.0,
-  270.0
+  28.0,
+  212.0
  ],
  "target_2x": [
-  464.0,
-  270.0
+  408.0,
+  212.0
  ],
  "hit_frame": 12,
  "direction": "a -> b (set with --from / --to)",
@@ -36,76 +37,44 @@
  "seed": 0,
  "layers": [
   {
-   "id": "mark",
-   "kind": "runecircle",
-   "role": "ground",
-   "z": "back",
-   "start": -0.35,
-   "end": 0.3
-  },
-  {
-   "id": "muzzle_smoke",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": -0.35,
-   "end": 0.3
-  },
-  {
    "id": "muzzle",
-   "kind": "muzzleflash",
+   "kind": "rf_muzzle",
    "role": "flash",
    "z": "front",
    "start": -0.35,
-   "end": -0.164
-  },
-  {
-   "id": "groundshadow",
-   "kind": "groundshadow",
-   "role": "accent",
-   "z": "back",
-   "start": -0.35,
-   "end": 0.12
+   "end": -0.05
   },
   {
    "id": "trail",
-   "kind": "smoketrail",
+   "kind": "rf_trail",
    "role": "smoke",
    "z": "back",
-   "start": -0.35,
-   "end": 0.75
+   "start": -0.33,
+   "end": 0.65
   },
   {
    "id": "bolt",
-   "kind": "bolt",
-   "role": "primary",
+   "kind": "rf_shell",
+   "role": "core",
    "z": "front",
    "start": -0.35,
-   "end": 0.1
-  },
-  {
-   "id": "ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.32
+   "end": 0.07
   },
   {
    "id": "blast",
-   "kind": "fireball",
-   "role": "core",
+   "kind": "rf_explode",
+   "role": "primary",
    "z": "front",
    "start": 0.0,
-   "end": 0.59
+   "end": 0.86
   },
   {
-   "id": "blast_dust",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.05,
-   "end": 0.87
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.933
   }
  ],
  "lint": [],
@@ -120,11 +89,11 @@
   "warn": [
    "empty0: the first frame is empty"
   ],
-  "frames": 39,
-  "peak_frame": 16,
+  "frames": 40,
+  "peak_frame": 20,
   "peak_size_1x": [
-   291,
-   134
+   231,
+   145
   ],
   "last_frame_pct": 0.0
  },

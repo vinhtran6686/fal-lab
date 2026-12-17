@@ -5,31 +5,36 @@ from fxkit import Effect, Layer, Life
 
 TAGS = ["life", "dash", "one-shot", "anchor:feet", "topdown"]
 G = ("ground", 0.45)
-_dash = Effect("dash", title="Lướt gió", space="span", weight="heavy", pal="wind", reach=260, extent=240, tags=["topdown", "heavy", "ground", "ref-2026-12-17"],
-    desc="redrawn from the footstep and fall-dust sheet: a cel dust kick at the start (grey back, cream lobes, curl hooks, ball puffs), two small footstep puffs "
-         "along the path, long streaks lying on the floor, and at the stop a skid ring with a ring of cel dust thrown round the feet (seen from above)",
+_dash = Effect("dash", title="Lướt gió", space="span", weight="heavy", pal="wind", reach=260, extent=240, glow=None,
+    tags=["topdown", "heavy", "ground", "ref-2026-12-17", "refstyle"],
+    desc="redrawn with the reference formula (footstep and fall-dust sheet): flat cartoon dust only, no glow: a dust kick at the start (mid-grey back "
+         "domes on a flat bottom, cream front lobes, curl hooks, a few loose puffs), two small footstep puffs along the path, and at the stop a wide "
+         "fall-dust cloud of three groups that lingers, lifts a little and breaks into loose puffs",
     layers=[
-        Layer("ring",    id="start_ring", role="secondary", z="back", at="a", life=Life(0.0, 0.08, 0.0, 0.2), r=(12, 70), width=9, squash=0.4),
-        Layer("celdust", id="dust_start", role="smoke", z="back", at="a", life=Life(0.0, 0.1, 0.05, 0.5), reach=70, height=40, groups=2, puffs=3),
-        Layer("lines",   role="primary", plane=G, life=Life(0.0, 0.12, 0.05, 0.3), n=7, width=5, spread=70, dir=0, length=0),
-        Layer("celdust", id="step1", role="smoke", z="back", at=("path", 0.35), life=Life(0.04, 0.08, 0.0, 0.4), reach=30, height=20, groups=1, puffs=1),
-        Layer("celdust", id="step2", role="smoke", z="back", at=("path", 0.68), life=Life(0.07, 0.08, 0.0, 0.4), reach=30, height=22, groups=1, puffs=1),
-        Layer("ring",    id="stop_ring", role="secondary", z="back", at="b", life=Life(0.1, 0.08, 0.0, 0.2), r=(10, 80), width=10, squash=0.4),
-        Layer("star",    id="stop", role="flash", at="b", plane=("ground", 0.4), life=Life(0.1, 0.033, 0.0, 0.1), n=6, arc=(-180, 180), length=70, width=20, even=0.6),
-        Layer("celdust", id="dust_stop", role="smoke", z="back", at="b", life=Life(0.1, 0.12, 0.08, 0.55), reach=120, height=40, groups=4, depth=0.7, puffs=4),
-        Layer("scraps",  role="particles", at="b", life=Life(0.1, 0.033, 0.0, 0.6), n=8, arc=(120, 240), speed=(140, 340), gravity=200, floor=True, r0=20)])
+        Layer("rf_dust", id="dust_start", role="core", at="a", life=Life(0.0, 0.08, 0.05, 0.45), reach=44, height=28, groups=1, puffs=2),
+        Layer("rf_dust", id="step1", role="secondary", at=("path", 0.35), life=Life(0.04, 0.06, 0.03, 0.35), reach=24, height=16, groups=1, puffs=1, curls=1),
+        Layer("rf_dust", id="step2", role="secondary", at=("path", 0.68), life=Life(0.07, 0.06, 0.03, 0.35), reach=26, height=18, groups=1, puffs=1, curls=1),
+        Layer("rf_dust", id="dust_stop", role="primary", at="b", life=Life(0.1, 0.1, 0.08, 0.55), reach=80, height=44, groups=3, puffs=3),
+        Layer("rf_dust", id="haze", role="smoke", at="b", z="back", life=Life(0.13, 0.15, 0.1, 0.7), reach=110, height=26, groups=2, front=False, curls=0)])
 EFFECTS = {
     "dash": _dash,
     "blaze": _dash.variant("blaze", title="Lướt lửa", pal="fire", tags=["heavy", "fire"],
-        desc="fat burning streaks, flames lick up at the start, dark dust",
-        layers={"lines": {"n": 6, "width": 8, "spread": 60}, "dust_stop": {"tone": "dark"}}),
-    "slide": _dash.variant("slide", title="Trượt băng", pal="ice", tags=["heavy", "ice"],
-        desc="a slide on ice: very long thin streaks, no footsteps, and a crown of crystals at the stop",
-        layers={"lines": {"n": 5, "width": 4, "spread": 90}, "dust_start": False, "step1": False, "step2": False}),
+        desc="the dash in warm, sooty dust with pale yellow welding sparks thrown from every step and a spray of sparks at the stop",
+        layers={"dust_start": {"tone": "warm"}, "step1": {"tone": "warm"}, "step2": {"tone": "warm"}, "dust_stop": {"tone": "dark"}, "haze": {"tone": "dark"}}),
+    "slide": _dash.variant("slide", title="Lướt nước", pal="ice", tags=["heavy", "water"],
+        desc="a dash through shallow water (footstep and fall-splash water rows): a water crown kicked at the start, small splashes on the steps and a big "
+             "crown of curved blades with thrown drops at the stop",
+        layers={"dust_start": False, "step1": False, "step2": False, "dust_stop": False, "haze": False}),
     "shadow": _dash.variant("shadow", title="Lướt bóng", pal="shadow", weight="medium", tags=["medium", "dark"],
-        desc="two thick dark ribbons, dark footstep puffs and wisps; the stop leaves a dark seal",
-        layers={"lines": {"n": 3, "width": 12, "spread": 40}, "dust_start": False, "start_ring": False, "step1": {"tone": "dark"}, "step2": {"tone": "dark"}, "dust_stop": {"tone": "dark", "groups": 3}}),
+        desc="the same flat cartoon dust in dark violet greys",
+        layers={"dust_start": {"tone": "dark"}, "step1": {"tone": "dark"}, "step2": {"tone": "dark"}, "dust_stop": {"tone": "dark"}, "haze": {"tone": "dark"}}),
 }
-EFFECTS["slide"].layers.append(Layer("crystals", id="stop_ice", role="primary", at="b", life=Life(0.1, 0.1, 0.033, 0.35), n=5, height=70, width=70, fan=110, veil=False))
-EFFECTS["blaze"].layers.append(Layer("flames", id="start_fire", role="primary", at="a", life=Life(0.0, 0.1, 0.05, 0.4), n=3, height=60, width=50, fan=70))
-EFFECTS["shadow"].layers.append(Layer("embers", role="particles", at="b", life=Life(0.1, 0.05, 0.3, 0.5), n=7, area=(40, 20), rise=(20, 50)))
+EFFECTS["blaze"].layers += [
+    Layer("rf_sparks", id="sparks_go", role="particles", at="a", life=Life(0.0, 0.05, 0.1, 0.4), n=8, speed=170, spread=(-170, -100)),
+    Layer("rf_sparks", id="sparks_stop", role="flash", at="b", life=Life(0.1, 0.05, 0.1, 0.45), n=10, speed=200)]
+EFFECTS["slide"].layers += [
+    Layer("rf_splash", id="splash_go", role="core", at="a", life=Life(0.0, 0.08, 0.05, 0.4), reach=36, height=34, tongues=5, drops=4),
+    Layer("rf_splash", id="step1", role="secondary", at=("path", 0.35), life=Life(0.04, 0.06, 0.03, 0.3), reach=20, height=20, tongues=4, drops=2),
+    Layer("rf_splash", id="step2", role="secondary", at=("path", 0.68), life=Life(0.07, 0.06, 0.03, 0.3), reach=22, height=22, tongues=4, drops=2),
+    Layer("rf_splash", id="splash_stop", role="primary", at="b", life=Life(0.1, 0.1, 0.05, 0.45), reach=70, height=70, tongues=8, drops=10),
+    Layer("rf_splash", id="rebound", role="smoke", at="b", life=Life(0.2, 0.08, 0.05, 0.5), reach=34, height=34, tongues=5, drops=6)]

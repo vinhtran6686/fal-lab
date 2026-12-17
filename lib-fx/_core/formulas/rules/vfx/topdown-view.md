@@ -29,3 +29,7 @@ Người dùng gửi 6 bảng VFX vẽ tay (rail gun, laser, chớp nòng và đ
 | Laser | đầu hình trứng trắng viền màu, đuôi rách thành tia nước và gạch | `plasma` |
 
 Đã áp vào: `force/beam` (`rail`, `rail_venom`, `rail_ember`, `laser`, `laser_rose`), `melee/polearm` (`lance`, `flame`, `needle`), `ranged/siege` (`shell`, `mortar`, `catapult`), `life/dash` (cả 4).
+
+**Vòng 2 (cùng ngày):** người dùng chê vòng 1 không giống ảnh vì vẫn dùng công thức cũ. Đã đo lại từng ảnh và viết công thức riêng
+[reference-formula.md](reference-formula.md) (kind `rf_*` trong `layers/refstyle.py`): năng lượng = thân trắng + viền màu mảnh sắc + quầng rộng mềm; khói / bụi / nước
+= tông phẳng không viền; đá = mảnh hai tông xám. Bốn họ trên đã làm lại hoàn toàn bằng các kind này (`glow=None`); bảng trên giữ lại để biết vòng 1 đã thử gì.

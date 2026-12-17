@@ -1,7 +1,7 @@
 {
  "id": "ranged/siege/mortar",
  "name": "Cối độc",
- "desc": "a lighter lobbed canister in toxic colours: a thinner trail, a green fireball with less smoke",
+ "desc": "a lighter lobbed canister in toxic colours: a thinner trail, a green can, a white fireball with a lime band and a green rim over dark green smoke",
  "status": "draft",
  "tags": [
   "ranged",
@@ -16,18 +16,18 @@
   "weight:medium"
  ],
  "fps": 30.0,
- "frames": 39,
+ "frames": 40,
  "frame_size_2x": [
-  646,
+  540,
   392
  ],
  "anchor_2x": [
-  82.0,
-  264.0
+  28.0,
+  218.0
  ],
  "target_2x": [
-  462.0,
-  264.0
+  408.0,
+  218.0
  ],
  "hit_frame": 12,
  "direction": "a -> b (set with --from / --to)",
@@ -35,76 +35,44 @@
  "seed": 0,
  "layers": [
   {
-   "id": "mark",
-   "kind": "runecircle",
-   "role": "ground",
-   "z": "back",
-   "start": -0.35,
-   "end": 0.3
-  },
-  {
-   "id": "muzzle_smoke",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": -0.35,
-   "end": 0.3
-  },
-  {
    "id": "muzzle",
-   "kind": "muzzleflash",
+   "kind": "rf_muzzle",
    "role": "flash",
    "z": "front",
    "start": -0.35,
-   "end": -0.164
-  },
-  {
-   "id": "groundshadow",
-   "kind": "groundshadow",
-   "role": "accent",
-   "z": "back",
-   "start": -0.35,
-   "end": 0.12
+   "end": -0.05
   },
   {
    "id": "trail",
-   "kind": "smoketrail",
+   "kind": "rf_trail",
    "role": "smoke",
    "z": "back",
-   "start": -0.35,
-   "end": 0.75
+   "start": -0.33,
+   "end": 0.65
   },
   {
    "id": "bolt",
-   "kind": "bolt",
-   "role": "primary",
+   "kind": "rf_shell",
+   "role": "core",
    "z": "front",
    "start": -0.35,
-   "end": 0.1
-  },
-  {
-   "id": "ring",
-   "kind": "ring",
-   "role": "secondary",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.32
+   "end": 0.07
   },
   {
    "id": "blast",
-   "kind": "fireball",
-   "role": "core",
+   "kind": "rf_explode",
+   "role": "primary",
    "z": "front",
    "start": 0.0,
-   "end": 0.59
+   "end": 0.86
   },
   {
-   "id": "blast_dust",
-   "kind": "celdust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.05,
-   "end": 0.87
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.933
   }
  ],
  "lint": [],
@@ -119,11 +87,11 @@
   "warn": [
    "empty0: the first frame is empty"
   ],
-  "frames": 39,
-  "peak_frame": 15,
+  "frames": 40,
+  "peak_frame": 18,
   "peak_size_1x": [
-   276,
-   127
+   219,
+   131
   ],
   "last_frame_pct": 0.0
  },

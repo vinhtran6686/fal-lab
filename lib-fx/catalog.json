@@ -904,27 +904,60 @@
    "medium",
    "laser",
    "ref-2026-12-17",
+   "refstyle",
    "space:travel",
    "weight:medium"
   ],
-  "desc": "a short flash at the muzzle, a white egg-shaped bolt with a cyan rim flies to the target trailing a ragged spray of droplets and dashes, and bursts into a small white blob with long thin spikes, swirl arcs and a few grey chips",
+  "desc": "a white egg-shaped bolt with a salmon halo flies to the target trailing thin lime lines (laser sheet row 1) and bursts into a white blob with a jagged shell, a few long spikes, small grey puffs and rock chips; sparks fall",
   "fps": 30.0,
-  "frames": 25,
+  "frames": 31,
   "frame_size_2x": [
-   518,
-   276
+   536,
+   292
   ],
   "anchor_2x": [
-   92.0,
-   154.0
+   108.0,
+   152.0
   ],
   "dir": "force/beam/laser",
   "qa": "warn",
   "hit_frame": 9,
   "kit": true
  },
+ "force/beam/laser_ice": {
+  "name": "Đạn laser băng",
+  "status": "draft",
+  "tags": [
+   "force",
+   "beam",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "topdown",
+   "medium",
+   "laser",
+   "ice",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "the laser bolt in cyan with a ragged spray of droplets behind it (laser sheet row 2)",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   530,
+   252
+  ],
+  "anchor_2x": [
+   120.0,
+   110.0
+  ],
+  "dir": "force/beam/laser_ice",
+  "qa": "warn",
+  "hit_frame": 9,
+  "kit": true
+ },
  "force/beam/laser_rose": {
-  "name": "Đạn laser hồng",
+  "name": "Đạn laser tím",
   "status": "draft",
   "tags": [
    "force",
@@ -938,16 +971,16 @@
    "space:travel",
    "weight:medium"
   ],
-  "desc": "the laser bolt in violet with a longer spray",
+  "desc": "the laser bolt in violet with a tail of cyan dots (laser sheet row 3)",
   "fps": 30.0,
-  "frames": 25,
+  "frames": 31,
   "frame_size_2x": [
    560,
-   286
+   220
   ],
   "anchor_2x": [
-   94.0,
-   116.0
+   124.0,
+   108.0
   ],
   "dir": "force/beam/laser_rose",
   "qa": "warn",
@@ -998,23 +1031,24 @@
    "heavy",
    "rail",
    "ref-2026-12-17",
+   "refstyle",
    "space:span",
    "weight:heavy"
   ],
-  "desc": "an orb flares at the muzzle, a white-cored beam with a thin violet edge shoots to the target in two frames and ends in a spear point; jagged electric outlines hug it and loop out wide in front of the muzzle; the target bursts into a white blob with swirl arcs, very long thin spikes with dots on their ends and grey rock chunks thrown over the floor; a flat ring and a scorch line on the floor; the beam is eaten from the muzzle end",
+  "desc": "a white orb flares at the muzzle, a white beam (thin at the muzzle, a spear point at the end) with a pale violet sleeve shoots to the target in two frames, three thin blue strands wind round it; the target bursts into a white blob with a crisp violet rim, long thin spikes with dots on their ends, swirl arcs, grey puffs and grey rock chunks thrown out; violet sparks fall; the beam retracts from the muzzle",
   "fps": 30.0,
-  "frames": 33,
+  "frames": 29,
   "frame_size_2x": [
-   638,
-   282
+   492,
+   278
   ],
   "anchor_2x": [
-   122.0,
-   134.0
+   64.0,
+   142.0
   ],
   "dir": "force/beam/rail",
-  "qa": "warn",
-  "hit_frame": 9,
+  "qa": "ok",
+  "hit_frame": 1,
   "kit": true
  },
  "force/beam/rail_ember": {
@@ -1033,20 +1067,20 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "a fire-coloured rail shot: a thicker core, two long straight outlines, a hit with fewer, longer spikes",
+  "desc": "a fire rail shot (sheet row 3): orange rim, pink halo, two long blade strands, a hit with fewer, longer spikes",
   "fps": 30.0,
-  "frames": 33,
+  "frames": 29,
   "frame_size_2x": [
-   648,
-   300
+   490,
+   240
   ],
   "anchor_2x": [
-   126.0,
-   158.0
+   64.0,
+   136.0
   ],
   "dir": "force/beam/rail_ember",
-  "qa": "warn",
-  "hit_frame": 9,
+  "qa": "ok",
+  "hit_frame": 1,
   "kit": true
  },
  "force/beam/rail_venom": {
@@ -1065,20 +1099,20 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "the same rail shot in toxic green: the outlines loop wider at the muzzle and wander more",
+  "desc": "the same rail shot in toxic green (sheet row 2): green rim and halo, four strands that loop out wide in front of the muzzle",
   "fps": 30.0,
-  "frames": 33,
+  "frames": 29,
   "frame_size_2x": [
-   622,
-   278
+   512,
+   234
   ],
   "anchor_2x": [
-   124.0,
-   132.0
+   64.0,
+   114.0
   ],
   "dir": "force/beam/rail_venom",
-  "qa": "warn",
-  "hit_frame": 9,
+  "qa": "ok",
+  "hit_frame": 1,
   "kit": true
  },
  "force/charge/dark": {
@@ -2059,16 +2093,16 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "fat burning streaks, flames lick up at the start, dark dust",
+  "desc": "the dash in warm, sooty dust with pale yellow welding sparks thrown from every step and a spray of sparks at the stop",
   "fps": 30.0,
-  "frames": 27,
+  "frames": 34,
   "frame_size_2x": [
-   538,
-   230
+   540,
+   112
   ],
   "anchor_2x": [
-   130.0,
-   122.0
+   96.0,
+   72.0
   ],
   "dir": "life/dash/blaze",
   "qa": "ok",
@@ -2087,22 +2121,23 @@
    "heavy",
    "ground",
    "ref-2026-12-17",
+   "refstyle",
    "space:span",
    "weight:heavy"
   ],
-  "desc": "redrawn from the footstep and fall-dust sheet: a cel dust kick at the start (grey back, cream lobes, curl hooks, ball puffs), two small footstep puffs along the path, long streaks lying on the floor, and at the stop a skid ring with a ring of cel dust thrown round the feet (seen from above)",
+  "desc": "redrawn with the reference formula (footstep and fall-dust sheet): flat cartoon dust only, no glow: a dust kick at the start (mid-grey back domes on a flat bottom, cream front lobes, curl hooks, a few loose puffs), two small footstep puffs along the path, and at the stop a wide fall-dust cloud of three groups that lingers, lifts a little and breaks into loose puffs",
   "fps": 30.0,
-  "frames": 27,
+  "frames": 34,
   "frame_size_2x": [
-   546,
-   214
+   520,
+   72
   ],
   "anchor_2x": [
-   138.0,
-   106.0
+   86.0,
+   62.0
   ],
   "dir": "life/dash/dash",
-  "qa": "ok",
+  "qa": "warn",
   "hit_frame": 1,
   "kit": true
  },
@@ -2120,16 +2155,16 @@
    "space:span",
    "weight:medium"
   ],
-  "desc": "two thick dark ribbons, dark footstep puffs and wisps; the stop leaves a dark seal",
+  "desc": "the same flat cartoon dust in dark violet greys",
   "fps": 30.0,
-  "frames": 30,
+  "frames": 34,
   "frame_size_2x": [
-   470,
-   210
+   524,
+   86
   ],
   "anchor_2x": [
-   56.0,
-   102.0
+   88.0,
+   76.0
   ],
   "dir": "life/dash/shadow",
   "qa": "warn",
@@ -2137,7 +2172,7 @@
   "kit": true
  },
  "life/dash/slide": {
-  "name": "Trượt băng",
+  "name": "Lướt nước",
   "status": "draft",
   "tags": [
    "life",
@@ -2146,23 +2181,23 @@
    "anchor:feet",
    "topdown",
    "heavy",
-   "ice",
+   "water",
    "space:span",
    "weight:heavy"
   ],
-  "desc": "a slide on ice: very long thin streaks, no footsteps, and a crown of crystals at the stop",
+  "desc": "a dash through shallow water (footstep and fall-splash water rows): a water crown kicked at the start, small splashes on the steps and a big crown of curved blades with thrown drops at the stop",
   "fps": 30.0,
-  "frames": 27,
+  "frames": 26,
   "frame_size_2x": [
-   540,
-   250
+   418,
+   94
   ],
   "anchor_2x": [
-   134.0,
-   142.0
+   66.0,
+   72.0
   ],
   "dir": "life/dash/slide",
-  "qa": "ok",
+  "qa": "warn",
   "hit_frame": 1,
   "kit": true
  },
@@ -4384,16 +4419,16 @@
    "space:span",
    "weight:heavy"
   ],
-  "desc": "the same thrust in fire colours: a thicker streak, three outlines, a wider burst of spikes at the tip",
+  "desc": "the same thrust in fire colours: a thicker white streak with an orange rim and a pink halo, three strands, a wider burst of spikes at the tip",
   "fps": 30.0,
-  "frames": 19,
+  "frames": 24,
   "frame_size_2x": [
-   458,
-   318
+   496,
+   294
   ],
   "anchor_2x": [
-   78.0,
-   188.0
+   86.0,
+   156.0
   ],
   "dir": "melee/polearm/flame",
   "qa": "warn",
@@ -4413,19 +4448,20 @@
    "heavy",
    "thrust",
    "ref-2026-12-17",
+   "refstyle",
    "space:span",
    "weight:heavy"
   ],
-  "desc": "redrawn from the rail gun sheet: the spear's thrust is a white-cored streak with a thin coloured edge that shoots out in two frames and ends in a spear point, two jagged outlines hug it; the tip bursts into long thin spikes, swirl arcs and grey chips thrown over the floor; speed lines lie on the floor beside it and a cel dust puff is kicked at the feet",
+  "desc": "redrawn with the reference formula (rail gun sheet): the thrust is a white streak, thin at the hand and ending in a spear point, with a thin blue rim, a pale halo and two straight blade strands; the tip bursts into a white blob with long thin spikes, swirl arcs and grey rock chunks; a cartoon dust puff (grey back, cream front, curl hooks) is kicked at the feet; sparks fall at the tip",
   "fps": 30.0,
-  "frames": 19,
+  "frames": 24,
   "frame_size_2x": [
-   462,
-   262
+   470,
+   274
   ],
   "anchor_2x": [
-   76.0,
-   116.0
+   86.0,
+   140.0
   ],
   "dir": "melee/polearm/lance",
   "qa": "warn",
@@ -4446,16 +4482,16 @@
    "space:span",
    "weight:medium"
   ],
-  "desc": "a very thin fast stab: a hair-thin white streak with one outline and a small spiky hit",
+  "desc": "a very thin fast stab: a hair-thin white streak with a cyan rim and one strand, a small spiky hit with no rocks",
   "fps": 30.0,
-  "frames": 20,
+  "frames": 24,
   "frame_size_2x": [
-   436,
-   214
+   420,
+   224
   ],
   "anchor_2x": [
-   64.0,
-   110.0
+   66.0,
+   114.0
   ],
   "dir": "melee/polearm/needle",
   "qa": "warn",
@@ -5136,16 +5172,16 @@
    "space:travel",
    "weight:heavy"
   ],
-  "desc": "a huge boulder on a very high slow arc: a thick dusty trail, no muzzle flash, a heavy landing with a big dust ring and chunks",
+  "desc": "a huge two-grey boulder spinning on a very high slow arc with a thick dusty ribbon, no muzzle flash; it lands in a wide cartoon dust cloud (grey back domes, cream front, curl hooks) with grey rock chunks thrown out",
   "fps": 30.0,
-  "frames": 39,
+  "frames": 46,
   "frame_size_2x": [
-   670,
-   464
+   584,
+   366
   ],
   "anchor_2x": [
-   94.0,
-   336.0
+   10.0,
+   284.0
   ],
   "dir": "ranged/siege/catapult",
   "qa": "warn",
@@ -5167,16 +5203,16 @@
    "space:travel",
    "weight:medium"
   ],
-  "desc": "a lighter lobbed canister in toxic colours: a thinner trail, a green fireball with less smoke",
+  "desc": "a lighter lobbed canister in toxic colours: a thinner trail, a green can, a white fireball with a lime band and a green rim over dark green smoke",
   "fps": 30.0,
-  "frames": 39,
+  "frames": 40,
   "frame_size_2x": [
-   646,
+   540,
    392
   ],
   "anchor_2x": [
-   82.0,
-   264.0
+   28.0,
+   218.0
   ],
   "dir": "ranged/siege/mortar",
   "qa": "warn",
@@ -5196,19 +5232,20 @@
    "heavy",
    "lob",
    "ref-2026-12-17",
+   "refstyle",
    "space:travel",
    "weight:heavy"
   ],
-  "desc": "redrawn from the explosive-thrower and explosion sheets: a jagged flame-star muzzle flash and a dark cel smoke puff, the shell on a high arc leaving ONE long grey smoke ribbon strung along the whole arc (born thin at the shell, swelling and ragged behind it), its shadow sliding along the floor, a seal opening at the target; the landing is a white-yellow fireball with swirl lines over a dark brown smoke mass, fire blobs with comet tails, a flat ring and a ring of cel dust",
+  "desc": "redrawn with the reference formula (explosive-thrower and explosion sheets): a jagged flat flame (orange, yellow, cream hole) in a fan of grey smoke at the muzzle, a red-and-yellow canister on a high arc leaving ONE long flat grey smoke ribbon with a darker underside, lumpy along its top and torn into tufts that lean back; the landing is a white fireball with a yellow band, an orange rim and white swirls over a dark brown lobed smoke mass, sharp spikes, fire drops thrown out with dark dot trails; the ribbon breaks up and drifts",
   "fps": 30.0,
-  "frames": 39,
+  "frames": 40,
   "frame_size_2x": [
-   660,
-   408
+   508,
+   414
   ],
   "anchor_2x": [
-   84.0,
-   270.0
+   28.0,
+   212.0
   ],
   "dir": "ranged/siege/shell",
   "qa": "warn",
