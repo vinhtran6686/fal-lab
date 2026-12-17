@@ -17,3 +17,21 @@ EFFECTS = {
         desc="long thin dark claws reach up out of a smaller cloud: a binding effect",
         layers={"flames": {"n": 5, "height": 200, "width": 70, "fan": 60, "minor": 3}, "smoke": {"height": 110, "width": 120}}),
 }
+
+# ---- second formula set: fields instead of shape stacks (kinds `vortex`, `tendrils`)
+EFFECTS["maw"] = Effect("maw", title="Miệng xoáy", space="ground", weight="heavy", pal="shadow", extent=300, tags=["heavy", "vortex"],
+    desc="spiral arms of dark turn around a black core lying on the ground, a flat ring around it, wisps rise; the arms wind in and are eaten",
+    layers=[
+        Layer("ring",   role="secondary", z="back", life=Life(0.0, 0.12, 0.2, 0.25), r=(24, 130), width=14, squash=0.3),
+        Layer("vortex", role="primary", plane=("ground", 0.34), life=Life(0.0, 0.25, 0.5, 0.45)),
+        Layer("star",   role="flash", plane=("ground", 0.4), life=Life(0.0, 0.033, 0.0, 0.1), n=7, arc=(-180, 180), length=90, width=24),
+        Layer("embers", role="particles", life=Life(0.15, 0.05, 0.6, 0.7), n=9, area=(70, 20), rise=(20, 60)),
+    ])
+EFFECTS["reach"] = Effect("reach", title="Xúc tu", space="ground", weight="heavy", pal="shadow", extent=300, tags=["heavy", "tendril"],
+    desc="five dark feelers grow out of the ground, sway on a travelling wave and hook at the tips, then wither from the tips",
+    layers=[
+        Layer("ring",     role="secondary", z="back", life=Life(0.0, 0.12, 0.0, 0.25), r=(20, 100), width=12, squash=0.3),
+        Layer("tendrils", role="primary", life=Life(0.0, 0.25, 0.3, 0.45)),
+        Layer("star",     role="flash", plane=("ground", 0.4), life=Life(0.0, 0.033, 0.0, 0.1), n=6, arc=(-180, 180), length=70, width=22),
+        Layer("embers",   role="particles", life=Life(0.15, 0.05, 0.5, 0.55), n=8, area=(60, 30), rise=(20, 50)),
+    ])

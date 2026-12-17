@@ -1744,6 +1744,410 @@
   "hit_frame": 1,
   "kit": true
  },
+ "life/dash/blaze": {
+  "name": "Lướt lửa",
+  "status": "draft",
+  "tags": [
+   "life",
+   "dash",
+   "one-shot",
+   "anchor:feet",
+   "heavy",
+   "fire",
+   "space:aim",
+   "weight:heavy"
+  ],
+  "desc": "six fat burning ribbons",
+  "fps": 30.0,
+  "frames": 18,
+  "frame_size_2x": [
+   332,
+   226
+  ],
+  "anchor_2x": [
+   240.0,
+   112.0
+  ],
+  "dir": "life/dash/blaze",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/dash/shadow": {
+  "name": "Lướt bóng",
+  "status": "draft",
+  "tags": [
+   "life",
+   "dash",
+   "one-shot",
+   "anchor:feet",
+   "light",
+   "space:aim",
+   "weight:light"
+  ],
+  "desc": "two long thin dark ribbons",
+  "fps": 30.0,
+  "frames": 18,
+  "frame_size_2x": [
+   284,
+   198
+  ],
+  "anchor_2x": [
+   204.0,
+   100.0
+  ],
+  "dir": "life/dash/shadow",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/dash/wake": {
+  "name": "Vệt lướt",
+  "status": "draft",
+  "tags": [
+   "life",
+   "dash",
+   "one-shot",
+   "anchor:feet",
+   "medium",
+   "trail",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "four ribbons trail behind the mover, fanned out and thinning with a travelling wobble; a puff of dust at the start",
+  "fps": 30.0,
+  "frames": 18,
+  "frame_size_2x": [
+   304,
+   218
+  ],
+  "anchor_2x": [
+   212.0,
+   110.0
+  ],
+  "dir": "life/dash/wake",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/death/ash": {
+  "name": "Hoá tro",
+  "status": "draft",
+  "tags": [
+   "life",
+   "death",
+   "one-shot",
+   "anchor:feet",
+   "medium",
+   "fire",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "the same lift in ember colours, more motes, rising from the feet",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   282,
+   400
+  ],
+  "anchor_2x": [
+   138.0,
+   304.0
+  ],
+  "dir": "life/death/ash",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/death/dissolve": {
+  "name": "Tan thành mảnh",
+  "status": "draft",
+  "tags": [
+   "life",
+   "death",
+   "one-shot",
+   "anchor:feet",
+   "medium",
+   "dissolve",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a body-sized cloud of diamonds lifts off from the head down, drifting and shrinking; a dark ring settles on the floor",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   286,
+   354
+  ],
+  "anchor_2x": [
+   144.0,
+   262.0
+  ],
+  "dir": "life/death/dissolve",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/death/soul": {
+  "name": "Linh hồn bay",
+  "status": "draft",
+  "tags": [
+   "life",
+   "death",
+   "one-shot",
+   "anchor:feet",
+   "light",
+   "soul",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a few pale motes rising far and slowly",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   280,
+   434
+  ],
+  "anchor_2x": [
+   136.0,
+   340.0
+  ],
+  "dir": "life/death/soul",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/levelup/ascend": {
+  "name": "Thăng cấp",
+  "status": "draft",
+  "tags": [
+   "life",
+   "levelup",
+   "one-shot",
+   "anchor:feet",
+   "heavy",
+   "rings",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a seal opens on the floor, rings climb the body one after another, arrow-heads follow and golden motes drift up",
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   288,
+   332
+  ],
+  "anchor_2x": [
+   144.0,
+   222.0
+  ],
+  "dir": "life/levelup/ascend",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/levelup/nova": {
+  "name": "Thăng cấp bùng",
+  "status": "draft",
+  "tags": [
+   "life",
+   "levelup",
+   "one-shot",
+   "anchor:feet",
+   "heavy",
+   "burst",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a bigger seal and wider rings",
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   368,
+   348
+  ],
+  "anchor_2x": [
+   184.0,
+   228.0
+  ],
+  "dir": "life/levelup/nova",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/respawn/circle": {
+  "name": "Hồi sinh trận",
+  "status": "draft",
+  "tags": [
+   "life",
+   "respawn",
+   "one-shot",
+   "anchor:feet",
+   "heavy",
+   "seal",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a big seal draws itself on the floor and turns, a sweep builds the body inside it and golden motes rise",
+  "fps": 30.0,
+  "frames": 43,
+  "frame_size_2x": [
+   348,
+   322
+  ],
+  "anchor_2x": [
+   174.0,
+   206.0
+  ],
+  "dir": "life/respawn/circle",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/respawn/ember": {
+  "name": "Hồi sinh lửa",
+  "status": "draft",
+  "tags": [
+   "life",
+   "respawn",
+   "one-shot",
+   "anchor:feet",
+   "heavy",
+   "fire",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "the same seal in fire colours with a five-point star",
+  "fps": 30.0,
+  "frames": 43,
+  "frame_size_2x": [
+   348,
+   320
+  ],
+  "anchor_2x": [
+   174.0,
+   206.0
+  ],
+  "dir": "life/respawn/ember",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/spawn/gate": {
+  "name": "Cổng sáng",
+  "status": "draft",
+  "tags": [
+   "life",
+   "spawn",
+   "one-shot",
+   "anchor:feet",
+   "medium",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a lighter arrival: only the seal and the sweep",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   308,
+   310
+  ],
+  "anchor_2x": [
+   154.0,
+   200.0
+  ],
+  "dir": "life/spawn/gate",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/spawn/scan": {
+  "name": "Hiện hình quét",
+  "status": "draft",
+  "tags": [
+   "life",
+   "spawn",
+   "one-shot",
+   "anchor:feet",
+   "heavy",
+   "scan",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a rune seal turns on the floor, a bright band sweeps up a body-sized area spraying square pixels, rings climb behind it and motes settle",
+  "fps": 30.0,
+  "frames": 36,
+  "frame_size_2x": [
+   308,
+   316
+  ],
+  "anchor_2x": [
+   154.0,
+   206.0
+  ],
+  "dir": "life/spawn/scan",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/teleport/in": {
+  "name": "Xuất hiện",
+  "status": "draft",
+  "tags": [
+   "life",
+   "teleport",
+   "one-shot",
+   "anchor:feet",
+   "medium",
+   "arrive",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "the reverse: the band climbs and builds the body, a ring closes in the floor",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   290,
+   294
+  ],
+  "anchor_2x": [
+   142.0,
+   200.0
+  ],
+  "dir": "life/teleport/in",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "life/teleport/out": {
+  "name": "Biến mất",
+  "status": "draft",
+  "tags": [
+   "life",
+   "teleport",
+   "one-shot",
+   "anchor:feet",
+   "medium",
+   "leave",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a band sweeps DOWN the body spraying pixels upward, the body is gone; a ring and a flash stay on the floor",
+  "fps": 30.0,
+  "frames": 33,
+  "frame_size_2x": [
+   290,
+   296
+  ],
+  "anchor_2x": [
+   142.0,
+   198.0
+  ],
+  "dir": "life/teleport/out",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
  "magic/arcane/aoe/crystals": {
   "name": "Pha lê bùng",
   "status": "draft",
@@ -1949,6 +2353,66 @@
   ],
   "dir": "magic/shadow/aoe/grasp",
   "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/shadow/aoe/maw": {
+  "name": "Miệng xoáy",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "shadow",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "vortex",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "spiral arms of dark turn around a black core lying on the ground, a flat ring around it, wisps rise; the arms wind in and are eaten",
+  "fps": 30.0,
+  "frames": 46,
+  "frame_size_2x": [
+   418,
+   256
+  ],
+  "anchor_2x": [
+   214.0,
+   128.0
+  ],
+  "dir": "magic/shadow/aoe/maw",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/shadow/aoe/reach": {
+  "name": "Xúc tu",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "shadow",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "tendril",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "five dark feelers grow out of the ground, sway on a travelling wave and hook at the tips, then wither from the tips",
+  "fps": 30.0,
+  "frames": 39,
+  "frame_size_2x": [
+   332,
+   310
+  ],
+  "anchor_2x": [
+   168.0,
+   200.0
+  ],
+  "dir": "magic/shadow/aoe/reach",
+  "qa": "warn",
   "hit_frame": 1,
   "kit": true
  },
