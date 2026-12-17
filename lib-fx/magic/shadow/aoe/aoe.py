@@ -27,11 +27,11 @@ EFFECTS["maw"] = Effect("maw", title="Miệng xoáy", space="ground", weight="he
         Layer("star",   role="flash", plane=("ground", 0.4), life=Life(0.0, 0.033, 0.0, 0.1), n=7, arc=(-180, 180), length=90, width=24),
         Layer("embers", role="particles", life=Life(0.15, 0.05, 0.6, 0.7), n=9, area=(70, 20), rise=(20, 60)),
     ])
-EFFECTS["reach"] = Effect("reach", title="Xúc tu", space="ground", weight="heavy", pal="shadow", extent=300, tags=["heavy", "tendril"],
-    desc="five dark feelers grow out of the ground, sway on a travelling wave and hook at the tips, then wither from the tips",
+EFFECTS["reach"] = Effect("reach", title="Xúc tu", space="ground", weight="heavy", pal="shadow", extent=300, tags=["heavy", "tendril", "topdown"],
+    desc="a dark pool opens on the floor and six thick feelers with club tips grow out of it at scattered roots, sway on a travelling wave, then wither from the tips",
     layers=[
-        Layer("ring",     role="secondary", z="back", life=Life(0.0, 0.12, 0.0, 0.25), r=(20, 100), width=12, squash=0.3),
+        Layer("pool",     role="ground", z="back", plane=("ground", 0.4), life=Life(0.0, 0.2, 0.5, 0.5), r=80),
+        Layer("ring",     role="secondary", z="back", life=Life(0.0, 0.12, 0.0, 0.25), r=(20, 110), width=12, squash=0.4),
         Layer("tendrils", role="primary", life=Life(0.0, 0.25, 0.3, 0.45)),
         Layer("star",     role="flash", plane=("ground", 0.4), life=Life(0.0, 0.033, 0.0, 0.1), n=6, arc=(-180, 180), length=70, width=22),
-        Layer("embers",   role="particles", life=Life(0.15, 0.05, 0.5, 0.55), n=8, area=(60, 30), rise=(20, 50)),
-    ])
+        Layer("embers",   role="particles", life=Life(0.15, 0.05, 0.5, 0.55), n=8, area=(60, 30), rise=(20, 50))])

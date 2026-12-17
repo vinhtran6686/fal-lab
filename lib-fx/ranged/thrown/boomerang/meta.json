@@ -1,7 +1,7 @@
 {
  "id": "ranged/thrown/boomerang",
  "name": "Rìu bay cong",
- "desc": "a bowed flight with a bigger two-blade wheel",
+ "desc": "a high bowed flight with a bigger two-blade wheel and its shadow on the floor",
  "status": "draft",
  "tags": [
   "ranged",
@@ -17,22 +17,30 @@
  "fps": 30.0,
  "frames": 27,
  "frame_size_2x": [
-  494,
-  290
+  484,
+  356
  ],
  "anchor_2x": [
-  94.0,
-  158.0
+  92.0,
+  240.0
  ],
  "target_2x": [
-  354.0,
-  158.0
+  352.0,
+  240.0
  ],
  "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "sun",
  "seed": 0,
  "layers": [
+  {
+   "id": "groundshadow",
+   "kind": "groundshadow",
+   "role": "accent",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.12
+  },
   {
    "id": "spinner",
    "kind": "spinner",
@@ -78,13 +86,13 @@
   "warn": [
    "linger: the last 8 of 27 frames carry under 2 % of the peak",
    "empty0: the first frame is empty",
-   "flicker: the weight reverses 7 times by more than 12 % of the peak"
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
   ],
   "frames": 27,
-  "peak_frame": 13,
+  "peak_frame": 11,
   "peak_size_1x": [
-   61,
-   59
+   62,
+   64
   ],
   "last_frame_pct": 0.0
  },

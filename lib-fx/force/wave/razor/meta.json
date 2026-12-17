@@ -1,7 +1,7 @@
 {
  "id": "force/wave/razor",
  "name": "Sóng lưỡi mỏng",
- "desc": "a thin fast blade of air, one echo",
+ "desc": "a thin fast blade of air along the floor, one echo",
  "status": "draft",
  "tags": [
   "force",
@@ -9,30 +9,39 @@
   "one-shot",
   "anchor:caster",
   "target:b",
-  "light",
+  "topdown",
+  "medium",
   "thin",
   "space:travel",
-  "weight:light"
+  "weight:medium"
  ],
  "fps": 30.0,
  "frames": 30,
  "frame_size_2x": [
-  562,
-  240
+  602,
+  212
  ],
  "anchor_2x": [
-  116.0,
-  118.0
+  126.0,
+  108.0
  ],
  "target_2x": [
-  416.0,
-  118.0
+  446.0,
+  108.0
  ],
  "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "wind",
  "seed": 0,
  "layers": [
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "accent",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.3
+  },
   {
    "id": "dust",
    "kind": "dust",
@@ -50,12 +59,12 @@
    "end": 0.25
   },
   {
-   "id": "streaks",
-   "kind": "streaks",
-   "role": "accent",
-   "z": "front",
-   "start": -0.3,
-   "end": 0.0
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.28
   },
   {
    "id": "star",
@@ -84,14 +93,14 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 9 of 30 frames carry under 2 % of the peak",
+   "linger: the last 11 of 30 frames carry under 2 % of the peak",
    "flicker: the weight reverses 3 times by more than 12 % of the peak"
   ],
   "frames": 30,
-  "peak_frame": 11,
+  "peak_frame": 12,
   "peak_size_1x": [
-   232,
-   46
+   252,
+   35
   ],
   "last_frame_pct": 0.0
  },

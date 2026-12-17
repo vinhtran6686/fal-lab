@@ -1,45 +1,54 @@
 {
  "id": "force/beam/braid",
  "name": "Tia bện",
- "desc": "three strands twist around a bright straight core and race out to the target; a flash blooms at the source, a pointed burst and ring at the end; the strands un-twist and the beam is eaten from the source",
+ "desc": "a small orb gathers at the muzzle, then three strands twist around a bright core and race to the target; a scorch line is burned on the floor under the beam, a pointed burst and a flat ring at the end; the strands un-twist and the beam is eaten from the source",
  "status": "draft",
  "tags": [
   "force",
   "beam",
-  "sustained-ish",
+  "one-shot",
   "anchor:caster",
   "target:b",
+  "topdown",
   "heavy",
   "braid",
   "space:span",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 34,
+ "frames": 43,
  "frame_size_2x": [
-  586,
-  348
+  606,
+  284
  ],
  "anchor_2x": [
-  116.0,
-  172.0
+  136.0,
+  134.0
  ],
  "target_2x": [
-  416.0,
-  172.0
+  436.0,
+  134.0
  ],
- "hit_frame": 4,
+ "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "arcane",
  "seed": 0,
  "layers": [
   {
-   "id": "muzzle",
-   "kind": "star",
-   "role": "flash",
+   "id": "converge",
+   "kind": "converge",
+   "role": "core",
    "z": "front",
+   "start": -0.3,
+   "end": 0.2
+  },
+  {
+   "id": "scorch",
+   "kind": "lines",
+   "role": "ground",
+   "z": "back",
    "start": 0.0,
-   "end": 0.133
+   "end": 0.9
   },
   {
    "id": "braid",
@@ -58,9 +67,9 @@
    "end": 0.45
   },
   {
-   "id": "star",
+   "id": "impact",
    "kind": "star",
-   "role": "core",
+   "role": "flash",
    "z": "front",
    "start": 0.0,
    "end": 0.666
@@ -71,7 +80,7 @@
    "role": "particles",
    "z": "front",
    "start": 0.05,
-   "end": 0.983
+   "end": 1.083
   }
  ],
  "lint": [],
@@ -84,14 +93,13 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 12 of 34 frames carry under 2 % of the peak",
-   "empty0: the first frame is empty"
+   "linger: the last 14 of 43 frames carry under 2 % of the peak"
   ],
-  "frames": 34,
-  "peak_frame": 10,
+  "frames": 43,
+  "peak_frame": 16,
   "peak_size_1x": [
-   201,
-   98
+   205,
+   72
   ],
   "last_frame_pct": 0.0
  },

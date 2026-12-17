@@ -1,7 +1,7 @@
 {
  "id": "magic/shadow/aoe/reach",
  "name": "Xúc tu",
- "desc": "five dark feelers grow out of the ground, sway on a travelling wave and hook at the tips, then wither from the tips",
+ "desc": "a dark pool opens on the floor and six thick feelers with club tips grow out of it at scattered roots, sway on a travelling wave, then wither from the tips",
  "status": "draft",
  "tags": [
   "magic",
@@ -11,28 +11,37 @@
   "anchor:ground",
   "heavy",
   "tendril",
+  "topdown",
   "space:ground",
   "weight:heavy"
  ],
  "fps": 30.0,
  "frames": 39,
  "frame_size_2x": [
-  332,
-  310
+  482,
+  340
  ],
  "anchor_2x": [
-  168.0,
-  200.0
+  226.0,
+  208.0
  ],
  "target_2x": [
-  308.0,
-  200.0
+  366.0,
+  208.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
  "palette": "shadow",
  "seed": 0,
  "layers": [
+  {
+   "id": "pool",
+   "kind": "pool",
+   "role": "ground",
+   "z": "back",
+   "start": 0.0,
+   "end": 1.2
+  },
   {
    "id": "ring",
    "kind": "ring",
@@ -75,14 +84,12 @@
  },
  "qa": {
   "fail": [],
-  "warn": [
-   "linger: the last 13 of 39 frames carry under 2 % of the peak"
-  ],
+  "warn": [],
   "frames": 39,
   "peak_frame": 5,
   "peak_size_1x": [
-   98,
-   86
+   171,
+   97
   ],
   "last_frame_pct": 0.0
  },

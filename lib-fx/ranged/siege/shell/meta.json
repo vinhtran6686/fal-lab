@@ -1,7 +1,7 @@
 {
  "id": "ranged/siege/shell",
- "name": "Đạn pháo",
- "desc": "a muzzle blast, a dark shell on a high bowed path with a string of smoke puffs left behind it, then a blast, debris and a flat ring where it lands",
+ "name": "Đạn pháo cầu vồng",
+ "desc": "a muzzle blast and smoke, a dark shell on a high arc leaving a long string of smoke puffs, its shadow slides along the floor under it, a seal opens at the target, the shell lands in a blast with a flat ring, dust and debris",
  "status": "draft",
  "tags": [
   "ranged",
@@ -9,30 +9,39 @@
   "one-shot",
   "anchor:caster",
   "target:b",
+  "topdown",
   "heavy",
   "lob",
   "space:travel",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 32,
+ "frames": 37,
  "frame_size_2x": [
-  584,
-  302
+  676,
+  400
  ],
  "anchor_2x": [
-  98.0,
-  172.0
+  100.0,
+  272.0
  ],
  "target_2x": [
-  398.0,
-  172.0
+  480.0,
+  272.0
  ],
  "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "fire",
  "seed": 0,
  "layers": [
+  {
+   "id": "mark",
+   "kind": "runecircle",
+   "role": "ground",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.3
+  },
   {
    "id": "muzzle",
    "kind": "star",
@@ -42,12 +51,28 @@
    "end": -0.147
   },
   {
+   "id": "muzzle_smoke",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.3
+  },
+  {
+   "id": "groundshadow",
+   "kind": "groundshadow",
+   "role": "accent",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.12
+  },
+  {
    "id": "puffs",
    "kind": "puffs",
    "role": "smoke",
    "z": "back",
    "start": -0.3,
-   "end": 0.7
+   "end": 0.75
   },
   {
    "id": "bolt",
@@ -74,12 +99,20 @@
    "end": 0.399
   },
   {
+   "id": "blast_dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.883
+  },
+  {
    "id": "scraps",
    "kind": "scraps",
    "role": "particles",
    "z": "front",
    "start": 0.033,
-   "end": 0.716
+   "end": 0.816
   }
  ],
  "lint": [],
@@ -92,11 +125,11 @@
  "qa": {
   "fail": [],
   "warn": [],
-  "frames": 32,
+  "frames": 37,
   "peak_frame": 13,
   "peak_size_1x": [
-   204,
-   82
+   272,
+   128
   ],
   "last_frame_pct": 0.0
  },

@@ -86,10 +86,16 @@ def risering(c, ph, n=4, rx=44.0, ry=12.0, rise=130.0, width=5.0, taper=0.6, lin
 
 
 @kind("runecircle")
-def runecircle(c, ph, r=80.0, points=7, skip=3, ticks=28, spin=0.8, width=3.5, linger=2.6):
+def runecircle(c, ph, r=80.0, points=7, skip=3, ticks=28, spin=0.8, width=3.5, sx=1.0, linger=2.6):
     """A rotating seal: two rings, a star polygon {points/skip} and tick marks, all drawn in a flat circle (give the layer plane=("ground", 0.35)).
-    role primary. Designed for Life(0, 0.25, 0.4, 0.35). r: outer radius, px; spin: turns per second of the inner star."""
-    s = c.s; x0, y0 = c.o; ink = Ink(c, smooth=THIN); g = out_cubic(ph.grow) if ph.decay <= 0 else 1.0
+    role primary. Designed for Life(0, 0.25, 0.4, 0.35). sx: x squash (0.3 = a vertical gate seen edge-on); r: outer radius, px; spin: turns per second of the inner star."""
+    s = c.s; x0, y0 = c.o; ink0 = Ink(c, smooth=THIN); g = out_cubic(ph.grow) if ph.decay <= 0 else 1.0
+    class _I:
+        t = ink0.t
+        def add(self, tone, pts): ink0.add(tone, [(x0 + (x - x0) * sx, y) for x, y in pts])
+        def __getattr__(self, k): return getattr(ink0, k)
+    ink = _I()
+    ink.t = ink0.t
     R = r * s * (0.3 + 0.7 * g); w = width * s; t = ph.sec
     ink.add("main", _ring(x0, y0, R, R, w, 72)); ink.add("main", _ring(x0, y0, R * 0.86, R * 0.86, w * 0.6, 72))
     ang0 = 2 * math.pi * spin * t
@@ -104,4 +110,4 @@ def runecircle(c, ph, r=80.0, points=7, skip=3, ticks=28, spin=0.8, width=3.5, l
         p0 = (x0 + R * math.cos(a), y0 + R * math.sin(a)); p1 = (x0 + (R - l) * math.cos(a), y0 + (R - l) * math.sin(a))
         ink.add("main", shapes.ribbon([p0, p1], [w * 0.9, w * 0.9]))
     ink.add("deep", _ring(x0, y0, R * 0.6, R * 0.6, w * 0.6, 60))
-    finish(c, ph, ink, linger=linger, grain=6, holes=0.15, stretch=1.0)
+    finish(c, ph, ink0, linger=linger, grain=6, holes=0.15, stretch=1.0)

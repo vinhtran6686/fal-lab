@@ -1,0 +1,114 @@
+{
+ "id": "life/dash/dash",
+ "name": "Lướt gió",
+ "desc": "a ring pops at the start, long streaks lie on the floor along the path (staggered, thin at both ends), flat dust is kicked along it, and at the stop a skid ring and a fan of dust open",
+ "status": "draft",
+ "tags": [
+  "life",
+  "dash",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "heavy",
+  "ground",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 25,
+ "frame_size_2x": [
+  560,
+  214
+ ],
+ "anchor_2x": [
+  138.0,
+  106.0
+ ],
+ "target_2x": [
+  398.0,
+  106.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "wind",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "start_ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.28
+  },
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.47
+  },
+  {
+   "id": "dust_start",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.65
+  },
+  {
+   "id": "stop_ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.38
+  },
+  {
+   "id": "stop",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.233
+  },
+  {
+   "id": "dust_stop",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.8
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.733
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/dash_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 7 of 25 frames carry under 2 % of the peak"
+  ],
+  "frames": 25,
+  "peak_frame": 6,
+  "peak_size_1x": [
+   241,
+   31
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/dash/dash.py: EFFECTS['dash']"
+}

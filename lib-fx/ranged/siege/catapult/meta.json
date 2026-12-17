@@ -1,0 +1,133 @@
+{
+ "id": "ranged/siege/catapult",
+ "name": "Máy bắn đá",
+ "desc": "a huge boulder on a very high slow arc: short trail, a heavy landing with big chunks",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "siege",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "stone",
+  "space:travel",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 37,
+ "frame_size_2x": [
+  674,
+  430
+ ],
+ "anchor_2x": [
+  110.0,
+  300.0
+ ],
+ "target_2x": [
+  490.0,
+  300.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "earth",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "mark",
+   "kind": "runecircle",
+   "role": "ground",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.3
+  },
+  {
+   "id": "muzzle_smoke",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.3
+  },
+  {
+   "id": "groundshadow",
+   "kind": "groundshadow",
+   "role": "accent",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.12
+  },
+  {
+   "id": "puffs",
+   "kind": "puffs",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.75
+  },
+  {
+   "id": "bolt",
+   "kind": "bolt",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.1
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.399
+  },
+  {
+   "id": "blast_dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.883
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.816
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/catapult_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [
+   "clip: touches the frame border (alpha 0.08)"
+  ],
+  "warn": [
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+  ],
+  "frames": 37,
+  "peak_frame": 13,
+  "peak_size_1x": [
+   265,
+   157
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/siege/siege.py: EFFECTS['catapult']"
+}

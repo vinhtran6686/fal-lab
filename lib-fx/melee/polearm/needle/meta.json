@@ -1,0 +1,99 @@
+{
+ "id": "melee/polearm/needle",
+ "name": "Đâm kim",
+ "desc": "a very thin fast stab: one streak and two chevrons",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "polearm",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "medium",
+  "fast",
+  "space:span",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 20,
+ "frame_size_2x": [
+  430,
+  240
+ ],
+ "anchor_2x": [
+  48.0,
+  120.0
+ ],
+ "target_2x": [
+  288.0,
+  120.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "frost",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "accent",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.43
+  },
+  {
+   "id": "lance",
+   "kind": "lance",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.35
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.35
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.05,
+   "end": 0.33
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.633
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/needle_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 10 of 20 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
+  ],
+  "frames": 20,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   162,
+   57
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/polearm/polearm.py: EFFECTS['needle']"
+}

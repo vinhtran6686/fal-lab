@@ -1,0 +1,96 @@
+{
+ "id": "life/teleport/smoke_step",
+ "name": "Biến mất trong khói",
+ "desc": "a dark cloud boils up round the body and hides it, stars fly out of it, the cloud tears and is eaten",
+ "status": "draft",
+ "tags": [
+  "life",
+  "teleport",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "medium",
+  "smoke",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 28,
+ "frame_size_2x": [
+  296,
+  248
+ ],
+ "anchor_2x": [
+  142.0,
+  140.0
+ ],
+ "target_2x": [
+  282.0,
+  140.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "shadow",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "smoke",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.88
+  },
+  {
+   "id": "cap",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.78
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.683
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/smoke_step_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 28,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   93,
+   74
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/teleport/teleport.py: EFFECTS['smoke_step']"
+}

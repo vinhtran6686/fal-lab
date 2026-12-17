@@ -9,6 +9,7 @@
   "one-shot",
   "anchor:caster",
   "target:b",
+  "topdown",
   "heavy",
   "space:travel",
   "weight:heavy"
@@ -16,22 +17,30 @@
  "fps": 30.0,
  "frames": 30,
  "frame_size_2x": [
-  588,
-  376
+  620,
+  288
  ],
  "anchor_2x": [
-  84.0,
-  188.0
+  92.0,
+  144.0
  ],
  "target_2x": [
-  384.0,
-  188.0
+  412.0,
+  144.0
  ],
  "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "frost",
  "seed": 0,
  "layers": [
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "accent",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.3
+  },
   {
    "id": "dust",
    "kind": "dust",
@@ -49,12 +58,12 @@
    "end": 0.25
   },
   {
-   "id": "streaks",
-   "kind": "streaks",
-   "role": "accent",
-   "z": "front",
-   "start": -0.3,
-   "end": 0.0
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.28
   },
   {
    "id": "star",
@@ -86,10 +95,10 @@
    "linger: the last 12 of 30 frames carry under 2 % of the peak"
   ],
   "frames": 30,
-  "peak_frame": 4,
+  "peak_frame": 6,
   "peak_size_1x": [
-   207,
-   116
+   245,
+   68
   ],
   "last_frame_pct": 0.0
  },

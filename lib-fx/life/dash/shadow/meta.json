@@ -1,30 +1,32 @@
 {
  "id": "life/dash/shadow",
  "name": "Lướt bóng",
- "desc": "two long thin dark ribbons",
+ "desc": "two thick dark ribbons and wisps; the stop leaves a dark seal",
  "status": "draft",
  "tags": [
   "life",
   "dash",
   "one-shot",
   "anchor:feet",
-  "light",
-  "space:aim",
-  "weight:light"
+  "topdown",
+  "medium",
+  "dark",
+  "space:span",
+  "weight:medium"
  ],
  "fps": 30.0,
- "frames": 18,
+ "frames": 30,
  "frame_size_2x": [
-  284,
-  198
+  470,
+  210
  ],
  "anchor_2x": [
-  204.0,
-  100.0
+  56.0,
+  102.0
  ],
  "target_2x": [
-  344.0,
-  100.0
+  316.0,
+  102.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -32,36 +34,44 @@
  "seed": 0,
  "layers": [
   {
-   "id": "dust",
-   "kind": "dust",
-   "role": "smoke",
-   "z": "back",
-   "start": 0.0,
-   "end": 0.55
-  },
-  {
-   "id": "wake",
-   "kind": "wake",
+   "id": "lines",
+   "kind": "lines",
    "role": "primary",
    "z": "front",
    "start": 0.0,
-   "end": 0.48
+   "end": 0.47
   },
   {
-   "id": "star",
+   "id": "stop_ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.38
+  },
+  {
+   "id": "stop",
    "kind": "star",
    "role": "flash",
    "z": "front",
-   "start": 0.0,
-   "end": 0.133
+   "start": 0.1,
+   "end": 0.233
   },
   {
    "id": "scraps",
    "kind": "scraps",
    "role": "particles",
    "z": "front",
-   "start": 0.033,
-   "end": 0.566
+   "start": 0.1,
+   "end": 0.733
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.95
   }
  ],
  "lint": [],
@@ -74,13 +84,14 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 5 of 18 frames carry under 2 % of the peak"
+   "linger: the last 18 of 30 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
   ],
-  "frames": 18,
-  "peak_frame": 5,
+  "frames": 30,
+  "peak_frame": 6,
   "peak_size_1x": [
-   103,
-   21
+   164,
+   29
   ],
   "last_frame_pct": 0.0
  },

@@ -1,31 +1,32 @@
 {
  "id": "life/dash/blaze",
  "name": "Lướt lửa",
- "desc": "six fat burning ribbons",
+ "desc": "fat burning streaks, flames lick up at the start",
  "status": "draft",
  "tags": [
   "life",
   "dash",
   "one-shot",
   "anchor:feet",
+  "topdown",
   "heavy",
   "fire",
-  "space:aim",
+  "space:span",
   "weight:heavy"
  ],
  "fps": 30.0,
- "frames": 18,
+ "frames": 25,
  "frame_size_2x": [
-  332,
-  226
+  552,
+  230
  ],
  "anchor_2x": [
-  240.0,
-  112.0
+  130.0,
+  122.0
  ],
  "target_2x": [
-  380.0,
-  112.0
+  390.0,
+  122.0
  ],
  "hit_frame": 1,
  "direction": "a -> b (set with --from / --to)",
@@ -33,36 +34,68 @@
  "seed": 0,
  "layers": [
   {
-   "id": "dust",
+   "id": "start_ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.28
+  },
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.47
+  },
+  {
+   "id": "dust_start",
    "kind": "dust",
    "role": "smoke",
    "z": "back",
    "start": 0.0,
-   "end": 0.55
+   "end": 0.65
   },
   {
-   "id": "wake",
-   "kind": "wake",
-   "role": "primary",
-   "z": "front",
-   "start": 0.0,
-   "end": 0.48
+   "id": "stop_ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.38
   },
   {
-   "id": "star",
+   "id": "stop",
    "kind": "star",
    "role": "flash",
    "z": "front",
-   "start": 0.0,
-   "end": 0.133
+   "start": 0.1,
+   "end": 0.233
+  },
+  {
+   "id": "dust_stop",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.8
   },
   {
    "id": "scraps",
    "kind": "scraps",
    "role": "particles",
    "z": "front",
-   "start": 0.033,
-   "end": 0.566
+   "start": 0.1,
+   "end": 0.733
+  },
+  {
+   "id": "start_fire",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.55
   }
  ],
  "lint": [],
@@ -75,13 +108,13 @@
  "qa": {
   "fail": [],
   "warn": [
-   "linger: the last 5 of 18 frames carry under 2 % of the peak"
+   "linger: the last 7 of 25 frames carry under 2 % of the peak"
   ],
-  "frames": 18,
-  "peak_frame": 5,
+  "frames": 25,
+  "peak_frame": 6,
   "peak_size_1x": [
-   130,
-   34
+   240,
+   41
   ],
   "last_frame_pct": 0.0
  },

@@ -1,0 +1,111 @@
+{
+ "id": "life/death/remains",
+ "name": "Tan xác",
+ "desc": "the body comes apart upward while a dark stain spreads under it, a shock ring, dust, debris and rising wisps",
+ "status": "draft",
+ "tags": [
+  "life",
+  "death",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "heavy",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 39,
+ "frame_size_2x": [
+  338,
+  378
+ ],
+ "anchor_2x": [
+  176.0,
+  258.0
+ ],
+ "target_2x": [
+  316.0,
+  258.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "shadow",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "pool",
+   "kind": "pool",
+   "role": "ground",
+   "z": "back",
+   "start": 0.0,
+   "end": 1.25
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.35
+  },
+  {
+   "id": "motes",
+   "kind": "motes",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.95
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.833
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.766
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.2
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/remains_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 39,
+  "peak_frame": 6,
+  "peak_size_1x": [
+   120,
+   105
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/death/death.py: EFFECTS['remains']"
+}

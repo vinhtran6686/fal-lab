@@ -1,7 +1,7 @@
 {
  "id": "ranged/siege/mortar",
- "name": "Cối phóng",
- "desc": "a lighter lobbed shell in toxic colours",
+ "name": "Cối độc",
+ "desc": "a lighter lobbed canister in toxic colours: the blast leaves a green cloud",
  "status": "draft",
  "tags": [
   "ranged",
@@ -9,30 +9,39 @@
   "one-shot",
   "anchor:caster",
   "target:b",
+  "topdown",
   "medium",
   "gas",
   "space:travel",
   "weight:medium"
  ],
  "fps": 30.0,
- "frames": 32,
+ "frames": 37,
  "frame_size_2x": [
-  572,
-  320
+  684,
+  428
  ],
  "anchor_2x": [
   96.0,
-  166.0
+  266.0
  ],
  "target_2x": [
-  396.0,
-  166.0
+  476.0,
+  266.0
  ],
  "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "poison",
  "seed": 0,
  "layers": [
+  {
+   "id": "mark",
+   "kind": "runecircle",
+   "role": "ground",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.3
+  },
   {
    "id": "muzzle",
    "kind": "star",
@@ -42,12 +51,28 @@
    "end": -0.147
   },
   {
+   "id": "muzzle_smoke",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.3
+  },
+  {
+   "id": "groundshadow",
+   "kind": "groundshadow",
+   "role": "accent",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.12
+  },
+  {
    "id": "puffs",
    "kind": "puffs",
    "role": "smoke",
    "z": "back",
    "start": -0.3,
-   "end": 0.7
+   "end": 0.75
   },
   {
    "id": "bolt",
@@ -74,12 +99,20 @@
    "end": 0.399
   },
   {
+   "id": "blast_dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.883
+  },
+  {
    "id": "scraps",
    "kind": "scraps",
    "role": "particles",
    "z": "front",
    "start": 0.033,
-   "end": 0.716
+   "end": 0.816
   }
  ],
  "lint": [],
@@ -91,14 +124,12 @@
  },
  "qa": {
   "fail": [],
-  "warn": [
-   "flicker: the weight reverses 3 times by more than 12 % of the peak"
-  ],
-  "frames": 32,
+  "warn": [],
+  "frames": 37,
   "peak_frame": 13,
   "peak_size_1x": [
-   199,
-   103
+   291,
+   153
   ],
   "last_frame_pct": 0.0
  },

@@ -1,7 +1,7 @@
 {
  "id": "force/wave/crescent",
- "name": "Sóng liềm",
- "desc": "a crescent of force with two echoes sweeps to the target; speed lines in front of it, a ground puff at the cast and a burst where it ends",
+ "name": "Sóng liềm mặt đất",
+ "desc": "a crescent of force with two echoes runs over the floor, streak lines trail behind it, dust is thrown up along the way, a flat ring and a burst where it ends",
  "status": "draft",
  "tags": [
   "force",
@@ -9,30 +9,39 @@
   "one-shot",
   "anchor:caster",
   "target:b",
-  "medium",
-  "crescent",
+  "topdown",
+  "heavy",
+  "ground",
   "space:travel",
-  "weight:medium"
+  "weight:heavy"
  ],
  "fps": 30.0,
  "frames": 30,
  "frame_size_2x": [
-  578,
-  288
+  612,
+  244
  ],
  "anchor_2x": [
-  116.0,
-  144.0
+  126.0,
+  122.0
  ],
  "target_2x": [
-  416.0,
-  144.0
+  446.0,
+  122.0
  ],
  "hit_frame": 10,
  "direction": "a -> b (set with --from / --to)",
  "palette": "sun",
  "seed": 0,
  "layers": [
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "accent",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.3
+  },
   {
    "id": "dust",
    "kind": "dust",
@@ -50,12 +59,12 @@
    "end": 0.25
   },
   {
-   "id": "streaks",
-   "kind": "streaks",
-   "role": "accent",
-   "z": "front",
-   "start": -0.3,
-   "end": 0.0
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.28
   },
   {
    "id": "star",
@@ -89,8 +98,8 @@
   "frames": 30,
   "peak_frame": 5,
   "peak_size_1x": [
-   218,
-   72
+   233,
+   48
   ],
   "last_frame_pct": 0.0
  },

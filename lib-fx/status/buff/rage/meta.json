@@ -1,0 +1,89 @@
+{
+ "id": "status/buff/rage",
+ "name": "Cuồng nộ",
+ "desc": "red tongues of flame lick up around the feet, arrow-heads climb, a seal burns on the floor",
+ "status": "draft",
+ "tags": [
+  "status",
+  "buff",
+  "anchor:target",
+  "topdown",
+  "heavy",
+  "aura",
+  "space:point",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 40,
+ "frame_size_2x": [
+  312,
+  298
+ ],
+ "anchor_2x": [
+  154.0,
+  190.0
+ ],
+ "target_2x": [
+  294.0,
+  190.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "blood",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "runecircle",
+   "kind": "runecircle",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.85
+  },
+  {
+   "id": "flames",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.95
+  },
+  {
+   "id": "chevrons",
+   "kind": "chevrons",
+   "role": "core",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.8
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.3
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/rage_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 14 of 40 frames carry under 2 % of the peak"
+  ],
+  "frames": 40,
+  "peak_frame": 14,
+  "peak_size_1x": [
+   85,
+   65
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/buff/buff.py: EFFECTS['rage']"
+}
