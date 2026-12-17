@@ -119,6 +119,7 @@ vẽ hình vào `Ink` theo tông → **mòn** theo phần diện tích còn lạ
 | `dust` | `layers/smoke.py` | bụi đất: các múi tròn chênh cỡ, đuôi nhọn chạy dọc đất, ba tông, mở từ giữa | smoke | `0.033, 0.1, 0.1, 0.55` |
 | `scraps` | `layers/scraps.py` | mảnh cong (dấu phẩy) văng ra, có lực cản và trọng lực | particles | `0.033, 0.033, 0, 0.5` |
 | `embers` | `layers/scraps.py` | tàn nhỏ bay lên lần lượt | particles | `0.1, 0.05, 0.3, 0.45` |
+| `lightning` | `layers/lightning.py` | tia sét gấp khúc đánh xuống điểm neo: nét thon (midpoint displacement), lõi trắng, vài nhánh phụ; nhấp nháy đổi dáng mỗi 2 khung khi giữ, rồi mòn từ trên xuống (`height`, `width`, `forks`, `spread`, `drift`) | primary | `0, 0.066, 0.1, 0.4` |
 
 ## 6. Dùng cho nhân vật
 

@@ -1,0 +1,81 @@
+{
+ "id": "explosion/debris/shrapnel",
+ "name": "Mảnh kim loại",
+ "desc": "fast thin metal slivers thrown in every direction with little fall",
+ "status": "draft",
+ "tags": [
+  "explosion",
+  "debris",
+  "one-shot",
+  "anchor:ground",
+  "light",
+  "metal",
+  "space:ground",
+  "weight:light"
+ ],
+ "fps": 30.0,
+ "frames": 23,
+ "frame_size_2x": [
+  290,
+  250
+ ],
+ "anchor_2x": [
+  122.0,
+  110.0
+ ],
+ "target_2x": [
+  262.0,
+  110.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "steel",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.25
+  },
+  {
+   "id": "big",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.733
+  },
+  {
+   "id": "small",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.666
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/shrapnel_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 7 of 23 frames carry under 2 % of the peak"
+  ],
+  "frames": 23,
+  "peak_frame": 2,
+  "peak_size_1x": [
+   71,
+   31
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/explosion/debris/debris.py: EFFECTS['shrapnel']"
+}

@@ -1,4 +1,93 @@
 {
+ "element/earth/aoe/spikes": {
+  "name": "Gai đá",
+  "status": "draft",
+  "tags": [
+   "element",
+   "earth",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "vertical",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "hard stone spikes break out of the ground at once, one tall hero and several short, with a lit facet each; dust rolls out flat on both sides and chunks fly and land",
+  "fps": 30.0,
+  "frames": 26,
+  "frame_size_2x": [
+   360,
+   358
+  ],
+  "anchor_2x": [
+   174.0,
+   256.0
+  ],
+  "dir": "element/earth/aoe/spikes",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/earth/aoe/tremor": {
+  "name": "Đá trồi",
+  "status": "draft",
+  "tags": [
+   "element",
+   "earth",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "two small stones push up with a puff of dust: a light ground hit",
+  "fps": 30.0,
+  "frames": 25,
+  "frame_size_2x": [
+   244,
+   248
+  ],
+  "anchor_2x": [
+   120.0,
+   158.0
+  ],
+  "dir": "element/earth/aoe/tremor",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/earth/aoe/wall": {
+  "name": "Tường đá",
+  "status": "draft",
+  "tags": [
+   "element",
+   "earth",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "wide",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a long low wall of stone: many spikes of one height fanned wide along the ground",
+  "fps": 30.0,
+  "frames": 26,
+  "frame_size_2x": [
+   546,
+   310
+  ],
+  "anchor_2x": [
+   278.0,
+   186.0
+  ],
+  "dir": "element/earth/aoe/wall",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
  "element/fire/aoe/eruption": {
   "name": "Lửa phun",
   "status": "draft",
@@ -88,6 +177,426 @@
   "hit_frame": 1,
   "kit": true
  },
+ "element/ice/aoe/glacier": {
+  "name": "Băng trồi",
+  "status": "draft",
+  "tags": [
+   "element",
+   "ice",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "vertical",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "tall ice crystals thrust out of the ground in front of a see-through veil of wings, a frost ring spreads flat on the floor and splinters fly; the veil is eaten into slivers, the crystals thin away",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   444,
+   444
+  ],
+  "anchor_2x": [
+   228.0,
+   320.0
+  ],
+  "dir": "element/ice/aoe/glacier",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/ice/aoe/nova": {
+  "name": "Băng nổ vòng",
+  "status": "draft",
+  "tags": [
+   "element",
+   "ice",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "ring",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a frost nova: a wide flat double ring and a crown of short crystals all around, splinters in every direction",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   530,
+   314
+  ],
+  "anchor_2x": [
+   254.0,
+   174.0
+  ],
+  "dir": "element/ice/aoe/nova",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/ice/aoe/shard_rain": {
+  "name": "Mưa mảnh băng",
+  "status": "draft",
+  "tags": [
+   "element",
+   "ice",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "small",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a small cluster of low shards and a thin ring: a minor frost patch",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   292,
+   242
+  ],
+  "anchor_2x": [
+   148.0,
+   150.0
+  ],
+  "dir": "element/ice/aoe/shard_rain",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/lightning/aoe/storm": {
+  "name": "Bão sét",
+  "status": "draft",
+  "tags": [
+   "element",
+   "lightning",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "multi",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "three thinner bolts hit around the point a beat apart, each with its own flash: the area is struck, not a single spot",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   384,
+   442
+  ],
+  "anchor_2x": [
+   172.0,
+   330.0
+  ],
+  "dir": "element/lightning/aoe/storm",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/lightning/aoe/strike": {
+  "name": "Sét đánh",
+  "status": "draft",
+  "tags": [
+   "element",
+   "lightning",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "vertical",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "one forked bolt snaps down from the sky and flickers, a white flash and a flat shock ring flare at the ground where it lands, curved sparks fly off and the bolt thins away from the top",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   348,
+   440
+  ],
+  "anchor_2x": [
+   182.0,
+   330.0
+  ],
+  "dir": "element/lightning/aoe/strike",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/nature/aoe/bloom": {
+  "name": "Hoa nở",
+  "status": "draft",
+  "tags": [
+   "element",
+   "nature",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "heal",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a ring of soft golden petals blooms low around the point and pollen rises: a gentle area effect",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   376,
+   266
+  ],
+  "anchor_2x": [
+   186.0,
+   152.0
+  ],
+  "dir": "element/nature/aoe/bloom",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/nature/aoe/thorns": {
+  "name": "Gai dây leo",
+  "status": "draft",
+  "tags": [
+   "element",
+   "nature",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "vertical",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "long green thorns whip out of the ground, leaning every way, a veil of leaves behind them; torn leaf scraps spin up and slow motes of pollen rise last",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   348,
+   366
+  ],
+  "anchor_2x": [
+   178.0,
+   268.0
+  ],
+  "dir": "element/nature/aoe/thorns",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/poison/aoe/acid": {
+  "name": "Tóe axit",
+  "status": "draft",
+  "tags": [
+   "element",
+   "poison",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "splash",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "acid splashes up in a short crown of tongues, drops fall back and a flat ring eats outward",
+  "fps": 30.0,
+  "frames": 19,
+  "frame_size_2x": [
+   342,
+   260
+  ],
+  "anchor_2x": [
+   164.0,
+   152.0
+  ],
+  "dir": "element/poison/aoe/acid",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/poison/aoe/cloud": {
+  "name": "Mây độc",
+  "status": "draft",
+  "tags": [
+   "element",
+   "poison",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "cloud",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a heavy toxic cloud swells over the ground in horned lobes and sits for a moment while bubbles rise out of it; it tears into pieces and is eaten, bubbles outlast it",
+  "fps": 30.0,
+  "frames": 35,
+  "frame_size_2x": [
+   310,
+   252
+  ],
+  "anchor_2x": [
+   152.0,
+   200.0
+  ],
+  "dir": "element/poison/aoe/cloud",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/water/aoe/geyser": {
+  "name": "Cột nước",
+  "status": "draft",
+  "tags": [
+   "element",
+   "water",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "vertical",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a jet of water shoots up out of the ground in a few curved tongues, a flat ring spreads on the floor and heavy droplets fall back; the jet is eaten from its edges and a pale mist rises last",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   396,
+   342
+  ],
+  "anchor_2x": [
+   206.0,
+   234.0
+  ],
+  "dir": "element/water/aoe/geyser",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/water/aoe/splash": {
+  "name": "Tóe nước",
+  "status": "draft",
+  "tags": [
+   "element",
+   "water",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "wide",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a low wide splash: short tongues fanned flat, many droplets thrown outward, no mist",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   396,
+   272
+  ],
+  "anchor_2x": [
+   196.0,
+   154.0
+  ],
+  "dir": "element/water/aoe/splash",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/water/aoe/tide": {
+  "name": "Sóng triều",
+  "status": "draft",
+  "tags": [
+   "element",
+   "water",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "wide",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a wide cold wave rises: five broad tongues across the floor, a double ring, a thick mist behind",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   480,
+   300
+  ],
+  "anchor_2x": [
+   234.0,
+   186.0
+  ],
+  "dir": "element/water/aoe/tide",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/wind/aoe/gust": {
+  "name": "Cuồng phong",
+  "status": "draft",
+  "tags": [
+   "element",
+   "wind",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "ring",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "speed lines burst out in every direction over a wide flat double ring, dust is blown flat along the ground and light scraps are swept away",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   472,
+   302
+  ],
+  "anchor_2x": [
+   218.0,
+   176.0
+  ],
+  "dir": "element/wind/aoe/gust",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "element/wind/aoe/push": {
+  "name": "Đẩy lùi",
+  "status": "draft",
+  "tags": [
+   "element",
+   "wind",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "directional",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a blow of air to one side: speed lines and scraps in a narrow fan, one ring",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   486,
+   300
+  ],
+  "anchor_2x": [
+   232.0,
+   162.0
+  ],
+  "dir": "element/wind/aoe/push",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
  "explosion/blast/blast": {
   "name": "Nổ",
   "status": "draft",
@@ -170,6 +679,122 @@
   ],
   "dir": "explosion/blast/small",
   "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "explosion/debris/rubble": {
+  "name": "Đá văng",
+  "status": "draft",
+  "tags": [
+   "explosion",
+   "debris",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "stone",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "big curved chunks thrown up and out, small ones after, all fall back and land; a puff of dust at the foot",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   278,
+   196
+  ],
+  "anchor_2x": [
+   160.0,
+   116.0
+  ],
+  "dir": "explosion/debris/rubble",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "explosion/debris/shrapnel": {
+  "name": "Mảnh kim loại",
+  "status": "draft",
+  "tags": [
+   "explosion",
+   "debris",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "metal",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "fast thin metal slivers thrown in every direction with little fall",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   290,
+   250
+  ],
+  "anchor_2x": [
+   122.0,
+   110.0
+  ],
+  "dir": "explosion/debris/shrapnel",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "explosion/smoke/dust_roll": {
+  "name": "Bụi cuộn",
+  "status": "draft",
+  "tags": [
+   "explosion",
+   "smoke",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "dust",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a low wide roll of dust along the ground in two layers",
+  "fps": 30.0,
+  "frames": 26,
+  "frame_size_2x": [
+   480,
+   232
+  ],
+  "anchor_2x": [
+   224.0,
+   112.0
+  ],
+  "dir": "explosion/smoke/dust_roll",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "explosion/smoke/plume": {
+  "name": "Cột khói",
+  "status": "draft",
+  "tags": [
+   "explosion",
+   "smoke",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "vertical",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "a dark column of horned smoke boils up, a lighter cap swells on top and the whole thing tears into pieces",
+  "fps": 30.0,
+  "frames": 40,
+  "frame_size_2x": [
+   348,
+   340
+  ],
+  "anchor_2x": [
+   168.0,
+   234.0
+  ],
+  "dir": "explosion/smoke/plume",
+  "qa": "ok",
   "hit_frame": 1,
   "kit": true
  },
@@ -824,6 +1449,186 @@
   "hit_frame": 1,
   "kit": true
  },
+ "magic/blood/aoe/drain": {
+  "name": "Hút máu",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "blood",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "light",
+   "drain",
+   "space:ground",
+   "weight:light"
+  ],
+  "desc": "a pale pool ring and a few low thorns; motes rise from the target towards the caster's side",
+  "fps": 30.0,
+  "frames": 28,
+  "frame_size_2x": [
+   382,
+   304
+  ],
+  "anchor_2x": [
+   186.0,
+   194.0
+  ],
+  "dir": "magic/blood/aoe/drain",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/blood/aoe/spikes": {
+  "name": "Gai máu",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "blood",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "vertical",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "dark red spikes stab out of a flat pool ring, a veil of blood wings behind them, heavy drops thrown up and falling back",
+  "fps": 30.0,
+  "frames": 21,
+  "frame_size_2x": [
+   384,
+   408
+  ],
+  "anchor_2x": [
+   198.0,
+   300.0
+  ],
+  "dir": "magic/blood/aoe/spikes",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/holy/aoe/judgement": {
+  "name": "Phán xét",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "holy",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "strike",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "the light arrives as a bolt: a gold forked strike and a white flash on the ground inside the column",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   380,
+   432
+  ],
+  "anchor_2x": [
+   186.0,
+   320.0
+  ],
+  "dir": "magic/holy/aoe/judgement",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/holy/aoe/pillar": {
+  "name": "Cột sáng",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "holy",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "vertical",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a tall narrow column of pale light stands on the point, a halo ring spreads flat under it, golden motes rise along it; the column is eaten from its edges and the motes outlast it",
+  "fps": 30.0,
+  "frames": 31,
+  "frame_size_2x": [
+   378,
+   388
+  ],
+  "anchor_2x": [
+   182.0,
+   276.0
+  ],
+  "dir": "magic/holy/aoe/pillar",
+  "qa": "warn",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/shadow/aoe/grasp": {
+  "name": "Tay bóng tối",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "shadow",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "medium",
+   "grab",
+   "space:ground",
+   "weight:medium"
+  ],
+  "desc": "long thin dark claws reach up out of a smaller cloud: a binding effect",
+  "fps": 30.0,
+  "frames": 32,
+  "frame_size_2x": [
+   418,
+   364
+  ],
+  "anchor_2x": [
+   208.0,
+   246.0
+  ],
+  "dir": "magic/shadow/aoe/grasp",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
+ "magic/shadow/aoe/void": {
+  "name": "Hố hư không",
+  "status": "draft",
+  "tags": [
+   "magic",
+   "shadow",
+   "aoe",
+   "one-shot",
+   "anchor:ground",
+   "heavy",
+   "dark",
+   "space:ground",
+   "weight:heavy"
+  ],
+  "desc": "a dark horned cloud wells up over a flat black ring, pale violet tongues lick up out of it and wisps drift off; it tears and is eaten from the inside out",
+  "fps": 30.0,
+  "frames": 32,
+  "frame_size_2x": [
+   416,
+   352
+  ],
+  "anchor_2x": [
+   210.0,
+   228.0
+  ],
+  "dir": "magic/shadow/aoe/void",
+  "qa": "ok",
+  "hit_frame": 1,
+  "kit": true
+ },
  "magic/spirit/soulstrike": {
   "name": "Xuất hồn kích",
   "status": "rework",
@@ -1297,6 +2102,93 @@
   "hit_frame": 1,
   "kit": true
  },
+ "melee/unarmed/kick": {
+  "name": "Đá quét",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "unarmed",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "sweep",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "a kick that sweeps: long speed lines behind and a flat pointed flash",
+  "fps": 30.0,
+  "frames": 16,
+  "frame_size_2x": [
+   314,
+   302
+  ],
+  "anchor_2x": [
+   160.0,
+   152.0
+  ],
+  "dir": "melee/unarmed/kick",
+  "qa": "warn",
+  "hit_frame": 2,
+  "kit": true
+ },
+ "melee/unarmed/palm": {
+  "name": "Chưởng",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "unarmed",
+   "one-shot",
+   "anchor:contact",
+   "heavy",
+   "force",
+   "space:aim",
+   "weight:heavy"
+  ],
+  "desc": "an open-palm strike: a wide burst of long points and a big double ring, a faint trail of speed lines",
+  "fps": 30.0,
+  "frames": 16,
+  "frame_size_2x": [
+   402,
+   406
+  ],
+  "anchor_2x": [
+   196.0,
+   192.0
+  ],
+  "dir": "melee/unarmed/palm",
+  "qa": "warn",
+  "hit_frame": 2,
+  "kit": true
+ },
+ "melee/unarmed/punch": {
+  "name": "Đấm thẳng",
+  "status": "draft",
+  "tags": [
+   "melee",
+   "unarmed",
+   "one-shot",
+   "anchor:contact",
+   "medium",
+   "physical",
+   "space:aim",
+   "weight:medium"
+  ],
+  "desc": "a fist lands: a hard pointed flash that throws a few needles forward, three speed lines along the blow and a thin ring behind",
+  "fps": 30.0,
+  "frames": 16,
+  "frame_size_2x": [
+   312,
+   302
+  ],
+  "anchor_2x": [
+   154.0,
+   158.0
+  ],
+  "dir": "melee/unarmed/punch",
+  "qa": "warn",
+  "hit_frame": 2,
+  "kit": true
+ },
  "ranged/bolt/bolt": {
   "name": "Đạn năng lượng",
   "status": "draft",
@@ -1383,6 +2275,96 @@
    200.0
   ],
   "dir": "ranged/bolt/frost",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/bow/arrow": {
+  "name": "Mũi tên",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "arrow",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "light",
+   "physical",
+   "space:travel",
+   "weight:light"
+  ],
+  "desc": "a hair-thin flash at the bowstring, a very slim fast head with a short thin trail, and a small pointed hit with a few scraps",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   432,
+   198
+  ],
+  "anchor_2x": [
+   80.0,
+   104.0
+  ],
+  "dir": "ranged/bow/arrow",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/bow/fire_arrow": {
+  "name": "Tên lửa",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "arrow",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "medium",
+   "fire",
+   "space:travel",
+   "weight:medium"
+  ],
+  "desc": "the same arrow burning: a fuller head and trail, flames flare at the target",
+  "fps": 30.0,
+  "frames": 27,
+  "frame_size_2x": [
+   462,
+   240
+  ],
+  "anchor_2x": [
+   88.0,
+   140.0
+  ],
+  "dir": "ranged/bow/fire_arrow",
+  "qa": "warn",
+  "hit_frame": 10,
+  "kit": true
+ },
+ "ranged/bow/ice_arrow": {
+  "name": "Tên băng",
+  "status": "draft",
+  "tags": [
+   "ranged",
+   "arrow",
+   "one-shot",
+   "anchor:caster",
+   "target:b",
+   "light",
+   "ice",
+   "space:travel",
+   "weight:light"
+  ],
+  "desc": "a cold arrow that bursts into a few crystals",
+  "fps": 30.0,
+  "frames": 23,
+  "frame_size_2x": [
+   460,
+   268
+  ],
+  "anchor_2x": [
+   84.0,
+   160.0
+  ],
+  "dir": "ranged/bow/ice_arrow",
   "qa": "warn",
   "hit_frame": 10,
   "kit": true

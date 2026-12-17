@@ -1,0 +1,98 @@
+{
+ "id": "element/ice/aoe/shard_rain",
+ "name": "Mưa mảnh băng",
+ "desc": "a small cluster of low shards and a thin ring: a minor frost patch",
+ "status": "draft",
+ "tags": [
+  "element",
+  "ice",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "light",
+  "small",
+  "space:ground",
+  "weight:light"
+ ],
+ "fps": 30.0,
+ "frames": 31,
+ "frame_size_2x": [
+  292,
+  258
+ ],
+ "anchor_2x": [
+  146.0,
+  150.0
+ ],
+ "target_2x": [
+  286.0,
+  150.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "ice",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.47
+  },
+  {
+   "id": "crystals",
+   "kind": "crystals",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.7
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.699
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.25
+  },
+  {
+   "id": "mist",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.2,
+   "end": 1.0
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/shard_rain_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 13 of 31 frames carry under 2 % of the peak"
+  ],
+  "frames": 31,
+  "peak_frame": 6,
+  "peak_size_1x": [
+   79,
+   56
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/element/ice/aoe/aoe.py: EFFECTS['shard_rain']"
+}

@@ -1,0 +1,90 @@
+{
+ "id": "magic/holy/aoe/pillar",
+ "name": "Cột sáng",
+ "desc": "a tall narrow column of pale light stands on the point, a halo ring spreads flat under it, golden motes rise along it; the column is eaten from its edges and the motes outlast it",
+ "status": "draft",
+ "tags": [
+  "magic",
+  "holy",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "heavy",
+  "vertical",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 31,
+ "frame_size_2x": [
+  378,
+  388
+ ],
+ "anchor_2x": [
+  182.0,
+  276.0
+ ],
+ "target_2x": [
+  322.0,
+  276.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "holy",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.57
+  },
+  {
+   "id": "flames",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.85
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.333
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.0
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/pillar_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 7 of 31 frames carry under 2 % of the peak"
+  ],
+  "frames": 31,
+  "peak_frame": 7,
+  "peak_size_1x": [
+   119,
+   130
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/magic/holy/aoe/aoe.py: EFFECTS['pillar']"
+}

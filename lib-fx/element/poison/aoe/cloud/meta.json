@@ -1,0 +1,96 @@
+{
+ "id": "element/poison/aoe/cloud",
+ "name": "Mây độc",
+ "desc": "a heavy toxic cloud swells over the ground in horned lobes and sits for a moment while bubbles rise out of it; it tears into pieces and is eaten, bubbles outlast it",
+ "status": "draft",
+ "tags": [
+  "element",
+  "poison",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "medium",
+  "cloud",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 35,
+ "frame_size_2x": [
+  366,
+  314
+ ],
+ "anchor_2x": [
+  188.0,
+  200.0
+ ],
+ "target_2x": [
+  328.0,
+  200.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "poison",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.25
+  },
+  {
+   "id": "smoke",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.0,
+   "end": 1.13
+  },
+  {
+   "id": "top",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "front",
+   "start": 0.066,
+   "end": 1.046
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.0
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/cloud_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 35,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   136,
+   101
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/element/poison/aoe/aoe.py: EFFECTS['cloud']"
+}
