@@ -65,8 +65,10 @@ docs/
 │   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận, VFX, Frame Tuner, phiên Claude ngay trong Hub (mod tools/asset_hub/mod/)
 │   ├── pose3d/
 │   │   └── pose3d-guide.md                                tools/pose3d/: chỉnh tư thế 3D bằng tay, kiểm tra vật lý, lưu tư thế để vẽ bằng fal-image
-│   └── launcher/
-│       └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
+│   ├── launcher/
+│   │   └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
+│   └── element_vfx_lab/
+│       └── element-vfx-lab-guide.md                       tools/element_vfx_lab/: 9 VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố
 ```
 
 ## Docs nằm cạnh code (không chuyển vào docs/)
@@ -79,4 +81,5 @@ docs/
 | `lib-fx/_core/` | `README.md` (bản đồ công thức vs kết quả), `formulas/vector/README.md`, `formulas/rules/` (luật + số đo) |
 | `tools/studio/README.md` | lệnh chạy Studio (trỏ tới `docs/tools/studio/`) |
 | `tools/asset_hub/README.md`, `tools/launcher/README.md` | lệnh chạy Asset Hub và launcher (trỏ tới `docs/tools/asset_hub/`, `docs/tools/launcher/`) |
+| `tools/element_vfx_lab/README.md` | cách mở phòng thử VFX nguyên tố (trỏ tới `docs/tools/element_vfx_lab/`) |
 | `CLAUDE.md` | quy tắc làm việc và chỉ dẫn ngắn cho từng công cụ |

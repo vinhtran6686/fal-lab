@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phòng thử VFX nguyên tố</title>
+<meta name="claude:search" content="VFX nguyên tố: lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối; xem từng lớp, bật tắt lớp, dòng thời gian báo trước, va chạm, tan biến">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f2ee; --panel: #ffffff; --panel2: #efece6; --text: #1d1c1a; --muted: #6b675f; --line: #d9d4ca;
+    --accent: #c2410c; --chip: #e7e2d8; --add: #b45309; --norm: #3f5d8a; --dist: #7c3aed; --play: #e11d48;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141416; --panel: #1d1d21; --panel2: #25252b; --text: #ecebe7; --muted: #a19e96; --line: #33333a;
+      --accent: #fb923c; --chip: #2c2c33; --add: #fbbf24; --norm: #93b4e6; --dist: #c4a5ff; --play: #fb7185;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141416; --panel: #1d1d21; --panel2: #25252b; --text: #ecebe7; --muted: #a19e96; --line: #33333a;
+    --accent: #fb923c; --chip: #2c2c33; --add: #fbbf24; --norm: #93b4e6; --dist: #c4a5ff; --play: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 18px 16px 6px; max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0; font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 16px 40px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+  .tabs button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .tabs button .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .tabs button[aria-selected="true"] { border-color: var(--text); background: var(--panel2); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .stagewrap { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #000; }
+  #stage { width: 100%; height: 100%; display: block; }
+  .tc { position: absolute; left: 8px; top: 6px; font: 12px ui-monospace, monospace; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+  .btn { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
+  .btn.on { border-color: var(--text); font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; background: var(--panel2); color: var(--text); font: inherit; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .lbl { color: var(--muted); font-size: 13px; margin-right: 2px; }
+  .scrub { width: 100%; margin: 12px 0 2px; accent-color: var(--accent); height: 28px; }
+  .phases { position: relative; display: flex; height: 26px; border-radius: 6px; overflow: hidden; font-size: 12px; }
+  .phases div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; color: #fff; }
+  .ph-a { background: #5b6b8a; } .ph-i { background: #d9480f; } .ph-d { background: #7a7368; }
+  .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--play); pointer-events: none; }
+  h2 { font-size: 18px; margin: 0 0 6px; }
+  h3 { font-size: 15px; margin: 14px 0 6px; }
+  .notes p { margin: 4px 0 8px; }
+  .notes b { color: var(--accent); font-weight: 600; }
+  .sw { display: flex; gap: 0; border-radius: 6px; overflow: hidden; height: 22px; margin: 4px 0 10px; border: 1px solid var(--line); }
+  .sw span { flex: 1; }
+  .layers { margin-top: 6px; }
+  .lrow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .lrow input[type=checkbox] { width: 22px; height: 22px; margin: 11px; accent-color: var(--accent); }
+  .lname { font-weight: 600; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--chip); color: var(--muted); margin-left: 4px; font-weight: 500; vertical-align: 1px; }
+  .tag.add { color: var(--add); } .tag.normal { color: var(--norm); } .tag.distort { color: var(--dist); }
+  .bar { grid-column: 2 / 3; position: relative; height: 8px; background: var(--chip); border-radius: 4px; }
+  .bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--accent); opacity: .75; }
+  .bar .hitm { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--text); opacity: .5; }
+  .bar .playhead { top: -3px; bottom: -3px; }
+  .desc { grid-column: 2 / 4; color: var(--muted); font-size: 13px; }
+  .lrow.off .lname, .lrow.off .desc { opacity: .45; }
+  .solo { min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font: 12px system-ui, sans-serif; cursor: pointer; }
+  .solo[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .lhead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+  .principles { margin-top: 18px; }
+  .principles ul { margin: 6px 0 0; padding-left: 20px; }
+  .principles li { margin: 4px 0; }
+  .legend { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Phòng thử VFX nguyên tố</h1>
+  <p class="sub">Chín hiệu ứng vẽ bằng code, mỗi hiệu ứng là một chồng lớp. Bật tắt từng lớp, xem riêng một lớp, kéo dòng thời gian để thấy báo trước, va chạm và tan biến.</p>
+</header>
+<main>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="grid">
+    <section class="card">
+      <div class="stagewrap"><canvas id="stage"></canvas><div class="tc" id="tc"></div></div>
+      <input class="scrub" id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Thời điểm">
+      <div class="phases" id="phases"></div>
+      <div class="ctrl">
+        <button class="btn" id="play">Dừng</button>
+        <button class="btn" id="replay">Phát lại</button>
+        <button class="btn on" id="loop" aria-pressed="true">Lặp</button>
+        <span class="seg" id="speed"></span>
+      </div>
+      <div class="ctrl">
+        <span class="lbl">Nền</span><span class="seg" id="bgsel"></span>
+        <button class="btn on" id="dummy" aria-pressed="true">Mục tiêu</button>
+        <button class="btn on" id="shake" aria-pressed="true">Rung màn hình</button>
+        <button class="btn" id="game" aria-pressed="false">Cỡ game</button>
+      </div>
+    </section>
+    <section class="card notes" id="notes"></section>
+  </div>
+  <section class="card principles">
+    <h2>Nguyên tắc chung đã dùng</h2>
+    <ul>
+      <li><b>Ba nhịp:</b> báo trước (người chơi biết sắp có gì), va chạm (khoảng 0,1 s, sáng nhất, to nhất), tan biến (chậm, tương phản thấp, các lớp tắt lệch nhau chứ không tắt cùng lúc).</li>
+      <li><b>Chồng lớp theo vai:</b> vết trên đất, báo trước, thân, lõi, quầng sáng, hình phụ (vòng, vương miện, mảnh), hạt và tia lửa, khói, chớp, méo không khí. Mỗi lớp một việc, đọc được khi đứng riêng.</li>
+      <li><b>Thân vẽ thường, ánh sáng mới cộng màu:</b> thân vẽ thường để còn hình trên nền sáng; lõi, quầng, tia, chớp cộng màu. Hiệu ứng tối (bóng tối, độc) cần ánh sáng nền phía sau và viền sáng.</li>
+      <li><b>Thang giá trị và đổi sắc:</b> mỗi nguyên tố có một dải 7 màu từ tối đến trắng, càng sáng càng ngả sang sắc nóng hơn (lửa) hoặc lạnh hơn (băng). Lõi luôn là chỗ sáng nhất, mắt nhìn vào đó trước.</li>
+      <li><b>Ngôn ngữ hình:</b> lửa đi lên, nước rơi theo trọng lực, băng góc cạnh và bật ra, sét gấp khúc và tức thì, đất khối nặng và rung, gió cong và trong suốt, độc tròn méo và chậm, ánh sáng hình học sạch, bóng tối hút vào tâm.</li>
+      <li><b>Màu nhấn đối nhau:</b> độc dùng cặp xanh lá với tím, ánh sáng dùng viền xanh lạnh để vàng nổi hơn, đất chỉ có một màu nhấn vàng trong khe nứt.</li>
+    </ul>
+    <p class="legend">Nguồn nghiên cứu: 80.lv (VFX staples: shape, color and motion; VFX production tips; Constructing VFX worthy of League of Legends), diễn đàn realtimevfx.com (mẹo màu sắc), sách Elemental Magic của Joseph Gilland. Không dùng công thức sẵn có trong repo.</p>
+  </section>
+</main>
+<script src="vfx_engine.js"></script>
+<script src="vfx_elements.js"></script>
+<script>
+{
+  const V = window.VFX, ELS = window.VFX_ELEMENTS;
+  const $ = id => document.getElementById(id);
+  const cv = $('stage'), ctx = cv.getContext('2d');
+  const off = document.createElement('canvas'), octx = off.getContext('2d');
+  const GAP = .6, GAME = 274; // game size: the target is about 60 px tall
+  const st = { el: 0, t: 0, playing: true, loop: true, speed: 1, bg: 'dark', dummy: true, game: false, solo: null, on: {}, wait: 0 };
+  let E = null, rows = [];
+
+  function seg(host, items, val, set) {
+    host.innerHTML = '';
+    for (const [v, label] of items) {
+      const b = document.createElement('button');
+      b.textContent = label; b.setAttribute('aria-pressed', String(v === val));
+      b.onclick = () => { set(v); for (const x of host.children) x.setAttribute('aria-pressed', String(x === b)); };
+      host.appendChild(b);
+    }
+  }
+  seg($('speed'), [[1, '1x'], [.5, '0,5x'], [.25, '0,25x']], 1, v => st.speed = v);
+  seg($('bgsel'), [['dark', 'Tối'], ['light', 'Sáng'], ['grass', 'Cỏ']], 'dark', v => st.bg = v);
+
+  function toggle(id, key, after) {
+    const b = $(id);
+    b.onclick = () => { st[key] = !st[key]; b.classList.toggle('on', st[key]); b.setAttribute('aria-pressed', String(st[key])); if (after) after(); };
+  }
+  toggle('loop', 'loop');
+  toggle('dummy', 'dummy');
+  toggle('game', 'game');
+  $('shake').onclick = () => {
+    st.on.__shake = st.on.__shake === false ? true : false;
+    const on = st.on.__shake !== false;
+    $('shake').classList.toggle('on', on); $('shake').setAttribute('aria-pressed', String(on));
+  };
+  $('play').onclick = () => {
+    if (!st.playing && st.t >= E.dur - 1e-3) st.t = 0;
+    st.playing = !st.playing; $('play').textContent = st.playing ? 'Dừng' : 'Phát';
+  };
+  $('replay').onclick = () => { st.t = 0; st.wait = 0; st.playing = true; $('play').textContent = 'Dừng'; };
+  $('scrub').oninput = e => { st.t = +e.target.value; st.playing = false; $('play').textContent = 'Phát'; };
+
+  // tabs
+  ELS.forEach((el, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('role', 'tab');
+    b.innerHTML = '<span class="dot"></span>';
+    b.querySelector('.dot').style.background = el.accent;
+    b.append(el.name);
+    b.onclick = () => pick(i);
+    $('tabs').appendChild(b);
+  });
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const BLEND = { add: 'cộng màu', normal: 'vẽ thường', distort: 'méo' };
+  const fmt = x => x.toFixed(2).replace('.', ',');
+
+  function pick(i) {
+    st.el = i; E = ELS[i]; st.solo = null;
+    st.on = { __shake: st.on.__shake };
+    if (!E._state) E._state = E.build(7);
+    st.t = 0; st.wait = 0; st.playing = true; $('play').textContent = 'Dừng';
+    [...$('tabs').children].forEach((b, j) => b.setAttribute('aria-selected', String(j === i)));
+    $('scrub').max = E.dur;
+    // phases
+    const hitEnd = Math.min(E.dur, E.hit + .15);
+    const ph = $('phases');
+    ph.innerHTML = '';
+    for (const [cls, a, b, label] of [['ph-a', 0, E.hit, 'Báo trước'], ['ph-i', E.hit, hitEnd, 'Va chạm'], ['ph-d', hitEnd, E.dur, 'Tan biến']]) {
+      const d = document.createElement('div');
+      d.className = cls; d.style.width = ((b - a) / E.dur * 100) + '%'; d.textContent = label; d.title = label + ' ' + fmt(a) + ' đến ' + fmt(b) + ' s';
+      ph.appendChild(d);
+    }
+    const phh = document.createElement('div'); phh.className = 'playhead'; ph.appendChild(phh);
+    // notes + layers
+    const n = $('notes');
+    n.innerHTML = '<h2>' + esc(E.name) + ': ' + esc(E.title) + '</h2>' +
+      '<div class="sw">' + E.pal.map(c => '<span style="background:' + c + '" title="' + c + '"></span>').join('') + '<span style="background:' + E.accent + ';flex:.6" title="màu nhấn ' + E.accent + '"></span></div>' +
+      '<p><b>Hình:</b> ' + esc(E.shape) + '</p>' +
+      '<p><b>Màu:</b> ' + esc(E.colour) + '</p>' +
+      '<p><b>Nhịp:</b> ' + esc(E.timing) + '</p>' +
+      '<div class="lhead"><h3>Các lớp (' + E.layers.length + ', vẽ từ trên xuống)</h3><button class="btn" id="allon">Bật hết</button></div>' +
+      '<p class="legend">Ô vuông: bật tắt lớp. Nút "Riêng": chỉ xem lớp đó. Thanh màu: lớp sống từ lúc nào đến lúc nào, vạch mờ là lúc va chạm.</p>' +
+      '<div class="layers" id="layers"></div>';
+    $('allon').onclick = () => { st.solo = null; for (const L of E.layers) st.on[L.id] = true; syncRows(); };
+    const host = $('layers');
+    rows = [];
+    const order = [...E.layers.filter(L => L.back), ...E.layers.filter(L => !L.back)];
+    for (const L of order) {
+      const r = document.createElement('div');
+      r.className = 'lrow';
+      const a = L.t[0] / E.dur * 100, w = (Math.min(L.t[1], E.dur) - L.t[0]) / E.dur * 100;
+      r.innerHTML =
+        '<input type="checkbox" checked aria-label="Bật lớp ' + esc(L.name) + '">' +
+        '<div><span class="lname">' + esc(L.name) + '</span><span class="tag">' + esc(L.role) + '</span><span class="tag ' + L.blend + '">' + BLEND[L.blend] + '</span>' + (L.back ? '<span class="tag">sau mục tiêu</span>' : '') + '</div>' +
+        '<button class="solo" aria-pressed="false">Riêng</button>' +
+        '<div class="bar"><i style="left:' + a + '%;width:' + Math.max(w, .8) + '%"></i><span class="hitm" style="left:' + (E.hit / E.dur * 100) + '%"></span><span class="playhead"></span></div>' +
+        '<div class="desc">' + esc(L.desc) + ' <span style="white-space:nowrap">(' + fmt(L.t[0]) + ' đến ' + fmt(Math.min(L.t[1], E.dur)) + ' s)</span></div>';
+      const cb = r.querySelector('input'), so = r.querySelector('.solo');
+      cb.onchange = () => { st.on[L.id] = cb.checked; syncRows(); };
+      so.onclick = () => { st.solo = st.solo === L.id ? null : L.id; syncRows(); };
+      host.appendChild(r);
+      rows.push({ L, r, cb, so, ph: r.querySelector('.playhead') });
+    }
+    syncRows();
+  }
+  function syncRows() {
+    for (const { L, r, cb, so } of rows) {
+      const on = st.on[L.id] !== false;
+      cb.checked = on;
+      so.setAttribute('aria-pressed', String(st.solo === L.id));
+      r.classList.toggle('off', !on || (st.solo && st.solo !== L.id));
+    }
+  }
+
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(cv.clientWidth * dpr);
+    if (cv.width !== w) { cv.width = w; cv.height = w; }
+    const g = Math.round(GAME * dpr);
+    if (off.width !== g) { off.width = g; off.height = g; }
+    return dpr;
+  }
+  function draw(c, t) {
+    const s = c.canvas.width / V.W;
+    const opt = { bg: st.bg, dummy: st.dummy, on: st.on, solo: st.solo };
+    const [dx, dy] = V.shake(E, t, opt);
+    c.setTransform(s, 0, 0, s, 0, 0);
+    if (dx || dy) {
+      c.translate(V.W / 2 + dx, V.H / 2 + dy); c.scale(1.04, 1.04); c.translate(-V.W / 2, -V.H / 2);
+    }
+    V.render(c, E, t, opt);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function frame() {
+    size();
+    if (st.game) {
+      draw(octx, st.t);
+      ctx.setTransform(cv.width / V.W, 0, 0, cv.width / V.W, 0, 0); V.BG[st.bg](ctx);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      // horizon of the small view lines up with the big one
+      const ox = Math.round((cv.width - off.width) / 2), oy = Math.round(.62 * (cv.height - off.height));
+      ctx.drawImage(off, ox, oy);
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.strokeRect(ox + .5, oy + .5, off.width - 1, off.height - 1);
+    } else draw(ctx, st.t);
+    $('tc').textContent = fmt(st.t) + ' s / ' + fmt(E.dur) + ' s' + (st.game ? '  (cỡ game, mục tiêu cao khoảng 60 px)' : '');
+    $('scrub').value = st.t;
+    const p = (st.t / E.dur * 100) + '%';
+    $('phases').querySelector('.playhead').style.left = p;
+    for (const R of rows) R.ph.style.left = p;
+  }
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (st.playing) {
+      if (st.t >= E.dur) {
+        if (st.loop) { st.wait += dt; if (st.wait >= GAP) { st.t = 0; st.wait = 0; } }
+        else { st.playing = false; $('play').textContent = 'Phát'; }
+      } else st.t = Math.min(E.dur, st.t + dt * st.speed);
+    }
+    frame();
+    requestAnimationFrame(tick);
+  }
+  pick(0);
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
