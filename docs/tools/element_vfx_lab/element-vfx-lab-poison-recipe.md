@@ -59,6 +59,6 @@ Quy tắc:
 2. Không viền trên vector phẳng; đọc hình bằng hai tông và quầng nhòe.
 3. Vật lỏng chuyển màu mềm; chỉ vật rắn mới có bậc gắt.
 
-## 6. "Dải độc" (vòng 15, chờ duyệt)
+## 6. "Dải độc" (vòng 15, duyệt vòng 16)
 
 Dải độc chảy loang sát mặt đất như một vũng nước dài, đầu dải là thùy tròn, theo ảnh concept `ref/vfx/poison/poison-stream-concept.png`, không đầu lâu. Dùng lại bảng `PZ`, cách vẽ không viền (mục 4), và dải màu vũng của "Độc" cho vết đất thấm. Chi tiết: `element-vfx-lab-guide.md` mục 2.16.

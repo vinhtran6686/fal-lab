@@ -30,6 +30,8 @@ Vòng 14 (2026-12-18): "Độc" và "Đầu lâu độc" được duyệt; công
 
 Vòng 15 (2026-12-18): bốn thẻ băng được duyệt, công thức ở `element-vfx-lab-ice-recipe.md`; thẻ "Băng" cũ (gai băng trồi) bị xoá. Thêm "Dải độc" (mục 2.16): một dải độc phun dọc mặt đất theo ảnh concept `ref/vfx/poison/poison-stream-concept.png` (dải dài nhất), vẽ lại cho góc nhìn ngang, không đầu lâu.
 
+Vòng 16 (2026-12-18): "Dải độc" làm lại thành vũng dài nằm sát đất và được duyệt. Thêm "Bóng tối 2" (mục 2.17): y hệt "Lửa tái tạo 2", chỉ đổi màu tối. Thẻ "Bóng tối" cũ giữ để so.
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -243,6 +245,16 @@ Góp ý lần 1: bản đầu là một dải mũi nhọn bay trên không, sai.
 6. Nhịp: chảy từ 0,08 s, đầu dải lan tới trong 0,6 s và chậm dần, qua chân mục tiêu ở khoảng 0,25 s; mỗi đoạn nở rộng ra trong 0,5 s sau khi đầu dải đi qua. Nằm yên tới 1,55 s rồi co lại và tan tới 2,4 s; vết đất tan trong 0,4 s cuối.
 
 Quy tắc rút ra: "dải" của chất lỏng trong concept góc nhìn chéo có thể là vũng nằm trên đất; hỏi lại hoặc nghĩ theo vật lý (chất lỏng rơi xuống đất và chảy) trước khi vẽ thành vật bay.
+Duyệt (vòng 16): user chốt "Dải độc" bản nằm sát đất.
+
+### 2.17 Bóng tối 2: lửa tái tạo 2 đổi màu tối (vòng 16)
+
+Yêu cầu: bóng tối làm y hệt lửa, chỉ đổi sang màu tối.
+
+1. Cùng dữ liệu và cùng lớp của "Lửa tái tạo 2" (`vfx_burst2_data.js`, khối `BURST 2`): cùng hình, cùng làm mượt, cùng lõi lồng nhau, cùng nhịp. Hai hàm `smokeLayers` và `fireLayers` nhận bảng màu, nên thẻ mới chỉ truyền bảng khác.
+2. Màu: khói đen tím `#1c1128` dưới, `#3a2650` trên; lõi tím sẫm `#4b1a8a` chứa tím `#8f4ae8` chứa tím nhạt gần trắng `#ecdcff`. Viền ngoài nhòe liền ra nền: tím `#7a2cff` sát mép, tím than `#3a0c78` xa hơn; lõi nhạt phát sáng `#c08cff`. Khói mềm lúc cuối đen tím.
+3. Khói lấy tông sáng hơn đen một chút (`#1c1128` thay cho gần đen) để vẫn đọc được trên nền tối.
+
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
@@ -331,6 +343,22 @@ Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#4a0c06` `
 | Lõi sáng | Quầng sáng | cộng màu | 0,00 đến 3,12 | Phần kem vàng phát sáng nhẹ vào lớp cam quanh nó, cũng là nhòe liền một dải. |
 | Quầng sét | Quầng sáng | cộng màu | 0,00 đến 3,12 | Quầng của sét: hình sét làm nhòe hai tầng (cam gần, đỏ cam xa), sáng mạnh như ảnh gốc. |
 | Sét | Chớp | thường | 0,00 đến 3,12 | Tia nhỏ báo trước, chớp chữ V, tia bay chéo, hai tia cong hai bên chân lửa và vòng sét sát đất, dựng lại từ ảnh gốc: viền cam, lõi trắng kem. |
+
+### Bóng tối 2: Lửa bóng tối (y hệt Lửa tái tạo 2, đổi màu tối)
+
+Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#1c1128` `#3a2650` `#4b1a8a` `#6a2cc0` `#8f4ae8` `#c79cff` `#ecdcff`, màu nhấn `#8f4ae8`.
+
+- **Hình:** Y hệt "Lửa tái tạo 2": cùng hình dựng lại từ ảnh tham khảo, ba lớp lõi lồng nhau làm mượt theo hình kề, khói hai lớp và khói mềm lúc cuối. Chỉ đổi màu.
+- **Màu:** Khói đen tím (#1c1128 dưới, #3a2650 trên), lõi tím sẫm #4b1a8a chứa tím #8f4ae8 chứa phần tím nhạt gần trắng #ecdcff. Viền ngoài tím nhòe liền ra nền (tím #7a2cff sát mép, tím than #3a0c78 xa hơn), lõi nhạt phát sáng tím hồng nhẹ; khói mềm lúc cuối đen tím.
+- **Nhịp:** Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, 78 hình (3,12 s). Như "Lửa tái tạo 2": bùng từ hình 24, khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Khói (sau mục tiêu) | Thân | thường | 0,00 đến 3,12 | Hai lớp khói (tối dưới, sáng trên) dựng lại từ ảnh gốc; mỗi lớp được làm mượt cùng hai hình kề trước sau nên mép không giật. |
+| Khói mềm (sau mục tiêu) | Tan biến | thường | 2,08 đến 3,12 | Khói mềm mép nhòe bốc lên lúc cuối (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm). |
+| Viền nhạt dần | Quầng sáng | cộng màu | 0,00 đến 3,12 | Viền ngoài của lửa đỏ nhạt dần ra nền: chính hình lửa làm nhòe thật (một dải chuyển màu liền, không chia vòng), đỏ cam sát mép, đỏ sẫm loang xa hơn. |
+| Lõi lửa | Lõi | thường | 0,00 đến 3,12 | Ba lớp lõi lồng nhau (dải đỏ cam chứa lõi cam chứa phần kem vàng), nên giữa hai tông chỉ có một đường mép mượt, không còn vụn răng cưa. |
+| Lõi sáng | Quầng sáng | cộng màu | 0,00 đến 3,12 | Phần kem vàng phát sáng nhẹ vào lớp cam quanh nó, cũng là nhòe liền một dải. |
 
 ### Đạn nước: Đạn nước bay (vẽ bằng code, dùng lại được)
 

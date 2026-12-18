@@ -434,11 +434,11 @@
       };
       const fadeEnd = t => 1 - smooth(dur - .5, dur - .1, t);
 
-      const smokeLayers = (tag) => [
+      const smokeLayers = (tag, cols = FIRE, ls = LS) => [
         {
           id: 'smoke', name: 'Khói', role: 'Thân', blend: 'normal', back: true, t: [0, dur],
           desc: 'Hai lớp khói (tối dưới, sáng trên) dựng lại từ ảnh gốc; mỗi lớp được làm mượt cùng hai hình kề trước sau nên mép không giật.',
-          draw(c, t) { fillSet(c, t, 'frames', [0, 1], FIRE); },
+          draw(c, t) { fillSet(c, t, 'frames', [0, 1], cols); },
         },
         {
           id: 'trail' + tag, name: 'Khói mềm', role: 'Tan biến', blend: 'normal', back: true, t: [hit + 1.2, dur],
@@ -449,25 +449,25 @@
               const h = P.y - y, v = h / 240, cx = P.x + 22 * Math.sin(v * 5 - t * 1.6) * v;
               return (1 - Math.abs(x - cx) / (12 + 26 * v) + .5 * fbm(x * .02, (y + t * 60) * .02, 2) - v * .7) * a;
             });
-            paint(c, F, LS);
+            paint(c, F, ls);
           },
         },
       ];
-      const fireLayers = () => [
+      const fireLayers = (cols = FIRE, hot = ['#ff5a14', '#b8300c', '#ffc060']) => [
         {
           id: 'fade', name: 'Viền nhạt dần', role: 'Quầng sáng', blend: 'add', t: [0, dur],
           desc: 'Viền ngoài của lửa đỏ nhạt dần ra nền: chính hình lửa làm nhòe thật (một dải chuyển màu liền, không chia vòng), đỏ cam sát mép, đỏ sẫm loang xa hơn.',
-          draw(c, t) { const g = fadeEnd(t); soft(c, t, 'frames', [2], [['#ff5a14', .7 * g, 14], ['#b8300c', .5 * g, 40]]); },
+          draw(c, t) { const g = fadeEnd(t); soft(c, t, 'frames', [2], [[hot[0], .7 * g, 14], [hot[1], .5 * g, 40]]); },
         },
         {
           id: 'core', name: 'Lõi lửa', role: 'Lõi', blend: 'normal', t: [0, dur],
           desc: 'Ba lớp lõi lồng nhau (dải đỏ cam chứa lõi cam chứa phần kem vàng), nên giữa hai tông chỉ có một đường mép mượt, không còn vụn răng cưa.',
-          draw(c, t) { fillSet(c, t, 'frames', [2, 3, 4], FIRE); },
+          draw(c, t) { fillSet(c, t, 'frames', [2, 3, 4], cols); },
         },
         {
           id: 'heat', name: 'Lõi sáng', role: 'Quầng sáng', blend: 'add', t: [0, dur],
           desc: 'Phần kem vàng phát sáng nhẹ vào lớp cam quanh nó, cũng là nhòe liền một dải.',
-          draw(c, t) { soft(c, t, 'frames', [4], [['#ffc060', .45 * fadeEnd(t), 10]]); },
+          draw(c, t) { soft(c, t, 'frames', [4], [[hot[2], .45 * fadeEnd(t), 10]]); },
         },
       ];
       const lightLayers = () => [
@@ -511,6 +511,19 @@
         timing: timing + ' Sét chớp ở hình 22, lửa bùng ngay sau.',
         shake: t => 6 * decay(t, hit, .3) ** 2,
         layers: [...smokeLayers('f'), ...fireLayers(), ...lightLayers()],
+      }));
+      // Bóng tối 2 (2026-12-18): the approved "Lửa tái tạo 2" exactly (same shapes, smoothing, nesting, timing), only
+      // recoloured dark: near-black violet smoke, deep purple rim, violet core, pale lilac heart, purple glow.
+      const DARK = ['#1c1128', '#3a2650', '#4b1a8a', '#8f4ae8', '#ecdcff'];
+      const LSD = lut([[0, '#1c1128', 0], [.2, '#2a1c3a', .24], [.45, '#3a2850', .38]], .14);
+      ELEMENTS.push(Object.assign({}, common, {
+        id: 'shadow2', name: 'Bóng tối 2', title: 'Lửa bóng tối (y hệt Lửa tái tạo 2, đổi màu tối)',
+        pal: ['#1c1128', '#3a2650', '#4b1a8a', '#6a2cc0', '#8f4ae8', '#c79cff', '#ecdcff'], accent: '#8f4ae8',
+        shape: 'Y hệt "Lửa tái tạo 2": cùng hình dựng lại từ ảnh tham khảo, ba lớp lõi lồng nhau làm mượt theo hình kề, khói hai lớp và khói mềm lúc cuối. Chỉ đổi màu.',
+        colour: 'Khói đen tím (#1c1128 dưới, #3a2650 trên), lõi tím sẫm #4b1a8a chứa tím #8f4ae8 chứa phần tím nhạt gần trắng #ecdcff. Viền ngoài tím nhòe liền ra nền (tím #7a2cff sát mép, tím than #3a0c78 xa hơn), lõi nhạt phát sáng tím hồng nhẹ; khói mềm lúc cuối đen tím.',
+        timing: timing + ' Như "Lửa tái tạo 2": bùng từ hình 24, khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60.',
+        shake: t => 4 * decay(t, 24 / fps, .3) ** 2,
+        layers: [...smokeLayers('d', DARK, LSD), ...fireLayers(DARK, ['#7a2cff', '#3a0c78', '#c08cff'])],
       }));
     }
   }
