@@ -79,6 +79,22 @@ Muốn đổi style chung cho cả bộ asset: tạo file `style.md` ở thư m�
 | `--transparent` | tắt | nền trong suốt, lưu PNG (dùng cho sprite) |
 | `--name` | trống | tiền tố tên file, ví dụ `goblin_walk` |
 | `--n` | `1` | 1–4 ảnh mỗi lần |
+| `--seed` | ngẫu nhiên | chỉ cho model Cloudflare (ảnh thứ i dùng seed+i) |
+
+### Model Cloudflare (miễn phí theo ngày): `flux-2-klein-4b`
+
+`--model flux-2-klein-4b` chạy FLUX.2 [klein] 4B trên Cloudflare Workers AI thay vì fal.ai. Gói free của Cloudflare
+cho 10.000 neuron mỗi ngày, khoảng 96 ảnh 1024x1024. Không có nền trong suốt (dùng `--png` và nền một màu),
+`--quality` bị bỏ qua, `--ref` tối đa 4 ảnh (tự thu nhỏ dưới 512x512).
+
+1. Cloudflare dashboard → **My Profile → API Tokens → Create Token** → template **Workers AI** (quyền tài khoản
+   *Workers AI*). Copy token.
+2. Lấy **Account ID** (dashboard → Workers AI, hoặc trang Overview của một domain).
+3. Đặt hai biến vào `.env` (chạy trên máy) hoặc vào phần biến môi trường của môi trường cloud, không dán vào chat:
+   `CLOUDFLARE_ACCOUNT_ID=...` và `CLOUDFLARE_API_TOKEN=...`
+4. Thử: `python scripts/gen_image.py "a knight with a round shield, flat magenta background" --model flux-2-klein-4b --png --name cf_test`
+
+Chi tiết: `docs/scripts/workers_ai/workers-ai-guide.md`.
 
 Báo cáo chi phí: `python scripts/cost_report.py` (thêm `--today` để xem riêng hôm nay).
 Chi phí là ước tính theo bảng giá công khai của fal.ai; số thật xem ở fal.ai → Billing.

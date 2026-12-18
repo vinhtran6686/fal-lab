@@ -5,7 +5,9 @@
 Experiment: Claude Code is the "brain" (plans, writes prompts, reviews output, iterates);
 fal.ai + OpenAI GPT Image (quality `low` by default) is the "hand" that draws.
 
-- Generator: `scripts/gen_image.py` (run `python scripts/gen_image.py --help`)
+- Generator: `scripts/gen_image.py` (run `python scripts/gen_image.py --help`). `--model flux-2-klein-4b` runs
+  FLUX.2 [klein] 4B on Cloudflare Workers AI (free 10,000 neurons a day, ~96 images at 1024x1024; needs
+  `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`, never read or printed): `docs/scripts/workers_ai/workers-ai-guide.md`.
 - Two skills, one job each:
   - `fal-image` (`.claude/skills/fal-image/`): stills only: a character's approved master (side view) plus,
     for enemies and bosses, front and back views (`format.md` §3: no diagonals), icon, projectile; towers, props, UI, maps. Format, style
@@ -96,7 +98,7 @@ fal.ai + OpenAI GPT Image (quality `low` by default) is the "hand" that draws.
 - Progress: every character's `brief.md` holds an Asset manifest (rows from `fal-image/classes/<class>.md` §6, format in `format.md` §8: class + role +
   skills -> every still, clip and vfx it needs, with ✅/⏳/❌/⏭). `python scripts/asset_status.py [<id>]`
   answers "trạng thái tới đâu rồi"; guide in `docs/pipeline/asset-manifest.md`.
-- Secrets: `FAL_KEY` is in `.env` (git-ignored). Never read it, print it, log it, or commit it.
+- Secrets: `FAL_KEY` (and `CLOUDFLARE_API_TOKEN`) are in `.env` (git-ignored). Never read them, print them, log them, or commit them.
   Cloud sessions: `FAL_KEY` comes from the environment's settings (Network secrets or an environment
   variable), never pasted into chat. Network policy must allow the fal API hosts and `*.fal.media` (image
   downloads); `gen_image.py` keeps the paid image URL in the `.json` sidecar if a download fails.
