@@ -1751,9 +1751,10 @@
   /* ============================ LIGHTNING 2 ============================ */
   // Review of 2026-12-18 (second pass): drawn the way the lightning rebuilt from the fire reference is drawn (the
   // "Sét tái tạo" card): bold flat shapes that are mostly white core with a thin coloured rim, torn soft edges, a
-  // strong two-tier glow made by blurring the shape itself, and pieces that break off as curved slivers. Only the
-  // shapes change: a bolt from the sky to the target's feet, a V flash opening at the feet, two hooked sparks at the
-  // sides and a broken swirl ring on the ground. Colour: white-blue instead of white-orange. No darkened background.
+  // strong two-tier glow made by blurring the shape itself. Only the shape changes: a bolt from the sky to the target's
+  // feet, thickest at the top, tapering to a point at the ground. Third pass: no flash at the feet (the flying sparks
+  // and the cracks are enough there) and the bolt goes out in one piece, bottom first, then the top.
+  // Colour: white-blue instead of white-orange. No darkened background.
   // The ground cracks are the Earth 2 / Earth 3 wedge cracks in blue.
   {
     const hit = .4, dur = 1.5, OFF = 6000;
@@ -1763,7 +1764,8 @@
     const GLOW = k => [[LC.near, .95 * k, 9], [LC.far, .6 * k, 26]];
     const CB = { dark: '#0d1530', wall: '#264a80', lip: '#93ccff', hot: '#f2fdff', glow: '#5cc6ff', ember: '#2650d8' };
     // main strike and one weaker re-strike with a new shape: [start, end, strength]
-    const strikes = [[hit, hit + .1, 1], [hit + .2, hit + .26, .7]];
+    const strikes = [[hit, hit + .1, 1], [hit + .34, hit + .4, .7]];   // the re-strike comes once the first bolt is gone
+    const OUT = .2;   // how long a bolt takes to go out (bottom first)
     const strikeAt = t => strikes.find(s => t >= s[0] && t <= s[1]);
     const strength = t => { let m = 0; for (const s of strikes) if (t >= s[0]) m = Math.max(m, s[2] * (1 - inv(s[0], s[0] + .3, t))); return m; };
 
@@ -1825,40 +1827,8 @@
       // width: thickest at the sky, tapering down to a thin tip at the ground (swelling and thinning a little by turns)
       const ws = c0.map((_, i) => { const v = i / (c0.length - 1); return W0 * Math.min(1, .6 + v / .05 * .4) * (1.4 - 1.1 * v ** .85) * (.82 + .3 * Math.abs(Math.sin(v * 9 + r.r(0, 1)))); });
       const d = dense(c0, ws), seed = r.r(0, 200);
-      // fragments: the bolt breaks into curved slivers (pieces of ~30 px, pointed at both ends) after the strike
-      const frags = []; let i = 0;
-      while (i < d.P.length - 4) {
-        const n = r.i(7, 11), seg = d.P.slice(i, i + n), ww = d.W.slice(i, i + n);
-        const cx = seg.reduce((m, p) => m + p[0], 0) / seg.length;
-        frags.push({ P: seg, W: ww.map((w, k) => w * Math.sin(Math.PI * (k + .5) / seg.length) ** .7), seed: seed + i, v: i / d.P.length,
-          vx: (cx - P.x) * r.r(.4, 1) + r.r(-25, 25), vy: r.r(-30, 20), life: r.r(.14, .3) });
-        i += n + r.i(1, 3);
-      }
-      return { P: d.P, W: d.W, seed, frags };
+      return { P: d.P, W: d.W, seed };
     }
-    // the V flash at the feet: two wide torn wedges opening up and out, like the V of the fire lightning
-    function makeV(r) {
-      return [-1, 1].map(sg => {
-        const a = -Math.PI / 2 + sg * r.r(.55, .8), L = r.r(55, 78), n = 6;
-        const pts = arr(n + 1, k => { const u = k / n, bend = sg * 10 * Math.sin(Math.PI * u); return [P.x + Math.cos(a) * L * u + bend, P.y - 4 + Math.sin(a) * L * u]; });
-        return { pts, ws: pts.map((_, k) => 24 * (1 - k / n) ** .9 + .5), seed: r.r(0, 200) };
-      });
-    }
-    // a hook: a curved sliver flicked out at the side (the two curved strokes beside the fire lightning)
-    function makeHook(r, sg) {
-      const cx = P.x + sg * r.r(55, 80), cy = P.y - r.r(70, 110), R = r.r(26, 38), a0 = sg > 0 ? r.r(2.4, 2.9) : r.r(.25, .7);
-      const n = 12, pts = arr(n + 1, k => { const a = a0 - sg * k / n * 2.2; return [cx + Math.cos(a) * R * (1 - .25 * k / n), cy + Math.sin(a) * R * 1.25]; });
-      return { pts, ws: pts.map((_, k) => 9 * Math.sin(Math.PI * (k / n) ** .7) + .3), seed: r.r(0, 200) };
-    }
-    // ground swirl: a broken ellipse of thick torn arcs round the feet
-    function makeSwirl(r) {
-      return arr(4, i => ({ a0: i / 4 * TAU + r.r(-.3, .3), span: r.r(.9, 1.3), R: r.r(42, 54), w: r.r(7, 11), seed: r.r(0, 200) }));
-    }
-    const arcPts = (sw, rot, shrink) => {
-      const n = 14, span = sw.span * shrink;
-      return arr(n + 1, k => { const a = sw.a0 + rot - span / 2 + span * k / n; return [P.x + Math.cos(a) * sw.R, P.y + Math.sin(a) * sw.R * K]; });
-    };
-
     // the shapes alive at time t, as { P, W, seed } lists (one call shared by the glow layer and the fill layer)
     function boltShapes(S, t) {
       const out = [];
@@ -1867,54 +1837,13 @@
         if (a <= len) {   // whole bolt: drawn top to bottom in 0,03 s, flickers
           const fl = Math.floor(t * 25) % 2 ? 1 : .86, k = Math.max(2, Math.ceil(B.P.length * Math.min(1, a / .03)));
           out.push({ P: B.P.slice(0, k), W: B.W.slice(0, k).map(w => w * fl * s[2] ** .5), seed: B.seed });
-        } else {          // broken into slivers that drift a little and are eaten in place
-          for (const f of B.frags) {
-            const u = (a - len) / f.life; if (u >= 1) continue;
-            const e = (1 - u) ** 1.3, dx = f.vx * (a - len), dy = f.vy * (a - len);
-            out.push({ P: f.P.map(p => [p[0] + dx, p[1] + dy]), W: f.W.map(w => w * e * s[2] ** .5), seed: f.seed });
-          }
+        } else {          // goes out in one piece: the bottom pulls up first, then the top (0,2 s), the cut end stays pointed
+          const u = (a - len) / OUT; if (u >= 1) return;
+          const keep = 1 - u * u * (3 - 2 * u), k = Math.ceil(B.P.length * keep); if (k < 2) return;
+          const T = Math.min(14, k - 1);
+          out.push({ P: B.P.slice(0, k), W: B.W.slice(0, k).map((w, j) => w * (1 - .35 * u) * s[2] ** .5 * Math.min(1, (k - 1 - j) / T) ** .7), seed: B.seed });
         }
       });
-      return out;
-    }
-    function footShapes(S, t) {
-      const out = [];
-      strikes.forEach((s, i) => {
-        const a = t - s[0] - .03, k = s[2]; if (a < 0) return;   // from the moment the bolt reaches the ground
-        // V flash: opens in 0,04 s, then thins and is eaten from the tips in 0,12 s
-        if (a < .16) {
-          const g = ease.outBack(Math.min(1, a / .04), 1.3), e = 1 - ease.inQ(inv(.04, .16, a));
-          for (const v of S.vee[i]) {
-            const pts = v.pts.map(p => [P.x + (p[0] - P.x) * g, P.y - 4 + (p[1] - P.y + 4) * g]);
-            const d = dense(pts, v.ws.map((w, j) => w * k * e * (j / (v.ws.length - 1) < e ? 1 : 0)));
-            out.push({ P: d.P, W: d.W, seed: v.seed });
-          }
-        }
-        // torn blob at the feet right after the V (the ragged flash of the fire lightning)
-        if (a > .02 && a < .2) {
-          const u = inv(.02, .2, a), R = (16 + 14 * ease.outC(u)) * k * (1 - u * .6);
-          const pts = arr(9, j => [P.x - R + 2 * R * j / 8, P.y - 10]);
-          const d = dense(pts, pts.map((_, j) => 2 * R * .55 * Math.sin(Math.PI * (j + .5) / 9) ** .6));
-          out.push({ P: d.P, W: d.W, seed: 40 + i * 7 });
-        }
-      });
-      // hooks at the sides
-      for (const h of S.hooks) {
-        const a = t - (hit + h.d); if (a < 0 || a > .2) continue;
-        const grow = Math.min(1, a / .05), eat = inv(.06, .2, a), n = h.pts.length;
-        const ws = h.ws.map((w, j) => { const v = j / (n - 1); return v > grow ? 0 : v < eat ? 0 : w; });
-        const d = dense(h.pts, ws); out.push({ P: d.P, W: d.W, seed: h.seed });
-      }
-      // ground swirl: arcs turn slowly round the feet, shrink and break
-      const a = t - hit;
-      if (a > .03 && a < .5) {
-        const u = inv(.03, .5, a), rot = .9 * ease.outC(u);
-        for (const sw of S.swirl) {
-          const pts = arcPts(sw, rot, 1 - .55 * u), n = pts.length;
-          const d = dense(pts, pts.map((_, j) => sw.w * (1 - u) ** .8 * Math.sin(Math.PI * j / (n - 1)) ** .8 + .2), 4);
-          out.push({ P: d.P, W: d.W, seed: sw.seed });
-        }
-      }
       return out;
     }
     // small slivers: warning flickers before the strike and leftover crackles along the cracks after it
@@ -1947,16 +1876,14 @@
 
     ELEMENTS.push({
       id: 'lightning2', name: 'Sét 2', title: 'Sét đánh xuống (vẽ như sét của lửa)', dur, hit, pal, accent: '#7fd8ff',
-      shape: 'Vẽ như "Sét tái tạo" (sét tách từ ảnh lửa) nhưng đổi hình: tia gấp khúc từ trời xuống chân mục tiêu, to nhất ở trên trời rồi nhỏ dần xuống thành mũi nhọn ở chân, hơi dày mỏng xen kẽ; mép rách mềm. Tia chạm đất (sau 0,03 s) thì bung chớp chữ V, một khối chớp mép rách ở chân, hai móc cong vẩy ra hai bên và một vòng sét đứt đoạn xoay quanh chân. Sau khi đánh, tia vỡ thành các mảnh cong nhọn hai đầu, trôi nhẹ ra rồi bị ăn mòn tại chỗ. Đất nứt thành rãnh hình nêm như Đất 2 và Đất 3.',
+      shape: 'Vẽ như "Sét tái tạo" (sét tách từ ảnh lửa) nhưng đổi hình: tia gấp khúc từ trời xuống chân mục tiêu, to nhất ở trên trời rồi nhỏ dần xuống thành mũi nhọn ở chân, hơi dày mỏng xen kẽ; mép rách mềm. Chỗ chạm đất không có chớp toé, chỉ có mảnh sét nhỏ văng ra và đất nứt. Lúc tắt, tia rút liền một mạch: phần dưới mất trước rồi đến phần trên, đầu cụt luôn nhọn. Đất nứt thành rãnh hình nêm như Đất 2 và Đất 3.',
       colour: 'Như sét của lửa, đổi cam thành xanh: phần lớn là lõi trắng xanh #f2fcff, viền mảnh xanh #5fc4ff, quầng là chính hình làm nhòe hai tầng (xanh nhạt #7fd8ff gần, xanh dương #2a6cff xa), cộng sáng. Rãnh nứt màu sét: lòng xanh đen, thành xanh thép, lòng sáng trắng xanh lúc đánh. Không làm tối nền.',
-      timing: 'Báo trước 0,4 s: mảnh sét nhỏ nháy quanh chân, dày dần, tia dẫn đường mảnh trong 0,08 s cuối. Đánh: tia hiện từ trên xuống trong 0,03 s, sáng 0,1 s (nháy theo 25 hình mỗi giây), chớp chữ V bung trong 0,04 s; rồi tia vỡ thành mảnh và tan trong 0,15 đến 0,3 s. Đánh lại một lần yếu hơn ở 0,6 s. Vòng sét quanh chân xoay và tan trong 0,5 s; điện dư nháy dọc rãnh nứt rồi tắt.',
+      timing: 'Báo trước 0,4 s: mảnh sét nhỏ nháy quanh chân, dày dần, tia dẫn đường mảnh trong 0,08 s cuối. Đánh: tia hiện từ trên xuống trong 0,03 s, sáng 0,1 s (nháy theo 25 hình mỗi giây), rồi rút từ dưới lên trong 0,2 s (chậm, nhanh, chậm), vừa rút vừa thon lại. Đánh lại một lần yếu hơn ở 0,74 s, sau khi tia đầu đã tắt. Mảnh sét văng ra từ chân; điện dư nháy dọc rãnh nứt rồi tắt.',
       shake: t => { const s = strikeAt(t); return s ? 7 * s[2] * (1 - (t - s[0]) / (s[1] - s[0] + .12)) : 2.5 * decay(t, hit + .1, .25); },
       build(seed) {
         const r = rng(seed + 911);
         const bolts = strikes.map((s, i) => makeBolt(rng(seed * 13 + i * 71), P.x + r.r(-60, 60) * (i ? -1 : 1), 55 + r.r(0, 35), 22 - 5 * i));
-        const vee = strikes.map(() => makeV(r));
-        const hooks = [makeHook(r, -1), makeHook(r, 1)].map((h, i) => Object.assign(h, { d: .06 + i * .04 }));
-        const cracks = [];
+                const cracks = [];
         for (let i = 0; i < 7; i++) {
           const a = i / 7 * TAU + r.r(-.3, .3), L = r.r(70, 120), nseg = r.i(3, 4), main = [gp(a, 5)];
           let aa = a, d = 5;
@@ -1969,8 +1896,8 @@
           }
         }
         return {
-          bolts, vee, hooks, cracks, swirl: makeSwirl(r),
-          bits: arr(22, i => { const an = -Math.PI / 2 + r.r(-1.4, 1.4), sp = r.r(180, 460); return { t0: i < 15 ? hit + .02 : hit + .22, x: P.x + r.r(-8, 8), y: P.y - 8, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .8, life: r.r(.2, .4), s: r.r(2, 4), seed: r.r(0, 200) }; }),
+          bolts, cracks,
+          bits: arr(22, i => { const an = -Math.PI / 2 + r.r(-1.4, 1.4), sp = r.r(180, 460); return { t0: i < 15 ? hit + .02 : hit + .36, x: P.x + r.r(-8, 8), y: P.y - 8, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .8, life: r.r(.2, .4), s: r.r(2, 4), seed: r.r(0, 200) }; }),
         };
       },
       layers: [
@@ -2001,22 +1928,16 @@
         },
         {
           id: 'lglow', name: 'Quầng sét', role: 'Quầng sáng', blend: 'add', t: [0, dur - .2],
-          desc: 'Như quầng của sét lửa: mọi hình sét (tia, chớp chữ V, móc, vòng, mảnh vỡ) làm nhòe hai tầng, xanh nhạt gần, xanh dương xa, sáng mạnh; viền nhạt dần liền, không có vòng nét.',
+          desc: 'Như quầng của sét lửa: mọi hình sét (tia, mảnh báo trước, điện dư) làm nhòe hai tầng, xanh nhạt gần, xanh dương xa, sáng mạnh; viền nhạt dần liền, không có vòng nét.',
           draw(c, t, S) {
             glowShapes(c, sliverShapes(S, t), .8);
-            glowShapes(c, footShapes(S, t), 1);
             glowShapes(c, boltShapes(S, t), 1);
           },
         },
         {
           id: 'bolt', name: 'Tia sét', role: 'Lõi', blend: 'normal', t: [hit, hit + .6],
-          desc: 'Tia gấp khúc từ trời xuống chân mục tiêu: to nhất ở trên trời rồi nhỏ dần xuống thành mũi nhọn ở chân, hơi dày mỏng xen kẽ, khúc gấp hơi bo, mép rách mềm; viền xanh mảnh, lõi trắng xanh chiếm gần hết. Hiện từ trên xuống trong 0,03 s, sáng 0,1 s, rồi vỡ thành mảnh cong nhọn hai đầu trôi nhẹ ra và bị ăn mòn tại chỗ. Đánh lại một lần, hình mới, yếu hơn.',
+          desc: 'Tia gấp khúc từ trời xuống chân mục tiêu: to nhất ở trên trời rồi nhỏ dần xuống thành mũi nhọn ở chân, hơi dày mỏng xen kẽ, khúc gấp hơi bo, mép rách mềm; viền xanh mảnh, lõi trắng xanh chiếm gần hết. Hiện từ trên xuống trong 0,03 s, sáng 0,1 s, rồi rút liền một mạch từ dưới lên trong 0,2 s: phần dưới mất trước, đầu cụt luôn nhọn. Đánh lại một lần, hình mới, yếu hơn.',
           draw(c, t, S) { fillShapes(c, boltShapes(S, t)); },
-        },
-        {
-          id: 'foot', name: 'Chớp chân', role: 'Chớp', blend: 'normal', t: [hit, hit + .5],
-          desc: 'Ở chỗ tia chạm đất: chớp chữ V bung lên hai bên trong 0,04 s rồi bị ăn mòn từ đầu, một khối chớp mép rách sát chân, hai móc cong vẩy ra hai bên, và vòng sét đứt đoạn (bốn cung dày mép rách) xoay quanh chân, ngắn dần rồi tan, như các phần của sét lửa.',
-          draw(c, t, S) { fillShapes(c, footShapes(S, t)); },
         },
         {
           id: 'slivers', name: 'Mảnh sét nhỏ', role: 'Báo trước', blend: 'normal', t: [0, dur - .2],
