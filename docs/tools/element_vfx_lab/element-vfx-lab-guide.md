@@ -1,12 +1,14 @@
 # Phòng thử VFX nguyên tố: nghiên cứu và cấu hình lớp
 
-Trang `tools/element_vfx_lab/index.html` vẽ chín hiệu ứng nguyên tố (lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối) bằng Canvas 2D, không gọi fal.ai (0 USD). Bộ này làm mới từ nghiên cứu, độc lập với `lib-fx/` và các công thức có sẵn trong repo: không dùng chung code, không dùng chung bảng màu. Doc này ghi lại các nguyên tắc đã nghiên cứu, cấu hình lớp của từng nguyên tố và cách thêm nguyên tố mới.
+Trang `tools/element_vfx_lab/index.html` vẽ chín hiệu ứng nguyên tố (lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối), cộng một hiệu ứng lửa dựng lại từ ảnh tham khảo (vòng 5), bằng Canvas 2D, không gọi fal.ai (0 USD). Bộ này làm mới từ nghiên cứu, độc lập với `lib-fx/` và các công thức có sẵn trong repo: không dùng chung code, không dùng chung bảng màu. Doc này ghi lại các nguyên tắc đã nghiên cứu, cấu hình lớp của từng nguyên tố và cách thêm nguyên tố mới.
 
 Vòng 2 (2026-12-17): sau lần review đầu (sét và ánh sáng đẹp nhất, đất tạm ổn, các nguyên tố còn lại "fake" vì nét thô cứng, không ngẫu nhiên như vật lý), lửa, nước, băng, gió, độc, bóng tối được làm lại từ đầu và đất được làm thật hơn, theo các quy luật ở mục 2.5. Sét và ánh sáng giữ nguyên.
 
 Vòng 3 (2026-12-18): lửa và nước chuyển sang kiểu vector art, nhiều lớp màu phẳng bổ sung nhau. Hai hiệu ứng này giờ vẽ bằng bộ vector (mục 2.6, mục 4); đất được giữ như vòng 2.
 
 Vòng 4 (2026-12-18): lửa làm lại theo từng lớp của một ảnh gif tham khảo (hiệu ứng khói lửa màu lam) đổi sang đỏ cam, để nét mềm hơn và mẩu đứt ra gọn (mục 2.7).
+
+Vòng 5 (2026-12-18): thêm thẻ "Lửa tái tạo": cùng ảnh gif đó được dựng lại bằng bộ tái tạo vector của repo (`lib-fx/_tools/vectorfx.py`) thay cho vẽ tay, rồi đổi màu sang đỏ cam (mục 2.8). Đây là ngoại lệ duy nhất với nguyên tắc độc lập ở trên, theo yêu cầu của user; thẻ "Lửa" vòng 4 vẫn giữ để so.
 
 ## 1. Chạy
 
@@ -113,6 +115,18 @@ Quy tắc rút ra cho mép mềm:
 - Lớp méo (hơi nóng) không được cắt qua mép vector: dịch từng hàng làm mép phẳng thành răng cưa, nên chỉ làm méo phần không khí phía trên đỉnh lửa.
 - Cặp màu bổ túc: khói tím xám đi với lõi cam, như khói lam tím đi với lõi lam nhạt trong ảnh tham khảo.
 
+### 2.8 Dựng lại ảnh tham khảo bằng bộ tái tạo vector (vòng 5)
+
+Thay vì vẽ tay theo các lớp của ảnh gif, vòng 5 cho bộ tái tạo của repo đọc thẳng ảnh gif (cách làm và lệnh trong `lib-fx/_core/formulas/vector/README.md`):
+
+1. Ảnh gif đặt ở `lib-fx/_study/smoke-burst/reference.gif` (thư mục học, không vào git), profile `lib-fx/_core/formulas/vector/profiles/smoke-burst.json`: cắt khung `[166, 72, 643, 547]`, phóng x2, khung 0 đến 77, `fit.mode = trace` (lấy viền thẳng từ mặt nạ, không khớp nét), quầng `blur`.
+2. Năm lớp màu, từ dưới lên: `smoke_dark` (khói tối), `smoke_light` (khói sáng), `blue` (dải lõi), `pale` (lõi), `white` (phần nóng nhất). Mỗi lớp là danh sách màu đo từ ảnh với dung sai 16 đến 20; còn 5 % điểm ảnh không thuộc lớp nào.
+3. Ảnh gif bị chấm nhiễu (dithering) nên mặt nạ lởm chởm: `fit.mask_blur = 2.5` làm nhòe mặt nạ rồi cắt ở 0,5 trước khi lấy viền, và `smooth` mạnh hơn mặc định (`sigma` 6, `corner_deg` 125, `merge_tol` 1,2, `close_px` 3, `min_area` 30). Độ khớp với bản gốc (IoU trung vị): khói tối 0,83, khói sáng 0,90, dải lõi 0,80, lõi 0,80, phần trắng 0,85; không làm nhòe thì khớp cao hơn khoảng 0,05 nhưng mép răng cưa.
+4. `python lib-fx/_tools/vectorfx.py rebuild smoke-burst` (khoảng 7 phút) ghi mỗi khung một file SVG; `python tools/element_vfx_lab/export_burst.py` đổi chúng sang toạ độ của phòng thử (tâm lõi về chân mục tiêu, tỉ lệ 0,36), bỏ mẩu dưới vài px, và ghi `vfx_burst_data.js` (một chuỗi path mỗi lớp mỗi khung, 25 khung mỗi giây).
+5. Phòng thử chỉ tô lại: mỗi lớp một màu lửa giữ đúng thứ bậc sáng tối của bản gốc (khói tím lam sang nâu tím, dải lõi lam sang đỏ cam, lõi lam nhạt sang cam, trắng xanh sang kem vàng), thêm quầng sáng là ba vòng nét dày trong suốt bám theo hình lõi, và khói mềm lúc cuối (bộ tái tạo chỉ dựng mảng phẳng).
+
+Muốn dựng hiệu ứng khác cùng cách: lập profile mới (`vectorfx.py init`), `check` cho tới khi phần không thuộc lớp nào dưới khoảng 5 %, `measure`, `rebuild`, rồi chép `export_burst.py` đổi tên lớp, ngưỡng mẩu và điểm neo.
+
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
@@ -139,6 +153,21 @@ Dài 2,00 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#4a0c06` `
 | Tàn lửa | Hạt | thường | 0,42 đến 2,00 | Tàn hình thoi phẳng hai tông bay lên trong dòng nhiễu cuộn; cỡ lệch, nguội từ vàng sang đỏ rồi tắt. |
 | Chớp bùng | Chớp | thường | 0,36 đến 0,52 | Chớp hình chữ V: hai mũi nhọn kem bắn chéo lên từ chân, có quầng cam, rồi co lại; đúng khung va chạm. |
 | Hơi nóng | Méo | méo | 0,42 đến 1,80 | Chỉ phần không khí phía trên đỉnh lửa gợn theo nhiễu cuộn lên (không cắt qua mép lõi, để mép vector không bị răng cưa): làm lửa có nhiệt. |
+
+### Lửa tái tạo: Khói lửa bùng (dựng lại từ ảnh tham khảo)
+
+Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#4a0c06` `#9a1d0c` `#e2461c` `#ff9a2e` `#ffc46a` `#ffe9ad` `#fff8e2`, màu nhấn `#ff8a2a`.
+
+- **Hình:** Dựng lại bằng bộ tái tạo vector của repo (`vectorfx.py`, profile `smoke-burst`, chế độ trace): mỗi khung của ảnh gif được tách thành 5 lớp màu, mỗi lớp lấy viền rồi làm mượt kiểu Illustrator (Smooth & Simplify, không điểm gãy), nên hình và nhịp đúng như bản vẽ tay gốc: chớp chữ V, cụm khói thùy tròn, lõi sáng có lưỡi đậm, tia cong, rồi khói tan thành mảnh trăng khuyết nhọn đầu và lõi thắt thành dải chữ S. Mẩu nhỏ hơn vài px (hạt nhiễu của ảnh gif) bị bỏ khi xuất.
+- **Màu:** Giữ đúng thứ bậc sáng tối của bản gốc, chỉ đổi màu: khói tối và khói sáng tím lam sang nâu tím (bổ túc với cam), dải lõi lam sang đỏ cam, lõi lam nhạt sang cam, phần trắng xanh nóng nhất sang kem vàng. Quầng sáng là ba vòng nét dày trong suốt bám theo hình lõi (đỏ rộng, cam vừa, vàng hẹp) cộng sáng lên khói.
+- **Nhịp:** Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, 78 hình (3,12 s). Tia nhỏ báo trước, chớp chữ V ở hình 22 (khung va chạm), khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60; khói mềm thêm ở cuối.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Khói (sau mục tiêu) | Thân | thường | 0,00 đến 3,12 | Hai lớp khói dựng lại (tối dưới, sáng trên), tô phẳng; mép là đường cong Bezier đã làm mượt từ viền của bản gốc. |
+| Khói mềm (sau mục tiêu) | Tan biến | thường | 2,08 đến 3,12 | Khói mềm mép nhòe bốc lên lúc cuối, như phần khói mờ cuối ảnh gốc (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm). |
+| Quầng sáng | Quầng sáng | cộng màu | 0,00 đến 3,12 | Quầng sáng theo đúng hình lõi: ba lớp lõi tô thêm ba vòng nét dày trong suốt (rộng đỏ, vừa cam, hẹp vàng), cộng sáng lên khói và nền như vùng nhòe quanh lõi của bản gốc, tắt dần theo lõi. |
+| Lõi lửa | Lõi | thường | 0,00 đến 3,12 | Ba lớp lõi dựng lại: dải đỏ cam, lõi cam, phần kem vàng nóng nhất; gồm cả tia nhỏ báo trước, chớp chữ V, tia cong và vòng bắn của bản gốc. |
 
 ### Nước: Cột nước phun
 
@@ -315,7 +344,9 @@ Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `
 | File | Nội dung |
 |---|---|
 | `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
-| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố và "Lửa tái tạo", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_burst_data.js` | `window.VFX_BURST`: hiệu ứng dựng lại (mục 2.8), tạo bằng `export_burst.py`, không sửa tay |
+| `tools/element_vfx_lab/export_burst.py` | đổi SVG của `vectorfx.py rebuild smoke-burst` sang `vfx_burst_data.js` |
 | `tools/element_vfx_lab/index.html` | trang xem: thẻ, khung, điều khiển, danh sách lớp, ghi chú |
 
 Mọi thứ tất định: `build(seed)` gieo sẵn mọi số ngẫu nhiên (vị trí hạt, góc, độ dài) một lần, `draw(c, t, S)` chỉ là hàm của thời gian. Nhờ vậy kéo thanh thời gian về sau hay về trước đều cho đúng khung đó.

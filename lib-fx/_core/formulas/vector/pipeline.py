@@ -7,6 +7,7 @@ Outputs in profile.out_dir():
   report.json             per layer: iou (visible part vs target), anchors, corners, kinks, wobble, curv_var"""
 import json
 import numpy as np
+from scipy import ndimage as ndi
 import cv2
 from PIL import Image
 from . import measure, compose
@@ -79,6 +80,8 @@ def trace_covers(prof, v, f):
     out = {}
     for l in prof.order(v):
         tgt = compose.underlay_target(T, prof.order(v), groups, l, fp["underlay_px"])
+        if fp.get("mask_blur"):  # dithered / compressed sources: blur the mask and cut at half to drop speckle and edge noise
+            tgt = ndi.gaussian_filter(tgt.astype(np.float32), fp["mask_blur"]) > 0.5
         if tgt.sum() >= 12:
             out[l] = cv2.resize(tgt.astype(np.float32), (W * 2, H * 2), interpolation=cv2.INTER_LINEAR)
     return out, (H, W)

@@ -312,6 +312,79 @@
     });
   }
 
+  /* ============================ BURST ============================ */
+  {
+    // Fire rebuilt from the user's reference GIF (a lavender smoke-and-flame burst) with the repo's vector rebuild
+    // kit: lib-fx/_tools/vectorfx.py on profile smoke-burst (trace mode, 5 colour layers, measured blur glow and
+    // per-frame glow gain), exported by export_burst.py into vfx_burst_data.js (one path string per layer per
+    // drawing, 25 drawings per second, in lab px x2). Here each layer only gets a fire colour.
+    const B = G.VFX_BURST;
+    if (B) {
+      const fps = B.fps, N = B.n, dur = N / fps, hit = 22 / fps;
+      // reference colour -> fire colour (same value order: dark smoke, light smoke, core band, core, hottest)
+      const FIRE = { smoke_dark: '#664a58', smoke_light: '#86666f', blue: '#f0561c', pale: '#ffad3a', white: '#fff1c6' };
+      const REF = { smoke_dark: '#6a629b', smoke_light: '#8179b4', blue: '#7574da', pale: '#a4c6fa', white: '#bedbfc' };
+      const LS = lut([[0, '#5a4650', 0], [.2, '#6a535d', .18], [.45, '#7a636c', .3]], .14);
+      const cache = {};
+      const fi = t => Math.max(0, Math.min(N - 1, Math.floor(t * fps)));
+      const pathOf = (i, l) => {
+        const k = i + ':' + l; if (k in cache) return cache[k];
+        const d = B.frames[i][l]; return (cache[k] = d ? new Path2D(d) : null);
+      };
+      const drawLayers = (c, t, ids, colours) => {
+        const i = fi(t); c.save(); c.scale(.5, .5);
+        for (const l of ids) { const p = pathOf(i, l); if (!p) continue; c.fillStyle = colours[B.layers[l]]; c.fill(p, 'evenodd'); }
+        c.restore();
+      };
+      ELEMENTS.push({
+        id: 'burst', name: 'Lửa tái tạo', title: 'Khói lửa bùng (dựng lại từ ảnh tham khảo)', dur, hit,
+        pal: ['#4a0c06', '#9a1d0c', '#e2461c', '#ff9a2e', '#ffc46a', '#ffe9ad', '#fff8e2'], accent: '#ff8a2a',
+        shape: 'Dựng lại bằng bộ tái tạo vector của repo (`vectorfx.py`, profile `smoke-burst`, chế độ trace): mỗi khung của ảnh gif được tách thành 5 lớp màu, mỗi lớp lấy viền rồi làm mượt kiểu Illustrator (Smooth & Simplify, không điểm gãy), nên hình và nhịp đúng như bản vẽ tay gốc: chớp chữ V, cụm khói thùy tròn, lõi sáng có lưỡi đậm, tia cong, rồi khói tan thành mảnh trăng khuyết nhọn đầu và lõi thắt thành dải chữ S. Mẩu nhỏ hơn vài px (hạt nhiễu của ảnh gif) bị bỏ khi xuất.',
+        colour: 'Giữ đúng thứ bậc sáng tối của bản gốc, chỉ đổi màu: khói tối và khói sáng tím lam sang nâu tím (bổ túc với cam), dải lõi lam sang đỏ cam, lõi lam nhạt sang cam, phần trắng xanh nóng nhất sang kem vàng. Quầng sáng là ba vòng nét dày trong suốt bám theo hình lõi (đỏ rộng, cam vừa, vàng hẹp) cộng sáng lên khói.',
+        timing: 'Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, ' + N + ' hình (' + dur.toFixed(2).replace('.', ',') + ' s). Tia nhỏ báo trước, chớp chữ V ở hình 22 (khung va chạm), khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60; khói mềm thêm ở cuối.',
+        shake: t => 5 * decay(t, hit, .3) ** 2,
+        build() { return {}; },
+        layers: [
+          {
+            id: 'smoke', name: 'Khói', role: 'Thân', blend: 'normal', back: true, t: [0, dur],
+            desc: 'Hai lớp khói dựng lại (tối dưới, sáng trên), tô phẳng; mép là đường cong Bezier đã làm mượt từ viền của bản gốc.',
+            draw(c, t) { drawLayers(c, t, [0, 1], FIRE); },
+          },
+          {
+            id: 'trail', name: 'Khói mềm', role: 'Tan biến', blend: 'normal', back: true, t: [hit + 1.2, dur],
+            desc: 'Khói mềm mép nhòe bốc lên lúc cuối, như phần khói mờ cuối ảnh gốc (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm).',
+            draw(c, t) {
+              const a = env(t, hit + 1.2, dur, .35, .6);
+              const F = field(P.x - 80, P.y - 260, P.x + 80, P.y - 10, 4, (x, y) => {
+                const h = P.y - y, v = h / 240, cx = P.x + 22 * Math.sin(v * 5 - t * 1.6) * v;
+                return (1 - Math.abs(x - cx) / (12 + 26 * v) + .5 * fbm(x * .02, (y + t * 60) * .02, 2) - v * .7) * a;
+              });
+              paint(c, F, LS);
+            },
+          },
+          {
+            id: 'glow', name: 'Quầng sáng', role: 'Quầng sáng', blend: 'add', t: [0, dur],
+            desc: 'Quầng sáng theo đúng hình lõi: ba lớp lõi tô thêm ba vòng nét dày trong suốt (rộng đỏ, vừa cam, hẹp vàng), cộng sáng lên khói và nền như vùng nhòe quanh lõi của bản gốc, tắt dần theo lõi.',
+            draw(c, t) {
+              const i = fi(t), g = 1 - smooth(dur - .5, dur - .1, t);
+              c.save(); c.scale(.5, .5); c.lineJoin = 'round';
+              for (const [col, w, al] of [['#b02a0c', 56, .1], ['#ff5a14', 32, .14], ['#ffb040', 14, .2]]) {
+                c.strokeStyle = rgba(col, al * g); c.lineWidth = w;
+                for (const l of [2, 3, 4]) { const p = pathOf(i, l); if (p) c.stroke(p); }
+              }
+              c.restore();
+            },
+          },
+          {
+            id: 'core', name: 'Lõi lửa', role: 'Lõi', blend: 'normal', t: [0, dur],
+            desc: 'Ba lớp lõi dựng lại: dải đỏ cam, lõi cam, phần kem vàng nóng nhất; gồm cả tia nhỏ báo trước, chớp chữ V, tia cong và vòng bắn của bản gốc.',
+            draw(c, t) { drawLayers(c, t, [2, 3, 4], FIRE); },
+          },
+        ],
+      });
+    }
+  }
+
   /* ============================ WATER ============================ */
   {
     const hit = .5, dur = 2.1, G = 1150;

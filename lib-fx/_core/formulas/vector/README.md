@@ -156,6 +156,7 @@ smooth.smooth_simplify ─► compose.composite (gradient trong, glow × gain[fr
 | `near_halo` | true | `measure` tự tắt khi thành phần gần < 1,5 px gốc |
 | `fit.underlay_px` | 10 | lớp dưới chạy dưới lớp trên bao xa |
 | `fit.min_gain` | 0,0008 | mảnh phải tăng IoU bao nhiêu mới giữ |
+| `fit.mask_blur` | (tắt) | chỉ `fit.mode = trace`: làm nhòe mặt nạ mỗi lớp (sigma, px gốc) rồi cắt ở 0,5 trước khi lấy viền; cho nguồn bị chấm nhiễu (gif dithering) hay nén, mép răng cưa thành mượt. `smoke-burst` dùng 2,5 (IoU giảm khoảng 0,05) |
 | `fit.edge_bias` | [0, 0] | lệch mép dải theo mẫu; `swirl-slash` dùng [0,5, 1,5] |
 | `smooth.sigma` | 4,5 (mịn tối đa 7) | độ trơn |
 | `smooth.corner_deg` | 145 (142) | góc trong nhỏ hơn mới giữ là góc; thấp quá thì mũi nhọn tròn đi (130 làm tròn lông vũ) |
