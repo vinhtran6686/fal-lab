@@ -471,3 +471,4 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-14 02:34:28,out/bosses/grave_vampire/.work/side_skill_claw_sweep/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,20.8,0.0600,True
 2026-12-14 02:39:20,out/bosses/grave_vampire/.work/side_skill_claw/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,7.4,0.0600,True
 2026-12-14 02:44:11,out/bosses/grave_vampire/.work/side_skill_claw_v2/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.8,0.0600,True
+2026-12-18 10:42:04,out/_tests/flux_klein/flux_klein_master_v01.png,flux-2-klein-4b,-,1024x1024,False,2.9,0.00115,True
