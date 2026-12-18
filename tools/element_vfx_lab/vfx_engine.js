@@ -451,6 +451,7 @@
     const P2 = new Path2D(), dx = o.dx || 0, dy = o.dy || 0, minA = o.minA == null ? 4 : o.minA;
     for (let loop of contours(G, level, o.map)) {
       if (area(loop) < minA) continue;
+      for (let r = 0; r < (o.relax || 0); r++) loop = loop.map((q, i) => { const a = loop[(i + loop.length - 1) % loop.length], b = loop[(i + 1) % loop.length]; return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4]; });
       loop = chaikin(loop, o.smooth == null ? 2 : o.smooth);
       const m = loop.length, mid = (a, b) => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy];
       let s = mid(loop[m - 1], loop[0]); P2.moveTo(s[0], s[1]);
@@ -464,7 +465,7 @@
   function vstack(c, G, tones, o = {}) {
     let clip = null;
     for (const T of tones) {
-      const p = vshape(T.G || G, T.lv, { dx: T.dx, dy: T.dy, map: T.map || o.map, smooth: o.smooth, minA: T.minA });
+      const p = vshape(T.G || G, T.lv, { dx: T.dx, dy: T.dy, map: T.map || o.map, smooth: o.smooth, relax: o.relax, minA: T.minA });
       c.save();
       if (clip && !T.free) c.clip(clip, 'evenodd');
       if (T.alpha != null) c.globalAlpha *= T.alpha;

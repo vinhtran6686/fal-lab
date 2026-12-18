@@ -6,6 +6,8 @@ Vòng 2 (2026-12-17): sau lần review đầu (sét và ánh sáng đẹp nhất
 
 Vòng 3 (2026-12-18): lửa và nước chuyển sang kiểu vector art, nhiều lớp màu phẳng bổ sung nhau. Hai hiệu ứng này giờ vẽ bằng bộ vector (mục 2.6, mục 4); đất được giữ như vòng 2.
 
+Vòng 4 (2026-12-18): lửa làm lại theo từng lớp của một ảnh gif tham khảo (hiệu ứng khói lửa màu lam) đổi sang đỏ cam, để nét mềm hơn và mẩu đứt ra gọn (mục 2.7).
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -92,6 +94,25 @@ Hình vẫn sinh từ nhiễu và vật lý như mục 2.5, nhưng cách tô đ�
 6. **Mềm chỉ ở một lớp.** Quầng sáng (lửa) và ánh nước vẫn là vùng mờ cộng màu phía sau, làm nền cho các mảng sắc nét; mọi lớp khác là mảng phẳng.
 7. **Hạt cũng là hình phẳng hai tông.** Tàn lửa là hình thoi cam có tâm vàng, dài ra theo vận tốc; giọt nước là hạt lệ xanh có chấm trắng; bọt là cụm mây trắng lổn nhổn có bóng xanh lệch xuống.
 
+### 2.7 Học lớp từ một ảnh tham khảo (vòng 4)
+
+Ảnh gif tham khảo (91 khung, 40 ms mỗi khung) tách ra được các lớp sau; lửa vòng 4 làm đúng các lớp đó, đổi màu lam sang đỏ cam:
+
+1. Chớp hình chữ V có quầng, kèm vài tia nhỏ: lớp Chớp bùng.
+2. Cụm khói gồm các thùy tròn, hai ba tông phẳng: lớp Khói. Thùy là hình tròn thật (không phải metaball), nên viền là các bướu cung tròn như mây.
+3. Lõi sáng nhạt bên trong, mép đậm hơn, có mảng màu đậm cắt vào: lớp Thân lửa và Giọt lửa trong. Lõi nhọn đầu.
+4. Quầng mềm ôm sát lõi, đè lên khói: lớp Quầng sáng (chính hình lõi, làm nhòe bằng bóng mờ).
+5. Tia cong từ chân lên hai bên và vòng bắn mỏng sát đất: lớp Roi lửa (đường cong chữ J mượt, một chỗ gấp nhẹ) và Vòng bắn (vài cung elip thon hai đầu).
+6. Khói tan từ trong ra thành các mảnh trăng khuyết nhọn đầu, cong quanh lõi: mỗi thùy có một hình tròn "tẩy" đặt lệch về phía lõi, mở ra và lớn dần. Thùy trừ đi hình tròn cho ra mảnh trăng khuyết có hai đầu nhọn thật; mỗi thùy được tô và cắt riêng rồi mới chồng lên nhau, nên các mảnh tách rời nhau.
+7. Lõi thắt thành dải chữ S, cuối cùng là khói mềm và tàn.
+
+Quy tắc rút ra cho mép mềm:
+
+- Hình tròn và đường cong tường minh cho mép đẹp hơn đường đồng mức của trường nhiễu: dùng trường chỉ cho hình mềm như lõi lửa, và làm mượt thêm (`relax` của `vshape`).
+- Mảnh đứt ra phải là phép trừ hai hình mượt (tròn trừ tròn), không phải lỗ do nhiễu ăn vào: như thế đầu mảnh nhọn và gọn.
+- Lớp méo (hơi nóng) không được cắt qua mép vector: dịch từng hàng làm mép phẳng thành răng cưa, nên chỉ làm méo phần không khí phía trên đỉnh lửa.
+- Cặp màu bổ túc: khói tím xám đi với lõi cam, như khói lam tím đi với lõi lam nhạt trong ảnh tham khảo.
+
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
@@ -100,22 +121,24 @@ Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầ
 
 Dài 2,00 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#4a0c06` `#9a1d0c` `#d63d18` `#f2752a` `#ffad3a` `#ffde74` `#fff8e2`, màu nhấn `#ff8a2a`.
 
-- **Hình:** Phong cách vector: mỗi tông màu là một mảng phẳng mép sắc, mượt (đường đồng mức của trường mật độ, làm tròn bằng cắt góc Chaikin). Hai ngọn lửa chồng nhau: ngọn ngoài đỏ, ngọn trong cam vàng có lưỡi riêng lệch nhịp, nên các lớp bổ sung nhau chứ không là các vòng đồng tâm. Đỉnh lưỡi thắt lại và tách thành mẩu rời.
-- **Màu:** Năm tông phẳng: đỏ thẫm (viền), đỏ cam, cam, vàng, kem. Tông trong đặt thấp hơn tông ngoài vài px nên đỉnh mỗi lưỡi có viền tối dày, chân lửa sáng nhất. Mỗi tông bị cắt trong hình bóng ngoài cùng nên không tràn ra ngoài. Quầng sáng mềm là lớp cộng màu duy nhất.
-- **Nhịp:** Báo trước 0,42 s, bùng lên trong 0,16 s có vượt nhẹ, cháy với nhịp phình khoảng 3 lần mỗi giây; ngọn trong cuộn nhanh hơn ngọn ngoài (210 so với 165 px/s) nên hai lớp trượt lên nhau. Tắt bằng ăn mòn tăng dần; khói và tàn ra đi sau cùng.
+- **Hình:** Theo lớp của ảnh tham khảo (một hiệu ứng khói lửa màu lam), đổi sang đỏ cam: chớp hình chữ V, một cụm khói gồm các hình tròn thật bật ra, lõi lửa sáng nhọn đầu cháy trong lòng khói có giọt màu đậm bên trong, quầng mềm ôm lõi, roi lửa cong hình chữ J và vòng bắn sát đất. Khói tan bằng các hình tròn "tẩy" mở trong từng thùy, nên mỗi thùy thành một mảnh trăng khuyết nhọn đầu ôm quanh lõi rồi trôi lên và mất; lõi thắt thành dải chữ S rồi tắt. Mọi mép là cung tròn hoặc đường cong mượt, mẩu nào đứt ra cũng gọn và nhọn.
+- **Màu:** Cặp màu bổ túc như ảnh tham khảo: khói tím xám (bổ túc với cam) ba tông phẳng, tối ở dưới phải, sáng ở trên trái từng thùy. Lõi ba tông: đỏ cam ở mép, vàng cam, kem ở giữa; giọt trong màu cam. Quầng cam mềm ôm sát lõi là lớp cộng màu, tỏa đè lên khói như ánh lửa soi vào khói; roi lửa màu kem có quầng cam.
+- **Nhịp:** Báo trước 0,42 s (tàn tụ về), chớp chữ V đúng khung va chạm, các thùy khói bật ra lần lượt trong 0,2 s có nảy, lõi lớn nhất ở 0,2 s sau va chạm, roi lửa và vòng bắn trong 0,5 s đầu. Từ 0,3 s sau va chạm các thùy bị tẩy lần lượt từ giữa ra (mỗi thùy 0,5 đến 0,7 s), mảnh khói trôi lên và tản ra trong lúc lõi thắt lại; khói mềm và tàn đi sau cùng.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Vết cháy (sau mục tiêu) | Vết đất | thường | 0,42 đến 2,00 | Hai mảng phẳng: đất cháy nâu đen mép lởm chởm và một viền than đỏ mỏng bên trong, nguội dần: neo hiệu ứng xuống đất. |
-| Khói (sau mục tiêu) | Tan biến | thường | 0,62 đến 2,00 | Khói là ba mảng phẳng nâu xám: tông tối, tông giữa lệch lên trái (mặt được lửa soi) và một mảng sáng nhỏ; mép mượt, bốc chậm 70 px/s và bị nhiễu ăn mòn dần. |
-| Tàn tụ về | Báo trước | thường | 0,00 đến 0,47 | Tàn hình thoi phẳng (cam, tâm vàng) xoáy vào điểm nổ theo đường xoắn bị nhiễu bẻ cong; một vệt ấm lớn dần dưới chân. |
-| Thân lửa | Thân | thường | 0,40 đến 1,85 | Ngọn ngoài: hai tông phẳng đỏ thẫm và đỏ cam, cắt từ một trường mật độ (cột thon dần, nhiễu méo miền cuộn lên 165 px/s). Đây là hình bóng của cả ngọn lửa; mọi tông khác nằm gọn trong nó. |
-| Lõi nóng | Lõi | thường | 0,40 đến 1,85 | Ngọn trong: cam, vàng, kem, từ một trường riêng có lưỡi riêng và cuộn nhanh hơn, đặt thấp xuống, cắt trong ngọn ngoài. Hai ngọn lệch nhịp nên lớp màu đổi chỗ liên tục mà vẫn gọn. |
-| Quầng sáng | Quầng sáng | cộng màu | 0,30 đến 1,70 | Quầng cam mềm phía sau, nhấp nháy theo nhiễu ở hai tần số: lớp mềm duy nhất, làm nền cho các mảng phẳng sắc nét. |
-| Sóng xung kích | Phụ | thường | 0,42 đến 0,87 | Vòng lửa phẳng hai tông (cam ngoài, vàng trong) chạy trên mặt đất, dày mỏng theo nhiễu và đứt quãng. |
-| Tàn lửa | Hạt | thường | 0,42 đến 2,00 | Tàn hình thoi phẳng hai tông, dài ra theo vận tốc, bay trong dòng nhiễu cuộn (lực nổi, lực cản, xoáy nhỏ). Cỡ lệch: nhiều tàn nhỏ, ít tàn to; nguội từ vàng sang đỏ rồi tắt. |
-| Chớp bùng | Chớp | thường | 0,42 đến 0,56 | Chớp phẳng 0,14 s: một sao bốn cánh kem trên đĩa vàng, đúng khung va chạm. |
-| Hơi nóng | Méo | méo | 0,42 đến 1,80 | Không khí phía trên lửa gợn theo nhiễu cuộn lên: làm lửa có nhiệt. |
+| Vết cháy (sau mục tiêu) | Vết đất | thường | 0,42 đến 2,00 | Vệt đất tối mép mềm dưới chân và một vòng than đỏ mỏng: neo hiệu ứng xuống đất. |
+| Khói (sau mục tiêu) | Thân | thường | 0,42 đến 1,67 | Cụm khói 15 thùy là hình tròn thật bật ra có nảy, nên viền là các bướu tròn như mây. Ba tông phẳng: tông tối là cả cụm, tông giữa là cụm dịch lên trái, tông sáng là các thùy thu nhỏ dịch xa hơn. Từ 0,3 s sau va chạm, 11 hình tròn "tẩy" mở ra trong lòng khói lần lượt từ giữa ra và lớn dần; phần khói còn lại là các mảnh trăng khuyết nhọn đầu ôm quanh lõi, trôi lên rồi bị tẩy tiếp. Mép tẩy có một viền tối mảnh. Mọi mép là cung tròn thật, nên mẩu nào đứt ra cũng gọn và nhọn. |
+| Khói mềm (sau mục tiêu) | Tan biến | thường | 1,12 đến 2,00 | Cuối hiệu ứng, khói mềm (mép nhòe, không cắt tông) bốc lên mảnh và tan: kết thúc êm như ảnh tham khảo. |
+| Tàn tụ về | Báo trước | thường | 0,00 đến 0,47 | Tàn hình thoi phẳng (cam, tâm vàng) xoáy vào điểm nổ; một vệt ấm lớn dần dưới chân. |
+| Quầng sáng | Quầng sáng | cộng màu | 0,37 đến 1,90 | Quầng mềm ôm sát hình lõi (chính hình lõi, làm nhòe) cộng một vùng sáng lớn: lớp mềm duy nhất, tỏa đè lên khói như ánh lửa soi vào khói. |
+| Thân lửa | Lõi | thường | 0,42 đến 1,95 | Lõi lửa ba tông phẳng (đỏ cam ở mép, vàng cam, kem ở giữa), mép mượt. Lúc đầu là khối tròn to trong lòng khói, sau thắt lại thành dải chữ S đung đưa rồi thu nhỏ thành ngọn lửa nhỏ dưới chân và tắt. |
+| Giọt lửa trong | Lõi | thường | 0,44 đến 1,80 | Ba giọt lửa cam mảnh (đáy tròn, đầu nhọn, hơi nghiêng) trôi lên bên trong lõi và nhỏ dần, nằm gọn trong hình lõi: chỗ tối cắt vào chỗ sáng cho lõi có khối, như các mảng màu đậm trong lõi của ảnh tham khảo. |
+| Vòng bắn | Phụ | thường | 0,42 đến 0,92 | Hai vòng bắn sát mặt đất, mỗi vòng là vài cung elip thon hai đầu (không phải nét đứt lởm chởm), nở ra và mảnh dần ngay lúc bùng. |
+| Roi lửa | Phụ | cộng màu | 0,42 đến 0,92 | Năm roi lửa mảnh cong vút văng ra hai bên từ chân lửa, mọc ra rồi rút từ đuôi, có quầng mềm: giống các tia điện cong trong ảnh tham khảo, đổi sang màu lửa. |
+| Tàn lửa | Hạt | thường | 0,42 đến 2,00 | Tàn hình thoi phẳng hai tông bay lên trong dòng nhiễu cuộn; cỡ lệch, nguội từ vàng sang đỏ rồi tắt. |
+| Chớp bùng | Chớp | thường | 0,36 đến 0,52 | Chớp hình chữ V: hai mũi nhọn kem bắn chéo lên từ chân, có quầng cam, rồi co lại; đúng khung va chạm. |
+| Hơi nóng | Méo | méo | 0,42 đến 1,80 | Chỉ phần không khí phía trên đỉnh lửa gợn theo nhiễu cuộn lên (không cắt qua mép lõi, để mép vector không bị răng cưa): làm lửa có nhiệt. |
 
 ### Nước: Cột nước phun
 
@@ -291,7 +314,7 @@ Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `
 
 | File | Nội dung |
 |---|---|
-| `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
+| `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
 | `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
 | `tools/element_vfx_lab/index.html` | trang xem: thẻ, khung, điều khiển, danh sách lớp, ghi chú |
 

@@ -24,182 +24,288 @@
   {
     const hit = .42, dur = 2.0;
     const pal = ['#4a0c06', '#9a1d0c', '#d63d18', '#f2752a', '#ffad3a', '#ffde74', '#fff8e2'];
-    // vector flame: two density fields (an outer flame and a smaller inner flame with its own tongues),
-    // each cut into flat tones with crisp smooth edges and stacked like a vector illustration.
-    // Inner tones sit lower than the outer ones (dy), so every tongue tip is outlined by the darker tones.
-    const OUT = [{ lv: 0, fill: '#b51f0c' }, { lv: .16, fill: '#ec4f1c', dy: 3 }];
-    const INN = [{ lv: 0, fill: '#ff8c22', minA: 12 }, { lv: .28, fill: '#ffc23a', dy: 5, minA: 12 }, { lv: .6, fill: '#fff0b0', dy: 9, minA: 12 }];
-    const rise = t => ease.outBack(inv(hit - .02, hit + .16, t), 1.3);
-    const fall = t => ease.inQ(inv(hit + .7, dur - .15, t));
-    const Hf = t => 205 * rise(t) * (1 - fall(t)) * (1 + .07 * n2(t * 3.1, 1.7));
-    const Wb = t => 54 * Math.sqrt(Math.max(rise(t), 0)) * (1 - .45 * fall(t));
-    // tongues: k height, w width, dx offset, ph phase, m strength
-    const TONG = [
-      [{ k: 1, w: 1, dx: 0, ph: 0, m: 1 }, { k: .64, w: .62, dx: -32, ph: .37, m: .95 }, { k: .72, w: .6, dx: 32, ph: .71, m: .95 }, { k: .42, w: .5, dx: -54, ph: .15, m: .85 }, { k: .46, w: .48, dx: 54, ph: .55, m: .85 }],
-      [{ k: .86, w: .8, dx: 4, ph: .5, m: 1 }, { k: .55, w: .55, dx: -24, ph: .9, m: .9 }, { k: .6, w: .52, dx: 26, ph: .2, m: .9 }],
-    ];
-    // density of flame k (0 outer, 1 inner): tapering tongues whose bulges travel up (about 3 per second),
-    // eroded by upward-scrolling, domain-warped noise with few octaves (bold shapes, not grain)
-    function flame(t, k) {
-      const H = Hf(t) * (k ? .8 : 1), Wbase = Wb(t) * (k ? .9 : 1), er = .55 * fall(t) + (k ? .12 : 0), sp = k ? 210 : 165, o = k * 17.3;
-      let rowY = NaN; const row = [];
-      return field(P.x - 125, Math.max(P.y - 285, P.y - 20 - H * 1.36), P.x + 125, P.y + 24, k ? 4 : 3, (x, y) => {
-        if (H < 2) return -1;
-        const h = P.y + 8 - y, v = h / H;
-        if (v > 1.35 || h < -18) return -1;
-        // tongue centre and width depend only on the row: compute them once per row
-        if (y !== rowY) {
-          rowY = y; row.length = 0;
-          for (const T of TONG[k]) {
-            const vv = h / (H * T.k);
-            if (vv > 1.35) continue;
-            const ph = vv * 2.2 - t * 2.9 + T.ph + o;
-            const prof = Math.pow(Math.max(1 - vv, 0), .62) * smooth(-4, 14, h);
-            const w = Math.max(Wbase * T.w * (prof + .2 * Math.sin(ph * 6.2832) * vv + .02), 1);
-            const cx = P.x + T.dx * (1 + .3 * vv) + vv * vv * 30 * fbm(t * .8 + 3 + T.ph + o, vv * 1.1 - t * 1.4, 2) + 5 * vv * n2(t * 2.4, 7 + T.ph + o);
-            row.push(cx, w, T.m, Math.max(vv - v, 0) * .5);
-          }
-        }
-        let mask = -9;
-        for (let q = 0; q < row.length; q += 4) mask = Math.max(mask, (1 - Math.abs(x - row[q]) / row[q + 1]) * row[q + 2] - row[q + 3]);
-        mask = Math.max(mask, (1 - Math.hypot((x - P.x) / (Wbase * 1.5), (h - 4) / 15)) * .9);
-        if (mask * 1.3 + .8 < 0) return -1; // noise cannot lift it above the edge: skip the noise
-        const qx = x * .026, qy = (y + t * sp) * .013;
-        const wx = fbm(qx * .6 + 5.2 + o, qy * .6 - t * .3, 2);
-        const n = fbm(qx + wx * 1.2 + o, qy + wx * .5, 3);
-        return mask * 1.3 + n * .55 * smooth(-4, 40, h) - v * .5 - er + .05;
+    // Hand-drawn cartoon fire, layered after the user's reference sheet (a lavender smoke burst) recoloured
+    // to fire: a puff of true circles pops out, a bright pointed core burns inside it with darker drops, a
+    // soft glow hugs the core; then an eraser circle opens inside each lobe, so every lobe becomes a crescent
+    // with sharp tips curling round the core, floats up and is eaten; the core thins to an S strand and dies.
+    // Every edge is a circular arc or a smoothed contour: no grain, every broken piece is a clean shape.
+    // smoke: plum-grey, the complement of the orange core, three flat tones (shadow, base, highlight)
+    const SM = { shadow: '#5e4655', base: '#7f6372', light: '#a1838d' };
+    const CORE = [{ lv: 0, fill: '#ff5a1a' }, { lv: .2, fill: '#ffb347', dx: -1, dy: 2 }, { lv: .45, fill: '#fff0bf', dx: -2, dy: 5, minA: 30 }];
+    const LTRAIL = lut([[0, '#6b5460', 0], [.2, '#7a606c', .2], [.45, '#8c7280', .32]], .14);
+    const melt = t => ease.inOut(inv(hit + .34, hit + 1.05, t)); // puff dissolves
+    // core size over time: grows into a fat oval, thins into a strand, shrinks to a small flame, dies
+    const coreH = t => 175 * ease.outBack(inv(hit + .02, hit + .2, t), 1.2) * (1 - .35 * inv(hit + .5, hit + 1.1, t)) * (1 - ease.inQ(inv(hit + 1.05, dur - .12, t)) * .8) * (1 - inv(dur - .3, dur - .05, t));
+    const coreW = t => 58 * ease.outBack(inv(hit + .02, hit + .2, t), 1.1) * (1 - .62 * ease.inOut(inv(hit + .4, hit + 1.0, t))) * (1 - .4 * inv(hit + 1.05, dur, t));
+    // smoke lobes, true circles (centre offset px, radius, pop delay): a cumulus outline of round bumps
+    const LOBES = [[-24, -214, 28, .06], [0, -178, 46, .04], [-90, -104, 34, .05], [92, -108, 34, .05], [-42, -122, 54, .02], [46, -126, 54, .02],
+      [-64, -46, 44, .01], [66, -50, 46, .01], [0, -52, 58, 0]];
+    // a private full-size scratch canvas with the stage's transform: shapes are cut out of each other there
+    // (circle minus circle gives clean crescents with sharp tips), then copied onto the stage
+    const SCR = {};
+    function scratch(c, key) {
+      const W = c.canvas.width, H = c.canvas.height;
+      let o = SCR[key]; if (!o) { o = SCR[key] = document.createElement('canvas').getContext('2d'); }
+      if (o.canvas.width !== W || o.canvas.height !== H) { o.canvas.width = W; o.canvas.height = H; }
+      o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W, H);
+      o.setTransform(c.getTransform()); return o;
+    }
+    function blit(c, o) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o.canvas, 0, 0); c.restore(); }
+    const circles = (list, dx = 0, dy = 0, k = 1, add = 0) => {
+      const p = new Path2D();
+      for (const q of list) { const r = q.r * k + add; if (r <= .5) continue; const x = q.x + dx * q.r, y = q.y + dy * q.r; p.moveTo(x + r, y); p.arc(x, y, r, 0, TAU); }
+      return p;
+    };
+    function smokeState(t, S) {
+      const p0 = t - hit; if (p0 < 0) return null;
+      const m = melt(t), lobes = [];
+      LOBES.forEach(([dx, dy, r, d], i) => {
+        const g = ease.outBack(inv(hit + d, hit + d + .16, t), 1.7), up = -dy / 214;
+        const rise = p0 * (14 + 22 * up) + m * m * (16 + 34 * up);
+        const L = { x: P.x + dx * (1 + .4 * m) + 4 * n2(t * .8, i * 3.1), y: P.y + dy - rise + 3 * n2(t * .8, i * 5.7), r: r * g * (1 + .12 * m) };
+        lobes.push(L);
+        // each lobe has its own eraser, set toward the core (inward and a little down) and turned a bit:
+        // as it grows the lobe becomes a crescent whose pointed tips curl around the core, then it is eaten
+        const e = S.erasers[i], u = inv(e.t0, e.t0 + e.life, t); if (u <= 0) return;
+        const ax = Math.abs(dx) < 8 ? 0 : -Math.sign(dx), a = Math.atan2(.55, ax || 0.0001) * (ax ? 1 : 0) + (ax ? 0 : Math.PI / 2) + e.turn + e.curl * u;
+        const off = L.r * (.62 - .35 * u);
+        L.e = ({ x: L.x + Math.cos(a) * off, y: L.y + Math.sin(a) * off, r: L.r * (.15 + 1.08 * ease.inOut(u)) });
+      });
+      return { lobes };
+    }
+    function coreField(t) {
+      const H = coreH(t), Wd = coreW(t); if (H < 4 || Wd < 2) return null;
+      const th = inv(hit + .4, hit + 1.0, t), sw = 22 * th + 10 * inv(hit + 1, dur, t);
+      return field(P.x - 110, P.y - H - 20, P.x + 110, P.y + 12, 2, (x, y) => {
+        const h = P.y + 4 - y, v = h / H; if (v > 1.08 || h < -10) return -1;
+        // S-shaped spine that sways; width: round oval early, a thin strand later
+        const sp = P.x + sw * Math.sin(v * 4.2 - t * 3.1) * v + 7 * n2(t * 1.3, v * 1.5);
+        const oval = Math.sqrt(Math.max(0, 1 - ((v - .42) / .62) ** 2)) * Math.pow(Math.max(0, Math.min(1, (1.06 - v) / .5)), .75); // tapers to a tip
+        const strand = Math.pow(Math.max(1 - v, 0), .7) * (.55 + .45 * Math.sin(v * 7 - t * 5) ** 2);
+        const prof = lerp(oval, strand, th) * smooth(-6, 10, h);
+        const n = fbm(x * .011 + 2.3, (y + t * 120) * .009, 2);
+        return 1 - Math.abs(x - sp) / Math.max(Wd * prof, .5) + .16 * n - .15 * smooth(.85, 1.05, v);
       });
     }
-    function smokeField(t) {
-      const H = Hf(t), a = env(t, hit + .2, dur, .35, .7);
-      return field(P.x - 135, P.y - 335, P.x + 135, P.y - 55, 4, (x, y) => {
-        if (a <= 0) return -1;
-        const h = P.y - y, v = (h - Math.max(H * .55, 80)) / 220;
-        if (v < -.15 || v > 1.1) return -1;
-        const cx = P.x + 40 * fbm(v * 1.2 - t * .5, 9, 2) * v;
-        const mask = 1 - Math.abs(x - cx) / (34 + 70 * v);
-        const qx = x * .014, qy = (y + t * 70) * .014, wx = fbm(qx + 3, qy - t * .2, 2);
-        const n = fbm(qx + wx, qy + wx * .7, 3);
-        return (mask * .9 + n * .75 - v * .6) * a * smooth(-.15, .1, v) - .25;
+    // a smooth closed outline through polygon points (quadratic curves through the midpoints)
+    function smoothFill(c, pts) {
+      const m = pts.length; if (m < 3) return;
+      const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      let s = mid(pts[m - 1], pts[0]); c.beginPath(); c.moveTo(s[0], s[1]);
+      for (let i = 0; i < m; i++) { const e = mid(pts[i], pts[(i + 1) % m]); c.quadraticCurveTo(pts[i][0], pts[i][1], e[0], e[1]); }
+      c.closePath(); c.fill();
+    }
+    // flat tapered whip (a smooth curved stroke that grows out and retracts from its tail)
+    function whip(c, pts, w, a0, a1) {
+      const n = pts.length, i0 = Math.floor(a0 * (n - 1)), i1 = Math.ceil(a1 * (n - 1));
+      const seg = pts.slice(i0, i1 + 1); if (seg.length < 2) return;
+      const L = [], R = [];
+      seg.forEach((p, k) => {
+        const q = seg[Math.min(k + 1, seg.length - 1)], o = seg[Math.max(k - 1, 0)], dx = q[0] - o[0], dy = q[1] - o[1], d = Math.hypot(dx, dy) || 1;
+        const u = k / (seg.length - 1), ww = w * Math.sin(Math.PI * Math.min(u * 1.2, 1)) ** .7;
+        L.push([p[0] - dy / d * ww, p[1] + dx / d * ww]); R.push([p[0] + dy / d * ww, p[1] - dx / d * ww]);
       });
+      smoothFill(c, L.concat(R.reverse()));
+    }
+    // a teardrop: round bottom, sharp tip at the top, the tip leaning sideways
+    function drop(c, x, yb, h, w, lean) {
+      const N = 14, L = [], R = [];
+      for (let k = 0; k <= N; k++) {
+        const f = k / N, ww = f < .3 ? w * Math.sin(f / .3 * Math.PI / 2) : w * Math.pow((1 - f) / .7, 1.2);
+        const cx = x + lean * f * f, cy = yb - f * h;
+        L.push([cx - ww, cy]); R.push([cx + ww, cy]);
+      }
+      smoothFill(c, L.concat(R.reverse()));
     }
     // a flat ember: a small diamond with a lighter centre, pointing along its velocity
     function ember(c, x, y, vx, vy, s, a, hot) {
-      const d = Math.hypot(vx, vy) || 1, ux = vx / d, uy = vy / d, L = s * (1.4 + Math.min(d * .004, 1.6));
+      const d = Math.hypot(vx, vy) || 1, ux = vx / d, uy = vy / d, Ln = s * (1.4 + Math.min(d * .004, 1.6));
       const pt = (f, g) => [x + ux * f - uy * g, y + uy * f + ux * g];
-      const q = [pt(L, 0), pt(0, s * .7), pt(-L * 1.6, 0), pt(0, -s * .7)];
+      const q = [pt(Ln, 0), pt(0, s * .7), pt(-Ln * 1.6, 0), pt(0, -s * .7)];
       c.fillStyle = ramp(pal, .45 + .35 * hot, a); c.beginPath(); q.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill();
       if (s > 1.6) { c.fillStyle = ramp(pal, .8 + .2 * hot, a); c.beginPath(); q.forEach(p => c.lineTo(x + (p[0] - x) * .45, y + (p[1] - y) * .45)); c.closePath(); c.fill(); }
     }
     ELEMENTS.push({
       id: 'fire', name: 'Lửa', title: 'Cột lửa bùng', dur, hit, pal, accent: '#ff8a2a',
-      shape: 'Phong cách vector: mỗi tông màu là một mảng phẳng mép sắc, mượt (đường đồng mức của trường mật độ, làm tròn bằng cắt góc Chaikin). Hai ngọn lửa chồng nhau: ngọn ngoài đỏ, ngọn trong cam vàng có lưỡi riêng lệch nhịp, nên các lớp bổ sung nhau chứ không là các vòng đồng tâm. Đỉnh lưỡi thắt lại và tách thành mẩu rời.',
-      colour: 'Năm tông phẳng: đỏ thẫm (viền), đỏ cam, cam, vàng, kem. Tông trong đặt thấp hơn tông ngoài vài px nên đỉnh mỗi lưỡi có viền tối dày, chân lửa sáng nhất. Mỗi tông bị cắt trong hình bóng ngoài cùng nên không tràn ra ngoài. Quầng sáng mềm là lớp cộng màu duy nhất.',
-      timing: 'Báo trước 0,42 s, bùng lên trong 0,16 s có vượt nhẹ, cháy với nhịp phình khoảng 3 lần mỗi giây; ngọn trong cuộn nhanh hơn ngọn ngoài (210 so với 165 px/s) nên hai lớp trượt lên nhau. Tắt bằng ăn mòn tăng dần; khói và tàn ra đi sau cùng.',
+      shape: 'Theo lớp của ảnh tham khảo (một hiệu ứng khói lửa màu lam), đổi sang đỏ cam: chớp hình chữ V, một cụm khói gồm các hình tròn thật bật ra, lõi lửa sáng nhọn đầu cháy trong lòng khói có giọt màu đậm bên trong, quầng mềm ôm lõi, roi lửa cong hình chữ J và vòng bắn sát đất. Khói tan bằng các hình tròn "tẩy" mở trong từng thùy, nên mỗi thùy thành một mảnh trăng khuyết nhọn đầu ôm quanh lõi rồi trôi lên và mất; lõi thắt thành dải chữ S rồi tắt. Mọi mép là cung tròn hoặc đường cong mượt, mẩu nào đứt ra cũng gọn và nhọn.',
+      colour: 'Cặp màu bổ túc như ảnh tham khảo: khói tím xám (bổ túc với cam) ba tông phẳng, tối ở dưới phải, sáng ở trên trái từng thùy. Lõi ba tông: đỏ cam ở mép, vàng cam, kem ở giữa; giọt trong màu cam. Quầng cam mềm ôm sát lõi là lớp cộng màu, tỏa đè lên khói như ánh lửa soi vào khói; roi lửa màu kem có quầng cam.',
+      timing: 'Báo trước 0,42 s (tàn tụ về), chớp chữ V đúng khung va chạm, các thùy khói bật ra lần lượt trong 0,2 s có nảy, lõi lớn nhất ở 0,2 s sau va chạm, roi lửa và vòng bắn trong 0,5 s đầu. Từ 0,3 s sau va chạm các thùy bị tẩy lần lượt từ giữa ra (mỗi thùy 0,5 đến 0,7 s), mảnh khói trôi lên và tản ra trong lúc lõi thắt lại; khói mềm và tàn đi sau cùng.',
       shake: t => 5 * decay(t, hit, .3) ** 2,
       build(seed) {
         const r = rng(seed);
         return {
-          embers: arr(60, () => ({ x: P.x + r.r(-28, 28), y: P.y - r.r(0, 60), vx: r.r(-90, 90), vy: -r.r(120, 360), t0: hit + skew(r, 0, 1.05, 1.4), life: r.r(.5, 1.25), s: skew(r, 1.2, 4.2, 2.5), seed: r.r(0, 50), fl: r.r(10, 26) })),
-          gather: arr(20, () => ({ a: r.r(0, TAU), r0: r.r(70, 160), t0: r.r(0, .18), sp: r.r(1.5, 3.5), s: skew(r, 1.5, 4.5), seed: r.r(0, 40) })),
+          embers: arr(40, () => ({ x: P.x + r.r(-28, 28), y: P.y - r.r(10, 80), vx: r.r(-110, 110), vy: -r.r(120, 330), t0: hit + skew(r, .05, 1.05, 1.4), life: r.r(.5, 1.2), s: skew(r, 1.2, 4, 2.5), seed: r.r(0, 50), fl: r.r(10, 26) })),
+          gather: arr(18, () => ({ a: r.r(0, TAU), r0: r.r(70, 160), t0: r.r(0, .18), sp: r.r(1.5, 3.5), s: skew(r, 1.5, 4.5), seed: r.r(0, 40) })),
+          // erasers: offset inside the puff, opening one after another from the middle out
+          erasers: LOBES.map(([dx, dy]) => ({ t0: hit + .3 + .0018 * Math.hypot(dx, dy + 60) + r.r(0, .1), life: r.r(.5, .7), turn: r.r(-.9, .9), curl: r.r(-.8, .8) })),
+          arcs: arr(4, i => {
+            const s = i % 2 ? 1 : -1, L = r.r(95, 150), H = r.r(80, 150), kink = r.r(-7, 7), base = r.r(4, 16);
+            // a smooth J: leaves the base low along the ground, then sweeps up the side; one soft kink
+            return { t0: hit + .03 + r.r(0, .12), life: r.r(.24, .34), w: r.r(1.8, 2.8), pts: arr(24, k => {
+              const f = k / 23, x0 = P.x + s * base, y0 = P.y - 2, cx = P.x + s * L * .95, cy = P.y + 4, x1 = P.x + s * L * 1.05, y1 = P.y - H;
+              const x = (1 - f) ** 2 * x0 + 2 * f * (1 - f) * cx + f * f * x1, y = (1 - f) ** 2 * y0 + 2 * f * (1 - f) * cy + f * f * y1;
+              const b = kink * Math.exp(-(((f - .6) / .08) ** 2));
+              return [x + b, y + b * .5 * s];
+            }) };
+          }),
+          drops: arr(3, i => ({ dx: [-12, 14, 0][i], v: [.2, .3, .45][i], h: [.42, .36, .3][i], w: [5, 4.5, 4][i], ph: i * 2.3 })),
         };
       },
       layers: [
         {
           id: 'scorch', name: 'Vết cháy', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
-          desc: 'Hai mảng phẳng: đất cháy nâu đen mép lởm chởm và một viền than đỏ mỏng bên trong, nguội dần: neo hiệu ứng xuống đất.',
+          desc: 'Vệt đất tối mép mềm dưới chân và một vòng than đỏ mỏng: neo hiệu ứng xuống đất.',
           draw(c, t) {
             const g = ease.outC(inv(hit, hit + .3, t)), a = 1 - inv(dur - .5, dur, t), hot = 1 - inv(hit + .3, dur - .3, t);
-            c.fillStyle = `rgba(34,12,6,${(.7 * a).toFixed(3)})`; lumpy(c, P.x, P.y, 82 * g, 4.2, .22, 40, K); c.fill();
-            c.fillStyle = rgba('#c2360e', .9 * a * hot);
-            ribbon(c, wobbleLoop(P.x, P.y, 60 * g, 4.6, 0, .14, 70, K), () => 3.2, 3, 0, .8, -.25, 6);
+            c.fillStyle = `rgba(30,12,8,${(.6 * a).toFixed(3)})`; lumpy(c, P.x, P.y, 92 * g, 4.2, .12, 40, K); c.fill();
+            c.fillStyle = rgba('#c2360e', .85 * a * hot); ribbon(c, wobbleLoop(P.x, P.y, 58 * g, 4.6, 0, .1, 70, K), () => 2.6, 3, 0, .6, -.4, 4);
           },
         },
         {
-          id: 'smoke', name: 'Khói', role: 'Tan biến', blend: 'normal', back: true, t: [hit + .2, dur],
-          desc: 'Khói là ba mảng phẳng nâu xám: tông tối, tông giữa lệch lên trái (mặt được lửa soi) và một mảng sáng nhỏ; mép mượt, bốc chậm 70 px/s và bị nhiễu ăn mòn dần.',
+          id: 'smoke', name: 'Khói', role: 'Thân', blend: 'normal', back: true, t: [hit, hit + 1.25],
+          desc: 'Cụm khói 15 thùy là hình tròn thật bật ra có nảy, nên viền là các bướu tròn như mây. Ba tông phẳng: tông tối là cả cụm, tông giữa là cụm dịch lên trái, tông sáng là các thùy thu nhỏ dịch xa hơn. Từ 0,3 s sau va chạm, 11 hình tròn "tẩy" mở ra trong lòng khói lần lượt từ giữa ra và lớn dần; phần khói còn lại là các mảnh trăng khuyết nhọn đầu ôm quanh lõi, trôi lên rồi bị tẩy tiếp. Mép tẩy có một viền tối mảnh. Mọi mép là cung tròn thật, nên mẩu nào đứt ra cũng gọn và nhọn.',
           draw(c, t, S) {
-            const Gd = smokeField(t);
-            vstack(c, Gd, [{ lv: 0, fill: 'rgba(58,44,40,.82)' }, { lv: .18, fill: 'rgba(86,68,60,.9)', dx: -3, dy: -4 }, { lv: .42, fill: 'rgba(116,96,86,.9)', dx: -5, dy: -7 }]);
+            const st = memo(S, 'sm', t, () => smokeState(t, S)); if (!st) return;
+            // each lobe is shaded and cut on its own, then stacked: the crescents stay separate pieces
+            const o = scratch(c, 'smoke'), w = scratch(c, 'lobe'), T = c.getTransform();
+            for (const L of st.lobes) {
+              if (L.r < 1 || (L.e && L.e.r > L.r * 1.2)) continue;
+              const one = [L], pad = L.r + 10, bx = L.x - pad, by = L.y - pad;
+              w.globalCompositeOperation = 'source-over'; w.clearRect(bx, by, 2 * pad, 2 * pad);
+              w.fillStyle = SM.shadow; w.fill(circles(one));
+              w.globalCompositeOperation = 'source-atop';
+              w.fillStyle = SM.base; w.fill(circles(one, -.07, -.11));
+              w.fillStyle = SM.light; w.fill(circles(one, -.24, -.36, .62));
+              if (L.e) {
+                w.fillStyle = SM.shadow; w.fill(circles([L.e], .03, .05, 1, 3));
+                w.globalCompositeOperation = 'destination-out'; w.fillStyle = '#000'; w.fill(circles([L.e]));
+              }
+              const sx = Math.floor(T.a * bx + T.e), sy = Math.floor(T.d * by + T.f), sw = Math.ceil(T.a * 2 * pad) + 2, sh = Math.ceil(T.d * 2 * pad) + 2;
+              const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(w.canvas.width, sx + sw), y1 = Math.min(w.canvas.height, sy + sh);
+              if (x1 <= x0 || y1 <= y0) continue;
+              o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.drawImage(w.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); o.restore();
+            }
+            blit(c, o);
           },
         },
         {
           id: 'gather', name: 'Tàn tụ về', role: 'Báo trước', blend: 'normal', t: [0, hit + .05],
-          desc: 'Tàn hình thoi phẳng (cam, tâm vàng) xoáy vào điểm nổ theo đường xoắn bị nhiễu bẻ cong; một vệt ấm lớn dần dưới chân.',
+          desc: 'Tàn hình thoi phẳng (cam, tâm vàng) xoáy vào điểm nổ; một vệt ấm lớn dần dưới chân.',
           draw(c, t, S) {
             const u0 = inv(0, hit, t);
-            c.fillStyle = rgba('#ff8c22', .5 * u0 * (1 - inv(hit, hit + .05, t))); ellipse(c, P.x, P.y, 18 + 30 * u0, (18 + 30 * u0) * K); c.fill();
+            c.fillStyle = rgba('#ff8c22', .45 * u0 * (1 - inv(hit, hit + .05, t))); ellipse(c, P.x, P.y, 14 + 26 * u0, (14 + 26 * u0) * K); c.fill();
             for (const p of S.gather) {
               const u = inv(p.t0, hit, t); if (u <= 0 || u >= 1) continue;
               const rr = p.r0 * (1 - ease.inQ(u)) * (1 + .18 * n2(u * 3, p.seed)), a = p.a + u * p.sp + .4 * n2(u * 2, p.seed + 9);
-              const x = P.x + Math.cos(a) * rr, y = P.y - 30 + Math.sin(a) * rr * .55;
-              ember(c, x, y, -Math.sin(a) * 100, Math.cos(a) * 55, p.s * .8, Math.min(u * 3, 1), .5 + .5 * u);
+              ember(c, P.x + Math.cos(a) * rr, P.y - 30 + Math.sin(a) * rr * .55, -Math.sin(a) * 100, Math.cos(a) * 55, p.s * .8, Math.min(u * 3, 1), .5 + .5 * u);
             }
           },
         },
         {
-          id: 'body', name: 'Thân lửa', role: 'Thân', blend: 'normal', t: [hit - .02, dur - .15],
-          desc: 'Ngọn ngoài: hai tông phẳng đỏ thẫm và đỏ cam, cắt từ một trường mật độ (cột thon dần, nhiễu méo miền cuộn lên 165 px/s). Đây là hình bóng của cả ngọn lửa; mọi tông khác nằm gọn trong nó.',
-          draw(c, t, S) { const p = vstack(c, memo(S, 'fo', t, () => flame(t, 0)), OUT); memo(S, 'fclip', t, () => p); },
+          id: 'glow', name: 'Quầng sáng', role: 'Quầng sáng', blend: 'add', t: [hit - .05, dur - .1],
+          desc: 'Quầng mềm ôm sát hình lõi (chính hình lõi, làm nhòe) cộng một vùng sáng lớn: lớp mềm duy nhất, tỏa đè lên khói như ánh lửa soi vào khói.',
+          draw(c, t, S) {
+            const a = env(t, hit - .05, dur - .1, .08, .5), f = .85 + .1 * n2(t * 9, 2) + .05 * n2(t * 23, 5);
+            glow(c, P.x, P.y - coreH(t) * .45, 70 + coreH(t) * .6, col(pal, .5), .55 * a * f);
+            const G = memo(S, 'core', t, () => coreField(t)); if (!G) return;
+            const p = memo(S, 'cclip', t, () => vshape(G, 0, { minA: 30, relax: 4 }));
+            c.save(); c.shadowColor = rgba('#ff6a10', .9 * a); c.shadowBlur = 26; c.fillStyle = rgba('#ff5a14', .35 * a); c.fill(p, 'evenodd'); c.restore();
+          },
         },
         {
-          id: 'core', name: 'Lõi nóng', role: 'Lõi', blend: 'normal', t: [hit - .02, dur - .15],
-          desc: 'Ngọn trong: cam, vàng, kem, từ một trường riêng có lưỡi riêng và cuộn nhanh hơn, đặt thấp xuống, cắt trong ngọn ngoài. Hai ngọn lệch nhịp nên lớp màu đổi chỗ liên tục mà vẫn gọn.',
+          id: 'body', name: 'Thân lửa', role: 'Lõi', blend: 'normal', t: [hit, dur - .05],
+          desc: 'Lõi lửa ba tông phẳng (đỏ cam ở mép, vàng cam, kem ở giữa), mép mượt. Lúc đầu là khối tròn to trong lòng khói, sau thắt lại thành dải chữ S đung đưa rồi thu nhỏ thành ngọn lửa nhỏ dưới chân và tắt.',
+          draw(c, t, S) { const G = memo(S, 'core', t, () => coreField(t)); if (G) vstack(c, G, CORE, { relax: 4 }); },
+        },
+        {
+          id: 'core', name: 'Giọt lửa trong', role: 'Lõi', blend: 'normal', t: [hit + .02, dur - .2],
+          desc: 'Ba giọt lửa cam mảnh (đáy tròn, đầu nhọn, hơi nghiêng) trôi lên bên trong lõi và nhỏ dần, nằm gọn trong hình lõi: chỗ tối cắt vào chỗ sáng cho lõi có khối, như các mảng màu đậm trong lõi của ảnh tham khảo.',
           draw(c, t, S) {
-            const clip = memo(S, 'fclip', t, () => vshape(memo(S, 'fo', t, () => flame(t, 0)), 0));
-            c.save(); c.clip(clip, 'evenodd');
-            vstack(c, memo(S, 'fi', t, () => flame(t, 1)), INN.map(T => ({ ...T, dy: (T.dy || 0) + 8 })));
+            const G = memo(S, 'core', t, () => coreField(t)); if (!G) return;
+            const p = memo(S, 'cclip', t, () => vshape(G, 0, { minA: 30, relax: 4 })), H = coreH(t), Wk = coreW(t) / 58;
+            c.save(); c.clip(p, 'evenodd'); c.fillStyle = '#ffa64a';
+            for (const g of S.drops) {
+              const cyc = ((t - hit) * .55 + g.ph * .13) % 1, h = H * g.h * (1 - cyc * .6), w = g.w * (Wk + .25) * (1 - cyc * .5);
+              if (h < 6) continue;
+              const yb = P.y - H * (g.v * .6 + cyc * .5), x = P.x + g.dx * Wk + 8 * Math.sin(t * 2.5 + g.ph) * Wk, lean = 9 * Math.sin(t * 3 + g.ph);
+              drop(c, x, yb, h, w, lean);
+            }
             c.restore();
           },
         },
         {
-          id: 'glow', name: 'Quầng sáng', role: 'Quầng sáng', blend: 'add', t: [hit - .12, dur - .3],
-          desc: 'Quầng cam mềm phía sau, nhấp nháy theo nhiễu ở hai tần số: lớp mềm duy nhất, làm nền cho các mảng phẳng sắc nét.',
-          draw(c, t) {
-            const a = env(t, hit - .12, dur - .3, .14, .6), f = .78 + .14 * n2(t * 9, 2) + .08 * n2(t * 23, 5);
-            glow(c, P.x, P.y - 40 - Hf(t) * .2, 150 + Hf(t) * .2, col(pal, .5), .45 * a * f);
-          },
-        },
-        {
-          id: 'ring', name: 'Sóng xung kích', role: 'Phụ', blend: 'normal', t: [hit, hit + .45],
-          desc: 'Vòng lửa phẳng hai tông (cam ngoài, vàng trong) chạy trên mặt đất, dày mỏng theo nhiễu và đứt quãng.',
-          draw(c, t) {
-            const u = inv(hit, hit + .42, t), r = 20 + 130 * ease.outC(u);
-            const pts = wobbleLoop(P.x, P.y, r, 2.1, t, .07, 90);
-            c.fillStyle = rgba('#e8481a', .95 * (1 - u));
-            ribbon(c, pts, () => 9 * (1 - u) + 1.5, 4, t * 2, .45, -.3 + u * .5, 7);
-            c.fillStyle = rgba('#ffc23a', (1 - u));
-            ribbon(c, pts, () => 3.5 * (1 - u) + .6, 4, t * 2, .45, -.3 + u * .5, 7);
-          },
-        },
-        {
-          id: 'embers', name: 'Tàn lửa', role: 'Hạt', blend: 'normal', t: [hit, dur],
-          desc: 'Tàn hình thoi phẳng hai tông, dài ra theo vận tốc, bay trong dòng nhiễu cuộn (lực nổi, lực cản, xoáy nhỏ). Cỡ lệch: nhiều tàn nhỏ, ít tàn to; nguội từ vàng sang đỏ rồi tắt.',
+          id: 'ring', name: 'Vòng bắn', role: 'Phụ', blend: 'normal', t: [hit, hit + .5],
+          desc: 'Hai vòng bắn sát mặt đất, mỗi vòng là vài cung elip thon hai đầu (không phải nét đứt lởm chởm), nở ra và mảnh dần ngay lúc bùng.',
           draw(c, t, S) {
-            for (const p of S.embers) {
-              const a = age(t, p); if (a < 0 || a > p.life) continue;
-              const u = a / p.life, q = advect(p, a, { drag: 1.6, lift: 70, turb: 95, sc: .02 });
-              const fl = .7 + .3 * n2(a * p.fl, p.seed);
-              ember(c, q.x, q.y, q.vx, q.vy, p.s * (1 - .5 * u), (1 - u * u) * fl, 1 - u);
+            for (let k = 0; k < 2; k++) {
+              const u = inv(hit + k * .06, hit + k * .06 + .42, t); if (u <= 0 || u >= 1) continue;
+              const R = 26 + (70 + k * 30) * ease.outC(u), w = 2.8 * (1 - u) + .6;
+              c.fillStyle = rgba(k ? '#ffd27a' : '#fff1c4', 1 - u * u);
+              for (let s = 0; s < 3; s++) {
+                const a0 = s * TAU / 3 + k * .9 + .5, a1 = a0 + TAU / 3 * (.78 - .3 * u);
+                whip(c, arr(22, j => { const a = a0 + (a1 - a0) * j / 21; return [P.x + Math.cos(a) * R, P.y + 2 + Math.sin(a) * R * K]; }), w, 0, 1);
+              }
             }
           },
         },
         {
-          id: 'flash', name: 'Chớp bùng', role: 'Chớp', blend: 'normal', t: [hit, hit + .14],
-          desc: 'Chớp phẳng 0,14 s: một sao bốn cánh kem trên đĩa vàng, đúng khung va chạm.',
+          id: 'arcs', name: 'Roi lửa', role: 'Phụ', blend: 'add', t: [hit, hit + .5],
+          desc: 'Năm roi lửa mảnh cong vút văng ra hai bên từ chân lửa, mọc ra rồi rút từ đuôi, có quầng mềm: giống các tia điện cong trong ảnh tham khảo, đổi sang màu lửa.',
+          draw(c, t, S) {
+            for (const A of S.arcs) {
+              const u = inv(A.t0, A.t0 + A.life, t); if (u <= 0 || u >= 1) continue;
+              c.save(); c.shadowColor = '#ff7a1a'; c.shadowBlur = 10; c.fillStyle = '#fff1c4';
+              whip(c, A.pts, A.w, ease.inQ(u) * .9, Math.min(1, ease.outC(u * 1.8)));
+              c.restore();
+            }
+          },
+        },
+        {
+          id: 'embers', name: 'Tàn lửa', role: 'Hạt', blend: 'normal', t: [hit, dur],
+          desc: 'Tàn hình thoi phẳng hai tông bay lên trong dòng nhiễu cuộn; cỡ lệch, nguội từ vàng sang đỏ rồi tắt.',
+          draw(c, t, S) {
+            for (const p of S.embers) {
+              const a = age(t, p); if (a < 0 || a > p.life) continue;
+              const u = a / p.life, q = advect(p, a, { drag: 1.6, lift: 70, turb: 95, sc: .02 });
+              ember(c, q.x, q.y, q.vx, q.vy, p.s * (1 - .5 * u), (1 - u * u) * (.7 + .3 * n2(a * p.fl, p.seed)), 1 - u);
+            }
+          },
+        },
+        {
+          id: 'trail', name: 'Khói mềm', role: 'Tan biến', blend: 'normal', back: true, t: [hit + .7, dur],
+          desc: 'Cuối hiệu ứng, khói mềm (mép nhòe, không cắt tông) bốc lên mảnh và tan: kết thúc êm như ảnh tham khảo.',
           draw(c, t) {
-            const u = inv(hit, hit + .14, t), a = 1 - ease.outQ(u);
-            c.fillStyle = rgba('#ffc23a', a * .9); ellipse(c, P.x, P.y - 30, 34 + 30 * u, (34 + 30 * u) * .8); c.fill();
-            c.fillStyle = rgba('#fff4cc', a); star(c, P.x, P.y - 30, 70 + 50 * u, .12);
+            const a = env(t, hit + .7, dur, .3, .6);
+            const G = field(P.x - 90, P.y - 300, P.x + 90, P.y - 10, 4, (x, y) => {
+              const h = P.y - y, v = h / 280, cx = P.x + 26 * Math.sin(v * 5 - t * 1.6) * v;
+              return (1 - Math.abs(x - cx) / (14 + 30 * v) + .5 * fbm(x * .02, (y + t * 60) * .02, 2) - v * .7) * a;
+            });
+            paint(c, G, LTRAIL);
+          },
+        },
+        {
+          id: 'flash', name: 'Chớp bùng', role: 'Chớp', blend: 'normal', t: [hit - .06, hit + .1],
+          desc: 'Chớp hình chữ V: hai mũi nhọn kem bắn chéo lên từ chân, có quầng cam, rồi co lại; đúng khung va chạm.',
+          draw(c, t) {
+            const u = inv(hit - .06, hit + .1, t), g = Math.sin(Math.PI * u);
+            c.save(); c.shadowColor = '#ff7a1a'; c.shadowBlur = 18; c.fillStyle = rgba('#fff3d0', g);
+            for (const s of [-1, 1]) {
+              const L = (60 + 30 * u) * g;
+              c.beginPath(); c.moveTo(P.x - 14 * s, P.y - 2); c.quadraticCurveTo(P.x + s * L * .4, P.y - L * .5, P.x + s * L * .75, P.y - L); c.quadraticCurveTo(P.x + s * L * .35, P.y - L * .35, P.x + 18 * s, P.y + 2); c.closePath(); c.fill();
+            }
+            c.fillStyle = rgba('#ffd27a', g); ellipse(c, P.x, P.y, 40 * g, 9 * g); c.fill();
+            c.restore();
           },
         },
         {
           id: 'haze', name: 'Hơi nóng', role: 'Méo', blend: 'distort', t: [hit, dur - .2],
-          desc: 'Không khí phía trên lửa gợn theo nhiễu cuộn lên: làm lửa có nhiệt.',
+          desc: 'Chỉ phần không khí phía trên đỉnh lửa gợn theo nhiễu cuộn lên (không cắt qua mép lõi, để mép vector không bị răng cưa): làm lửa có nhiệt.',
           draw(c, t) {
             const a = env(t, hit, dur - .2, .1, .5);
-            V.distortRows(c, P.y - 280, P.y - 10, P.x - 110, P.x + 110,
-              y => a * 3 * fbm(y * .045 + t * 5.5, t * .7, 2) * inv(P.y - 10, P.y - 110, y) * (1 - inv(P.y - 220, P.y - 280, y)));
+            // only the air above the flame tip ripples: rows cut through a flat vector edge would step it
+            const top = P.y - coreH(t) - 14;
+            if (top - 30 > P.y - 300) V.distortRows(c, P.y - 300, top, P.x - 110, P.x + 110,
+              y => a * 2.5 * fbm(y * .03 + t * 5.5, t * .7, 2) * inv(top, top - 40, y) * (1 - inv(P.y - 250, P.y - 300, y)));
           },
         },
       ],
