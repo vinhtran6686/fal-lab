@@ -229,18 +229,20 @@ Yêu cầu: dùng lại ảnh đá mẫu của Đất (`ref/vfx/earth-rocks/rock
 
 Duyệt (vòng 15): user chốt cả bốn thẻ băng, không sửa gì; công thức ở `element-vfx-lab-ice-recipe.md`. Thẻ "Băng" cũ bị xoá.
 
-### 2.16 Dải độc: dải độc phun dọc mặt đất (vòng 15)
+### 2.16 Dải độc: dải độc chảy loang sát mặt đất (vòng 15)
 
 Yêu cầu: một hiệu ứng là một dải độc bị phun ra như dải dài nhất trong ảnh concept (`ref/vfx/poison/poison-stream-concept.png`), vẽ lại theo góc nhìn của mình, không vẽ đầu lâu; chỉ dải độc và hiệu ứng quanh nó.
 
-1. Cùng bảng màu và cách vẽ của "Đầu lâu độc" (bảng `PZ`, hình bezier khép kín, hai tông chồng nhau, quầng là chính hình làm nhòe, không viền). Code ở cuối khối `POISON 2`.
-2. Dải (`poison_stream`): đường tâm từ ngoài mép trái (cao hơn ngực mục tiêu 40 px) chúc xuống, đi qua mục tiêu tới 175 px sau nó, lượn sóng nhẹ trôi về phía trước. Bề ngang tối đa 64 px: đuôi to bằng một nửa, phình dần tới 68 % chiều dài, rồi thuôn thành mũi nhọn (mũi là góc nhọn duy nhất). Mép trên gợn nhiễu mạnh hơn mép dưới.
-3. Ba lớp màu: mép ngoài xanh chanh, lớp trong xanh lá 74 % bề ngang, lõi trắng xanh 34 % chỉ ở nửa trước; cả ba trong suốt dần về phía đuôi và sáng dần về phía mũi. Thêm một vệt sáng mảnh dọc mép trên.
-4. Mảng loang xanh sẫm hình hữu cơ trong lòng (cắt theo lớp trong), dài theo chiều dải, trôi về phía mũi và biến dạng chậm như các mảng trong concept.
-5. Quanh dải: lưỡi lửa nhọn bong từ mép trên, cong ngược về sau và lên, mọc rồi rút theo nhịp riêng (vài lưỡi nhỏ rủ ở mép dưới); giọt lệ văng từ mép khi mũi đi qua và rơi xuống đất; vài giọt bầu dục có chấm sáng lơ lửng trôi lên rồi tan; khi đuôi rút qua, lưỡi lửa tách ra bay về sau và tan (phần "aftermath" của concept).
-6. Nhịp: phun từ 0,08 s, mũi lao tới trong 0,42 s và chậm dần, qua mục tiêu ở khoảng 0,19 s. Giữ tới 0,55 s, rồi đuôi rút về phía mũi tới 1,25 s, dải mỏng dần, chùng xuống và tan ở 1,32 s. Thẻ dài 2,4 s.
-7. Trên đất: khi đuôi rút qua, cục độc rơi từ bụng dải xuống (chép nguyên bùn dính, dải màu và ánh sáng giả của "Độc"), bẹt và nằm lại. Một vệt độc dài trên đất (cùng dải màu vũng của "Độc") hiện dần ngay sau khi mũi đi qua từng đoạn, nằm lại rồi tan trong 0,6 s cuối.
+Góp ý lần 1: bản đầu là một dải mũi nhọn bay trên không, sai. Dải độc phải luôn nằm dưới đất như một vũng nước, không nhọn. Bản hiện tại:
 
+1. Cùng bảng màu và cách vẽ của "Đầu lâu độc" (bảng `PZ`, hình bezier khép kín, hai tông chồng nhau, quầng là chính hình làm nhòe, không viền). Code ở cuối khối `POISON 2`.
+2. Vũng dài (`poison_stream`) nằm sát đất, vẽ sau lưng mục tiêu như vũng của "Độc" (mục tiêu đứng trên nó). Đường tâm trên mặt đất từ mép trái qua chân mục tiêu tới 170 px sau nó, lượn nhẹ theo chiều sâu. Bề ngang tính trên mặt đất (tối đa 140 px), trên màn hình nhân với độ dẹt K (0,36). Đuôi hẹp bằng một nửa, đầu dải là một thùy tròn (nửa hình elip trên mặt đất) lắc nhẹ như chất lỏng đang chảy. Mép xa gợn nhiễu mạnh hơn mép gần.
+3. Ba lớp màu: mép ngoài xanh chanh, lớp trong xanh lá 72 % bề ngang, dải sáng trắng xanh 36 % dọc giữa rõ dần về phía đầu dải, cộng một vệt sáng mảnh dọc mép xa; đuôi nhạt dần ra nền.
+4. Mảng loang xanh sẫm hình hữu cơ, dẹt theo mặt đất, trôi chậm về phía đầu dải trong lòng vũng (cắt theo lớp trong), như các mảng trong concept.
+5. Quanh vũng: lưỡi lửa độc nhỏ bốc lên từ mặt vũng ở chỗ đầu dải đã chảy qua, nghiêng về sau và mọc rút theo nhịp riêng; thỉnh thoảng một lưỡi tách ra bay lên rồi tan; bọt bầu dục có chấm sáng nổi lên rồi tan; giọt toé lên từ đầu dải khi nó chảy tới rồi rơi lại. Quanh vũng có vết đất thấm (dải màu vũng của "Độc") rộng hơn vũng một chút.
+6. Nhịp: chảy từ 0,08 s, đầu dải lan tới trong 0,6 s và chậm dần, qua chân mục tiêu ở khoảng 0,25 s; mỗi đoạn nở rộng ra trong 0,5 s sau khi đầu dải đi qua. Nằm yên tới 1,55 s rồi co lại và tan tới 2,4 s; vết đất tan trong 0,4 s cuối.
+
+Quy tắc rút ra: "dải" của chất lỏng trong concept góc nhìn chéo có thể là vũng nằm trên đất; hỏi lại hoặc nghĩ theo vật lý (chất lỏng rơi xuống đất và chảy) trước khi vẽ thành vật bay.
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
@@ -766,26 +768,25 @@ Dài 2,40 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `
 | Cục độc văng | Hạt | thường | 0,65 đến 2,40 | Như thẻ "Độc": cục bùn độc to nhỏ văng ra từ chỗ trúng theo đường parabol, mỗi cục kéo đuôi dính rồi đứt; chạm đất thì bẹt chậm, nằm lại trên vũng và teo dần, tan ở cuối. Cùng dải màu và ánh sáng giả từ trên trái. |
 | Giọt độc | Hạt | thường | 0,65 đến 2,40 | Giọt hình giọt lệ văng ra từ chỗ trúng, rơi xuống đất thành vệt nhỏ. |
 
-### Dải độc: Dải độc phun dọc mặt đất (theo concept, không đầu lâu)
+### Dải độc: Dải độc chảy loang sát mặt đất như vũng nước (theo concept, không đầu lâu)
 
-Dài 2,40 s, va chạm lúc 0,19 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
+Dài 2,40 s, va chạm lúc 0,23 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
 
-- **Hình:** Một dải độc dày phun từ bên trái qua mục tiêu, đầu nhọn sáng, thân phình ở giữa và đuôi to xơ: mép ngoài xanh chanh, lòng xanh lá có các mảng xanh sẫm loang trôi về phía trước, lõi sáng gần đầu. Mép trên bong ra các lưỡi lửa nhọn bay ngược về sau, giọt độc hình bầu dục văng quanh. Sau đó dải rút dần về phía đầu, rơi các cục độc xuống đất và để lại một vệt độc dài trên mặt đất.
-- **Màu:** Một họ xanh độc như "Độc" và "Đầu lâu độc", không tím, không viền tối: mép xanh chanh #b8f46a, lòng #3aae46, mảng loang #1f7034, lõi trắng xanh #eeffc8 ở đầu, quầng là chính dải làm nhòe màu #7dff52; vệt đất cùng dải màu vũng của "Độc".
-- **Nhịp:** Phun từ 0,08 s, đầu dải lao tới trong 0,42 s (chậm dần), qua mục tiêu ở 0,19 s. Giữ đến 0,55 s rồi đuôi rút về phía đầu tới 1,25 s, dải mỏng dần, chùng xuống và tan ở 1,32 s. Cục độc rơi nằm lại và vệt đất còn tới cuối rồi tan trong 0,6 s.
+- **Hình:** Một dải độc dài nằm sát mặt đất như vũng nước: chảy từ bên trái qua chân mục tiêu, đầu dải là một thùy tròn của chất lỏng (không nhọn, không bay lên), mép hai bên gợn và trôi. Mép ngoài xanh chanh, lòng xanh lá có mảng xanh sẫm loang trôi về phía trước, lõi sáng dọc giữa. Trên mặt vũng bốc lên lưỡi lửa độc nhỏ và bọt, giọt độc toé lên ở đầu dải khi nó chảy tới. Dải nằm lại rồi khô dần và tan.
+- **Màu:** Cùng họ xanh của "Độc" và "Đầu lâu độc", không tím, không viền tối: mép xanh chanh #b8f46a, lòng #3aae46, mảng loang #1f7034, lõi #eeffc8; quầng là chính dải làm nhòe #7dff52; vết đất thấm quanh vũng cùng dải màu vũng của "Độc".
+- **Nhịp:** Chảy từ 0,08 s, đầu dải lan tới trong 0,6 s và chậm dần, qua chân mục tiêu ở 0,23 s; mỗi đoạn nở rộng ra trong 0,5 s sau khi đầu dải đi qua. Nằm yên tới 1,55 s rồi co lại và tan tới 2,4 s.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Vệt độc trên đất (sau mục tiêu) | Vết đất | thường | 0,18 đến 2,40 | Vệt độc dài trên mặt đất dưới đường dải đi qua: hiện dần ngay sau khi đầu dải đi qua từng đoạn, mép loang theo nhiễu, cùng dải màu vũng của "Độc"; nằm lại rồi tan trong 0,6 s cuối. |
-| Quầng độc | Phát sáng | thường | 0,08 đến 1,32 | Quầng xanh chanh mềm quanh dải: chính hình dải làm nhòe (không vẽ vòng tròn sáng). |
-| Lưỡi lửa bong | Viền | thường | 0,08 đến 1,32 | Lưỡi lửa nhọn mọc từ mép trên dải, cong ngược về sau và lên trên, mọc ra rồi rút lại theo nhịp riêng; vài lưỡi nhỏ rủ xuống ở mép dưới. Màu từ xanh lá ở gốc ra trong suốt ở ngọn, cùng màu thân nên trông như thân bong ra. |
-| Thân dải độc | Thân | thường | 0,08 đến 1,32 | Thân dải: mép ngoài xanh chanh, lớp trong xanh lá thu hẹp còn 74%, cả hai trong suốt dần về phía đuôi và sáng dần về phía đầu nhọn. Mép trên gợn nhiễu mạnh hơn mép dưới và trôi về phía trước. |
-| Mảng loang | Chi tiết | thường | 0,08 đến 1,32 | Các mảng xanh sẫm hình hữu cơ trong lòng dải (cắt theo lớp trong), dài theo chiều dải, trôi về phía đầu và biến dạng chậm; nhạt dần ở đuôi và ở đầu. |
-| Lõi sáng | Lõi | thường | 0,08 đến 1,32 | Lõi trắng xanh hẹp (34% bề ngang) chỉ hiện ở nửa trước, sáng nhất ngay sau mũi nhọn; thêm một vệt sáng mảnh dọc mép trên. |
-| Lưỡi bay tàn | Hạt | thường | 0,55 đến 2,05 | Khi đuôi rút qua, các lưỡi lửa còn lại tách khỏi dải, bay ngược về sau và lên trên, cong, thu nhỏ và tan trong 0,6 s. |
-| Bọt bầu dục | Hạt | thường | 0,08 đến 2,40 | Vài giọt độc bầu dục lơ lửng phía trên dải như trong concept, trôi chậm lên và về sau, có chấm sáng, nhỏ dần rồi tan. |
-| Cục độc rơi | Hạt | thường | 0,50 đến 2,40 | Như thẻ "Độc": khi đuôi rút qua, cục độc rơi từ bụng dải xuống, chạm đất thì bẹt chậm, nằm lại trên vệt và teo dần, tan ở cuối. |
-| Giọt độc | Hạt | thường | 0,08 đến 2,40 | Giọt hình giọt lệ văng ra từ mép trên và dưới khi đầu dải đi qua, bay về phía trước theo đường parabol và rơi xuống đất thành vệt nhỏ. |
+| Đất thấm độc (sau mục tiêu) | Vết đất | thường | 0,13 đến 2,40 | Vết đất thấm quanh vũng, rộng hơn vũng một chút: hiện ngay sau khi đầu dải chảy qua từng đoạn, mép loang theo nhiễu, cùng dải màu vũng của "Độc"; còn lại sau khi vũng khô rồi tan ở 0,4 s cuối. |
+| Quầng độc (sau mục tiêu) | Phát sáng | thường | 0,08 đến 2,40 | Quầng xanh chanh mềm quanh vũng: chính hình vũng làm nhòe. |
+| Vũng dải độc (sau mục tiêu) | Thân | thường | 0,08 đến 2,40 | Thân vũng nằm sát đất: mép ngoài xanh chanh, lớp trong xanh lá 72 % bề ngang; đuôi bên trái nhạt dần, sáng dần về đầu dải. Mép xa gợn mạnh hơn mép gần, đầu dải là thùy tròn lắc nhẹ như chất lỏng đang chảy. |
+| Mảng loang (sau mục tiêu) | Chi tiết | thường | 0,08 đến 2,40 | Mảng xanh sẫm hình hữu cơ trong lòng vũng (cắt theo lớp trong), dẹt theo mặt đất, trôi chậm về phía đầu dải và biến dạng; nhạt dần ở đuôi và ở đầu. |
+| Lõi sáng (sau mục tiêu) | Lõi | thường | 0,08 đến 2,40 | Dải sáng trắng xanh hẹp dọc giữa vũng, rõ nhất gần đầu dải như mặt chất lỏng phản sáng, cộng một vệt sáng mảnh dọc mép xa. |
+| Lưỡi lửa độc | Viền | thường | 0,08 đến 2,10 | Lưỡi lửa độc nhỏ bốc lên từ mặt vũng ở chỗ đầu dải đã chảy qua, nghiêng về sau (ngược chiều chảy), mọc rồi rút theo nhịp riêng, nhỏ dần khi vũng khô. Màu xanh lá ở gốc ra trong suốt ở ngọn. |
+| Lưỡi bay tàn | Hạt | thường | 0,50 đến 2,40 | Thỉnh thoảng một lưỡi lửa tách khỏi mặt vũng, bay lên và về sau, cong, thu nhỏ và tan trong 0,6 s. |
+| Bọt độc | Hạt | thường | 0,30 đến 2,40 | Giọt bầu dục có chấm sáng nổi lên từ mặt vũng, trôi chậm lên và về sau, nhỏ dần rồi tan. |
+| Giọt toé | Hạt | thường | 0,08 đến 2,40 | Giọt độc hình giọt lệ toé lên từ đầu dải khi nó chảy tới, bay về phía trước theo parabol rồi rơi lại xuống thành vệt nhỏ. |
 
 ### Ánh sáng: Cột sáng thánh
 

@@ -61,4 +61,4 @@ Quy tắc:
 
 ## 6. "Dải độc" (vòng 15, chờ duyệt)
 
-Dải độc phun dọc mặt đất theo ảnh concept `ref/vfx/poison/poison-stream-concept.png`, không đầu lâu. Dùng lại bảng `PZ`, cách vẽ không viền (mục 4), bùn dính của "Độc" cho cục độc rơi và dải màu vũng cho vệt đất. Chi tiết: `element-vfx-lab-guide.md` mục 2.16.
+Dải độc chảy loang sát mặt đất như một vũng nước dài, đầu dải là thùy tròn, theo ảnh concept `ref/vfx/poison/poison-stream-concept.png`, không đầu lâu. Dùng lại bảng `PZ`, cách vẽ không viền (mục 4), và dải màu vũng của "Độc" cho vết đất thấm. Chi tiết: `element-vfx-lab-guide.md` mục 2.16.
