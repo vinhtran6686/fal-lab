@@ -504,6 +504,232 @@
     }
   }
 
+  /* ============================ WATER SHOT ============================ */
+  {
+    // Water shot rebuilt from a reference GIF (rebuild_water_shot.py, data in vfx_water_shot_data.js): the splash on
+    // impact is traced from the reference into four nested smooth layers; the bullet and the launch ring are drawn by
+    // code so they can be reused at any size, on any path, many times in a row.
+    const D = G.VFX_WATERSHOT;
+    if (D) {
+      const fps = D.fps, NS = D.n, U = D.unit, OFF = 6000;
+      const C = { deep: '#1c3d8a', blue: '#2f78dc', light: '#86d4f4', white: '#effcff' };
+      const B = { strand: '#2448a0', mid: '#2c6fd8', body: '#3592ea', front: '#45c4f6', cap: '#6ff2ff', rim: '#e8fdff' };
+      const cache = {};
+      const pathOf = (i, l) => {
+        const k = i + ':' + l; if (k in cache) return cache[k];
+        const d = D.frames[i] && D.frames[i][l]; return (cache[k] = d ? new Path2D(d) : null);
+      };
+      // closed outline through points, rounded with Chaikin so every edge is a smooth curve
+      const blob = (c, pts, it = 2) => {
+        const q = chaikin(pts, it); c.beginPath(); c.moveTo(q[0][0], q[0][1]);
+        for (let i = 1; i < q.length; i++) c.lineTo(q[i][0], q[i][1]); c.closePath(); c.fill();
+      };
+      // soft fill: the shapes are drawn far off the canvas and only their blurred shadow lands here (blur in lab px)
+      const softFill = (c, paths, k, passes) => {
+        const m0 = c.getTransform(), sc = Math.hypot(m0.a, m0.b);
+        c.save(); c.scale(k, k); const m = c.getTransform(); c.translate(-OFF, 0); c.fillStyle = '#000';
+        for (const [col, a, blur] of passes) {
+          if (a <= 0) continue;
+          c.shadowColor = rgba(col, a); c.shadowBlur = blur * sc; c.shadowOffsetX = OFF * m.a; c.shadowOffsetY = OFF * m.b;
+          for (const p of paths) c.fill(p, 'evenodd');
+        }
+        c.restore();
+      };
+
+      /* ---- splash: traced drawings, 30 ms apart, placed at (x,y) with s lab px per reference px ---- */
+      const splashIdx = (t) => Math.floor(t * fps);
+      const splashFade = i => i < 4 ? 1 : 1 - .62 * smooth(4, NS - 1, i);
+      function splashHaze(c, x, y, s, t, a = 1) {
+        const i = splashIdx(t); if (i < 2 || i >= NS) return;
+        const p = pathOf(i, 0); if (!p) return;
+        c.save(); c.translate(x, y);
+        softFill(c, [p], s / U, [[C.deep, .5 * a * (1 - smooth(6, NS, i)), 7 * s / 1.4]]);
+        c.restore();
+      }
+      function splashBody(c, x, y, s, t, a = 1) {
+        const i = splashIdx(t); if (i < 0 || i >= NS) return;
+        c.save(); c.translate(x, y); c.scale(s / U, s / U); c.globalAlpha = a * splashFade(i);
+        [['blue', 1], ['light', 2], ['white', 3]].forEach(([n, l]) => { const p = pathOf(i, l); if (p) { c.fillStyle = C[n]; c.fill(p, 'evenodd'); } });
+        c.restore();
+      }
+      function splashGlow(c, x, y, s, t, a = 1) {
+        const i = splashIdx(t); if (i < 0 || i > 5) return;
+        const ps = [2, 3].map(l => pathOf(i, l)).filter(Boolean); if (!ps.length) return;
+        const g = a * (1 - i / 6);
+        c.save(); c.translate(x, y);
+        softFill(c, ps, s / U, [['#46c8ff', .42 * g, 8 * s / 1.4], ['#1e6fd0', .38 * g, 24 * s / 1.4]]);
+        c.restore();
+      }
+      // flung drops: seeded per splash, ballistic, a light drop with a white dot, then a thin bubble ring
+      const DROPS = arr(4, k => { const r = rng(91 + k * 17); return arr(13, () => {
+        const ang = -r.r(.15, 1.35) * (r() < .8 ? 1 : -1) + (r() < .25 ? Math.PI : 0);
+        return { ang, v: r.r(60, 200), r0: r.r(10, 30), rad: r.r(1.2, 3.2), life: r.r(.28, .6), t0: r.r(.02, .1), bub: r() < .3 };
+      }); });
+      function splashDrops(c, x, y, s, t, set = 0, a = 1) {
+        if (t < 0) return;
+        for (const d of DROPS[set % DROPS.length]) {
+          const u = t - d.t0; if (u < 0 || u > d.life) continue;
+          const dd = d.r0 + d.v * u, px = x + Math.cos(d.ang) * dd * s, py = y + Math.sin(d.ang) * dd * s * .8 + 260 * u * u * s;
+          const f = (1 - smooth(d.life * .55, d.life, u)) * a, r = d.rad * s * (1 - .3 * u / d.life);
+          if (d.bub) { c.strokeStyle = rgba(C.light, .9 * f); c.lineWidth = Math.max(.8, .45 * r); ellipse(c, px, py, r * 1.3, r * 1.3); c.stroke(); }
+          else { c.fillStyle = rgba(C.light, f); ellipse(c, px, py, r, r); c.fill(); c.fillStyle = rgba(C.white, f); ellipse(c, px - r * .3, py - r * .3, r * .38, r * .38); c.fill(); }
+        }
+      }
+
+      /* ---- bullet: drawn along +x with the tip at the origin, in reference px, scaled by s ---- */
+      function bullet(c, x, y, ang, len, s, t, seed = 0, a = 1) {
+        if (a <= 0 || len <= 1) return;
+        c.save(); c.translate(x, y); c.rotate(ang); c.scale(s, s); c.globalAlpha = a;
+        const L = len, ph = seed * 2.3, Hh = 13;
+        const strand = (k, amp, sign, w0, f) => {
+          const n = 16, top = [], bot = [], end = -Math.max(8, k * L);
+          for (let i = 0; i < n; i++) {
+            const u = i / (n - 1), xx = lerp(-6, end, u);
+            const yy = sign * amp * Math.sin(xx / 19 + ph + t * f) * Math.min(1, u * 3);
+            const hw = w0 * Math.pow(1 - u, .85) + .4;
+            top.push([xx, yy - hw]); bot.push([xx, yy + hw]);
+          }
+          blob(c, top.concat(bot.reverse()), 2);
+        };
+        c.fillStyle = B.strand; strand(1, 6, 1, 7, 11); strand(.9, 6, -1, 6.5, 11); strand(.75, 3, 1, 8, 7);
+        c.fillStyle = B.mid; strand(.55, 4, -1, 7, 9); strand(.42, 3, 1, 8, 13);
+        const bl = Math.min(.5 * L, 62), body = [];
+        for (let i = 0; i <= 10; i++) { const u = i / 10, xx = -Hh - u * (bl - Hh), hw = Hh * Math.pow(1 - u, 1.3) + .3; body.push([xx, -hw]); }
+        for (let i = 10; i >= 0; i--) { const u = i / 10, xx = -Hh - u * (bl - Hh), hw = Hh * Math.pow(1 - u, 1.1) + .3; body.push([xx, hw * (1 + .08 * Math.sin(t * 20 + u * 6 + ph))]); }
+        for (let k = 1; k < 8; k++) { const q = Math.PI / 2 - k * Math.PI / 8; body.push([-Hh + Math.cos(q) * Hh, Math.sin(q) * Hh]); }
+        c.fillStyle = B.body; blob(c, body, 2);
+        c.fillStyle = B.front; ellipse(c, -13, 0, 13, 11); c.fill();
+        const crescent = (cx, rx, ry, ix, irx, iry) => {
+          c.beginPath(); c.ellipse(cx, 0, rx, ry, 0, -Math.PI / 2, Math.PI / 2);
+          c.ellipse(ix, 0, irx, iry, 0, Math.PI / 2, -Math.PI / 2, true); c.closePath(); c.fill();
+        };
+        c.fillStyle = B.cap; crescent(-10, 10, 12.5, -13, 6, 9.5);
+        c.fillStyle = B.rim; crescent(-10, 10, 12.5, -11.3, 8.4, 11.2);
+        c.restore();
+      }
+      function bulletGlow(c, x, y, ang, s, a = 1) {
+        if (a <= 0) return;
+        const hx = x - Math.cos(ang) * 8 * s, hy = y - Math.sin(ang) * 8 * s;
+        glow(c, hx, hy, 30 * s, q => rgba('#3fc8ff', q), .55 * a);
+      }
+      // bits shed behind the bullet: they stay where they were dropped, sink a little and fade
+      function trailDrops(c, path, t0, fl, s, t, seed = 0, a = 1) {
+        const r = rng(300 + seed);
+        for (let k = 0; k < 9; k++) {
+          const u = r.r(.08, .9), tb = t0 + u * fl, life = r.r(.18, .32), dy = r.r(4, 14), rad = r.r(1, 2.2), side = r.s();
+          const v = t - tb; if (v < 0 || v > life) continue;
+          const p = path(u), f = (1 - v / life) * a;
+          c.fillStyle = rgba(k % 3 ? C.light : C.white, .85 * f);
+          ellipse(c, p.x - Math.cos(p.ang) * 30 * s, p.y + side * 6 * s + dy * s * v / life, rad * s, rad * s); c.fill();
+        }
+      }
+      // launch: a thin ring standing across the path, opening and fading, and a short flash
+      function launch(c, x, y, ang, s, t, a = 1) {
+        if (t < 0 || t > .3) return;
+        const u = t / .3, f = (1 - u) * a;
+        glow(c, x, y, 26 * s, q => rgba('#5fd6ff', q), .6 * (1 - smooth(0, .4, u)) * a);
+        c.save(); c.translate(x + Math.cos(ang) * 10 * s * u, y + Math.sin(ang) * 10 * s * u); c.rotate(ang);
+        c.strokeStyle = rgba('#c8f6ff', .95 * f); c.lineWidth = 2 * s * (1 - .5 * u);
+        ellipse(c, 0, 0, (3 + 3 * u) * s, (13 + 6 * u) * s); c.stroke();
+        c.restore();
+      }
+
+      // a shot from A to B: flight fl seconds starting at t0, optional arc height h (lab px, up), bullet scale s
+      function shot(A, B, t0, fl, s, h = 0, seed = 0) {
+        const path = u => {
+          const x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u) - h * 4 * u * (1 - u);
+          const dx = B[0] - A[0], dy = B[1] - A[1] - h * 4 * (1 - 2 * u);
+          return { x, y, ang: Math.atan2(dy, dx) };
+        };
+        const dist = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        const state = t => {
+          const v = t - t0; if (v < 0) return null;
+          const hit = t0 + fl;
+          if (t < hit) {
+            const u = v / fl, p = path(u);
+            const len = Math.min(lerp(30, 140, smooth(0, .55, v / Math.max(fl, .35))), u * dist / s + 20);
+            return Object.assign(p, { len, a: smooth(0, .03, v) });
+          }
+          const w = t - hit; if (w > .09) return null;
+          const p = path(1);
+          return Object.assign(p, { len: lerp(Math.min(140, dist / s), 0, w / .09) * .9, a: 1 - w / .09 });
+        };
+        return { A, B, t0, fl, s, hit: t0 + fl, path, state, seed };
+      }
+      const drawBullet = (c, sh, t) => { const b = sh.state(t); if (b) bullet(c, b.x, b.y, b.ang, b.len, sh.s, t, sh.seed, b.a); };
+      const drawBulletGlow = (c, sh, t) => { const b = sh.state(t); if (b) bulletGlow(c, b.x, b.y, b.ang, sh.s, b.a); };
+
+      const mkLayers = (shots, ss, opt = {}) => [
+        ...(opt.noSplash ? [] : [{ id: 'haze', name: 'Hơi nước tối', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
+          desc: 'Mảng xanh đậm trong mờ quanh chỗ trúng (lớp "deep" của ảnh gốc), làm nhòe mép thật nên không có viền cứng; tan dần.',
+          draw(c, t) { shots.forEach((sh, k) => splashHaze(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } }]),
+        ...(opt.noLaunch ? [] : [{ id: 'launch', name: 'Vòng bắn', role: 'Báo trước', blend: 'add', t: [0, 9],
+          desc: 'Vòng nước mỏng dựng ngang đường đạn ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh.',
+          draw(c, t) { shots.forEach(sh => { const p = sh.path(0); launch(c, sh.A[0], sh.A[1], p.ang, sh.s, t - sh.t0); }); } }]),
+        { id: 'bglow', name: 'Quầng đạn', role: 'Quầng sáng', blend: 'add', t: [0, 9],
+          desc: 'Quầng xanh mềm quanh đầu đạn.',
+          draw(c, t) { shots.forEach(sh => drawBulletGlow(c, sh, t)); } },
+        { id: 'bullet', name: 'Đạn nước', role: 'Lõi', blend: 'normal', t: [0, 9],
+          desc: 'Đầu đạn hình liềm xanh ngọc có viền trắng, thân xanh, đuôi là các dải xanh đậm thon dần đan chéo nhau như ảnh gốc; đuôi dài ra khi bay và co lại vào chỗ trúng. Vẽ bằng code nên đổi cỡ, đổi đường bay được.',
+          draw(c, t) { shots.forEach(sh => drawBullet(c, sh, t)); } },
+        { id: 'trail', name: 'Giọt rơi sau đạn', role: 'Hạt', blend: 'normal', t: [0, 9],
+          desc: 'Vài giọt nhỏ rơi lại phía sau đạn, chìm xuống một chút rồi tắt.',
+          draw(c, t) { shots.forEach(sh => trailDrops(c, sh.path, sh.t0, sh.fl, sh.s, t, sh.seed)); } },
+        ...(opt.noSplash ? [] : [
+          { id: 'splash', name: 'Nước té', role: 'Va chạm', blend: 'normal', t: [0, 9],
+            desc: 'Ba lớp lồng nhau dựng lại từ ảnh gốc (xanh chứa xanh nhạt chứa trắng): chớp sao trắng, rồi các mảng nước hình liềm và răng cưa bắn ra phía trước, mép là đường cong mịn; nhạt dần như ảnh gốc.',
+            draw(c, t) { shots.forEach((sh, k) => splashBody(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } },
+          { id: 'sglow', name: 'Quầng té', role: 'Quầng sáng', blend: 'add', t: [0, 9],
+            desc: 'Các mảng sáng của nước té làm nhòe thật thành quầng xanh liền một dải trong 6 hình đầu.',
+            draw(c, t) { shots.forEach((sh, k) => splashGlow(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } },
+          { id: 'drops', name: 'Giọt bắn', role: 'Hạt', blend: 'normal', t: [0, 9],
+            desc: 'Giọt nước tròn có chấm sáng và vài bọt vòng bay ra theo đường cong rơi, phần lớn hướng về phía trước.',
+            draw(c, t) { shots.forEach((sh, k) => splashDrops(c, sh.B[0], sh.B[1], ss[k] * 1.1, t - sh.hit, k)); } },
+        ]),
+      ];
+      const pal = ['#0e2456', '#1c3d8a', '#2448a0', '#2f78dc', '#45c4f6', '#86d4f4', '#effcff'];
+      const timing = 'Đạn bay khoảng 0,6 s ở ảnh gốc, nước té ' + NS + ' hình cách nhau 30 ms (' + (NS / fps).toFixed(2).replace('.', ',') + ' s), giọt bắn còn thêm khoảng 0,3 s.';
+      const T = [240, 300];
+      {
+        const s1 = shot([-40, 290], [520, 290], .05, .9, 1.25, 0, 1);
+        ELEMENTS.push({ id: 'water_bullet', name: 'Đạn nước', title: 'Đạn nước bay (vẽ bằng code, dùng lại được)',
+          dur: 1.1, hit: .95, pal, accent: '#45c4f6', build() { return {}; },
+          shape: 'Phần đạn của đòn bắn nước: đầu hình liềm xanh ngọc viền trắng, thân xanh thon về sau, đuôi gồm các dải xanh đậm thon dần đan chéo thành hình chữ X như ảnh gốc. Mọi nét là đường cong khép kín đã làm tròn, không có góc gãy.',
+          colour: 'Năm tông xanh từ đậm ở đuôi tới xanh ngọc ở đầu, viền trắng ở mũi, quầng xanh mềm quanh đầu.',
+          timing: 'Đuôi dài ra trong khoảng 0,5 s đầu (30 lên 140 đơn vị ảnh gốc), các dải đuôi lượn liên tục. Cỡ, đường bay (thẳng hoặc vòng cung) và số viên là tham số nên dùng lại cho loạt đạn nhỏ.',
+          shake: () => 0, layers: mkLayers([s1], [1], { noSplash: true, noLaunch: true }) });
+      }
+      {
+        const s2 = Object.assign(shot([T[0] - 60, T[1]], T, 0, .05, 1.2), { hit: .1 });
+        ELEMENTS.push({ id: 'water_splash', name: 'Nước té', title: 'Nước té khi trúng (dựng lại từ ảnh tham khảo)',
+          dur: 1.0, hit: .1, pal, accent: '#86d4f4', build() { return {}; },
+          shape: 'Dựng lại từ ảnh tham khảo bằng bộ tái tạo vector theo đúng công thức của lửa: tách khỏi nền cỏ, lấy trung bình ba lần lặp của ảnh, chia bốn tông, lồng lớp, làm nhòe rồi lấy viền Bezier. Chớp hình sao trắng, sau đó các mảng nước hình liềm, răng cưa bắn ra phía trước và một vệt nước sát đất.',
+          colour: 'Trắng, xanh nhạt, xanh dương lồng nhau; quầng xanh nhòe liền quanh phần sáng; hơi nước xanh đậm trong mờ phía sau.',
+          timing,
+          shake: t => 2.5 * decay(t, .1, .2) ** 2, layers: mkLayers([s2], [1.6], { noLaunch: true }).filter(L => L.id !== 'bullet' && L.id !== 'bglow' && L.id !== 'trail') });
+      }
+      {
+        const s3 = shot([30, 300], T, .08, .42, 1.05, 0, 2);
+        ELEMENTS.push({ id: 'water_shot', name: 'Đòn bắn nước', title: 'Bắn, bay, trúng và té nước',
+          dur: 1.4, hit: s3.hit, pal, accent: '#45c4f6', build() { return {}; },
+          shape: 'Ghép hai phần: vòng nước mỏng ở chỗ bắn, đạn nước bay thẳng tới mục tiêu (đuôi co lại vào chỗ trúng), rồi nước té dựng lại từ ảnh gốc kèm giọt bắn.',
+          colour: 'Như hai thẻ "Đạn nước" và "Nước té".',
+          timing: 'Vòng bắn 0,3 s, đạn bay ' + (s3.fl).toFixed(2).replace('.', ',') + ' s (quãng ngắn hơn ảnh gốc), trúng ở ' + s3.hit.toFixed(2).replace('.', ',') + ' s. ' + timing,
+          shake: t => 3 * decay(t, s3.hit, .2) ** 2, layers: mkLayers([s3], [1.4]) });
+      }
+      {
+        const v = [[30, 290, .00, 35], [36, 312, .12, -12], [26, 300, .24, 60], [34, 296, .36, 18]];
+        const shots = v.map(([x, y, t0, h], k) => shot([x, y], [T[0] + (k % 2 ? 6 : -8), T[1] + (k - 1.5) * 8], .05 + t0, .38, .55, h, 10 + k));
+        ELEMENTS.push({ id: 'water_volley', name: 'Loạt đạn nước', title: 'Loạt đạn nước nhỏ (cùng đạn và nước té, thu nhỏ)',
+          dur: 1.7, hit: shots[0].hit, pal, accent: '#45c4f6', build() { return {}; },
+          shape: 'Ví dụ dùng lại: bốn viên đạn nước cỡ một nửa, bay theo vòng cung khác nhau, cách nhau 0,12 s, mỗi viên té nước thu nhỏ ở chỗ trúng. Không vẽ thêm gì mới.',
+          colour: 'Như "Đòn bắn nước".',
+          timing: 'Bốn viên bắn cách nhau 0,12 s, mỗi viên bay 0,38 s; nước té mỗi viên dài như ảnh gốc.',
+          shake: t => shots.reduce((m, sh) => Math.max(m, 1.6 * decay(t, sh.hit, .15) ** 2), 0), layers: mkLayers(shots, shots.map(() => .75)) });
+      }
+    }
+  }
+
   /* ============================ WATER ============================ */
   {
     const hit = .5, dur = 2.1, G = 1150;
