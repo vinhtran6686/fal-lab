@@ -2041,7 +2041,7 @@
     const hit = .6, dur = 2.4, TS = dur - .95, GR = 1150;
     const pal = ['#1a120b', '#3b2a1b', '#5e4430', '#86643f', '#b18c5c', '#dcc191', '#f4e6c2'];
     const gold = '#ffc94a';
-    const LDUST = lut([[.1, '#a88b62', 0], [.22, '#9c7f58', .3], [.4, '#b39468', .5], [.6, '#c9ad80', .62], [.8, '#dcc6a0', .7]], .07);
+    let LDUST = lut([[.1, '#a88b62', 0], [.22, '#9c7f58', .3], [.4, '#b39468', .5], [.6, '#c9ad80', .62], [.8, '#dcc6a0', .7]], .07);
     // rock surface: mottled fBm, horizontal strata (ridged noise stretched sideways) and fine grit.
     // Painted once, then laid over each face with low alpha: darkens and lightens the flat colour.
     const rockTex = () => texture('earth-rock', 128, 192, (x, y) => {
@@ -2300,7 +2300,7 @@
     {
       const E0 = ELEMENTS.find(e => e.id === 'earth');
       const RISE = .5;
-      const RC = {   // rock colours, light from the upper left
+      let RC = {   // rock colours, light from the upper left
         top0: '#eec894', top1: '#dba970', fr0: '#c58a52', fr1: '#ab7243', fr2: '#8f5a33', sd0: '#74472a', sd1: '#5e3920', sd2: '#452814',
         vein: '#f7e2bb', groove: '#4a2c18', foot: '#2e1b0e',
       };
@@ -2369,12 +2369,22 @@
         // a leaning rock (Earth 3) slides out along its own axis; the others rise straight up
         const ox = sl.axis ? -Math.sin(sl.tilt) * off : 0, oy = sl.axis ? Math.cos(sl.tilt) * off : off;
         c.translate(bx + ox + Math.sin(t * 70 + sl.seed) * 1.2 * (1 - rise), by + oy); c.rotate(sl.tilt);
+        // ice (Ice 2 to 5): the body is translucent; sharp kinds keep their tips (almost no corner rounding)
+        if (RC.alpha) c.globalAlpha *= RC.alpha;
+        const k0 = sl.sharp ? .12 : .5, k1 = sl.sharp ? .12 : .4, k2 = sl.sharp ? .12 : .45;
         // silhouette as the front face: a hard stepped gradient, no outline
         c.fillStyle = vgrad(c, R.tb, 0, [[0, RC.fr0], [.42, RC.fr1], [.43, RC.fr2], [1, RC.fr2]]);
-        round(c, R.out, .5); c.fill();
-        c.save(); round(c, R.out, .5); c.clip();
-        c.fillStyle = vgrad(c, -h * .7, 0, [[0, RC.sd0], [.5, RC.sd1], [.51, RC.sd2], [1, RC.sd2]]); round(c, R.side, .4); c.fill();
-        c.fillStyle = vgrad(c, -h, R.tb, [[0, RC.top0], [.6, RC.top0], [.61, RC.top1], [1, RC.top1]]); round(c, R.top, .45); c.fill();
+        if (RC.halo) { c.shadowColor = rgba(RC.halo, .55); c.shadowBlur = 10; }
+        round(c, R.out, k0); c.fill(); c.shadowBlur = 0;
+        c.save(); round(c, R.out, k0); c.clip();
+        c.fillStyle = vgrad(c, -h * .7, 0, [[0, RC.sd0], [.5, RC.sd1], [.51, RC.sd2], [1, RC.sd2]]); round(c, R.side, k1); c.fill();
+        c.fillStyle = vgrad(c, -h, R.tb, [[0, RC.top0], [.6, RC.top0], [.61, RC.top1], [1, RC.top1]]); round(c, R.top, k2); c.fill();
+        if (RC.shine) {   // a pale diagonal band through the body, like light refracted inside ice
+          const w = sl.w; c.fillStyle = rgba('#ffffff', .28);
+          poly(c, [[-w * .62, R.tb + 2], [-w * .34, R.tb + 2], [w * .12, -h * .08], [-w * .16, -h * .08]]); c.fill();
+          c.fillStyle = rgba('#ffffff', .16);
+          poly(c, [[-w * .22, R.tb + 6], [-w * .12, R.tb + 6], [w * .3, -h * .2], [w * .2, -h * .2]]); c.fill();
+        }
         // light veins and chipped light rim on the lit faces; dark grooves on the shadow face
         c.fillStyle = rgba(RC.vein, .5); for (const v of R.veins) { taper(c, v, Math.max(2, sl.w * .07), .25); c.fill(); }
         c.fillStyle = rgba(RC.vein, .9); for (const k of R.chips) { taper(c, k, 3, .5); c.fill(); }
@@ -2385,7 +2395,7 @@
         c.restore(); c.restore();
         // heaved soil at the foot while it comes up: two flat tones, no outline
         const m = (1 - sink) * Math.min(1, u * 3) * (sl.mound ?? 1);
-        if (m > .02) { c.fillStyle = RC.sd1; lumpy(c, bx, by + 3, sl.w * 1.02 * m, sl.seed, .3, 24, .2); c.fill(); c.fillStyle = RC.fr2; lumpy(c, bx - 3, by + 1, sl.w * .84 * m, sl.seed + 2, .25, 20, .18); c.fill(); }
+        if (m > .02) { c.fillStyle = RC.mound0 || RC.sd1; lumpy(c, bx, by + 3, sl.w * 1.02 * m, sl.seed, .3, 24, .2); c.fill(); c.fillStyle = RC.mound1 || RC.fr2; lumpy(c, bx - 3, by + 1, sl.w * .84 * m, sl.seed + 2, .25, 20, .18); c.fill(); }
       }
       // a small rock (debris, pebble) in the same style: base, a lit facet, a dark facet, a light chip, no outline
       function smallRock(c, pts, s) {
@@ -2398,7 +2408,7 @@
       }
       // cracks: tapered angular grooves (wide at the centre, pointed at the ends), branching; a lit far wall,
       // a dark near wall, a thin light lip on the near edge and an orange glow deep inside near the centre
-      const CR = { dark: '#24140a', wall: '#6b4227', lip: '#d8b07f', hot: '#ffe08a', glow: '#ff9a2e', ember: '#c2481a' };
+      let CR = { dark: '#24140a', wall: '#6b4227', lip: '#d8b07f', hot: '#ffe08a', glow: '#ff9a2e', ember: '#c2481a' };
       ELEMENTS.splice(ELEMENTS.indexOf(E0), 1);
       ELEMENTS.push(Object.assign({}, E0, {
         id: 'earth2', name: 'Đất 2', title: 'Núi đá trồi (bản 2)',
@@ -2617,6 +2627,79 @@
           ],
         };
         ELEMENTS.push(card);
+      }
+      /* ---- Ice 2 to 5 (review of 2026-12-18): the approved Earth 2 and Earth 3, the very same cards (layout, motion,
+         cracks, timing), only the rocks recoloured as translucent ice and the cracks, soil heave and dust turned icy.
+         Ice 4 and 5 are the same two cards with sharp rocks: three pointed kinds picked from the same reference sheet
+         (the triangular rock, the pointed rock and the tall prism), drawn with sharp tips (no rounded corners). ---- */
+      {
+        const ICE_RC = {   // ice colours, light from the upper left; the body is drawn at 80 % so it reads as translucent
+          top0: '#f6fdff', top1: '#d8f3ff', fr0: '#aee4fb', fr1: '#82caf1', fr2: '#56a3db', sd0: '#4a8fcb', sd1: '#3570ae', sd2: '#27548f',
+          vein: '#ffffff', groove: '#1f4c84', foot: '#163f70', mound0: '#bfe0f0', mound1: '#e6f6fd', alpha: .8, halo: '#9fe6ff', shine: 1,
+        };
+        const ICE_CR = { dark: '#10243a', wall: '#3d709a', lip: '#e2f7ff', hot: '#ffffff', glow: '#7fdcff', ember: '#2f86e0' };
+        const ICE_DUST = lut([[.1, '#b8dff2', 0], [.22, '#b0daef', .3], [.4, '#c9e9f8', .5], [.6, '#e0f4fc', .62], [.8, '#f4fcff', .7]], .07);
+        // sharp kinds from the reference sheet: the triangular rock (fang), the pointed rock leaning to one side
+        // (horn) and the tall prism with a pointed top (crystal); `top` is the lit left facet of the tip
+        KIND.fang = { out: [[-1, 0], [-.72, -.5], [-.16, -1], [.22, -.9], [.8, -.4], [1, 0]],
+          top: [[-.72, -.5], [-.16, -1], [.04, -.68], [-.36, -.44]],
+          side: [[.04, -.68], [-.16, -1], [.22, -.9], [.8, -.4], [1, 0], [.36, 0], [.2, -.38]], sharp: 1 };
+        KIND.horn = { out: [[-.9, 0], [-.95, -.4], [-.55, -.78], [.3, -1], [.4, -.82], [.9, -.3], [.95, 0]],
+          top: [[-.95, -.4], [-.55, -.78], [.3, -1], [.1, -.7], [-.4, -.5]],
+          side: [[.1, -.7], [.3, -1], [.4, -.82], [.9, -.3], [.95, 0], [.3, 0], [.22, -.4]], sharp: 1 };
+        KIND.crystal = { out: [[-.78, 0], [-.88, -.66], [-.14, -1], [.62, -.72], [.84, 0]],
+          top: [[-.88, -.66], [-.14, -1], [-.02, -.7], [-.5, -.6]],
+          side: [[-.02, -.7], [-.14, -1], [.62, -.72], [.84, 0], [.26, 0], [.2, -.62]], sharp: 1 };
+        const theme = (src, extra, descs, sharpMap) => {
+          const out = Object.assign({}, src, extra);
+          if (sharpMap) out.build = seed => {
+            const S = src.build(seed), r = rng(seed + 919), list = S.slabs || S.rocks;
+            for (const sl of list) {
+              const kind = sharpMap[sl.kind] || 'crystal';
+              sl.kind = kind; sl.sharp = 1; sl.flip = 0;
+              if (kind === 'crystal') { sl.w *= .82; sl.h *= 1.08; }
+              sl.sh = rockShape(rng(r.i(1, 1e6)), sl.w, sl.h, kind, 0);
+            }
+            return S;
+          };
+          out.layers = src.layers.map(L => Object.assign({}, L, descs[L.id] ? { desc: descs[L.id] } : {}, {
+            draw(c, t, S) {
+              const o = [RC, CR, LDUST]; RC = ICE_RC; CR = ICE_CR; LDUST = ICE_DUST;
+              try { L.draw(c, t, S); } finally { [RC, CR, LDUST] = o; }
+            },
+          }));
+          return out;
+        };
+        const E2 = ELEMENTS.find(e => e.id === 'earth2'), E3 = ELEMENTS.find(e => e.id === 'earth3');
+        const pal2 = ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'];
+        const iceCol = 'Không có viền đen. Khối băng dùng đúng ba mặt tô cứng có bậc của đá Đất, đổi sang màu băng và vẽ trong suốt 80 % (thấy mờ nền và mục tiêu phía sau): mặt đỉnh trắng xanh (#f6fdff xuống #d8f3ff), mặt trước xanh băng (#aee4fb, #82caf1, #56a3db), mặt bên xanh đậm (#4a8fcb xuống #27548f); quầng xanh nhạt quanh khối, một dải sáng chéo trong thân như ánh khúc xạ, vân và mẻ sáng trắng, rãnh xanh đậm; chân khối xanh đậm dần vào đất. Vết nứt: lòng xanh đen, thành xa xanh xám, môi trắng xanh, lòng rãnh sáng trắng rồi xanh lơ thay cho cam. Đất đội ở chân là tuyết sương hai tông, bụi thành sương băng.';
+        const d2 = {
+          cracks: 'Rãnh nứt hình nêm như Đất 2 (to ở tâm, nhọn ở đầu, gãy góc, có nhánh); lòng rãnh xanh đen, thành xa xanh xám, môi trắng xanh; gần tâm lòng rãnh sáng trắng rồi xanh lơ, tắt trong 0,6 s sau khi băng trồi.',
+          pebbles: 'Mảnh băng nhỏ nảy lệch nhịp trước cú đập, cùng kiểu khối băng (ba tông, không viền).',
+          dust: 'Sương băng: trường nhiễu xanh trắng lan sát đất rồi tan.',
+          debris: 'Mảnh băng văng cỡ lệch, ba tông băng (nền xanh băng, mặt sáng trắng, mặt tối xanh đậm), không viền; xoay, rơi nặng, nảy một lần rồi nằm lại; thêm hạt băng nhỏ.',
+        };
+        const d3 = {
+          slam: 'Chỗ nhân vật đập xuống (bên trái): một vòng sóng xanh băng nở ra sát mặt đất và một vòng sương thấp.',
+          crack: 'Như Đất 3: rãnh nứt chính chạy theo đường dư chấn và chùm rãnh hình nêm dưới chân mỗi khối, to dần về cuối; lòng rãnh sáng trắng rồi xanh lơ lúc băng trồi rồi tắt còn rãnh xanh đen có thành xanh xám.',
+          glow: 'Một quầng xanh lơ nhỏ trên đất ở chân mỗi khối lúc nó trồi (0,4 s), to dần về cuối.',
+          dust: 'Mỗi khối trồi tung một cụm sương băng thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s.',
+          stones: 'Vài mảnh băng nhỏ cùng kiểu (không viền) văng lên từ chân mỗi khối, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại.',
+        };
+        ELEMENTS.push(theme(E2, { id: 'ice2', name: 'Băng 2', title: 'Núi băng trồi (như Đất 2)', pal: pal2, accent: '#8fdcff',
+          shape: 'Giống hệt Đất 2: chín khối, bốn dáng đá tù chọn từ bộ đá mẫu (trụ đỉnh bằng, đá nhọn tù, khối dẹt có bậc, đá tròn), góc bo, xếp thành ngọn núi nhỏ; mỗi khối giữ nguyên hình, trồi thẳng lên chậm dần, cuối cùng lún xuống. Đất nứt thành rãnh hình nêm có nhánh.',
+          colour: iceCol }, Object.assign({}, d2, { pillars: 'Thân chính: chín khối băng của Đất 2 (trụ, nhọn tù, khối dẹt, tròn; góc bo), trong suốt 80 %, ba mặt tô cứng màu băng, quầng xanh nhạt, dải sáng chéo trong thân; trồi thẳng lên khỏi đất, chậm dần, không đổi dáng; chân đội tuyết sương lên.' })));
+        ELEMENTS.push(theme(E3, { id: 'ice3', name: 'Băng 3', title: 'Dư chấn băng trồi theo đường (như Đất 3)', pal: pal2, accent: '#8fdcff',
+          shape: 'Giống hệt Đất 3: nhân vật đập xuống bên trái, đường nứt chạy sang phải, mười một cụm băng trồi lần lượt dọc đường, nhỏ ở đầu và to dần, khoảng cách dãn theo cỡ, nghiêng về phía trước và trượt ra theo trục của chúng; dáng đá tù như Đất 3 (tròn, nhọn tù, mảnh dài).',
+          colour: iceCol }, Object.assign({}, d3, { rocks: 'Thân chính: các khối băng dáng Đất 3 (tròn, nhọn tù, mảnh dài; góc bo), trong suốt 80 %, ba mặt tô cứng màu băng, nghiêng 18 đến 29 độ về phía trước, lần lượt trượt ra khỏi đất, nhỏ ở đầu, to dần, giữ nguyên hình; lún xuống theo cùng thứ tự.' })));
+        ELEMENTS.push(theme(E2, { id: 'ice4', name: 'Băng 4 (nhọn)', title: 'Núi băng nhọn trồi', pal: pal2, accent: '#8fdcff',
+          shape: 'Bố cục và chuyển động như Băng 2 (Đất 2) nhưng mọi khối là băng nhọn, ba dáng chọn từ bộ đá mẫu: lăng trụ cao đỉnh nhọn (thay trụ và khối dẹt, hẹp hơn và cao hơn một chút), đá tam giác (thay đá nhọn tù) và đá sừng nhọn lệch một bên (thay đá tròn); góc ở đỉnh nhọn sắc, không bo.',
+          colour: iceCol }, Object.assign({}, d2, { pillars: 'Thân chính: chín khối băng nhọn (lăng trụ đỉnh nhọn, tam giác, sừng lệch), đỉnh sắc, trong suốt 80 %, ba mặt tô cứng màu băng (mặt sáng là mặt vát bên trái đỉnh), quầng xanh nhạt, dải sáng chéo; trồi thẳng lên chậm dần, không đổi dáng; chân đội tuyết sương.' }),
+          { column: 'crystal', block: 'crystal', spire: 'fang', boulder: 'horn' }));
+        ELEMENTS.push(theme(E3, { id: 'ice5', name: 'Băng 5 (nhọn)', title: 'Dư chấn băng nhọn theo đường', pal: pal2, accent: '#8fdcff',
+          shape: 'Đường dư chấn như Băng 3 (Đất 3) nhưng mọi khối là băng nhọn: hai cụm đầu là sừng nhọn nhỏ, sau đó xen kẽ lăng trụ đỉnh nhọn và đá tam giác; viên phụ bên cạnh là sừng nhọn. Nghiêng về phía trước và trượt ra theo trục, đỉnh sắc như mũi giáo băng.',
+          colour: iceCol }, Object.assign({}, d3, { rocks: 'Thân chính: khối băng nhọn (sừng, lăng trụ đỉnh nhọn, tam giác), đỉnh sắc, trong suốt 80 %, ba mặt tô cứng màu băng, nghiêng về phía trước, lần lượt trượt ra khỏi đất, nhỏ ở đầu, to dần; lún xuống theo cùng thứ tự.' }),
+          { boulder: 'horn', shard: 'crystal', spire: 'fang' }));
       }
     }
   }

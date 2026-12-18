@@ -92,3 +92,7 @@ Quy tắc:
 3. Chuyển màu cho vật rắn có một bậc gắt trong mỗi mặt; vật lỏng và ánh sáng thì chuyển màu mềm.
 4. Một chuỗi vật to dần: khoảng cách cũng phải to dần theo cỡ, nếu không cuối chuỗi dính thành một khối.
 5. Chuyển động có hướng (dư chấn): nghiêng vật theo hướng đi và cho vật trượt ra theo trục của nó.
+
+## 7. Dùng lại cho băng (Băng 2 đến 5)
+
+Bốn thẻ băng dùng chính hai thẻ này: cùng `build`, cùng lớp, chỉ đổi bảng màu đá, vết nứt và bụi lúc vẽ (thân băng trong suốt 80 %, quầng xanh nhạt, dải sáng chéo). Băng 4 và 5 đổi dáng đá sang ba dáng nhọn `fang`, `horn`, `crystal` chọn từ cùng bộ đá mẫu, đỉnh không bo. Chi tiết: `element-vfx-lab-guide.md` mục 2.15.

@@ -26,6 +26,8 @@ Vòng 12 (2026-12-18): Đất 2 và Đất 3 được duyệt; công thức củ
 
 Vòng 13 (2026-12-18): "Sét tái tạo" và "Sét 2" được duyệt, giữ nguyên. Sửa "Độc" cũ (bỏ vệt tím, chỉ một họ xanh độc, không viền tối) và thêm hiệu ứng "Đầu lâu độc" theo một tờ phác thảo (`ref/vfx/poison/poison-sketches.png`) (mục 2.14). "Độc" sau khi sửa được duyệt.
 
+Vòng 14 (2026-12-18): "Độc" và "Đầu lâu độc" được duyệt; công thức ở `element-vfx-lab-poison-recipe.md`. Thêm bốn thẻ băng (mục 2.15): "Băng 2" và "Băng 3" giống hệt Đất 2 và Đất 3, chỉ đổi đá sang băng trong suốt; "Băng 4 (nhọn)" và "Băng 5 (nhọn)" là hai thẻ đó với khối băng nhọn chọn từ cùng bộ đá mẫu. Thẻ "Băng" cũ giữ để so.
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -209,6 +211,19 @@ Góp ý lần 1: "Độc" cũ vẫn có lỗi vẽ (viền tối, gradient đụ
 4. "Đầu lâu độc" (`poison_skull`): đầu lâu bay 0,6 s theo vòng cung nhẹ, năm lưỡi lửa sau đầu (mỗi khúc đi sau khúc trước 0,016 s trên đường bay nên lưỡi uốn theo vòng cung; lưỡi sau sẫm, lưỡi trước sáng, trong suốt ở ngọn) và dải khói xanh đen mềm. Trúng: sao gai độc 8 cánh bung 0,08 s rồi thu và tan, khói vỡ tỏa ra, giọt rơi xuống. Vũng độc dưới chân to bằng vũng của "Độc" (góp ý: vũng nhỏ quá): cùng trường nhiễu bán kính 110 px và cùng dải màu, loang ra có vượt quá trong 0,4 s khi trúng, co lại một phần tư rồi tan ở cuối. Phần toé văng giữ nguyên (user thấy ổn). Thêm cục độc văng như "Độc" (góp ý tiếp): 11 cục bùn to nhỏ và 12 giọt nhỏ bay ra từ chỗ trúng theo parabol (trọng lực 900), cục to kéo đuôi dính; chạm đất thì bẹt chậm, nằm lại trên vũng và teo dần; cùng hàm metaball, dải màu và ánh sáng giả của "Độc" (chép nguyên). Thẻ dài thành 2,4 s để cục độc kịp nằm trên đất.
 
 Quy tắc rút ra: một lớp dùng hình của lớp khác (quầng từ hình gai, hình lưỡi lửa) phải đứng sau lớp đó trong danh sách, nếu không nó vẽ theo hình của khung trước.
+
+Duyệt (vòng 14): user chốt "Độc" và "Đầu lâu độc"; công thức ở `element-vfx-lab-poison-recipe.md`.
+
+### 2.15 Băng 2 đến 5: đá của Đất đổi thành băng (vòng 14)
+
+Yêu cầu: dùng lại ảnh đá mẫu của Đất (`ref/vfx/earth-rocks/rock-sheet.png`); hai hiệu ứng băng giống hệt Đất 2 và Đất 3, chỉ đổi khối đá sang màu băng và trong suốt; thêm hai hiệu ứng cùng kiểu với khối nhọn (đá của Đất 2 và 3 là đá tù).
+
+1. Cùng thẻ, cùng code: "Băng 2" và "Băng 3" dùng chính `build` và các lớp của Đất 2 và Đất 3 (bố cục, chuyển động, nứt, nhịp y hệt). Lúc vẽ, mỗi lớp tạm đổi ba bảng màu (`RC` đá, `CR` vết nứt, `LDUST` bụi) sang bảng băng rồi trả lại.
+2. Màu băng, ánh sáng vẫn từ trên trái, ba mặt tô cứng có bậc như đá: đỉnh `#f6fdff` xuống `#d8f3ff`; trước `#aee4fb`, `#82caf1`, `#56a3db`; bên `#4a8fcb`, `#3570ae`, `#27548f`; vân và mẻ trắng, rãnh `#1f4c84`, chân `#163f70`.
+3. Trong suốt: thân khối vẽ ở 80 % (thấy mờ nền và mục tiêu phía sau); quầng xanh nhạt `#9fe6ff` nhòe 10 px quanh hình; hai dải sáng chéo trắng (28 % và 16 %) trong thân như ánh khúc xạ. Không viền.
+4. Vết nứt: lòng `#10243a`, thành xa `#3d709a`, môi `#e2f7ff`, lòng rãnh sáng trắng rồi `#7fdcff` rồi `#2f86e0` thay cho cam. Đất đội ở chân thành tuyết sương hai tông (`#bfe0f0`, `#e6f6fd`); bụi thành sương băng trắng xanh.
+5. Khối nhọn chọn từ cùng bộ đá mẫu, ba dáng mới: `fang` (đá tam giác, hàng trên), `horn` (đá nhọn lệch một bên, hàng hai bên phải) và `crystal` (lăng trụ cao như viên trụ bên phải nhưng đỉnh nhọn). Mặt sáng là mặt vát bên trái đỉnh, mặt tối là phần bên phải. Góc gần như không bo (0,12 thay cho 0,5) để đỉnh sắc.
+6. "Băng 4 (nhọn)": bố cục Đất 2, đổi dáng: trụ và khối dẹt thành lăng trụ (hẹp hơn 18 %, cao hơn 8 %), đá nhọn tù thành tam giác, đá tròn thành sừng. "Băng 5 (nhọn)": đường dư chấn Đất 3, đá tròn thành sừng, đá mảnh dài thành lăng trụ, đá nhọn tù thành tam giác.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -625,6 +640,74 @@ Dài 2,30 s, va chạm lúc 0,32 s. Dải màu (tối đến sáng): `#1a120b` `
 | Khối đá | Thân | thường | 0,32 đến 2,30 | Thân chính: các viên đá của Đất 2 (tròn, nhọn, mảnh dài; không viền đen, ba mặt tô cứng) nghiêng 18 đến 29 độ về phía trước, lần lượt trượt ra khỏi đất theo trục của chúng (cắt ở mặt đất), nhỏ ở đầu, to dần về cuối, giữ nguyên hình; chân đội đất nhẹ. Lún xuống theo cùng thứ tự. |
 | Bụi tung | Phụ | thường | 0,32 đến 2,30 | Mỗi viên trồi tung một cụm bụi cát thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s; cụm sau to hơn cụm trước. |
 | Đá văng | Hạt | thường | 0,32 đến 2,30 | Vài viên đá nhỏ cùng kiểu (không viền) văng lên từ chân mỗi viên, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại. |
+
+### Băng 2: Núi băng trồi (như Đất 2)
+
+Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
+
+- **Hình:** Giống hệt Đất 2: chín khối, bốn dáng đá tù chọn từ bộ đá mẫu (trụ đỉnh bằng, đá nhọn tù, khối dẹt có bậc, đá tròn), góc bo, xếp thành ngọn núi nhỏ; mỗi khối giữ nguyên hình, trồi thẳng lên chậm dần, cuối cùng lún xuống. Đất nứt thành rãnh hình nêm có nhánh.
+- **Màu:** Không có viền đen. Khối băng dùng đúng ba mặt tô cứng có bậc của đá Đất, đổi sang màu băng và vẽ trong suốt 80 % (thấy mờ nền và mục tiêu phía sau): mặt đỉnh trắng xanh (#f6fdff xuống #d8f3ff), mặt trước xanh băng (#aee4fb, #82caf1, #56a3db), mặt bên xanh đậm (#4a8fcb xuống #27548f); quầng xanh nhạt quanh khối, một dải sáng chéo trong thân như ánh khúc xạ, vân và mẻ sáng trắng, rãnh xanh đậm; chân khối xanh đậm dần vào đất. Vết nứt: lòng xanh đen, thành xa xanh xám, môi trắng xanh, lòng rãnh sáng trắng rồi xanh lơ thay cho cam. Đất đội ở chân là tuyết sương hai tông, bụi thành sương băng.
+- **Nhịp:** Báo trước 0,6 s: đất rung, sỏi nảy, vết nứt lan ra từ tâm, lòng rãnh sáng cam dần. Khối giữa trồi trước, các khối ngoài trễ dần, mỗi khối trồi trong 0,4 đến 0,6 s, chậm dần đều; ánh cam tắt trong 0,6 s sau khi trồi; giữ, rồi lún xuống.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Nứt đất (sau mục tiêu) | Báo trước | thường | 0,05 đến 2,40 | Rãnh nứt hình nêm như Đất 2 (to ở tâm, nhọn ở đầu, gãy góc, có nhánh); lòng rãnh xanh đen, thành xa xanh xám, môi trắng xanh; gần tâm lòng rãnh sáng trắng rồi xanh lơ, tắt trong 0,6 s sau khi băng trồi. |
+| Bụi tung (sau mục tiêu) | Phụ | thường | 0,60 đến 2,00 | Sương băng: trường nhiễu xanh trắng lan sát đất rồi tan. |
+| Sỏi nảy | Báo trước | thường | 0,10 đến 0,60 | Mảnh băng nhỏ nảy lệch nhịp trước cú đập, cùng kiểu khối băng (ba tông, không viền). |
+| Khối đá | Thân | thường | 0,60 đến 2,20 | Thân chính: chín khối băng của Đất 2 (trụ, nhọn tù, khối dẹt, tròn; góc bo), trong suốt 80 %, ba mặt tô cứng màu băng, quầng xanh nhạt, dải sáng chéo trong thân; trồi thẳng lên khỏi đất, chậm dần, không đổi dáng; chân đội tuyết sương lên. |
+| Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
+| Đá văng | Hạt | thường | 0,60 đến 2,40 | Mảnh băng văng cỡ lệch, ba tông băng (nền xanh băng, mặt sáng trắng, mặt tối xanh đậm), không viền; xoay, rơi nặng, nảy một lần rồi nằm lại; thêm hạt băng nhỏ. |
+
+### Băng 3: Dư chấn băng trồi theo đường (như Đất 3)
+
+Dài 2,30 s, va chạm lúc 0,32 s. Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
+
+- **Hình:** Giống hệt Đất 3: nhân vật đập xuống bên trái, đường nứt chạy sang phải, mười một cụm băng trồi lần lượt dọc đường, nhỏ ở đầu và to dần, khoảng cách dãn theo cỡ, nghiêng về phía trước và trượt ra theo trục của chúng; dáng đá tù như Đất 3 (tròn, nhọn tù, mảnh dài).
+- **Màu:** Không có viền đen. Khối băng dùng đúng ba mặt tô cứng có bậc của đá Đất, đổi sang màu băng và vẽ trong suốt 80 % (thấy mờ nền và mục tiêu phía sau): mặt đỉnh trắng xanh (#f6fdff xuống #d8f3ff), mặt trước xanh băng (#aee4fb, #82caf1, #56a3db), mặt bên xanh đậm (#4a8fcb xuống #27548f); quầng xanh nhạt quanh khối, một dải sáng chéo trong thân như ánh khúc xạ, vân và mẻ sáng trắng, rãnh xanh đậm; chân khối xanh đậm dần vào đất. Vết nứt: lòng xanh đen, thành xa xanh xám, môi trắng xanh, lòng rãnh sáng trắng rồi xanh lơ thay cho cam. Đất đội ở chân là tuyết sương hai tông, bụi thành sương băng.
+- **Nhịp:** Đập xuống ở 0,32 s; viên đầu trồi ngay sau, các viên sau cách nhau 0,055 s (đường dư chấn đi hết trong khoảng 0,6 s); viên nhỏ trồi trong 0,12 s, viên to trong 0,24 s, chậm dần, không vượt. Ánh cam ở chân tắt trong 0,5 s. Giữ, rồi lún xuống theo cùng thứ tự từ 1,55 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Cú đập (sau mục tiêu) | Chớp | thường | 0,30 đến 0,77 | Chỗ nhân vật đập xuống (bên trái): một vòng sóng xanh băng nở ra sát mặt đất và một vòng sương thấp. |
+| Nứt đất (sau mục tiêu) | Vết đất | thường | 0,32 đến 2,30 | Như Đất 3: rãnh nứt chính chạy theo đường dư chấn và chùm rãnh hình nêm dưới chân mỗi khối, to dần về cuối; lòng rãnh sáng trắng rồi xanh lơ lúc băng trồi rồi tắt còn rãnh xanh đen có thành xanh xám. |
+| Ánh nứt (sau mục tiêu) | Quầng sáng | cộng màu | 0,32 đến 1,72 | Một quầng xanh lơ nhỏ trên đất ở chân mỗi khối lúc nó trồi (0,4 s), to dần về cuối. |
+| Khối đá | Thân | thường | 0,32 đến 2,30 | Thân chính: các khối băng dáng Đất 3 (tròn, nhọn tù, mảnh dài; góc bo), trong suốt 80 %, ba mặt tô cứng màu băng, nghiêng 18 đến 29 độ về phía trước, lần lượt trượt ra khỏi đất, nhỏ ở đầu, to dần, giữ nguyên hình; lún xuống theo cùng thứ tự. |
+| Bụi tung | Phụ | thường | 0,32 đến 2,30 | Mỗi khối trồi tung một cụm sương băng thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s. |
+| Đá văng | Hạt | thường | 0,32 đến 2,30 | Vài mảnh băng nhỏ cùng kiểu (không viền) văng lên từ chân mỗi khối, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại. |
+
+### Băng 4 (nhọn): Núi băng nhọn trồi
+
+Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
+
+- **Hình:** Bố cục và chuyển động như Băng 2 (Đất 2) nhưng mọi khối là băng nhọn, ba dáng chọn từ bộ đá mẫu: lăng trụ cao đỉnh nhọn (thay trụ và khối dẹt, hẹp hơn và cao hơn một chút), đá tam giác (thay đá nhọn tù) và đá sừng nhọn lệch một bên (thay đá tròn); góc ở đỉnh nhọn sắc, không bo.
+- **Màu:** Không có viền đen. Khối băng dùng đúng ba mặt tô cứng có bậc của đá Đất, đổi sang màu băng và vẽ trong suốt 80 % (thấy mờ nền và mục tiêu phía sau): mặt đỉnh trắng xanh (#f6fdff xuống #d8f3ff), mặt trước xanh băng (#aee4fb, #82caf1, #56a3db), mặt bên xanh đậm (#4a8fcb xuống #27548f); quầng xanh nhạt quanh khối, một dải sáng chéo trong thân như ánh khúc xạ, vân và mẻ sáng trắng, rãnh xanh đậm; chân khối xanh đậm dần vào đất. Vết nứt: lòng xanh đen, thành xa xanh xám, môi trắng xanh, lòng rãnh sáng trắng rồi xanh lơ thay cho cam. Đất đội ở chân là tuyết sương hai tông, bụi thành sương băng.
+- **Nhịp:** Báo trước 0,6 s: đất rung, sỏi nảy, vết nứt lan ra từ tâm, lòng rãnh sáng cam dần. Khối giữa trồi trước, các khối ngoài trễ dần, mỗi khối trồi trong 0,4 đến 0,6 s, chậm dần đều; ánh cam tắt trong 0,6 s sau khi trồi; giữ, rồi lún xuống.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Nứt đất (sau mục tiêu) | Báo trước | thường | 0,05 đến 2,40 | Rãnh nứt hình nêm như Đất 2 (to ở tâm, nhọn ở đầu, gãy góc, có nhánh); lòng rãnh xanh đen, thành xa xanh xám, môi trắng xanh; gần tâm lòng rãnh sáng trắng rồi xanh lơ, tắt trong 0,6 s sau khi băng trồi. |
+| Bụi tung (sau mục tiêu) | Phụ | thường | 0,60 đến 2,00 | Sương băng: trường nhiễu xanh trắng lan sát đất rồi tan. |
+| Sỏi nảy | Báo trước | thường | 0,10 đến 0,60 | Mảnh băng nhỏ nảy lệch nhịp trước cú đập, cùng kiểu khối băng (ba tông, không viền). |
+| Khối đá | Thân | thường | 0,60 đến 2,20 | Thân chính: chín khối băng nhọn (lăng trụ đỉnh nhọn, tam giác, sừng lệch), đỉnh sắc, trong suốt 80 %, ba mặt tô cứng màu băng (mặt sáng là mặt vát bên trái đỉnh), quầng xanh nhạt, dải sáng chéo; trồi thẳng lên chậm dần, không đổi dáng; chân đội tuyết sương. |
+| Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
+| Đá văng | Hạt | thường | 0,60 đến 2,40 | Mảnh băng văng cỡ lệch, ba tông băng (nền xanh băng, mặt sáng trắng, mặt tối xanh đậm), không viền; xoay, rơi nặng, nảy một lần rồi nằm lại; thêm hạt băng nhỏ. |
+
+### Băng 5 (nhọn): Dư chấn băng nhọn theo đường
+
+Dài 2,30 s, va chạm lúc 0,32 s. Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
+
+- **Hình:** Đường dư chấn như Băng 3 (Đất 3) nhưng mọi khối là băng nhọn: hai cụm đầu là sừng nhọn nhỏ, sau đó xen kẽ lăng trụ đỉnh nhọn và đá tam giác; viên phụ bên cạnh là sừng nhọn. Nghiêng về phía trước và trượt ra theo trục, đỉnh sắc như mũi giáo băng.
+- **Màu:** Không có viền đen. Khối băng dùng đúng ba mặt tô cứng có bậc của đá Đất, đổi sang màu băng và vẽ trong suốt 80 % (thấy mờ nền và mục tiêu phía sau): mặt đỉnh trắng xanh (#f6fdff xuống #d8f3ff), mặt trước xanh băng (#aee4fb, #82caf1, #56a3db), mặt bên xanh đậm (#4a8fcb xuống #27548f); quầng xanh nhạt quanh khối, một dải sáng chéo trong thân như ánh khúc xạ, vân và mẻ sáng trắng, rãnh xanh đậm; chân khối xanh đậm dần vào đất. Vết nứt: lòng xanh đen, thành xa xanh xám, môi trắng xanh, lòng rãnh sáng trắng rồi xanh lơ thay cho cam. Đất đội ở chân là tuyết sương hai tông, bụi thành sương băng.
+- **Nhịp:** Đập xuống ở 0,32 s; viên đầu trồi ngay sau, các viên sau cách nhau 0,055 s (đường dư chấn đi hết trong khoảng 0,6 s); viên nhỏ trồi trong 0,12 s, viên to trong 0,24 s, chậm dần, không vượt. Ánh cam ở chân tắt trong 0,5 s. Giữ, rồi lún xuống theo cùng thứ tự từ 1,55 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Cú đập (sau mục tiêu) | Chớp | thường | 0,30 đến 0,77 | Chỗ nhân vật đập xuống (bên trái): một vòng sóng xanh băng nở ra sát mặt đất và một vòng sương thấp. |
+| Nứt đất (sau mục tiêu) | Vết đất | thường | 0,32 đến 2,30 | Như Đất 3: rãnh nứt chính chạy theo đường dư chấn và chùm rãnh hình nêm dưới chân mỗi khối, to dần về cuối; lòng rãnh sáng trắng rồi xanh lơ lúc băng trồi rồi tắt còn rãnh xanh đen có thành xanh xám. |
+| Ánh nứt (sau mục tiêu) | Quầng sáng | cộng màu | 0,32 đến 1,72 | Một quầng xanh lơ nhỏ trên đất ở chân mỗi khối lúc nó trồi (0,4 s), to dần về cuối. |
+| Khối đá | Thân | thường | 0,32 đến 2,30 | Thân chính: khối băng nhọn (sừng, lăng trụ đỉnh nhọn, tam giác), đỉnh sắc, trong suốt 80 %, ba mặt tô cứng màu băng, nghiêng về phía trước, lần lượt trượt ra khỏi đất, nhỏ ở đầu, to dần; lún xuống theo cùng thứ tự. |
+| Bụi tung | Phụ | thường | 0,32 đến 2,30 | Mỗi khối trồi tung một cụm sương băng thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s. |
+| Đá văng | Hạt | thường | 0,32 đến 2,30 | Vài mảnh băng nhỏ cùng kiểu (không viền) văng lên từ chân mỗi khối, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại. |
 
 ### Gió: Lốc xoáy
 
