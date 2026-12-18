@@ -1835,13 +1835,13 @@
       const x1 = P.x + r.r(-3, 3), y1 = P.y - 4, n = r.i(7, 9), nodes = [[x0, y0]];
       let side = r.s();
       for (let i = 1; i < n; i++) {
-        const u = (i + r.r(-.25, .25)) / n, big = r() < .3 ? 1.4 : 1;
+        const u = (i + r.r(-.25, .25)) / n, big = r() < .25 ? 1.3 : 1;
         if (r() < .88) side = -side;
-        nodes.push([lerp(x0, x1, u) + side * r.r(.3, 1) * 46 * big * (1 - .65 * u), lerp(y0, y1, u)]);
-        if (i > 1 && i < n - 2 && r() < .2) { const p = nodes[nodes.length - 1]; nodes.push([p[0] + side * r.r(8, 16), p[1] - r.r(3, 9)]); }   // short back-step
+        nodes.push([lerp(x0, x1, u) + side * r.r(.3, 1) * 30 * big * (1 - .6 * u), lerp(y0, y1, u)]);
+        if (i > 1 && i < n - 2 && r() < .2) { const p = nodes[nodes.length - 1]; nodes.push([p[0] + side * r.r(6, 11), p[1] - r.r(3, 7)]); }   // short back-step
       }
       nodes.push([x1, y1]);
-      const c0 = pathThrough(r, nodes, 1), d = dense(c0, c0.map(() => 1)), N = d.P.length, vs = lenFrac(d.P), sr = r.r(0, 200);
+      const c0 = pathThrough(r, nodes, .65), d = dense(c0, c0.map(() => 1)), N = d.P.length, vs = lenFrac(d.P), sr = r.r(0, 200);
       // width: thickest at the sky tapering to the feet; flat thick stretches and thin ones in turn; pinches where it twists
       const pinch = arr(r.i(2, 3), () => [r.r(.08, .85), r.r(.45, .75)]);
       d.W = vs.map(v => {
@@ -1956,7 +1956,7 @@
       shake: t => { const s = strikeAt(t); return s ? 7 * s[2] * (1 - (t - s[0]) / (s[1] - s[0] + .12)) : 2.5 * decay(t, hit + .1, .25); },
       build(seed) {
         const r = rng(seed + 911);
-        const bolts = strikes.map((s, i) => makeBolt(rng(seed * 13 + i * 71), P.x + r.r(-60, 60) * (i ? -1 : 1), 55 + r.r(0, 35), 22 - 5 * i));
+        const bolts = strikes.map((s, i) => makeBolt(rng(seed * 13 + i * 71), P.x + r.r(-35, 35) * (i ? -1 : 1), 55 + r.r(0, 35), 22 - 5 * i));
                 const cracks = [];
         for (let i = 0; i < 7; i++) {
           const a = i / 7 * TAU + r.r(-.3, .3), L = r.r(70, 120), nseg = r.i(3, 4), main = [gp(a, 5)];
