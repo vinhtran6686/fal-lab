@@ -1,0 +1,38 @@
+{
+ "source": "manual",
+ "tool": "Cloudflare Workers AI @cf/black-forest-labs/flux-2-klein-4b (free daily neurons), run from a Vercel preview function",
+ "original": "flux-2-klein-4b output, seed 7, 1024x1024 JPEG (round 2 prompt)",
+ "prompt": "Use the reference image ONLY for the pose, the body proportions and the framing: a full-body warrior in an UPRIGHT idle stance, a long hammer held vertical beside him with its head up and its butt on the ground. Do NOT copy its armour, helmet, crest, hammer, colours or torn cloth.\nGame hero sprite: a male jade guardian knight. BRAWNY and COMPACT, only about 3 heads tall, short thick legs, a huge barrel chest, wide shoulders with big round pauldrons, thick arms. Head: a closed BRONZE bucket helm (metal, no mouth, no nose) with a dark T-shaped visor slit and two glowing amber eyes inside. TWO ARMS, TWO LEGS, same size. Signature: a tall crest of three big jade leaf plates fanning up from the top of the helm. No bare skin anywhere: jade plates on chest, pauldrons and shins, bronze gauntlets and boots, a bronze belt with a round jade buckle, a short dark green cloth tabard. Weapon: a warhammer with a round drum-shaped bronze head ringed by jade bands (not the reference's hammer), on a long haft as tall as the figure, held upright in the front hand, the haft butt on the ground.\nORIENTATION: NEAR-FRONT VIEW turned about 30 degrees to face RIGHT; visible: the visor, both eyes, the hammer; NOT visible: the back.\nFeet on ONE horizontal ground line, body not leaning. Full body, small in the frame: about 62% of the frame height, a margin of at least 10% on every side, feet, crest and hammer well inside the frame.\nCOLOUR PLAN: dominant jade green in four values #1f503c #2f8a68 #6cc49c #bfead4; warm bronze family #e0a870 #a8703c #6a4226; gold accent only as chunky bands #e3b341 #9a7418; outline dark mauve-brown #2a1418, never black.\nBackground: one flat solid pure magenta #FF00FF (RGB 255,0,255) everywhere, no gradient, no ground, no cast shadow, no scenery, no text. Do not use magenta or pink anywhere on the subject.\nStyle: stylized 2D vector cartoon game art, bold simple shapes, flat fills in 3 to 4 hard-edged tones, no gradients, VERY thick clean dark mauve-brown outlines.",
+ "note": "flux-2-klein-4b (Cloudflare Workers AI), seed 7, round 2, pose from a ref; background keyed to magenta, ground shadow removed",
+ "size": "1024x1024",
+ "cost_usd": 0,
+ "checks": {
+  "border_is_magenta": 1.0,
+  "subject_px": 269760,
+  "bbox": [
+   262,
+   90,
+   853,
+   915
+  ],
+  "margins": {
+   "left": 262,
+   "top": 90,
+   "right": 171,
+   "bottom": 109
+  },
+  "height_fill": 0.806,
+  "width_fill": 0.577,
+  "magenta_tint_in_subject": 0.0,
+  "bg_noise": 0.0
+ },
+ "warnings": [],
+ "ingested": "2026-12-18 12:42:04",
+ "model": "@cf/black-forest-labs/flux-2-klein-4b",
+ "seed": 7,
+ "refs": [
+  "ref/style_board/hero_ref/hammer_knight_crest.png (pose, proportions and framing only; flipped to face right, padded 18%, signature painted over)"
+ ],
+ "post": "background flood-filled to pure #FF00FF, ground shadow and pink pockets in the crest removed by script",
+ "approved": "2026-12-18 (user: \"Lưu vào repo\")"
+}
