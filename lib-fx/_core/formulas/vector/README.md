@@ -56,6 +56,7 @@ mượt như vẽ bằng pen tool, kèm gradient, glow, độ đục và nhịp 
 | | toxic | khói độc + vòng sáng, 2 lớp | 10 | bóng tối trong mờ (`darker_than_bg`); không có gradient mép |
 | `slash-trio` | blue, pink, gold (+ `*_refl`) | nhát chém, khung cực; phản chiếu khung thẳng ngang, 2-3 lớp | đạt, cả 3 | glow giữ sáng trên tia; phản chiếu là biến thể riêng |
 | `lightning-3` | spark (Prism Spark) | tia điện tách màu (GIF, phóng ×2), lõi + `chroma` + `halo_tint` | đạt | diện tích 1,06, bề rộng 1,00 (ngưỡng 200) |
+| `smoke-burst` | burst | khói lửa bùng (GIF), `fit.mode = trace`, 5 lớp; bản dùng thật tách sét, lớp lồng nhau, làm mượt theo thời gian | đạt (bản 2) | công thức: `docs/tools/element_vfx_lab/element-vfx-lab-fire-rebuild-lessons.md` |
 | `lightning-2` | arc, strike, bolt | sét từ **video**, `fit.mode = trace`, thân + chớp đất + khung mực | đạt | diện tích dựng / gốc 0,92-1,02; công thức: [rules/vfx/lightning](../rules/vfx/lightning/README.md) |
 
 Trang review: Swirl Slash Shapes https://claude.ai/artifact/QYf1pHQVRyrNRWtUyAdKGR, Element Trio https://claude.ai/artifact/6Vw3supbrvPSULNoNsxCzn.

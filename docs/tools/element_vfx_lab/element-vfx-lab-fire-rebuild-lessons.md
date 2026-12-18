@@ -1,6 +1,18 @@
 # Phòng thử VFX nguyên tố: bài học khi dựng lại lửa từ ảnh tham khảo
 
-Doc này giữ những điểm user đã khen và các lỗi user đã chỉ ra ở hiệu ứng lửa dựng lại từ ảnh gif tham khảo (thẻ "Lửa tái tạo", "Lửa tái tạo 2", "Sét tái tạo" của `tools/element_vfx_lab/`), cùng cách làm tương ứng. Khi mọi điểm đều đạt, phần này được gộp vào kiến thức lửa chung của `lib-fx/` (bộ vector: `lib-fx/_core/formulas/vector/README.md`). Cách chạy và cấu hình lớp: `element-vfx-lab-guide.md` mục 2.8 và 2.9.
+Doc này giữ công thức dựng lại lửa từ một ảnh gif tham khảo, những điểm user đã khen và các lỗi user đã chỉ ra cùng cách sửa (thẻ "Lửa tái tạo", "Lửa tái tạo 2", "Sét tái tạo", "Lửa 2 + sét" của `tools/element_vfx_lab/`). User duyệt "Lửa tái tạo 2" ngày 2026-12-18: đây là công thức chuẩn để dựng lại hiệu ứng từ ảnh tham khảo (lửa, rồi nước và các nguyên tố khác). Cách chạy và cấu hình lớp: `element-vfx-lab-guide.md` mục 2.8 và 2.9; bộ vector: `lib-fx/_core/formulas/vector/README.md`.
+
+## 0. Công thức (đã duyệt)
+
+1. **Chọn ảnh tham khảo** vẽ tay tốt, có nhiều lớp màu phẳng. Chép vào `lib-fx/_study/<tên>/reference.gif` (không vào git, không ghi tên game).
+2. **Lập profile** `lib-fx/_core/formulas/vector/profiles/<tên>.json`: `vectorfx.py init`, cắt khung quanh hiệu ứng, phóng x2, `fit.mode = trace`, mỗi tông một lớp (từ tối đến sáng), thêm màu cho tới khi `check` báo phần không thuộc lớp nào dưới khoảng 5 %. Rồi `ingest`, `measure`.
+3. **Tách hiệu ứng phụ** khỏi thân: phần mảnh, sống ngắn (sét, tia, vòng sát đất) cùng màu với lõi thì tách theo hình (mở hình bằng đĩa lớn, khối lớn nhất là thân) và theo thời gian (các hình trước va chạm là hiệu ứng phụ). Mỗi phần thành một hiệu ứng riêng.
+4. **Lớp lồng nhau:** mỗi tông của một khối = chính nó và mọi tông sáng hơn bên trong; khói tối chạy tiếp ra sau thân và sau phần đã tách, lấp lỗ.
+5. **Làm mượt trước khi lấy viền:** trung bình mặt nạ với hình trước và sau (0,25 / 0,5 / 0,25), nhòe (lõi 3,5 đến 4 px, khói 5 px), cắt ở 0,5, mở hình 2 px, bỏ mẩu và lỗ nhỏ. Hiệu ứng phụ chỉ nhòe nhẹ, không làm mượt theo thời gian.
+6. **Lấy viền Bezier** bằng `smooth_simplify` (`sigma` 6, `corner_deg` 125, `merge_tol` 1,2; hiệu ứng phụ `sigma` 4, `corner_deg` 140), ghi path theo toạ độ phòng thử (`tools/element_vfx_lab/rebuild_burst2.py` là mẫu).
+7. **Đổi màu theo thứ bậc sáng tối** của bản gốc: mỗi lớp một màu mới cùng độ sáng tương đối, khói chọn màu bổ túc với thân.
+8. **Viền nhạt dần và quầng:** chính hình làm nhòe thật (bóng mờ canvas, hai tầng: gần và xa), cộng sáng; không dùng các vòng nét chồng nhau.
+9. **Kiểm tra:** trên nền tối, sáng, cỏ, ở cỡ game; so từng khung với chuẩn "mảng lớn, mép cong đều, mũi nhọn gọn, không vụn".
 
 ## 1. Điều đã được khen: giữ nguyên
 
