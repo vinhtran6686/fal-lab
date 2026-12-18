@@ -86,7 +86,7 @@ Mỗi lớp làm một việc và đọc được khi đứng riêng. Các vai d
 | Băng | lăng trụ không đều, mặt có gân, mép mẻ | mọc dây chuyền từ tâm, vượt quá, đứng im, rạn lan rồi vỡ, mảnh nảy |
 | Sét | gấp khúc, chẻ nhánh | tức thì, nháy, đổi hình, đánh lại |
 | Đất | khối to mép mẻ, vân lớp, vết nứt có nhánh | tích lực chậm, trồi nhanh, đá nảy, bụi lan sát đất rồi lắng |
-| Gió | phễu sợi khí (nhiễu trên mặt trụ quay), thân uốn lượn | quay liên tục, mỗi vật một quỹ đạo riêng, văng lệch thời điểm |
+| Gió | dải thon cong (viền xanh ngọc, lõi trắng), móc xoáy cuộn ở đầu, lưỡi trăng khuyết; không dùng phễu nhiễu | quay hoặc lướt liên tục, nét mọc dài rồi rút đuôi, cuốn theo lá và bụi, mỗi vật một quỹ đạo riêng |
 | Độc | metaball đặc dính, khí là trường nhiễu | chậm, phình, cục bùn kéo sợi, khí bốc theo dòng xoáy, ở lại lâu |
 | Ánh sáng | hình học sạch, thẳng đứng, đối xứng | đập xuống, thu hẹp, bay lên chậm |
 | Bóng tối | mực đặc, xúc tu mọc từ vũng, hướng vào tâm | hút vào, tăng tốc, sụp, xúc tu quằn quại (độ cong chạy dọc thân) |
@@ -258,6 +258,14 @@ Yêu cầu: bóng tối làm y hệt lửa, chỉ đổi sang màu tối.
 3. Khói lấy tông sáng hơn đen một chút (`#1c1128` thay cho gần đen) để vẫn đọc được trên nền tối.
 
 Duyệt (vòng 17): user chốt "Bóng tối 2"; thẻ "Bóng tối" cũ bị xoá.
+
+### 2.18 Bốn kiểu gió thử ghép từ các nét đã duyệt (vòng 18)
+
+Yêu cầu: gom mọi cách vẽ nét đã duyệt rồi làm bốn kiểu gió thử để chọn. Bảng các nét và cách mỗi kiểu gió mượn chúng: `element-vfx-lab-stroke-techniques.md`. Thẻ "Gió" cũ (phễu sợi khí là nhiễu trên mặt trụ quay) đã bị bỏ vì xấu và không dùng lại.
+
+1. Gió A dựng lại hình xoáy chém từ `ref/vfx/swirl-slash` (bản băng, khung 02 đến 13) bằng `rebuild_wind_swirl.py`: phân tông theo màu gần nhất, lồng nhau, làm mượt theo hình kề, mở hình để bỏ nét băng nứt mảnh, `smooth_simplify` sigma 5, góc 130 độ. Dữ liệu `vfx_wind_swirl_data.js` (đường dẫn tính từ tâm xoáy, đơn vị px ảnh gốc, vẽ ở 0,42 lần).
+2. Gió B, C, D vẽ bằng code trong khối `WIND` của `vfx_elements.js`, dùng chung `streak` (dải thon viền xanh ngọc lõi trắng, đầu đậm đuôi nhạt), `hook` (móc xoáy), `leaf`, `dust`.
+3. Màu chung: xanh ngọc bạc hà, tông giữa `#4fc0a8` luôn bọc ngoài tông trắng để đọc được trên nền sáng; không viền tối; quầng chỉ dùng cho A và B (lốc và gió quét để không quầng cho ra chất khí).
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -751,6 +759,73 @@ Dài 2,40 s, va chạm lúc 0,23 s. Dải màu (tối đến sáng): `#0f3d24` `
 | Lưỡi bay tàn | Hạt | thường | 0,50 đến 2,40 | Thỉnh thoảng một lưỡi lửa tách khỏi mặt vũng, bay lên và về sau, cong, thu nhỏ và tan trong 0,6 s. |
 | Bọt độc | Hạt | thường | 0,30 đến 2,40 | Giọt bầu dục có chấm sáng nổi lên từ mặt vũng, trôi chậm lên và về sau, nhỏ dần rồi tan. |
 | Giọt toé | Hạt | thường | 0,08 đến 2,40 | Giọt độc hình giọt lệ toé lên từ đầu dải khi nó chảy tới, bay về phía trước theo parabol rồi rơi lại xuống thành vệt nhỏ. |
+
+### Gió A: xoáy chém: Lưỡi gió xoáy quanh mục tiêu (dựng lại từ ảnh)
+
+Dài 1,50 s, va chạm lúc 0,30 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+
+- **Hình:** Hình xoáy chém dựng lại từ ảnh tham khảo bằng đúng cách đã duyệt của "Lửa tái tạo 2": bốn tông lồng nhau, làm mượt theo hình kề trước sau, nhòe rồi lấy viền Bezier, bỏ các nét băng nứt mảnh. Một vòng xoáy lớn ôm quanh người, rồi một vòng nhỏ quay ngược bay sau ("nhiều mảnh hơn, không to hơn" như nước). Trước đó có vài sợi gió cuộn vào, sau đó còn mấy móc xoáy nhỏ trôi ra.
+- **Màu:** Một họ xanh ngọc bạc hà: lớp ngoài #2a8a7a, giữa #4fc0a8, trong #9ee8d2, lõi gần trắng #effff9; không viền tối. Quầng sáng là chính hình xoáy làm nhòe (xanh ngọc sáng sát mép, xanh ngọc đậm loang xa). Bụi đất xám xanh nhạt.
+- **Nhịp:** Báo trước 0,3 s (sợi gió cuộn vào tâm), xoáy lớn chạy đúng nhịp ảnh gốc, 12 hình ở 20 hình mỗi giây (0,6 s), xoáy nhỏ chậm 0,12 s, móc xoáy trôi ra và tan trong 0,6 s cuối.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Bụi chân (sau mục tiêu) | Hạt | thường | 0,30 đến 1,50 | Năm đám bụi mềm xám xanh nhạt bị gió hất ra hai bên sát đất, phanh dần, phình to và nhạt đi. |
+| Sợi gió cuộn vào | Báo trước | thường | 0,00 đến 0,40 | Sáu sợi gió cong (dải thon hai đầu nhọn, viền xanh ngọc, lõi trắng) xoáy vào tâm người, bán kính co dần và đậm dần tới lúc xoáy bung. |
+| Quầng xoáy | Quầng sáng | cộng sáng | 0,30 đến 1,02 | Chính hình xoáy làm nhòe thật hai tầng (xanh ngọc sáng 10 px, xanh ngọc đậm 30 px), nhạt dần ở nửa sau. |
+| Xoáy chém | Thân | thường | 0,30 đến 0,90 | Hình dựng lại: bốn tông lồng nhau (ngoài chứa giữa chứa trong chứa lõi), nên giữa hai tông chỉ có một đường mép mượt. Thu nhỏ 0,42 lần, tâm ở ngực mục tiêu. |
+| Xoáy nhỏ ngược | Thân | thường | 0,42 đến 1,02 | Cùng hình xoáy, lật ngang, nhỏ 0,3 lần, chậm 0,12 s và hơi lệch lên: thêm một mảnh cắt chiều ngược. |
+| Móc xoáy tan | Tan biến | thường | 0,70 đến 1,50 | Năm móc xoáy (đường thẳng cuộn tròn ở đầu) sinh trên vòng xoáy, trôi ra ngoài và lên, mọc dài rồi rút đuôi lại và tan. |
+
+### Gió B: lưỡi gió bay: Lưỡi gió hình trăng khuyết bay tới và chém xuyên
+
+Dài 1,60 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+
+- **Hình:** Vẽ vector phẳng bằng code như "Độc": lưỡi trăng khuyết là một hình kín Bezier, hai mũi nhọn, ba tông chồng lên (xanh ngọc, xanh nhạt, lõi trắng lệch về mép trước). Đuôi là ba dải thon bám theo chỗ lưỡi vừa đi qua (cách làm lưỡi độc), phía trước có làn khí bị đẩy ôm mép (cách làm khí quanh quả cầu nước). Hai lưỡi, lưỡi thứ hai nhỏ hơn và lệch lên. Chém xuyên người rồi đi tiếp, mỏng dần và tắt nguyên một khối (như sét), để lại vệt chém, móc xoáy và bụi.
+- **Màu:** Thân #4fc0a8, trong #9ee8d2, lõi #effff9, quầng là chính lưỡi làm nhòe (xanh ngọc sáng gần, đậm xa). Không viền tối.
+- **Nhịp:** Lưỡi lớn bay 0,34 s, lưỡi nhỏ chậm 0,12 s; trúng ở 0,42 s: vệt chém chớp 0,25 s, lưỡi đi tiếp thêm 0,15 s rồi tắt, móc xoáy và bụi tan trong khoảng 0,8 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Bụi chân (sau mục tiêu) | Hạt | thường | 0,42 đến 1,60 | Bụi mềm xám xanh bị hất về phía lưỡi gió bay tiếp, sát đất, phanh dần và tan. |
+| Đuôi gió | Chuyển động | thường | 0,00 đến 0,72 | Ba dải thon bám theo hai mũi và giữa lưỡi: mỗi điểm là chỗ lưỡi đã đi qua 0,014 s trước, nên đuôi uốn theo đường bay; đầu đậm, đuôi nhọn và nhạt. |
+| Quầng lưỡi | Quầng sáng | cộng sáng | 0,00 đến 0,72 | Chính hình lưỡi làm nhòe hai tầng. |
+| Lưỡi gió | Thân | thường | 0,00 đến 0,72 | Trăng khuyết ba tông chồng lệch về mép trước, hơi lắc khi bay; qua người thì dài ra, mỏng đi và tắt cả khối. |
+| Khí bị đẩy | Chuyển động | thường | 0,00 đến 0,42 | Bốn làn khí trắng xanh ôm mép trước, sinh sát mép, trượt về sau và rộng ra, nhọn hai đầu. |
+| Vệt chém | Va chạm | thường | 0,42 đến 0,82 | Bốn vệt chém mảnh xéo qua người, mọc nhanh từ một đầu rồi rút đuôi lại, xếp lệch nhịp 0,03 s. |
+| Móc xoáy | Tan biến | thường | 0,42 đến 1,60 | Sáu móc xoáy nhỏ bắn ra sau người theo hướng lưỡi bay, cuộn tròn ở đầu, rút đuôi và tan. |
+
+### Gió C: lốc xoáy 2: Lốc xoáy bằng các dải gió quấn vòng
+
+Dài 2,40 s, va chạm lúc 0,45 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+
+- **Hình:** Không còn là ống nhiễu: phễu được dựng bằng khoảng 16 dải gió thon (dày giữa, nhọn hai đầu như làn khí quanh quả cầu nước) chạy trên các vòng elip quanh một trục lắc nhẹ, vòng càng cao càng rộng. Mỗi dải tách làm hai phần: nửa gần vẽ trước người (sáng, có lõi trắng), nửa xa vẽ sau người (tối, mờ), đúng cách quấn quanh hình trụ của sét. Lá và bụi bị cuốn quanh chân.
+- **Màu:** Nửa gần #4fc0a8 lõi #effff9, nửa xa #2a8a7a lõi #4fc0a8 mờ, lá xanh lá hai tông, bụi xám xanh nhạt. Không viền tối, không quầng chói để lốc trông như khí chứ không như lửa.
+- **Nhịp:** Lốc mọc từ đất lên trong 0,45 s, giữ và quay tới 1,75 s (vòng dưới quay nhanh hơn vòng trên), rồi nhấc khỏi mặt đất, dải thưa và nhạt dần từ dưới lên trong 0,5 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Bụi chân (sau) (sau mục tiêu) | Hạt | thường | 0,05 đến 2,40 | Vòng bụi mềm quay quanh chân lốc, nửa phía sau. |
+| Dải gió (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,40 | Nửa xa của mỗi dải gió, vẽ sau người: tông tối #2a8a7a có lõi xanh ngọc mờ. |
+| Lá (sau) (sau mục tiêu) | Hạt | thường | 0,00 đến 2,40 | Lá bị cuốn lên theo vòng xoáy, lúc ở phía sau thì vẽ sau người. |
+| Dải gió (trước) | Thân | thường | 0,00 đến 2,40 | Nửa gần của mỗi dải, vẽ trước người: xanh ngọc #4fc0a8 với lõi trắng, đầu dải đậm, đuôi nhạt. |
+| Lá (trước) | Hạt | thường | 0,00 đến 2,40 | Lá lúc ở phía trước vòng xoáy, xoay lật theo góc quay. |
+| Bụi chân (trước) | Hạt | thường | 0,05 đến 2,40 | Nửa trước của vòng bụi quanh chân. |
+
+### Gió D: gió quét: Luồng gió quét ngang sát đất qua mục tiêu
+
+Dài 1,90 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+
+- **Hình:** Một dải gió chạy sát mặt đất từ trái qua phải (cách làm vùng dải của mưa và đường đá trồi của Đất 3): khoảng 14 dòng khí dài lượn sóng nhẹ, mỗi dòng là một dải thon viền xanh ngọc lõi trắng, đầu đậm đuôi nhạt, xuất phát lệch nhịp; vài dòng cuộn thành móc xoáy ở cuối rồi rút đuôi vào và tắt cả khối. Lá trên đất bị hất lên, bụi cuộn theo mép gió, hai làn khí ôm uốn quanh người lúc gió đi qua.
+- **Màu:** Dòng khí #4fc0a8 lõi #effff9, khí ôm người #d8fff2, lá xanh lá hai tông, bụi xám xanh nhạt. Không viền tối.
+- **Nhịp:** Mép gió chạy khoảng 620 px mỗi giây, tới người ở 0,5 s; các dòng nối nhau trong 0,7 s, móc xoáy cuộn ở cuối rồi tan; lá rơi lại trong khoảng 1 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Bụi cuộn (sau mục tiêu) | Hạt | thường | 0,00 đến 1,90 | Bụi mềm sát đất bung ra khi mép gió đi qua, bị kéo về bên phải, phình to và nhạt. |
+| Dòng gió | Thân | thường | 0,00 đến 1,90 | Các dòng khí dài lượn sóng nhẹ chạy sang phải với cùng tốc độ, đầu đậm có lõi trắng, đuôi nhọn nhạt; dòng có móc thì đầu cuộn tròn ở cuối đường, đuôi đuổi theo rút vào rồi tắt. |
+| Khí ôm người | Va chạm | thường | 0,40 đến 1,00 | Lúc gió đi qua, hai làn khí trắng xanh uốn cong ôm quanh thân (trên đầu và ngang hông), trượt ra sau người rồi tan: gió bị vật cản tách dòng. |
+| Lá bị hất | Hạt | thường | 0,00 đến 1,90 | Lá nằm trên đất, bị hất lên khi mép gió tới, bay theo parabol về bên phải, xoay lật, rơi lại và nằm yên. |
 
 ### Ánh sáng: Cột sáng thánh
 
