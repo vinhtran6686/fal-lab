@@ -2062,12 +2062,14 @@
       }
       function vgrad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); for (const [u, col] of stops) g.addColorStop(u, col); return g; }
       function drawRock(c, sl, t) {
-        const u = inv(sl.t0, sl.t0 + RISE * sl.slow, t); if (u <= 0) return;
-        const rise = ease.outC(u), sink = ease.inQ(inv(TS, TS + .55, t));
+        const u = inv(sl.t0, sl.t0 + (sl.rise || RISE * sl.slow), t); if (u <= 0) return;
+        const ts = sl.ts ?? TS, rise = ease.outC(u), sink = ease.inQ(inv(ts, ts + (sl.sinkT || .55), t));
         const off = sl.h * (1 - rise) + sl.h * 1.05 * sink; if (off >= sl.h) return;
         const bx = P.x + sl.dx, by = P.y + sl.dy, h = sl.h, R = sl.sh, rr = Math.min(sl.w, h) * .28;
         c.save(); c.beginPath(); c.rect(-20, -20, W + 40, by + 3 + 20); c.clip();
-        c.translate(bx + Math.sin(t * 70 + sl.seed) * 1.2 * (1 - rise), by + off); c.rotate(sl.tilt);
+        // a leaning rock (Earth 3) slides out along its own axis; the others rise straight up
+        const ox = sl.axis ? -Math.sin(sl.tilt) * off : 0, oy = sl.axis ? Math.cos(sl.tilt) * off : off;
+        c.translate(bx + ox + Math.sin(t * 70 + sl.seed) * 1.2 * (1 - rise), by + oy); c.rotate(sl.tilt);
         // silhouette as the front face: a hard stepped gradient, no outline
         c.fillStyle = vgrad(c, R.tb, 0, [[0, RC.fr0], [.42, RC.fr1], [.43, RC.fr2], [1, RC.fr2]]);
         round(c, R.out, .5); c.fill();
@@ -2083,7 +2085,7 @@
         c.fillStyle = g; c.fillRect(-sl.w * 2, -h * .3, sl.w * 4, h * .3 + 4);
         c.restore(); c.restore();
         // heaved soil at the foot while it comes up: two flat tones, no outline
-        const m = (1 - sink) * Math.min(1, u * 3);
+        const m = (1 - sink) * Math.min(1, u * 3) * (sl.mound ?? 1);
         if (m > .02) { c.fillStyle = RC.sd1; lumpy(c, bx, by + 3, sl.w * 1.02 * m, sl.seed, .3, 24, .2); c.fill(); c.fillStyle = RC.fr2; lumpy(c, bx - 3, by + 1, sl.w * .84 * m, sl.seed + 2, .25, 20, .18); c.fill(); }
       }
       // a small rock (debris, pebble) in the same style: base, a lit facet, a dark facet, a light chip, no outline
@@ -2209,6 +2211,124 @@
           return L;
         }),
       }));
+      /* ---- Earth 3 (review of 2026-12-18): an aftershock line. The caster slams the ground at the left;
+         a crack runs to the right and rocks burst out one after another along it, small at the start and
+         bigger toward the end, leaning forward the way the wave travels (motion taken from a reference of
+         shards erupting in a row; the rocks themselves are the Earth 2 rocks). Each rock slides out of the
+         ground along its own axis and keeps its shape; a small glowing crack, a dust puff and a few stones
+         at its foot. They sink back in the same order ---- */
+      {
+        KIND.shard = { out: [[-1, 0], [-.96, -.5], [-.58, -.88], [-.12, -1], [.36, -.92], [.9, -.46], [1, 0]],
+          top: [[-.58, -.88], [-.12, -1], [.36, -.92], [.12, -.8], [-.3, -.82]],
+          side: [[.12, -.8], [.36, -.92], [.9, -.46], [1, 0], [.22, 0], [.28, -.44]] };
+        const H3 = .32, D3 = 2.3, N3 = 11, A3 = [36, P.y - 16], B3 = [P.x + 120, P.y + 10];
+        const at = u => [A3[0] + (B3[0] - A3[0]) * u, A3[1] + (B3[1] - A3[1]) * u];
+        const card = {
+          id: 'earth3', name: 'Đất 3', title: 'Dư chấn đá trồi theo đường', dur: D3, hit: H3, pal, accent: '#c9a066',
+          shape: 'Nhân vật đập xuống đất ở bên trái; một đường nứt chạy sang phải và mười một cụm đá lần lượt trồi lên dọc đường, nhỏ ở đầu và to dần về cuối (cụm cuối cao khoảng 175 px, ngay sau mục tiêu; khoảng cách giữa các cụm cũng dãn dần theo cỡ). Đá nghiêng về phía trước theo hướng dư chấn đi, chọn dáng hợp với chuyển động: đá tròn nhỏ ở đầu, rồi đá nhọn và đá mảnh dài; vài cụm có thêm một viên nhỏ cạnh bên. Mỗi viên giữ nguyên hình, trượt ra khỏi đất theo trục của nó.',
+          colour: 'Như Đất 2: không viền đen, ba mặt tô chuyển màu cứng có bậc (đỉnh #eec894, trước #c58a52 đến #8f5a33, bên #74472a đến #452814), vân sáng, rãnh tối. Vết nứt dưới chân mỗi viên: rãnh hình nêm tối, thành xa nâu, lòng rãnh sáng cam vàng lúc trồi rồi tắt. Bụi màu cát.',
+          timing: 'Đập xuống ở 0,32 s; viên đầu trồi ngay sau, các viên sau cách nhau 0,055 s (đường dư chấn đi hết trong khoảng 0,6 s); viên nhỏ trồi trong 0,12 s, viên to trong 0,24 s, chậm dần, không vượt. Ánh cam ở chân tắt trong 0,5 s. Giữ, rồi lún xuống theo cùng thứ tự từ 1,55 s.',
+          shake: t => { let m = 3 * decay(t, H3, .15) ** 2; for (let k = 0; k < N3; k++) { const u = k / (N3 - 1); m = Math.max(m, (1 + 5 * u * u) * decay(t, H3 + .04 + k * .055, .14) ** 2); } return m; },
+          build(seed) {
+            const r = rng(seed + 303), rocks = [], cracks = [], puffs = [], stones = [];
+            // spacing grows with the rock size, so the big ones at the end do not merge into one mass
+            const step = arr(N3, k => .35 + (k / (N3 - 1)) ** 1.3), cum = step.map((_, k) => step.slice(0, k).reduce((a, b) => a + b, 0)), tot = cum[N3 - 1];
+            for (let k = 0; k < N3; k++) {
+              const u = k / (N3 - 1), [x, y] = at(cum[k] / tot + r.r(-.008, .008)), h = 20 + 155 * u ** 1.5, w = 7 + h * .19;
+              const kind = k < 2 ? 'boulder' : k % 2 ? 'shard' : 'spire', t0 = H3 + .04 + k * .055;
+              const base = { dx: x - P.x, dy: y - P.y + r.r(-3, 3), h, w, kind, tilt: .36 + .1 * u + r.r(-.05, .05), t0, rise: .12 + .12 * u,
+                ts: 1.55 + k * .03, sinkT: .4, axis: 1, mound: .55, seed: r.r(0, 90), slow: 1 };
+              base.sh = rockShape(rng(r.i(1, 1e6)), base.w, base.h, kind, 0); rocks.push(base);
+              if (k > 1 && r.r(0, 1) < .55) {   // a smaller companion at the side, leaning a little more
+                const c2 = Object.assign({}, base, { dx: base.dx - w * r.r(.6, 1), dy: base.dy + r.r(4, 9), h: h * r.r(.45, .6), w: w * .7,
+                  kind: 'spire', tilt: base.tilt + r.r(.08, .2), t0: t0 + .03, rise: base.rise * .8, seed: r.r(0, 90) });
+                c2.sh = rockShape(rng(r.i(1, 1e6)), c2.w, c2.h, 'spire', 0); rocks.push(c2);
+              }
+              // a short star of glowing cracks at the foot, opened just before the rock comes out
+              const n = r.i(3, 5);
+              for (let i = 0; i < n; i++) {
+                const a = i / n * TAU + r.r(-.4, .4), L = (14 + 46 * u) * r.r(.7, 1.2), pts = [[x, y]];
+                let aa = a, d = 0;
+                for (let j = 0; j < 3; j++) { aa += r.r(-.4, .4); d += L / 3; pts.push(gp(aa, d, x, y)); }
+                cracks.push({ pts, w: 3 + 6 * u, t0: t0 - .05, cx: x, cy: y, R: 14 + 30 * u });
+              }
+              puffs.push({ x, y, t0, r0: 10 + 22 * u, life: .8 + .5 * u });
+              for (let i = 0; i < 2 + Math.round(3 * u); i++)
+                stones.push({ t0, x: x + r.r(-6, 6), y: y - r.r(4, 14), vx: r.r(-120, 160) * (.6 + u), vy: -r.r(160, 380) * (.6 + .6 * u), s: r.r(2.2, 4.5) * (.7 + .8 * u),
+                  spin: r.r(-12, 12), floor: y + r.r(-4, 14), rot: r.r(0, TAU), k: arr(r.i(5, 7), () => r.r(.6, 1.1)) });
+            }
+            // the main crack along the path, joining the feet, drawn as one long tapering groove
+            const path = arr(N3 * 2 + 1, i => { const [x, y] = at(i / (N3 * 2)); return [x + r.r(-3, 3), y + r.r(-2, 2)]; });
+            rocks.sort((a, b) => a.dy - b.dy);
+            return { rocks, cracks, puffs, stones, path };
+          },
+          layers: [
+            { id: 'slam', name: 'Cú đập', role: 'Chớp', blend: 'normal', back: true, t: [H3 - .02, H3 + .45],
+              desc: 'Chỗ nhân vật đập xuống (bên trái): một vòng sóng đất nâu nở ra sát mặt đất và một vòng bụi thấp, mở màn cho đường dư chấn.',
+              draw(c, t) {
+                const u = inv(H3, H3 + .45, t); if (u <= 0) return;
+                const R = 10 + 60 * ease.outC(u), f = 1 - u;
+                c.strokeStyle = rgba(RC.fr0, .7 * f); c.lineWidth = 5 * f + 1; ellipse(c, A3[0], A3[1], R, R * K); c.stroke();
+                c.fillStyle = rgba(RC.sd2, .35 * f); ellipse(c, A3[0], A3[1], R * .55, R * .55 * K); c.fill();
+              } },
+            { id: 'crack', name: 'Nứt đất', role: 'Vết đất', blend: 'normal', back: true, t: [H3, D3],
+              desc: 'Một rãnh nứt chính chạy theo đường dư chấn (đi trước các viên đá một chút), cộng một chùm rãnh nứt nhỏ hình nêm dưới chân mỗi viên, to dần về cuối; lòng rãnh sáng cam vàng lúc đá trồi rồi tắt còn rãnh tối có thành nâu, như vết nứt của Đất 2.',
+              draw(c, t, S) {
+                const fade = 1 - inv(D3 - .35, D3, t); if (fade <= 0) return;
+                c.save(); c.globalAlpha = fade;
+                // main groove: revealed a little ahead of the rocks
+                const q = clamp((t - H3) / (.055 * N3 + .05), 0, 1);
+                if (q > 0) { const { L, R } = crackPoly(S.path, 5, q, 0); if (L.length > 1) { c.fillStyle = CR.dark; poly(c, L.concat(R.slice().reverse())); c.fill(); } }
+                for (const cr of S.cracks) {
+                  const p = ease.outC(inv(cr.t0, cr.t0 + .12, t)); if (p <= 0) continue;
+                  const { L, R } = crackPoly(cr.pts, cr.w, p, 0); if (L.length < 2) continue;
+                  const mid = L.map((pt, i) => [(pt[0] + R[i][0]) / 2, (pt[1] + R[i][1]) / 2]);
+                  const sy = L.reduce((m, pt, i) => m + pt[1] - R[i][1], 0), far = sy < 0 ? L : R, near = far === L ? R : L;
+                  c.fillStyle = CR.dark; poly(c, L.concat(R.slice().reverse())); c.fill();
+                  c.fillStyle = CR.wall; poly(c, far.concat(far.map((pt, i) => [pt[0] + (mid[i][0] - pt[0]) * .55, pt[1] + (mid[i][1] - pt[1]) * .55]).reverse())); c.fill();
+                  const hot = (1 - inv(cr.t0 + .1, cr.t0 + .6, t)) * Math.min(1, p * 2);
+                  if (hot > .01) {
+                    c.save(); poly(c, L.concat(R.slice().reverse())); c.clip();
+                    const g = c.createRadialGradient(cr.cx, cr.cy, 0, cr.cx, cr.cy, cr.R);
+                    g.addColorStop(0, rgba(CR.hot, hot)); g.addColorStop(.3, rgba(CR.glow, hot)); g.addColorStop(1, rgba(CR.ember, 0));
+                    c.fillStyle = g; c.fillRect(cr.cx - cr.R, cr.cy - cr.R, cr.R * 2, cr.R * 2); c.restore();
+                  }
+                  c.strokeStyle = rgba(CR.lip, .5); c.lineWidth = 1; polyline(c, near); c.stroke();
+                }
+                c.restore();
+              } },
+            { id: 'glow', name: 'Ánh nứt', role: 'Quầng sáng', blend: 'add', back: true, t: [H3, H3 + 1.4],
+              desc: 'Một quầng cam nhỏ trên đất ở chân mỗi viên lúc nó trồi (0,4 s), to dần về cuối.',
+              draw(c, t, S) { for (const p of S.puffs) { const a = age(t, p); if (a < -.05 || a > .4) continue; glow(c, p.x, p.y, p.r0 * 1.4, a2 => rgba(CR.glow, a2), .45 * (1 - Math.max(0, a) / .4)); } } },
+            { id: 'rocks', name: 'Khối đá', role: 'Thân', blend: 'normal', t: [H3, D3],
+              desc: 'Thân chính: các viên đá của Đất 2 (tròn, nhọn, mảnh dài; không viền đen, ba mặt tô cứng) nghiêng 18 đến 29 độ về phía trước, lần lượt trượt ra khỏi đất theo trục của chúng (cắt ở mặt đất), nhỏ ở đầu, to dần về cuối, giữ nguyên hình; chân đội đất nhẹ. Lún xuống theo cùng thứ tự.',
+              draw(c, t, S) { for (const sl of S.rocks) drawRock(c, sl, t); } },
+            { id: 'dust', name: 'Bụi tung', role: 'Phụ', blend: 'normal', t: [H3, D3],
+              desc: 'Mỗi viên trồi tung một cụm bụi cát thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s; cụm sau to hơn cụm trước.',
+              draw(c, t, S) {
+                const live = [];
+                for (const p of S.puffs) {
+                  const a = age(t, p); if (a < 0 || a > p.life) continue;
+                  const u = a / p.life; live.push([p.x + 18 * u, p.y - 6 - 14 * u, p.r0 * (1 + 1.3 * ease.outQ(u)), (1 - u) ** 1.4 * Math.min(a / .05, 1), .55]);
+                }
+                dustField(c, live, 0, P.y - 120, W, P.y + 50, t, .9);
+              } },
+            { id: 'stones', name: 'Đá văng', role: 'Hạt', blend: 'normal', t: [H3, D3],
+              desc: 'Vài viên đá nhỏ cùng kiểu (không viền) văng lên từ chân mỗi viên, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại.',
+              draw(c, t, S) {
+                for (const q0 of S.stones) {
+                  const a0 = age(t, q0); if (a0 < 0) continue;
+                  const f = 1 - inv(.9, 1.3, a0); if (f <= 0) continue;
+                  const q = advect(q0, a0, { g: GR, floor: q0.floor, bounce: .22 }), ground = q.y >= q0.floor - .5;
+                  c.save(); c.translate(q.x, q.y - q0.s * .4); c.rotate(q0.rot + q0.spin * Math.min(a0, .5 + (ground ? 0 : a0))); c.globalAlpha = f;
+                  smallRock(c, q0.k.map((k, i) => [Math.cos(i / q0.k.length * TAU) * q0.s * k, Math.sin(i / q0.k.length * TAU) * q0.s * k]), q0.s);
+                  c.restore();
+                }
+              } },
+          ],
+        };
+        ELEMENTS.push(card);
+      }
     }
   }
 

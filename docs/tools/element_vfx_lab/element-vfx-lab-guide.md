@@ -20,6 +20,8 @@ Vòng 9 (2026-12-18): hai hiệu ứng mới. "Mưa nước xối", "Mưa nướ
 
 Vòng 10 (2026-12-18): thẻ "Đất" cũ bị xoá, chỉ còn "Đất 2". Đất 2 bỏ năm lớp (khe sáng vàng, bóng đè, chớp đục, ánh khoáng, bụi lắng); các khối đá vẽ lại theo một bộ đá vector mẫu (không viền đen, ba mặt tô cứng, góc bo, vân sáng); vết nứt vẽ lại thành rãnh hình nêm có thành sáng, thành tối và ánh cam ở tâm (mục 2.11).
 
+Vòng 11 (2026-12-18): Đất 2 được duyệt, giữ nguyên. Hai ảnh tham khảo của nó lưu ở `ref/vfx/earth-rocks/` (`rock-sheet.png` bộ đá vector, `glowing-crack.png` vết nứt phát sáng). Thêm "Đất 3": đường dư chấn, đá trồi lần lượt từ chỗ đập xuống, nhỏ ở đầu và to dần về cuối (mục 2.12).
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -165,6 +167,15 @@ Góp ý: đất phải trồi lên thành từng khối, mỗi khối là một 
 3. Không viền: hình đọc ra nhờ ba mặt khác độ sáng. Mỗi mặt là một dải chuyển màu dọc có một bậc gắt (mặt đỉnh sáng nhất, mặt trước nâu, mặt bên tối). Chi tiết theo bộ đá mẫu: vân sáng mảnh chạy từ mép đỉnh xuống, mẻ sáng ở mép đỉnh, rãnh tối trên mặt bên, chân tối dần vào đất. Đá văng và sỏi vẽ cùng kiểu: nền, một mặt sáng, một mặt tối, không viền.
 4. Núi: trụ cao nhất ở giữa và ở sau, đá nhọn hai bên, khối dẹt và đá tròn thấp ở trước, đá tròn nhỏ ở hai đầu; vẽ từ sau ra trước.
 5. Vết nứt: mỗi rãnh là một hình nêm gãy góc thẳng, to ở tâm, nhọn ở đầu, có nhánh. Lòng rãnh tối, thành xa (quay về phía người xem) sáng nâu, môi sáng mảnh ở mép gần; gần tâm lòng rãnh phát sáng vàng cam rồi nhạt ra ngoài (dải chuyển màu tròn cắt trong rãnh), tắt sau khi đá trồi.
+
+### 2.12 Đất 3: đường dư chấn (vòng 11)
+
+Góp ý: như một nhân vật đập xuống đất, các viên đá lần lượt trồi lên và to dần ở cuối; lấy chuyển động từ một ảnh tham khảo (một hàng mảnh đá trồi lên nghiêng về phía trước), nhìn theo góc của phòng thử.
+
+1. Đường đi: từ chỗ đập (bên trái, x 36) chéo nhẹ về phía người xem tới sau mục tiêu (x 360). Mười một cụm; cỡ tăng theo lũy thừa 1,5 (cao 20 đến 175 px) và khoảng cách giữa các cụm cũng dãn theo cỡ, để các viên to không dính thành một khối.
+2. Dáng: dùng lại các viên của Đất 2 (không viền, ba mặt tô cứng); đầu đường là đá tròn nhỏ, sau đó xen kẽ đá nhọn và đá mảnh dài (`shard`), hợp với chuyển động lao tới; khoảng một nửa số cụm có thêm một viên nhỏ cạnh bên, nghiêng hơn.
+3. Chuyển động: mỗi viên nghiêng về phía trước 18 đến 29 độ và trượt ra khỏi đất theo trục của nó (không phải thẳng đứng), chậm dần, không vượt, giữ nguyên hình; cụm sau trồi trễ hơn cụm trước 0,055 s; viên to trồi lâu hơn (0,12 đến 0,24 s). Rung màn hình mạnh dần theo cỡ viên. Lún xuống theo cùng thứ tự.
+4. Mỗi chân: chùm rãnh nứt hình nêm như Đất 2 (lòng sáng cam lúc trồi rồi tắt), quầng cam nhỏ, cụm bụi thấp và vài viên đá nhỏ văng; một rãnh nứt chính chạy dọc đường, đi trước các viên đá.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -549,6 +560,23 @@ Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#1a120b` `
 | Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
 | Đá văng | Hạt | thường | 0,60 đến 2,40 | Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), cùng kiểu với khối đá: góc bo, ba tông (nền nâu, mặt sáng, mặt tối), không viền đen; xoay, rơi nặng, nảy một lần rồi nằm lại; thêm sạn nhỏ. |
 
+### Đất 3: Dư chấn đá trồi theo đường
+
+Dài 2,30 s, va chạm lúc 0,32 s. Dải màu (tối đến sáng): `#1a120b` `#3b2a1b` `#5e4430` `#86643f` `#b18c5c` `#dcc191` `#f4e6c2`, màu nhấn `#c9a066`.
+
+- **Hình:** Nhân vật đập xuống đất ở bên trái; một đường nứt chạy sang phải và mười một cụm đá lần lượt trồi lên dọc đường, nhỏ ở đầu và to dần về cuối (cụm cuối cao khoảng 175 px, ngay sau mục tiêu; khoảng cách giữa các cụm cũng dãn dần theo cỡ). Đá nghiêng về phía trước theo hướng dư chấn đi, chọn dáng hợp với chuyển động: đá tròn nhỏ ở đầu, rồi đá nhọn và đá mảnh dài; vài cụm có thêm một viên nhỏ cạnh bên. Mỗi viên giữ nguyên hình, trượt ra khỏi đất theo trục của nó.
+- **Màu:** Như Đất 2: không viền đen, ba mặt tô chuyển màu cứng có bậc (đỉnh #eec894, trước #c58a52 đến #8f5a33, bên #74472a đến #452814), vân sáng, rãnh tối. Vết nứt dưới chân mỗi viên: rãnh hình nêm tối, thành xa nâu, lòng rãnh sáng cam vàng lúc trồi rồi tắt. Bụi màu cát.
+- **Nhịp:** Đập xuống ở 0,32 s; viên đầu trồi ngay sau, các viên sau cách nhau 0,055 s (đường dư chấn đi hết trong khoảng 0,6 s); viên nhỏ trồi trong 0,12 s, viên to trong 0,24 s, chậm dần, không vượt. Ánh cam ở chân tắt trong 0,5 s. Giữ, rồi lún xuống theo cùng thứ tự từ 1,55 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Cú đập (sau mục tiêu) | Chớp | thường | 0,30 đến 0,77 | Chỗ nhân vật đập xuống (bên trái): một vòng sóng đất nâu nở ra sát mặt đất và một vòng bụi thấp, mở màn cho đường dư chấn. |
+| Nứt đất (sau mục tiêu) | Vết đất | thường | 0,32 đến 2,30 | Một rãnh nứt chính chạy theo đường dư chấn (đi trước các viên đá một chút), cộng một chùm rãnh nứt nhỏ hình nêm dưới chân mỗi viên, to dần về cuối; lòng rãnh sáng cam vàng lúc đá trồi rồi tắt còn rãnh tối có thành nâu, như vết nứt của Đất 2. |
+| Ánh nứt (sau mục tiêu) | Quầng sáng | cộng màu | 0,32 đến 1,72 | Một quầng cam nhỏ trên đất ở chân mỗi viên lúc nó trồi (0,4 s), to dần về cuối. |
+| Khối đá | Thân | thường | 0,32 đến 2,30 | Thân chính: các viên đá của Đất 2 (tròn, nhọn, mảnh dài; không viền đen, ba mặt tô cứng) nghiêng 18 đến 29 độ về phía trước, lần lượt trượt ra khỏi đất theo trục của chúng (cắt ở mặt đất), nhỏ ở đầu, to dần về cuối, giữ nguyên hình; chân đội đất nhẹ. Lún xuống theo cùng thứ tự. |
+| Bụi tung | Phụ | thường | 0,32 đến 2,30 | Mỗi viên trồi tung một cụm bụi cát thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s; cụm sau to hơn cụm trước. |
+| Đá văng | Hạt | thường | 0,32 đến 2,30 | Vài viên đá nhỏ cùng kiểu (không viền) văng lên từ chân mỗi viên, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại. |
+
 ### Gió: Lốc xoáy
 
 Dài 2,20 s, va chạm lúc 0,40 s. Dải màu (tối đến sáng): `#0c2b2a` `#1d6a61` `#36a594` `#69d6c1` `#a8f0de` `#dbfff5` `#ffffff`, màu nhấn `#69d6c1`.
@@ -637,7 +665,7 @@ Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `
 | File | Nội dung |
 |---|---|
 | `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
-| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và mười thẻ đòn bắn nước (bản 1, bản 2 và cầu lớn), ba thẻ mưa nước và "Đất 2", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và mười thẻ đòn bắn nước (bản 1, bản 2 và cầu lớn), ba thẻ mưa nước, "Đất 2" và "Đất 3", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
 | `tools/element_vfx_lab/vfx_burst_data.js` | `window.VFX_BURST`: hiệu ứng dựng lại (mục 2.8), tạo bằng `export_burst.py`, không sửa tay |
 | `tools/element_vfx_lab/export_burst.py` | đổi SVG của `vectorfx.py rebuild smoke-burst` sang `vfx_burst_data.js` |
 | `tools/element_vfx_lab/rebuild_burst2.py`, `vfx_burst2_data.js` | bản 2: tách sét, lớp lồng nhau, làm mượt theo thời gian (mục 2.9); dữ liệu tạo bằng script, không sửa tay |
