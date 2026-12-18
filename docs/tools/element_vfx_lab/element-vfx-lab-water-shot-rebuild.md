@@ -71,8 +71,12 @@ Quả cầu (`ballBlobs`, `waterBall` trong `vfx_elements.js`) là một trườ
   theo vòng cung.
 - Đuôi phụ: 5 khối nhỏ hơn tách sang mép dưới, xa dần về sau: phần nước bị xé ra như một nhánh.
 - Giọt rớt: cứ 0,04 đến 0,085 s một giọt tách từ cuối đuôi, giữ 28 % tốc độ, rơi theo trọng lực và nhỏ dần.
-- Màu: bốn tông lệch lên trên trái (`vstack`): viền xanh đậm `#134a98`, xanh giữa, xanh sáng, lõi `#bff0ff`; vệt bóng
-  trắng bầu dục, một chấm và một cung sáng ở mép trước; quầng xanh mềm; tắt trong 0,12 s sau khi trúng.
+- Màu (sửa sau góp ý thứ hai, 2026-12-18: bốn tông phẳng `vstack` tách nhau quá, khối nước trông nặng như cục đá):
+  tô mềm theo cách làm quầng của lửa. Một dải chuyển màu ngang hướng bay trong dáng nước (trên `#a8ecff`, giữa `#43aef2`,
+  dưới `#2672d4`), dải thứ hai dọc hướng bay làm đuôi sẫm dần (tới 30 %), lõi sáng `#d8f8ff` là mức 2,4 của trường lệch
+  lên trên rồi làm nhòe (5 và 9 px) và cắt trong dáng nước, một quầng trắng tròn ở đầu cầu, vệt bóng trắng mép mờ.
+  Quầng ngoài là chính dáng nước làm nhòe (9 và 22 px), nên ôm cả đuôi. Tắt trong 0,12 s sau khi trúng.
+- Bài học: với chất lỏng, tông cứng có viền làm vật nặng; chuyển màu liền và lõi sáng nhòe làm vật trong và nhẹ.
 
 Nước té 2 (`splash2Body`, `splash2Glow`, `splash2Drops`):
 

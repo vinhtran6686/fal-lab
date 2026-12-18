@@ -150,7 +150,7 @@ Trong phòng thử, viền ngoài của lửa đỏ và quầng sét vẽ bằng
 
 1. Nước té: `tools/element_vfx_lab/rebuild_water_shot.py` dựng lại theo công thức của lửa (lồng lớp, nhòe, cắt ở 0,5, bỏ mẩu nhỏ, `smooth_simplify`), nhưng nền có vân nên không đọc lớp theo bảng màu của profile: lấy nền là trung vị các hình trống, cộng trung bình ba lần lặp của đòn bắn (bớt nhiễu chấm của gif), phóng to 4 lần rồi chia bốn tông theo độ khác nền và độ xanh (trắng, xanh nhạt, xanh dương, hơi nước tối). Đuôi đạn còn lại trong 4 hình đầu được cắt đi. Ghi `vfx_water_shot_data.js` (`window.VFX_WATERSHOT`), toạ độ tính từ tâm mục tiêu nên đặt nước té ở đâu, cỡ nào cũng được.
 2. Đạn và vòng bắn: vẽ bằng code (đầu hình liềm, thân, các dải đuôi đan chéo, quầng), vì ở ảnh gốc đạn chỉ cao khoảng 25 px và cần dùng lại. Một đòn là `shot(A, B, t0, fl, s, h, seed)`: điểm bắn, điểm trúng, lúc bắn, thời gian bay, cỡ, độ cao vòng cung, hạt giống; nước té lấy `hit` của đòn.
-3. Bản 2 (vòng 8): dải thẳng nhọn không giống nước. Một khối nước bị ném đi thì phần nước phía sau bị quán tính kéo lại: vẽ đạn là một trường metaball, đầu tròn hơi dẹt, đuôi là chuỗi khối tròn đặt ở đúng chỗ đầu đã đi qua cách đây vài phần trăm giây (nên tự uốn theo đường bay), lắc qua lại và một nhánh nhỏ tách ra, cuối đuôi rớt giọt rơi theo trọng lực. Nước té 2 vẫn dùng hình dựng lại nhưng mỗi mảng có viền đậm, dải sáng ở mép trên trái và chơi chậm hơn, để từng mảnh đọc được riêng.
+3. Bản 2 (vòng 8): dải thẳng nhọn không giống nước. Một khối nước bị ném đi thì phần nước phía sau bị quán tính kéo lại: vẽ đạn là một trường metaball, đầu tròn hơi dẹt, đuôi là chuỗi khối tròn đặt ở đúng chỗ đầu đã đi qua cách đây vài phần trăm giây (nên tự uốn theo đường bay), lắc qua lại và một nhánh nhỏ tách ra, cuối đuôi rớt giọt rơi theo trọng lực. Khối nước tô bằng dải chuyển màu liền và lõi sáng nhòe, không chia tông cứng (tông cứng làm nước trông nặng). Nước té 2 vẫn dùng hình dựng lại nhưng mỗi mảng có viền đậm, dải sáng ở mép trên trái và chơi chậm hơn, để từng mảnh đọc được riêng.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -313,13 +313,13 @@ Dài 1,70 s, va chạm lúc 0,43 s. Dải màu (tối đến sáng): `#0e2456` `
 Dài 1,10 s, va chạm lúc 0,95 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#5cc0f6`.
 
 - **Hình:** Đạn nước làm lại thành một khối chất lỏng: quả cầu ở đầu, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền nhau (không còn dải thẳng nhọn), nhỏ dần về sau, lắc qua lại và uốn theo đường bay vòng cung; cuối đuôi thắt lại và rớt ra từng giọt.
-- **Màu:** Bốn tông xanh như vector có ánh sáng từ trên trái: viền xanh đậm dưới phải, xanh giữa, xanh sáng, lõi gần trắng ở đầu cầu; vệt bóng trắng hình bầu dục và một cung sáng trên đầu cầu; quầng xanh mềm.
+- **Màu:** Không chia tông cứng: dải chuyển màu ngang hướng bay từ xanh sáng #a8ecff (trên) qua #43aef2 tới #2672d4 (dưới), dải thứ hai làm đuôi sẫm dần về cuối, lõi sáng #d8f8ff nhòe bên trong (cách làm quầng của lửa, cắt trong khối nước), vệt bóng trắng mép mờ; quầng ngoài là chính khối nước làm nhòe.
 - **Nhịp:** Mỗi khối đuôi đi sau khối trước 0,022 s trên cùng đường bay; giọt rớt ra mỗi 0,045 s, sống 0,2 đến 0,32 s. Cỡ, đường bay và số quả là tham số như bản 1.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,10 | Quầng xanh mềm quanh quả cầu. |
-| Quả cầu nước | Lõi | thường | 0,00 đến 1,10 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu. |
+| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,10 | Chính dáng khối nước làm nhòe hai lớp (xanh sáng gần, xanh dương xa), nên quầng ôm theo cả đuôi. |
+| Quả cầu nước | Lõi | thường | 0,00 đến 1,10 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Tô mềm như lửa: một dải chuyển màu ngang hướng bay (trên xanh sáng, dưới xanh dương), đuôi sẫm dần về cuối, lõi sáng nhòe bên trong theo dáng nước, vệt bóng trắng mờ mép trên đầu cầu. |
 
 ### Nước té 2: Nước té khi trúng, rõ chi tiết hơn (bản 2)
 
@@ -348,8 +348,8 @@ Dài 1,50 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#0e2456` `
 |---|---|---|---|---|
 | Hơi nước tối (sau mục tiêu) | Thân | thường | 0,00 đến 1,50 | Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần. |
 | Vòng bắn | Báo trước | cộng màu | 0,00 đến 1,50 | Vòng nước mỏng dựng ngang đường bay ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh. |
-| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,50 | Quầng xanh mềm quanh quả cầu. |
-| Quả cầu nước | Lõi | thường | 0,00 đến 1,50 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu. |
+| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,50 | Chính dáng khối nước làm nhòe hai lớp (xanh sáng gần, xanh dương xa), nên quầng ôm theo cả đuôi. |
+| Quả cầu nước | Lõi | thường | 0,00 đến 1,50 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Tô mềm như lửa: một dải chuyển màu ngang hướng bay (trên xanh sáng, dưới xanh dương), đuôi sẫm dần về cuối, lõi sáng nhòe bên trong theo dáng nước, vệt bóng trắng mờ mép trên đầu cầu. |
 | Nước té | Va chạm | thường | 0,00 đến 1,50 | Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền. |
 | Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,50 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
 | Giọt bắn | Hạt | thường | 0,00 đến 1,50 | Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng. |
@@ -366,8 +366,8 @@ Dài 1,80 s, va chạm lúc 0,43 s. Dải màu (tối đến sáng): `#0e2456` `
 |---|---|---|---|---|
 | Hơi nước tối (sau mục tiêu) | Thân | thường | 0,00 đến 1,80 | Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần. |
 | Vòng bắn | Báo trước | cộng màu | 0,00 đến 1,80 | Vòng nước mỏng dựng ngang đường bay ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh. |
-| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,80 | Quầng xanh mềm quanh quả cầu. |
-| Quả cầu nước | Lõi | thường | 0,00 đến 1,80 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu. |
+| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,80 | Chính dáng khối nước làm nhòe hai lớp (xanh sáng gần, xanh dương xa), nên quầng ôm theo cả đuôi. |
+| Quả cầu nước | Lõi | thường | 0,00 đến 1,80 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Tô mềm như lửa: một dải chuyển màu ngang hướng bay (trên xanh sáng, dưới xanh dương), đuôi sẫm dần về cuối, lõi sáng nhòe bên trong theo dáng nước, vệt bóng trắng mờ mép trên đầu cầu. |
 | Nước té | Va chạm | thường | 0,00 đến 1,80 | Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền. |
 | Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,80 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
 | Giọt bắn | Hạt | thường | 0,00 đến 1,80 | Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng. |

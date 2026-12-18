@@ -745,6 +745,7 @@
         // two lagging strands: the main one bends with the path and sloshes, a thinner one peels off the
         // lower side; both are chains of round blobs, so the tail reads as beads of water joined by necks
         const strands = [[1, .0, 1, NT], [.55, 1, -1, NT - 2]];
+        let tail = blobs[0];
         for (const [sz, off, sgn, n] of strands) for (let k = 1; k <= n; k++) {
           const tk = t - k * lag * (off ? 1.15 : 1); if (tk < sh.t0) break;
           const p = sh.path(uAt(tk)), nx = -Math.sin(p.ang), ny = Math.cos(p.ang), q = k / NT;
@@ -752,6 +753,7 @@
           const r = R * sz * (.8 - .1 * k) * (1 + .16 * Math.sin(t * 19 + k * 2.3 + sd + off));
           if (r <= R * .08) continue;
           blobs.push({ x: p.x + nx * wob, y: p.y + ny * wob, r, vx: Math.cos(p.ang), vy: Math.sin(p.ang), st: 1.25 });
+          if (!off) tail = blobs[blobs.length - 1];
         }
         // drops pinched off the tail end: they keep a little of the ball's speed, fall and shrink
         const r = rng(500 + sh.seed);
@@ -763,28 +765,50 @@
           const rr = R * r.r(.22, .34) * (1 - .55 * age / life);
           blobs.push({ x: p.x + nx * side * R * .3 + vx * age, y: p.y + ny * side * R * .3 + vy * age + 300 * s * age * age, r: rr, vx, vy, st: 1.2 });
         }
-        return { blobs, fade, R, head: p0 };
+        return { blobs, fade, R, head: p0, tail };
       }
-      function waterBall(c, sh, t) {
-        const B = ballBlobs(sh, t); if (!B) return;
+      // soft shading (after the second review: flat stacked tones read as a heavy solid lump): one silhouette
+      // filled with a linear gradient across the flight (light on top, deeper blue below), the tail darkened
+      // toward its end by a second gradient along the flight, a blurred light core inside (the fire recipe's
+      // soft glow, clipped to the water) and a soft white highlight; the outer glow is the silhouette blurred
+      function ballShape(sh, t) {
+        const B = ballBlobs(sh, t); if (!B) return null;
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         for (const b of B.blobs) { x0 = Math.min(x0, b.x - b.r * 2.2); y0 = Math.min(y0, b.y - b.r * 2.2); x1 = Math.max(x1, b.x + b.r * 2.2); y1 = Math.max(y1, b.y + b.r * 2.2); }
-        const G2 = metaballs(x0, y0, x1, y1, Math.max(1.1, 1.5 * sh.s), B.blobs, 2.2), s = sh.s;
+        const G2 = metaballs(x0, y0, x1, y1, Math.max(1.1, 1.5 * sh.s), B.blobs, 2.2);
+        B.sil = vshape(G2, .7, { smooth: 2 }); B.core = vshape(G2, 2.4, { smooth: 2, dx: -1.4 * sh.s, dy: -2.2 * sh.s });
+        return B;
+      }
+      const BS = { top: '#a8ecff', mid: '#43aef2', low: '#2672d4', tail: '#2a68c4', core: '#d8f8ff', glow: '#4cc8ff' };
+      function waterBall(c, sh, t) {
+        const B = ballShape(sh, t); if (!B) return;
+        const s = sh.s, R = B.R, { x, y, ang } = B.head, ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa, ny = ca;
         c.save(); c.globalAlpha *= B.fade;
-        vstack(c, G2, [
-          { lv: .7, fill: BALL.dark },
-          { lv: .7, dx: -1.8 * s, dy: -2 * s, fill: BALL.mid },
-          { lv: 1.7, dx: -2.6 * s, dy: -3 * s, fill: BALL.light },
-          { lv: 4.2, dx: -3.4 * s, dy: -4 * s, fill: BALL.core },
-        ], { smooth: 2 });
-        // highlights on the head: a soft-edged oval and a thin arc on the leading upper edge
-        const { x, y, ang } = B.head, R = B.R;
-        c.fillStyle = rgba(BALL.spec, .95);
-        c.save(); c.translate(x - R * .3, y - R * .45); c.rotate(ang - .5); ellipse(c, 0, 0, R * .3, R * .16); c.fill(); c.restore();
-        ellipse(c, x + R * .15, y - R * .62, R * .08, R * .08); c.fill();
-        c.strokeStyle = rgba(BALL.spec, .8); c.lineWidth = R * .1; c.lineCap = 'round';
-        c.beginPath(); c.arc(x, y, R * .76, ang - 1.5, ang - .55); c.stroke();
+        c.save(); c.clip(B.sil, 'evenodd');
+        let g = c.createLinearGradient(x - nx * R * 1.15, y - ny * R * 1.15, x + nx * R * 1.15, y + ny * R * 1.15);
+        g.addColorStop(0, BS.top); g.addColorStop(.42, BS.mid); g.addColorStop(1, BS.low);
+        c.fillStyle = g; c.fill(B.sil, 'evenodd');
+        const tx = B.tail.x, ty = B.tail.y;
+        g = c.createLinearGradient(x - ca * R * .3, y - sa * R * .3, tx, ty);
+        g.addColorStop(0, rgba(BS.tail, 0)); g.addColorStop(1, rgba(BS.tail, .3));
+        c.fillStyle = g; c.fill(B.sil, 'evenodd');
+        softFill(c, [B.core], 1, [[BS.core, .62, 5 * s], [BS.top, .45, 9 * s]]);
+        g = c.createRadialGradient(x + ca * R * .15 - nx * R * .35, y + sa * R * .15 - ny * R * .35, 0, x, y, R * 1.1);
+        g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(.45, 'rgba(220,250,255,.18)'); g.addColorStop(1, 'rgba(220,250,255,0)');
+        c.fillStyle = g; c.fill(B.sil, 'evenodd');
         c.restore();
+        // a soft white highlight and a faint lit edge on the front
+        c.save(); c.shadowColor = 'rgba(255,255,255,.9)'; const m = c.getTransform(); c.shadowBlur = 2.5 * s * Math.hypot(m.a, m.b);
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        c.translate(x - nx * R * .45 + ca * R * .1, y - ny * R * .45 + sa * R * .1); c.rotate(ang); ellipse(c, 0, 0, R * .32, R * .14); c.fill();
+        c.restore();
+        c.strokeStyle = 'rgba(230,252,255,.45)'; c.lineWidth = R * .09; c.lineCap = 'round';
+        c.beginPath(); c.arc(x, y, R * .8, ang - 1.4, ang - .3); c.stroke();
+        c.restore();
+      }
+      function waterBallGlow(c, sh, t) {
+        const B = ballShape(sh, t); if (!B) return;
+        softFill(c, [B.sil], 1, [[BS.glow, .5 * B.fade, 9 * sh.s], [BS.low, .3 * B.fade, 22 * sh.s]]);
       }
 
       // splash v2: slower (22 drawings a second), every shape outlined in deep blue, a lit band on the upper left of
@@ -853,10 +877,10 @@
           desc: 'Vòng nước mỏng dựng ngang đường bay ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh.',
           draw(c, t) { shots.forEach(sh => { const p = sh.path(0); launch(c, sh.A[0], sh.A[1], p.ang, sh.s, t - sh.t0); }); } }]),
         { id: 'bglow', name: 'Quầng cầu nước', role: 'Quầng sáng', blend: 'add', t: [0, 9],
-          desc: 'Quầng xanh mềm quanh quả cầu.',
-          draw(c, t) { shots.forEach(sh => { const b = ballBlobs(sh, t); if (b) glow(c, b.head.x, b.head.y, 26 * sh.s, q => rgba('#3fc8ff', q), .45 * b.fade); }); } },
+          desc: 'Chính dáng khối nước làm nhòe hai lớp (xanh sáng gần, xanh dương xa), nên quầng ôm theo cả đuôi.',
+          draw(c, t) { shots.forEach(sh => waterBallGlow(c, sh, t)); } },
         { id: 'ball', name: 'Quả cầu nước', role: 'Lõi', blend: 'normal', t: [0, 9],
-          desc: 'Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu.',
+          desc: 'Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Tô mềm như lửa: một dải chuyển màu ngang hướng bay (trên xanh sáng, dưới xanh dương), đuôi sẫm dần về cuối, lõi sáng nhòe bên trong theo dáng nước, vệt bóng trắng mờ mép trên đầu cầu.',
           draw(c, t) { shots.forEach(sh => waterBall(c, sh, t)); } },
         ...(opt.noSplash ? [] : [
           { id: 'splash', name: 'Nước té', role: 'Va chạm', blend: 'normal', t: [0, 9],
@@ -876,7 +900,7 @@
         ELEMENTS.push({ id: 'water_ball', name: 'Quả cầu nước', title: 'Quả cầu nước bay (bản 2)',
           dur: 1.1, hit: .95, pal, accent: '#5cc0f6', build() { return {}; },
           shape: 'Đạn nước làm lại thành một khối chất lỏng: quả cầu ở đầu, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền nhau (không còn dải thẳng nhọn), nhỏ dần về sau, lắc qua lại và uốn theo đường bay vòng cung; cuối đuôi thắt lại và rớt ra từng giọt.',
-          colour: 'Bốn tông xanh như vector có ánh sáng từ trên trái: viền xanh đậm dưới phải, xanh giữa, xanh sáng, lõi gần trắng ở đầu cầu; vệt bóng trắng hình bầu dục và một cung sáng trên đầu cầu; quầng xanh mềm.',
+          colour: 'Không chia tông cứng: dải chuyển màu ngang hướng bay từ xanh sáng #a8ecff (trên) qua #43aef2 tới #2672d4 (dưới), dải thứ hai làm đuôi sẫm dần về cuối, lõi sáng #d8f8ff nhòe bên trong (cách làm quầng của lửa, cắt trong khối nước), vệt bóng trắng mép mờ; quầng ngoài là chính khối nước làm nhòe.',
           timing: 'Mỗi khối đuôi đi sau khối trước 0,022 s trên cùng đường bay; giọt rớt ra mỗi 0,045 s, sống 0,2 đến 0,32 s. Cỡ, đường bay và số quả là tham số như bản 1.',
           shake: () => 0, layers: mkLayers2([s1], [1], { noSplash: true, noLaunch: true }) });
       }
