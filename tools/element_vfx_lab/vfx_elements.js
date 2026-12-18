@@ -936,8 +936,60 @@
           timing: 'Bốn quả bắn cách nhau 0,12 s, mỗi quả bay 0,38 s.',
           shake: t => shots.reduce((m, sh) => Math.max(m, 1.6 * decay(t, sh.hit, .15) ** 2), 0), layers: mkLayers2(shots, shots.map(() => .8)) });
       }
-      /* ---- big ball with air streaks (third review): moving fast, the ball pushes the air ahead of it; pale white
-         curved sheets wrap the front and slide back along the sides, and thin streaks peel off and stay behind ---- */
+      /* ---- splash for the big ball (fourth review): not the same splash scaled up, but MORE water: the traced
+         splash at its usual size plus two smaller copies turned up and down and a little later, so more pieces
+         fly out; all four drop sets; and the soft shading of the ball (gradient, denser edge, blurred light
+         inside) instead of flat tones with an outline ---- */
+      const MANY = [
+        { rot: 0, sc: 1, dt: 0, dx: 0, dy: 0, a: 1 },
+        { rot: -.55, sc: .72, dt: .035, dx: -6, dy: -10, a: .9 },
+        { rot: .3, sc: .66, dt: .06, dx: -4, dy: 2, a: .85 },
+      ];
+      const SS = { top: '#b4efff', mid: '#4ab2f2', low: '#2470d2', light: '#c4f2ff', white: '#ffffff' };
+      function splashSoft(c, s, t, a) {
+        const i = idx2(t); if (i < 0 || i >= NS) return;
+        const k = s / U, pb = pathOf(i, 1), pl = pathOf(i, 2), pw = pathOf(i, 3); if (!pb) return;
+        c.save(); c.scale(k, k); c.globalAlpha *= a * splashFade(i); c.lineJoin = 'round';
+        c.save(); c.clip(pb, 'evenodd');
+        const g = c.createLinearGradient(0, -150, 0, 110);
+        g.addColorStop(0, rgba(SS.top, .6)); g.addColorStop(.5, rgba(SS.mid, .64)); g.addColorStop(1, rgba(SS.low, .8));
+        c.fillStyle = g; c.fill(pb, 'evenodd');
+        c.strokeStyle = rgba(SS.low, .32); c.lineWidth = 5 / k; c.stroke(pb);
+        c.strokeStyle = rgba(SS.low, .4); c.lineWidth = 2 / k; c.stroke(pb);
+        if (pl) softFill(c, [pl], 1, [[SS.light, .5, 3 / k], [SS.top, .35, 7 / k]]);
+        if (pw) softFill(c, [pw], 1, [[SS.white, .55, 1.4 / k], [SS.white, .25, 4 / k]]);
+        c.restore(); c.restore();
+      }
+      // soft drops for the big splash: the same flight as the splash-2 drops, a clear teardrop with a lighter
+      // inner part and a small white dot, no dark outline; every second bubble is skipped
+      function softDrops(c, x, y, s, t, set = 0, a = 1) {
+        if (t < 0) return;
+        DROPS[set % DROPS.length].forEach((d, n) => {
+          const u = t - d.t0 * 1.4; if (u < 0 || u > d.life * 1.3) return;
+          const L = d.life * 1.3, g = 260 * s;
+          const dd = d.r0 + d.v * u, px = x + Math.cos(d.ang) * dd * s, py = y + Math.sin(d.ang) * dd * s * .8 + .5 * g * u * u;
+          const vx = Math.cos(d.ang) * d.v * s, vy = Math.sin(d.ang) * d.v * s * .8 + g * u, sp = Math.hypot(vx, vy), an = Math.atan2(vy, vx);
+          const f = (1 - smooth(L * .6, L, u)) * a, r = d.rad * 1.1 * s * (1 - .35 * u / L);
+          if (d.bub) { if (n % 2) return; c.strokeStyle = rgba(SS.light, .55 * f); c.lineWidth = Math.max(.7, .3 * r); ellipse(c, px, py, r * 1.1, r * 1.1); c.stroke(); return; }
+          drop(c, px, py, r, an, r + Math.min(r * 3.2, sp * .03)); c.fillStyle = rgba(SS.low, .7 * f); c.fill();
+          c.save(); c.translate(-.6 * s, -.6 * s); drop(c, px, py, r * .7, an, r * .7 + Math.min(r * 2.4, sp * .022)); c.fillStyle = rgba(SS.top, .75 * f); c.fill(); c.restore();
+          c.fillStyle = rgba(SS.white, .85 * f); ellipse(c, px - r * .28, py - r * .32, r * .26, r * .26); c.fill();
+        });
+      }
+      function splashMany(c, x, y, s, t, fn) {
+        for (const m of MANY) {
+          c.save(); c.translate(x + m.dx * s, y + m.dy * s); c.rotate(m.rot);
+          fn(c, s * m.sc, t - m.dt, m.a); c.restore();
+        }
+      }
+      const manySplash = (shots, ss) => ({
+        haze(c, t) { shots.forEach((sh, k) => splashMany(c, sh.B[0], sh.B[1], ss[k], t - sh.hit, (c, s, tt, a) => splash2Haze(c, 0, 0, s, tt, a * .8))); },
+        body(c, t) { shots.forEach((sh, k) => splashMany(c, sh.B[0], sh.B[1], ss[k], t - sh.hit, splashSoft)); },
+        glow(c, t) { shots.forEach((sh, k) => splash2Glow(c, sh.B[0], sh.B[1], ss[k], t - sh.hit, .45)); },
+        drops(c, t) { shots.forEach((sh, k) => { for (let d = 0; d < 4; d++) softDrops(c, sh.B[0], sh.B[1], ss[k] * (1 + .12 * d), t - sh.hit - .015 * d, d); }); },
+      });
+      /* ---- big ball with air wisps (third review): moving fast, the ball pushes the air ahead of it; pale white
+         curved sheets wrap the front and slide back along the sides (fourth review: no streaks left behind) ---- */
       function airShells(c, sh, t, a = 1) {
         const B = ballBlobs(sh, t); if (!B || t >= sh.hit) return;
         const R = B.R, s = sh.s, { x, y, ang } = B.head, f = a * B.fade * smooth(sh.t0, sh.t0 + .1, t) * (1 - smooth(sh.hit - .05, sh.hit, t));
@@ -975,33 +1027,10 @@
         c.fillStyle = g; c.save(); c.scale(.7, 1); c.beginPath(); c.arc(R * .9 / .7, 0, R * 1.1, 0, TAU); c.fill(); c.restore();
         c.restore();
       }
-      function airStreaks(c, sh, t, a = 1) {
-        if (t < sh.t0) return;
-        const r = rng(900 + sh.seed), s = sh.s;
-        const uAt = tt => clamp((tt - sh.t0) / sh.fl, 0, 1);
-        for (let te = sh.t0 + .04; te < sh.hit; te += r.r(.018, .034)) {
-          const life = r.r(.16, .26), side = r.s(), off = r.r(1.05, 1.7), lenK = r.r(.8, 1.6), bend = r.s() * r.r(.1, .3);
-          const age = t - te; if (age < 0 || age > life) continue;
-          const p = sh.path(uAt(te)), dx = Math.cos(p.ang), dy = Math.sin(p.ang), nx = -dy, ny = dx;
-          const R = 15 * s, q = age / life;
-          // the streak is born at the edge of the shell and stays in the air while the ball flies on; it grows
-          // backward a little, drifts outward and fades
-          const ox = p.x + nx * side * R * (off + .5 * q) + dx * R * .2, oy = p.y + ny * side * R * (off + .5 * q) + dy * R * .2;
-          const L = R * lenK * (1.2 + 1.3 * q), ex = ox - dx * L + nx * side * L * bend, ey = oy - dy * L + ny * side * L * bend;
-          const al = .5 * a * (1 - q) * smooth(0, .15, q);
-          const g = c.createLinearGradient(ox, oy, ex, ey);
-          g.addColorStop(0, `rgba(255,255,255,${al.toFixed(3)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
-          c.strokeStyle = g; c.lineWidth = (1.6 - .8 * q) * s; c.lineCap = 'round';
-          c.beginPath(); c.moveTo(ox, oy); c.quadraticCurveTo((ox + ex) / 2 + nx * side * L * bend * .5, (oy + ey) / 2 + ny * side * L * bend * .5, ex, ey); c.stroke();
-        }
-      }
       const airLayers = shots => [
         { id: 'air', name: 'Luồng khí', role: 'Chuyển động', blend: 'normal', t: [0, 9],
           desc: 'Năm làn khí trắng mờ, mỗi làn là một đoạn vòng cung (parabol) ôm từ mặt trước vòng qua một bên, xen kẽ trên và dưới: sinh ra sát mặt trước, trượt dần về sau và mở rộng, dày ở giữa, nhọn hai đầu, nhạt dần về phía sau (độ mờ tối đa 0,4); thêm một đốm khí nén trắng rất nhạt ngay trước đầu cầu. Tắt khi trúng.',
           draw(c, t) { shots.forEach(sh => airShells(c, sh, t)); } },
-        { id: 'streaks', name: 'Vệt khí', role: 'Chuyển động', blend: 'normal', t: [0, 9],
-          desc: 'Vệt khí mảnh tách ra ở mép luồng khí, cứ 0,018 đến 0,034 s một vệt: đứng yên trong không khí khi quả cầu bay tiếp, dài ra về phía sau, cong nhẹ ra ngoài, nhạt dần theo chiều dài và tắt sau 0,16 đến 0,26 s.',
-          draw(c, t) { shots.forEach(sh => airStreaks(c, sh, t)); } },
       ];
       {
         const s1 = shot([-60, 290], [540, 300], .05, .62, 1.85, 20, 3);
@@ -1009,19 +1038,23 @@
         L.splice(L.findIndex(l => l.id === 'ball') + 1, 0, ...airLayers([s1]));
         ELEMENTS.push({ id: 'water_ball_big', name: 'Cầu nước lớn', title: 'Quả cầu nước lớn bay nhanh, khí bao quanh',
           dur: .85, hit: .67, pal, accent: '#a8ecff', build() { return {}; },
-          shape: 'Quả cầu nước to hơn khoảng 50 % (cỡ 1,85 so với 1,25) bay nhanh hơn (0,62 s qua màn), cùng dáng chất lỏng và đuôi nước. Phía trước là các tấm khí trắng mờ hình vòng cung ôm lấy quả cầu rồi trượt về sau dọc hai bên, như khí bị đẩy ra trước một viên thiên thạch; các vệt khí mảnh tách ra và ở lại phía sau.',
-          colour: 'Nước như "Quả cầu nước"; khí chỉ một màu trắng, độ mờ thấp (tấm khí 0,42, vệt 0,5, đốm khí nén 0,22), nên không lấn màu nước.',
-          timing: 'Mỗi làn khí đi từ trước ra sau trong 0,38 s, năm làn lệch pha nhau; vệt khí sống 0,16 đến 0,26 s.',
+          shape: 'Quả cầu nước to hơn khoảng 50 % (cỡ 1,85 so với 1,25) bay nhanh hơn (0,62 s qua màn), cùng dáng chất lỏng và đuôi nước. Phía trước là các tấm khí trắng mờ hình vòng cung ôm lấy quả cầu rồi trượt về sau dọc hai bên, như khí bị đẩy ra trước một viên thiên thạch.',
+          colour: 'Nước như "Quả cầu nước"; khí chỉ một màu trắng, độ mờ thấp (làn khí 0,4, đốm khí nén 0,22), nên không lấn màu nước.',
+          timing: 'Mỗi làn khí đi từ trước ra sau trong 0,38 s, năm làn lệch pha nhau.',
           shake: () => 0, layers: L });
       }
       {
         const s2 = shot([10, 290], T, .08, .34, 1.7, 0, 4);
-        const L = mkLayers2([s2], [2.1]);
+        const L = mkLayers2([s2], [1.45]), M = manySplash([s2], [1.45]);
         L.splice(L.findIndex(l => l.id === 'ball') + 1, 0, ...airLayers([s2]));
+        const set = (id, f, desc) => { const l = L.find(l => l.id === id); l.draw = f; if (desc) l.desc = desc; };
+        set('haze', M.haze); set('sglow', M.glow);
+        set('splash', M.body, 'Nước té nhiều hơn chứ không to hơn: mảng nước dựng lại ở cỡ thường (1,45) cộng hai bản nhỏ hơn (72 % và 66 %) xoay lên 31 độ và xuống 17 độ, trễ 0,035 và 0,06 s, nên có nhiều tia, nhiều mảnh bung ra. Tô mềm như quả cầu: dải chuyển màu dọc trong suốt (trên xanh sáng, dưới xanh dương), mép đậm hơn giữa, phần sáng là lõi nhòe, phần trắng là vệt sáng nhòe; không có viền cứng.');
+        set('drops', M.drops, 'Cả bốn bộ giọt (52 giọt hạt lệ, một nửa số bọt vòng), mỗi bộ cỡ lớn hơn một chút và bung trễ hơn 0,015 s; giọt tô mềm trong suốt: thân xanh dương, phần trong xanh sáng lệch lên, chấm trắng, không viền đậm.');
         ELEMENTS.push({ id: 'water_shot_big', name: 'Đòn cầu nước lớn', title: 'Quả cầu nước lớn bắn tới và té nước',
           dur: 1.5, hit: s2.hit, pal, accent: '#a8ecff', build() { return {}; },
-          shape: 'Vòng bắn, quả cầu nước lớn có khí bao quanh lao tới, rồi nước té bản 2 ở cỡ lớn hơn (2,1).',
-          colour: 'Như "Cầu nước lớn" và "Nước té 2".',
+          shape: 'Vòng bắn, quả cầu nước lớn có khí trắng ôm phía trước lao tới, rồi nước té bung ra nhiều hơn: ba lớp mảng nước xoay khác nhau và 52 giọt, tô mềm trong suốt như quả cầu.',
+          colour: 'Như "Cầu nước lớn"; nước té cùng dải màu trong suốt của quả cầu (#b4efff, #4ab2f2, #2470d2), lõi sáng #c4f2ff nhòe, vệt trắng nhòe.',
           timing: 'Cầu bay ' + s2.fl.toFixed(2).replace('.', ',') + ' s, trúng ở ' + s2.hit.toFixed(2).replace('.', ',') + ' s. ' + timing2,
           shake: t => 4 * decay(t, s2.hit, .22) ** 2, layers: L });
       }

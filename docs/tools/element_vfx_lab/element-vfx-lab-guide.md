@@ -14,7 +14,7 @@ Vòng 6 (2026-12-18): thêm "Lửa tái tạo 2" (lửa và khói), "Sét tái t
 
 Vòng 7 (2026-12-18): nước làm lại theo một ảnh gif tham khảo là một đòn bắn: "Đạn nước" (đạn vẽ bằng code, đổi cỡ và đường bay được), "Nước té" (dựng lại từ ảnh theo công thức của lửa), "Đòn bắn nước" (ghép hai phần) và "Loạt đạn nước" (ví dụ dùng lại: bốn viên nhỏ bay vòng cung). Bản cơ bản, mục 2.10 và `element-vfx-lab-water-shot-rebuild.md`. Thẻ "Nước" cũ giữ nguyên.
 
-Vòng 8 (2026-12-18): bản 2 của đòn bắn nước theo góp ý: đạn thành "Quả cầu nước" (khối chất lỏng bằng metaball, phần nước bị quán tính kéo lại phía sau thành chuỗi khối tròn uốn theo đường bay, rớt giọt), "Nước té 2" (viền và dải sáng cho từng mảng, chơi chậm hơn, giọt hạt lệ), "Đòn bắn nước 2" và "Loạt cầu nước". Sau đó quả cầu tô mềm và trong suốt, thêm "Cầu nước lớn" và "Đòn cầu nước lớn" (to hơn 50 %, luồng khí trắng nhạt ôm phía trước như thiên thạch). Mục 2.10 và §4 của `element-vfx-lab-water-shot-rebuild.md`. Bốn thẻ bản 1 giữ để so.
+Vòng 8 (2026-12-18): bản 2 của đòn bắn nước theo góp ý: đạn thành "Quả cầu nước" (khối chất lỏng bằng metaball, phần nước bị quán tính kéo lại phía sau thành chuỗi khối tròn uốn theo đường bay, rớt giọt), "Nước té 2" (viền và dải sáng cho từng mảng, chơi chậm hơn, giọt hạt lệ), "Đòn bắn nước 2" và "Loạt cầu nước". Sau đó quả cầu tô mềm và trong suốt, thêm "Cầu nước lớn" và "Đòn cầu nước lớn" (to hơn 50 %, luồng khí trắng nhạt ôm phía trước như thiên thạch; cầu lớn té nhiều nước hơn chứ không té to hơn, nước té tô mềm trong suốt). Mục 2.10 và §4 của `element-vfx-lab-water-shot-rebuild.md`. Bốn thẻ bản 1 giữ để so.
 
 ## 1. Chạy
 
@@ -376,23 +376,22 @@ Dài 1,80 s, va chạm lúc 0,43 s. Dải màu (tối đến sáng): `#0e2456` `
 
 Dài 0,85 s, va chạm lúc 0,67 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#a8ecff`.
 
-- **Hình:** Quả cầu nước to hơn khoảng 50 % (cỡ 1,85 so với 1,25) bay nhanh hơn (0,62 s qua màn), cùng dáng chất lỏng và đuôi nước. Phía trước là các tấm khí trắng mờ hình vòng cung ôm lấy quả cầu rồi trượt về sau dọc hai bên, như khí bị đẩy ra trước một viên thiên thạch; các vệt khí mảnh tách ra và ở lại phía sau.
-- **Màu:** Nước như "Quả cầu nước"; khí chỉ một màu trắng, độ mờ thấp (tấm khí 0,42, vệt 0,5, đốm khí nén 0,22), nên không lấn màu nước.
-- **Nhịp:** Mỗi làn khí đi từ trước ra sau trong 0,38 s, năm làn lệch pha nhau; vệt khí sống 0,16 đến 0,26 s.
+- **Hình:** Quả cầu nước to hơn khoảng 50 % (cỡ 1,85 so với 1,25) bay nhanh hơn (0,62 s qua màn), cùng dáng chất lỏng và đuôi nước. Phía trước là các tấm khí trắng mờ hình vòng cung ôm lấy quả cầu rồi trượt về sau dọc hai bên, như khí bị đẩy ra trước một viên thiên thạch.
+- **Màu:** Nước như "Quả cầu nước"; khí chỉ một màu trắng, độ mờ thấp (làn khí 0,4, đốm khí nén 0,22), nên không lấn màu nước.
+- **Nhịp:** Mỗi làn khí đi từ trước ra sau trong 0,38 s, năm làn lệch pha nhau.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
 | Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 0,85 | Chính dáng khối nước làm nhòe hai lớp (xanh sáng gần, xanh dương xa), nên quầng ôm theo cả đuôi. |
 | Quả cầu nước | Lõi | thường | 0,00 đến 0,85 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Tô mềm như lửa: một dải chuyển màu ngang hướng bay (trên xanh sáng, dưới xanh dương), đuôi sẫm dần về cuối, lõi sáng nhòe bên trong theo dáng nước, vệt bóng trắng mờ mép trên đầu cầu. |
 | Luồng khí | Chuyển động | thường | 0,00 đến 0,85 | Năm làn khí trắng mờ, mỗi làn là một đoạn vòng cung (parabol) ôm từ mặt trước vòng qua một bên, xen kẽ trên và dưới: sinh ra sát mặt trước, trượt dần về sau và mở rộng, dày ở giữa, nhọn hai đầu, nhạt dần về phía sau (độ mờ tối đa 0,4); thêm một đốm khí nén trắng rất nhạt ngay trước đầu cầu. Tắt khi trúng. |
-| Vệt khí | Chuyển động | thường | 0,00 đến 0,85 | Vệt khí mảnh tách ra ở mép luồng khí, cứ 0,018 đến 0,034 s một vệt: đứng yên trong không khí khi quả cầu bay tiếp, dài ra về phía sau, cong nhẹ ra ngoài, nhạt dần theo chiều dài và tắt sau 0,16 đến 0,26 s. |
 
 ### Đòn cầu nước lớn: Quả cầu nước lớn bắn tới và té nước
 
 Dài 1,50 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#a8ecff`.
 
-- **Hình:** Vòng bắn, quả cầu nước lớn có khí bao quanh lao tới, rồi nước té bản 2 ở cỡ lớn hơn (2,1).
-- **Màu:** Như "Cầu nước lớn" và "Nước té 2".
+- **Hình:** Vòng bắn, quả cầu nước lớn có khí trắng ôm phía trước lao tới, rồi nước té bung ra nhiều hơn: ba lớp mảng nước xoay khác nhau và 52 giọt, tô mềm trong suốt như quả cầu.
+- **Màu:** Như "Cầu nước lớn"; nước té cùng dải màu trong suốt của quả cầu (#b4efff, #4ab2f2, #2470d2), lõi sáng #c4f2ff nhòe, vệt trắng nhòe.
 - **Nhịp:** Cầu bay 0,34 s, trúng ở 0,42 s. Nước té 12 hình dựng lại, chơi 22 hình mỗi giây (0,55 s, chậm hơn ảnh gốc 30 ms một hình để đọc rõ chi tiết), giọt bắn còn thêm khoảng 0,4 s.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
@@ -402,10 +401,9 @@ Dài 1,50 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#0e2456` `
 | Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,50 | Chính dáng khối nước làm nhòe hai lớp (xanh sáng gần, xanh dương xa), nên quầng ôm theo cả đuôi. |
 | Quả cầu nước | Lõi | thường | 0,00 đến 1,50 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Tô mềm như lửa: một dải chuyển màu ngang hướng bay (trên xanh sáng, dưới xanh dương), đuôi sẫm dần về cuối, lõi sáng nhòe bên trong theo dáng nước, vệt bóng trắng mờ mép trên đầu cầu. |
 | Luồng khí | Chuyển động | thường | 0,00 đến 1,50 | Năm làn khí trắng mờ, mỗi làn là một đoạn vòng cung (parabol) ôm từ mặt trước vòng qua một bên, xen kẽ trên và dưới: sinh ra sát mặt trước, trượt dần về sau và mở rộng, dày ở giữa, nhọn hai đầu, nhạt dần về phía sau (độ mờ tối đa 0,4); thêm một đốm khí nén trắng rất nhạt ngay trước đầu cầu. Tắt khi trúng. |
-| Vệt khí | Chuyển động | thường | 0,00 đến 1,50 | Vệt khí mảnh tách ra ở mép luồng khí, cứ 0,018 đến 0,034 s một vệt: đứng yên trong không khí khi quả cầu bay tiếp, dài ra về phía sau, cong nhẹ ra ngoài, nhạt dần theo chiều dài và tắt sau 0,16 đến 0,26 s. |
-| Nước té | Va chạm | thường | 0,00 đến 1,50 | Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền. |
+| Nước té | Va chạm | thường | 0,00 đến 1,50 | Nước té nhiều hơn chứ không to hơn: mảng nước dựng lại ở cỡ thường (1,45) cộng hai bản nhỏ hơn (72 % và 66 %) xoay lên 31 độ và xuống 17 độ, trễ 0,035 và 0,06 s, nên có nhiều tia, nhiều mảnh bung ra. Tô mềm như quả cầu: dải chuyển màu dọc trong suốt (trên xanh sáng, dưới xanh dương), mép đậm hơn giữa, phần sáng là lõi nhòe, phần trắng là vệt sáng nhòe; không có viền cứng. |
 | Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,50 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
-| Giọt bắn | Hạt | thường | 0,00 đến 1,50 | Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng. |
+| Giọt bắn | Hạt | thường | 0,00 đến 1,50 | Cả bốn bộ giọt (52 giọt hạt lệ, một nửa số bọt vòng), mỗi bộ cỡ lớn hơn một chút và bung trễ hơn 0,015 s; giọt tô mềm trong suốt: thân xanh dương, phần trong xanh sáng lệch lên, chấm trắng, không viền đậm. |
 
 ### Nước: Cột nước phun
 

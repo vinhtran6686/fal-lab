@@ -87,15 +87,19 @@ viên thiên thạch):
 | Thẻ | id | Nội dung |
 |---|---|---|
 | Cầu nước lớn | `water_ball_big` | Cỡ 1,85 (thẻ "Quả cầu nước" 1,25), qua màn trong 0,62 s, có luồng khí. |
-| Đòn cầu nước lớn | `water_shot_big` | Vòng bắn, cầu lớn có luồng khí, nước té 2 cỡ 2,1. |
+| Đòn cầu nước lớn | `water_shot_big` | Vòng bắn, cầu lớn có luồng khí, nước té nhiều (xem dưới). |
 
 - Luồng khí (`airShells`): năm làn khí trắng, mỗi làn là một đoạn parabol đỉnh trước mặt cầu, ôm từ mặt trước vòng qua
   một bên (xen kẽ trên, dưới). Mỗi làn sinh sát mặt trước (đỉnh ở 1,5 R), trượt về sau tới 0,45 R và mở rộng (độ cong và
   chiều dài tăng), độ mờ theo sin của pha (tối đa 0,4). Vẽ bằng một dải tô liền thuôn nhọn hai đầu (không vẽ từng đoạn nét
   vì chỗ nối các đoạn bị chồng màu thành hạt), tô bằng dải chuyển màu nhạt dần về phía sau. Thêm một đốm khí nén trắng
   rất nhạt trước đầu cầu.
-- Vệt khí (`airStreaks`): vệt mảnh sinh ở mép luồng khí, đứng yên trong không khí khi cầu bay tiếp, dài ra về sau, cong
-  nhẹ ra ngoài, nhạt theo chiều dài, sống 0,16 đến 0,26 s.
+- Không có vệt khí li ti ở lại phía sau (góp ý thứ tư: chỉ cần vệt trắng phía trước quả cầu; bản thử có vệt khí đã bỏ).
+- Nước té của cầu lớn (góp ý thứ tư): quả cầu lớn phải té NHIỀU nước hơn, không phải té to hơn; phóng to cùng một hình
+  té không đẹp hơn. Cách làm (`splashMany`, `splashSoft`, `softDrops`): hình té dựng lại ở cỡ thường (1,45) cộng hai bản
+  nhỏ hơn (72 % và 66 %) xoay lên 31 độ và xuống 17 độ, trễ 0,035 và 0,06 s, nên có nhiều tia và mảnh bung ra hơn; dùng cả
+  bốn bộ giọt (52 giọt). Tô mềm như quả cầu: dải chuyển màu dọc trong suốt (60 đến 80 %), mép đậm hơn giữa, phần xanh
+  nhạt và phần trắng là lõi nhòe thay cho mảng phẳng có viền; giọt hạt lệ trong suốt không viền đậm; quầng giảm một nửa.
 - Trên nền sáng khí trắng gần như không thấy; nếu cần dùng trên nền sáng thì thêm một lớp viền xanh rất nhạt.
 
 Nước té 2 (`splash2Body`, `splash2Glow`, `splash2Drops`):
