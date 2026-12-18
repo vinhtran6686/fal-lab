@@ -77,6 +77,26 @@ Quả cầu (`ballBlobs`, `waterBall` trong `vfx_elements.js`) là một trườ
   lên trên rồi làm nhòe (5 và 9 px) và cắt trong dáng nước, một quầng trắng tròn ở đầu cầu, vệt bóng trắng mép mờ.
   Quầng ngoài là chính dáng nước làm nhòe (9 và 22 px), nên ôm cả đuôi. Tắt trong 0,12 s sau khi trúng.
 - Bài học: với chất lỏng, tông cứng có viền làm vật nặng; chuyển màu liền và lõi sáng nhòe làm vật trong và nhẹ.
+- Độ trong (góp ý thứ ba): thân chỉ còn 50 đến 74 % độ đậm (trên trong hơn dưới), mép đậm hơn giữa bằng hai nét viền
+  mờ trong dáng nước (rộng 0,55 R ở 20 % và 0,22 R ở 28 %: nhìn xiên qua nhiều nước hơn ở mép), lõi sáng giảm còn 50 %.
+  Mục tiêu phía sau nhìn xuyên qua được.
+
+Hai thẻ quả cầu lớn (vòng 8, góp ý thứ ba: quả cầu to hơn 50 %, bay nhanh, khí trắng nhạt bao quanh phía trước như một
+viên thiên thạch):
+
+| Thẻ | id | Nội dung |
+|---|---|---|
+| Cầu nước lớn | `water_ball_big` | Cỡ 1,85 (thẻ "Quả cầu nước" 1,25), qua màn trong 0,62 s, có luồng khí. |
+| Đòn cầu nước lớn | `water_shot_big` | Vòng bắn, cầu lớn có luồng khí, nước té 2 cỡ 2,1. |
+
+- Luồng khí (`airShells`): năm làn khí trắng, mỗi làn là một đoạn parabol đỉnh trước mặt cầu, ôm từ mặt trước vòng qua
+  một bên (xen kẽ trên, dưới). Mỗi làn sinh sát mặt trước (đỉnh ở 1,5 R), trượt về sau tới 0,45 R và mở rộng (độ cong và
+  chiều dài tăng), độ mờ theo sin của pha (tối đa 0,4). Vẽ bằng một dải tô liền thuôn nhọn hai đầu (không vẽ từng đoạn nét
+  vì chỗ nối các đoạn bị chồng màu thành hạt), tô bằng dải chuyển màu nhạt dần về phía sau. Thêm một đốm khí nén trắng
+  rất nhạt trước đầu cầu.
+- Vệt khí (`airStreaks`): vệt mảnh sinh ở mép luồng khí, đứng yên trong không khí khi cầu bay tiếp, dài ra về sau, cong
+  nhẹ ra ngoài, nhạt theo chiều dài, sống 0,16 đến 0,26 s.
+- Trên nền sáng khí trắng gần như không thấy; nếu cần dùng trên nền sáng thì thêm một lớp viền xanh rất nhạt.
 
 Nước té 2 (`splash2Body`, `splash2Glow`, `splash2Drops`):
 
