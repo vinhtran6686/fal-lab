@@ -385,6 +385,125 @@
     }
   }
 
+  /* ============================ BURST 2 ============================ */
+  {
+    // Version 2 of the rebuilt reference burst (rebuild_burst2.py, data in vfx_burst2_data.js): the lightning of the
+    // reference (sparks, V flash, streak, side bolts, ground ring) is cut out into its own effect, the fire and smoke
+    // layers are nested and smoothed over neighbouring drawings, and the red fire fades into its surroundings with a
+    // true blur (canvas shadow) instead of stepped rings.
+    const B = G.VFX_BURST2;
+    if (B) {
+      const fps = B.fps, N = B.n, dur = N / fps, hit = 22 / fps;
+      const FIRE = ['#664a58', '#86666f', '#f0561c', '#ffad3a', '#fff1c6'];
+      const LIGHT = ['#ff9a3c', '#fff6dc'];
+      const LS = lut([[0, '#5a4650', 0], [.2, '#6a535d', .18], [.45, '#7a636c', .3]], .14);
+      const cache = {};
+      const fi = t => Math.max(0, Math.min(N - 1, Math.floor(t * fps)));
+      const pathOf = (set, i, l) => {
+        const k = set + i + ':' + l; if (k in cache) return cache[k];
+        const d = B[set][i][l]; return (cache[k] = d ? new Path2D(d) : null);
+      };
+      const fillSet = (c, t, set, ids, cols) => {
+        const i = fi(t); c.save(); c.scale(.5, .5);
+        for (const l of ids) { const p = pathOf(set, i, l); if (p) { c.fillStyle = cols[l]; c.fill(p, 'evenodd'); } }
+        c.restore();
+      };
+      // soft fade around a set of shapes: the shapes are drawn far off the canvas and only their blurred shadow lands
+      // here, so the glow is a smooth gradient (no rings) that follows the outline; blur is in lab px
+      const OFF = 6000;
+      const soft = (c, t, set, ids, passes) => {
+        const i = fi(t), ps = ids.map(l => pathOf(set, i, l)).filter(Boolean); if (!ps.length) return;
+        const m = c.getTransform(), sc = Math.hypot(m.a, m.b);
+        c.save(); c.scale(.5, .5); c.translate(-OFF, 0); c.fillStyle = '#000';
+        for (const [col, a, blur] of passes) {
+          c.shadowColor = rgba(col, a); c.shadowBlur = blur * sc; c.shadowOffsetX = OFF * .5 * m.a; c.shadowOffsetY = OFF * .5 * m.b;
+          for (const p of ps) c.fill(p, 'evenodd');
+        }
+        c.restore();
+      };
+      const fadeEnd = t => 1 - smooth(dur - .5, dur - .1, t);
+
+      const smokeLayers = (tag) => [
+        {
+          id: 'smoke', name: 'Khói', role: 'Thân', blend: 'normal', back: true, t: [0, dur],
+          desc: 'Hai lớp khói (tối dưới, sáng trên) dựng lại từ ảnh gốc; mỗi lớp được làm mượt cùng hai hình kề trước sau nên mép không giật.',
+          draw(c, t) { fillSet(c, t, 'frames', [0, 1], FIRE); },
+        },
+        {
+          id: 'trail' + tag, name: 'Khói mềm', role: 'Tan biến', blend: 'normal', back: true, t: [hit + 1.2, dur],
+          desc: 'Khói mềm mép nhòe bốc lên lúc cuối (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm).',
+          draw(c, t) {
+            const a = env(t, hit + 1.2, dur, .35, .6);
+            const F = field(P.x - 80, P.y - 260, P.x + 80, P.y - 10, 4, (x, y) => {
+              const h = P.y - y, v = h / 240, cx = P.x + 22 * Math.sin(v * 5 - t * 1.6) * v;
+              return (1 - Math.abs(x - cx) / (12 + 26 * v) + .5 * fbm(x * .02, (y + t * 60) * .02, 2) - v * .7) * a;
+            });
+            paint(c, F, LS);
+          },
+        },
+      ];
+      const fireLayers = () => [
+        {
+          id: 'fade', name: 'Viền nhạt dần', role: 'Quầng sáng', blend: 'add', t: [0, dur],
+          desc: 'Viền ngoài của lửa đỏ nhạt dần ra nền: chính hình lửa làm nhòe thật (một dải chuyển màu liền, không chia vòng), đỏ cam sát mép, đỏ sẫm loang xa hơn.',
+          draw(c, t) { const g = fadeEnd(t); soft(c, t, 'frames', [2], [['#ff5a14', .7 * g, 14], ['#b8300c', .5 * g, 40]]); },
+        },
+        {
+          id: 'core', name: 'Lõi lửa', role: 'Lõi', blend: 'normal', t: [0, dur],
+          desc: 'Ba lớp lõi lồng nhau (dải đỏ cam chứa lõi cam chứa phần kem vàng), nên giữa hai tông chỉ có một đường mép mượt, không còn vụn răng cưa.',
+          draw(c, t) { fillSet(c, t, 'frames', [2, 3, 4], FIRE); },
+        },
+        {
+          id: 'heat', name: 'Lõi sáng', role: 'Quầng sáng', blend: 'add', t: [0, dur],
+          desc: 'Phần kem vàng phát sáng nhẹ vào lớp cam quanh nó, cũng là nhòe liền một dải.',
+          draw(c, t) { soft(c, t, 'frames', [4], [['#ffc060', .45 * fadeEnd(t), 10]]); },
+        },
+      ];
+      const lightLayers = () => [
+        {
+          id: 'lglow', name: 'Quầng sét', role: 'Quầng sáng', blend: 'add', t: [0, dur],
+          desc: 'Quầng của sét: hình sét làm nhòe hai tầng (cam gần, đỏ cam xa), sáng mạnh như ảnh gốc.',
+          draw(c, t) { soft(c, t, 'lframes', [0], [['#ff8a2a', .95, 9], ['#ff4a12', .6, 26]]); },
+        },
+        {
+          id: 'bolt', name: 'Sét', role: 'Chớp', blend: 'normal', t: [0, dur],
+          desc: 'Tia nhỏ báo trước, chớp chữ V, tia bay chéo, hai tia cong hai bên chân lửa và vòng sét sát đất, dựng lại từ ảnh gốc: viền cam, lõi trắng kem.',
+          draw(c, t) { fillSet(c, t, 'lframes', [0, 1], LIGHT); },
+        },
+      ];
+      const common = {
+        dur, hit, pal: ['#4a0c06', '#9a1d0c', '#f0561c', '#ffad3a', '#ffc46a', '#fff1c6', '#fff8e2'], accent: '#ff8a2a',
+        build() { return {}; },
+      };
+      const timing = 'Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, ' + N + ' hình (' + dur.toFixed(2).replace('.', ',') + ' s).';
+      ELEMENTS.push(Object.assign({}, common, {
+        id: 'burst2', name: 'Lửa tái tạo 2', title: 'Lửa và khói (dựng lại, đã tách sét)',
+        shape: 'Dựng lại từ ảnh tham khảo bằng bộ tái tạo vector của repo, bỏ phần sét ra hiệu ứng riêng. Ba lớp lõi lồng nhau (lớp dưới chứa lớp trên) và mỗi lớp được làm mượt cùng hai hình kề trước sau, rồi nhòe và lấy viền Bezier: mép giữa các tông là một đường cong liền, không đứt gãy hay gấp khúc.',
+        colour: 'Khói nâu tím, lõi đỏ cam, cam, kem vàng như bản 1. Viền ngoài của lửa đỏ nhạt dần ra nền bằng một dải nhòe liền (đỏ cam gần mép, đỏ sẫm xa hơn) thay cho ba vòng nét phân tầng.',
+        timing: timing + ' Lửa bắt đầu từ hình 24 (ngay sau chớp sét), khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60.',
+        shake: t => 4 * decay(t, 24 / fps, .3) ** 2,
+        layers: [...smokeLayers(''), ...fireLayers()],
+      }));
+      ELEMENTS.push(Object.assign({}, common, {
+        id: 'burst_bolt', name: 'Sét tái tạo', title: 'Sét đi kèm lửa (tách từ ảnh tham khảo)',
+        pal: ['#7a1e08', '#c2360e', '#ff4a12', '#ff8a2a', '#ff9a3c', '#ffe2b0', '#fff6dc'],
+        shape: 'Phần sét tách ra từ cùng ảnh tham khảo: tia nhỏ báo trước, chớp chữ V, tia bay chéo, hai tia cong hai bên và vòng sét sát đất. Sét giữ mũi nhọn (làm mượt nhẹ hơn lửa) và không làm mượt theo thời gian vì sét chỉ sống một hai hình.',
+        colour: 'Lõi trắng kem, viền cam, quầng cam và đỏ cam nhòe liền; sáng hơn lửa để làm điểm nhấn.',
+        timing: timing + ' Tia nhỏ báo trước, chớp chữ V ở hình 22 (khung va chạm), tia cong hai bên ở hình 25 đến 29.',
+        shake: t => 6 * decay(t, hit, .2) ** 2,
+        layers: lightLayers(),
+      }));
+      ELEMENTS.push(Object.assign({}, common, {
+        id: 'burst2_full', name: 'Lửa 2 + sét', title: 'Lửa tái tạo 2 chơi cùng sét tái tạo',
+        shape: 'Hai hiệu ứng tách rời chơi cùng lúc: sét mở màn và quất quanh chân, lửa và khói bùng sau đó. Tắt lớp "Sét" và "Quầng sét" thì còn lửa riêng.',
+        colour: 'Như hai thẻ riêng: sét trắng cam sáng hơn lửa đỏ cam.',
+        timing: timing + ' Sét chớp ở hình 22, lửa bùng ngay sau.',
+        shake: t => 6 * decay(t, hit, .3) ** 2,
+        layers: [...smokeLayers('f'), ...fireLayers(), ...lightLayers()],
+      }));
+    }
+  }
+
   /* ============================ WATER ============================ */
   {
     const hit = .5, dur = 2.1, G = 1150;

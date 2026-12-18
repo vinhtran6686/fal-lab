@@ -68,7 +68,8 @@ docs/
 │   ├── launcher/
 │   │   └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
 │   └── element_vfx_lab/
-│       └── element-vfx-lab-guide.md                       tools/element_vfx_lab/: 9 VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố
+│       ├── element-vfx-lab-guide.md                       tools/element_vfx_lab/: 9 VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố, lửa và sét dựng lại từ ảnh tham khảo
+│       └── element-vfx-lab-fire-rebuild-lessons.md        điểm user khen và lỗi đã sửa khi dựng lại lửa từ ảnh tham khảo, quy tắc để sau gộp vào lib-fx
 ```
 
 ## Docs nằm cạnh code (không chuyển vào docs/)

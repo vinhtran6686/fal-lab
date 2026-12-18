@@ -1,6 +1,6 @@
 # Phòng thử VFX nguyên tố: nghiên cứu và cấu hình lớp
 
-Trang `tools/element_vfx_lab/index.html` vẽ chín hiệu ứng nguyên tố (lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối), cộng một hiệu ứng lửa dựng lại từ ảnh tham khảo (vòng 5), bằng Canvas 2D, không gọi fal.ai (0 USD). Bộ này làm mới từ nghiên cứu, độc lập với `lib-fx/` và các công thức có sẵn trong repo: không dùng chung code, không dùng chung bảng màu. Doc này ghi lại các nguyên tắc đã nghiên cứu, cấu hình lớp của từng nguyên tố và cách thêm nguyên tố mới.
+Trang `tools/element_vfx_lab/index.html` vẽ chín hiệu ứng nguyên tố (lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối), cộng lửa và sét dựng lại từ ảnh tham khảo (vòng 5 và 6), bằng Canvas 2D, không gọi fal.ai (0 USD). Bộ này làm mới từ nghiên cứu, độc lập với `lib-fx/` và các công thức có sẵn trong repo: không dùng chung code, không dùng chung bảng màu. Doc này ghi lại các nguyên tắc đã nghiên cứu, cấu hình lớp của từng nguyên tố và cách thêm nguyên tố mới.
 
 Vòng 2 (2026-12-17): sau lần review đầu (sét và ánh sáng đẹp nhất, đất tạm ổn, các nguyên tố còn lại "fake" vì nét thô cứng, không ngẫu nhiên như vật lý), lửa, nước, băng, gió, độc, bóng tối được làm lại từ đầu và đất được làm thật hơn, theo các quy luật ở mục 2.5. Sét và ánh sáng giữ nguyên.
 
@@ -9,6 +9,8 @@ Vòng 3 (2026-12-18): lửa và nước chuyển sang kiểu vector art, nhiều
 Vòng 4 (2026-12-18): lửa làm lại theo từng lớp của một ảnh gif tham khảo (hiệu ứng khói lửa màu lam) đổi sang đỏ cam, để nét mềm hơn và mẩu đứt ra gọn (mục 2.7).
 
 Vòng 5 (2026-12-18): thêm thẻ "Lửa tái tạo": cùng ảnh gif đó được dựng lại bằng bộ tái tạo vector của repo (`lib-fx/_tools/vectorfx.py`) thay cho vẽ tay, rồi đổi màu sang đỏ cam (mục 2.8). Đây là ngoại lệ duy nhất với nguyên tắc độc lập ở trên, theo yêu cầu của user; thẻ "Lửa" vòng 4 vẫn giữ để so.
+
+Vòng 6 (2026-12-18): thêm "Lửa tái tạo 2" (lửa và khói), "Sét tái tạo" (phần sét tách ra từ cùng ảnh) và "Lửa 2 + sét" (hai cái chơi cùng): mép mịn hơn, viền lửa nhạt dần ra nền, sét thành hiệu ứng riêng (mục 2.9). "Lửa tái tạo" giữ lại để so. Điểm user khen và quy tắc rút ra: `element-vfx-lab-fire-rebuild-lessons.md`.
 
 ## 1. Chạy
 
@@ -127,6 +129,17 @@ Thay vì vẽ tay theo các lớp của ảnh gif, vòng 5 cho bộ tái tạo c
 
 Muốn dựng hiệu ứng khác cùng cách: lập profile mới (`vectorfx.py init`), `check` cho tới khi phần không thuộc lớp nào dưới khoảng 5 %, `measure`, `rebuild`, rồi chép `export_burst.py` đổi tên lớp, ngưỡng mẩu và điểm neo.
 
+### 2.9 Bản 2: tách sét, lớp lồng nhau, viền nhạt dần (vòng 6)
+
+`tools/element_vfx_lab/rebuild_burst2.py` dùng cùng profile `smoke-burst` và cùng các hàm của bộ vector (`measure.layer_masks`, `full_targets`, `smooth_simplify`), nhưng tự chuẩn bị mặt nạ trước khi lấy viền:
+
+1. Tách sét: trong ba màu lõi, hình 0 đến 23 là sét hết (tia báo trước, chớp chữ V, tia bay); hình 24 đến 32 lửa là khối lớn nhất còn lại sau khi mở hình bằng đĩa bán kính 16 px (của mặt nạ), phần mảnh còn lại (tia cong hai bên, vòng sát đất, tia bay) là sét; từ hình 33 là lửa hết. Khói tối chạy tiếp ra sau chỗ sét bị cắt và được lấp lỗ.
+2. Lớp lồng nhau: dải đỏ cam = cả khối lửa, lõi cam = cam và kem, kem = kem; nên giữa hai tông chỉ có một đường mép.
+3. Làm mượt: lửa và khói lấy trung bình với hình trước và sau (khói từ hình 24, lửa từ hình 25), nhòe (lõi 3,5 đến 4 px, khói 5 px), cắt ở 0,5, mở hình 2 px, bỏ mẩu và lỗ nhỏ, rồi `smooth_simplify` (`sigma` 6, `corner_deg` 125). Sét chỉ nhòe nhẹ và làm mượt nhẹ hơn để giữ mũi nhọn.
+4. Ghi `vfx_burst2_data.js` (`window.VFX_BURST2`: `frames` cho 5 lớp lửa và khói, `lframes` cho 2 lớp sét: viền và lõi).
+
+Trong phòng thử, viền ngoài của lửa đỏ và quầng sét vẽ bằng bóng mờ của canvas: hình được vẽ xa ngoài khung, chỉ bóng nhòe rơi vào khung, nên ra một dải chuyển màu liền bám theo hình (độ nhòe tính theo cỡ đang xem).
+
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
@@ -168,6 +181,53 @@ Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#4a0c06` `
 | Khói mềm (sau mục tiêu) | Tan biến | thường | 2,08 đến 3,12 | Khói mềm mép nhòe bốc lên lúc cuối, như phần khói mờ cuối ảnh gốc (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm). |
 | Quầng sáng | Quầng sáng | cộng màu | 0,00 đến 3,12 | Quầng sáng theo đúng hình lõi: ba lớp lõi tô thêm ba vòng nét dày trong suốt (rộng đỏ, vừa cam, hẹp vàng), cộng sáng lên khói và nền như vùng nhòe quanh lõi của bản gốc, tắt dần theo lõi. |
 | Lõi lửa | Lõi | thường | 0,00 đến 3,12 | Ba lớp lõi dựng lại: dải đỏ cam, lõi cam, phần kem vàng nóng nhất; gồm cả tia nhỏ báo trước, chớp chữ V, tia cong và vòng bắn của bản gốc. |
+
+### Lửa tái tạo 2: Lửa và khói (dựng lại, đã tách sét)
+
+Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#4a0c06` `#9a1d0c` `#f0561c` `#ffad3a` `#ffc46a` `#fff1c6` `#fff8e2`, màu nhấn `#ff8a2a`.
+
+- **Hình:** Dựng lại từ ảnh tham khảo bằng bộ tái tạo vector của repo, bỏ phần sét ra hiệu ứng riêng. Ba lớp lõi lồng nhau (lớp dưới chứa lớp trên) và mỗi lớp được làm mượt cùng hai hình kề trước sau, rồi nhòe và lấy viền Bezier: mép giữa các tông là một đường cong liền, không đứt gãy hay gấp khúc.
+- **Màu:** Khói nâu tím, lõi đỏ cam, cam, kem vàng như bản 1. Viền ngoài của lửa đỏ nhạt dần ra nền bằng một dải nhòe liền (đỏ cam gần mép, đỏ sẫm xa hơn) thay cho ba vòng nét phân tầng.
+- **Nhịp:** Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, 78 hình (3,12 s). Lửa bắt đầu từ hình 24 (ngay sau chớp sét), khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Khói (sau mục tiêu) | Thân | thường | 0,00 đến 3,12 | Hai lớp khói (tối dưới, sáng trên) dựng lại từ ảnh gốc; mỗi lớp được làm mượt cùng hai hình kề trước sau nên mép không giật. |
+| Khói mềm (sau mục tiêu) | Tan biến | thường | 2,08 đến 3,12 | Khói mềm mép nhòe bốc lên lúc cuối (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm). |
+| Viền nhạt dần | Quầng sáng | cộng màu | 0,00 đến 3,12 | Viền ngoài của lửa đỏ nhạt dần ra nền: chính hình lửa làm nhòe thật (một dải chuyển màu liền, không chia vòng), đỏ cam sát mép, đỏ sẫm loang xa hơn. |
+| Lõi lửa | Lõi | thường | 0,00 đến 3,12 | Ba lớp lõi lồng nhau (dải đỏ cam chứa lõi cam chứa phần kem vàng), nên giữa hai tông chỉ có một đường mép mượt, không còn vụn răng cưa. |
+| Lõi sáng | Quầng sáng | cộng màu | 0,00 đến 3,12 | Phần kem vàng phát sáng nhẹ vào lớp cam quanh nó, cũng là nhòe liền một dải. |
+
+### Sét tái tạo: Sét đi kèm lửa (tách từ ảnh tham khảo)
+
+Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#7a1e08` `#c2360e` `#ff4a12` `#ff8a2a` `#ff9a3c` `#ffe2b0` `#fff6dc`, màu nhấn `#ff8a2a`.
+
+- **Hình:** Phần sét tách ra từ cùng ảnh tham khảo: tia nhỏ báo trước, chớp chữ V, tia bay chéo, hai tia cong hai bên và vòng sét sát đất. Sét giữ mũi nhọn (làm mượt nhẹ hơn lửa) và không làm mượt theo thời gian vì sét chỉ sống một hai hình.
+- **Màu:** Lõi trắng kem, viền cam, quầng cam và đỏ cam nhòe liền; sáng hơn lửa để làm điểm nhấn.
+- **Nhịp:** Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, 78 hình (3,12 s). Tia nhỏ báo trước, chớp chữ V ở hình 22 (khung va chạm), tia cong hai bên ở hình 25 đến 29.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Quầng sét | Quầng sáng | cộng màu | 0,00 đến 3,12 | Quầng của sét: hình sét làm nhòe hai tầng (cam gần, đỏ cam xa), sáng mạnh như ảnh gốc. |
+| Sét | Chớp | thường | 0,00 đến 3,12 | Tia nhỏ báo trước, chớp chữ V, tia bay chéo, hai tia cong hai bên chân lửa và vòng sét sát đất, dựng lại từ ảnh gốc: viền cam, lõi trắng kem. |
+
+### Lửa 2 + sét: Lửa tái tạo 2 chơi cùng sét tái tạo
+
+Dài 3,12 s, va chạm lúc 0,88 s. Dải màu (tối đến sáng): `#4a0c06` `#9a1d0c` `#f0561c` `#ffad3a` `#ffc46a` `#fff1c6` `#fff8e2`, màu nhấn `#ff8a2a`.
+
+- **Hình:** Hai hiệu ứng tách rời chơi cùng lúc: sét mở màn và quất quanh chân, lửa và khói bùng sau đó. Tắt lớp "Sét" và "Quầng sét" thì còn lửa riêng.
+- **Màu:** Như hai thẻ riêng: sét trắng cam sáng hơn lửa đỏ cam.
+- **Nhịp:** Đúng nhịp ảnh gốc: 25 hình vẽ mỗi giây, 78 hình (3,12 s). Sét chớp ở hình 22, lửa bùng ngay sau.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Khói (sau mục tiêu) | Thân | thường | 0,00 đến 3,12 | Hai lớp khói (tối dưới, sáng trên) dựng lại từ ảnh gốc; mỗi lớp được làm mượt cùng hai hình kề trước sau nên mép không giật. |
+| Khói mềm (sau mục tiêu) | Tan biến | thường | 2,08 đến 3,12 | Khói mềm mép nhòe bốc lên lúc cuối (bộ tái tạo chỉ dựng mảng phẳng nên phần này vẽ thêm). |
+| Viền nhạt dần | Quầng sáng | cộng màu | 0,00 đến 3,12 | Viền ngoài của lửa đỏ nhạt dần ra nền: chính hình lửa làm nhòe thật (một dải chuyển màu liền, không chia vòng), đỏ cam sát mép, đỏ sẫm loang xa hơn. |
+| Lõi lửa | Lõi | thường | 0,00 đến 3,12 | Ba lớp lõi lồng nhau (dải đỏ cam chứa lõi cam chứa phần kem vàng), nên giữa hai tông chỉ có một đường mép mượt, không còn vụn răng cưa. |
+| Lõi sáng | Quầng sáng | cộng màu | 0,00 đến 3,12 | Phần kem vàng phát sáng nhẹ vào lớp cam quanh nó, cũng là nhòe liền một dải. |
+| Quầng sét | Quầng sáng | cộng màu | 0,00 đến 3,12 | Quầng của sét: hình sét làm nhòe hai tầng (cam gần, đỏ cam xa), sáng mạnh như ảnh gốc. |
+| Sét | Chớp | thường | 0,00 đến 3,12 | Tia nhỏ báo trước, chớp chữ V, tia bay chéo, hai tia cong hai bên chân lửa và vòng sét sát đất, dựng lại từ ảnh gốc: viền cam, lõi trắng kem. |
 
 ### Nước: Cột nước phun
 
@@ -344,9 +404,10 @@ Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `
 | File | Nội dung |
 |---|---|
 | `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
-| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố và "Lửa tái tạo", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố và bốn thẻ dựng lại từ ảnh tham khảo, mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
 | `tools/element_vfx_lab/vfx_burst_data.js` | `window.VFX_BURST`: hiệu ứng dựng lại (mục 2.8), tạo bằng `export_burst.py`, không sửa tay |
 | `tools/element_vfx_lab/export_burst.py` | đổi SVG của `vectorfx.py rebuild smoke-burst` sang `vfx_burst_data.js` |
+| `tools/element_vfx_lab/rebuild_burst2.py`, `vfx_burst2_data.js` | bản 2: tách sét, lớp lồng nhau, làm mượt theo thời gian (mục 2.9); dữ liệu tạo bằng script, không sửa tay |
 | `tools/element_vfx_lab/index.html` | trang xem: thẻ, khung, điều khiển, danh sách lớp, ghi chú |
 
 Mọi thứ tất định: `build(seed)` gieo sẵn mọi số ngẫu nhiên (vị trí hạt, góc, độ dài) một lần, `draw(c, t, S)` chỉ là hàm của thời gian. Nhờ vậy kéo thanh thời gian về sau hay về trước đều cho đúng khung đó.
