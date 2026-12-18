@@ -1,0 +1,12 @@
+{
+  "id": "jade_guardian",
+  "class": "hero",
+  "tier": "M",
+  "H": 60,
+  "role": "melee",
+  "sources": {
+    "design": [
+      "master_v01.png"
+    ]
+  }
+}
