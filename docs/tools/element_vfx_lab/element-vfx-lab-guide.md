@@ -22,7 +22,7 @@ Vòng 10 (2026-12-18): thẻ "Đất" cũ bị xoá, chỉ còn "Đất 2". Đ�
 
 Vòng 11 (2026-12-18): Đất 2 được duyệt, giữ nguyên. Hai ảnh tham khảo của nó lưu ở `ref/vfx/earth-rocks/` (`rock-sheet.png` bộ đá vector, `glowing-crack.png` vết nứt phát sáng). Thêm "Đất 3": đường dư chấn, đá trồi lần lượt từ chỗ đập xuống, nhỏ ở đầu và to dần về cuối (mục 2.12).
 
-Vòng 12 (2026-12-18): Đất 2 và Đất 3 được duyệt; công thức của cả hai ghi ở `element-vfx-lab-earth-recipe.md`. Thêm "Sét 2": sét vẽ lại theo một bộ tia sét vector tham khảo, không làm tối nền, vết nứt đất như Đất 2 và 3 đổi sang màu sét (mục 2.13). Thẻ "Sét" cũ giữ để so.
+Vòng 12 (2026-12-18): Đất 2 và Đất 3 được duyệt; công thức của cả hai ghi ở `element-vfx-lab-earth-recipe.md`. Thêm "Sét 2": tia sét từ trời xuống, vẽ như sét của lửa ("Sét tái tạo") nhưng màu trắng xanh, không làm tối nền, vết nứt đất như Đất 2 và 3 đổi sang màu sét (mục 2.13). Thẻ "Sét" cũ giữ để so.
 
 ## 1. Chạy
 
@@ -179,15 +179,19 @@ Góp ý: như một nhân vật đập xuống đất, các viên đá lần lư
 3. Chuyển động: mỗi viên nghiêng về phía trước 18 đến 29 độ và trượt ra khỏi đất theo trục của nó (không phải thẳng đứng), chậm dần, không vượt, giữ nguyên hình; cụm sau trồi trễ hơn cụm trước 0,055 s; viên to trồi lâu hơn (0,12 đến 0,24 s). Rung màn hình mạnh dần theo cỡ viên. Lún xuống theo cùng thứ tự.
 4. Mỗi chân: chùm rãnh nứt hình nêm như Đất 2 (lòng sáng cam lúc trồi rồi tắt), quầng cam nhỏ, cụm bụi thấp và vài viên đá nhỏ văng; một rãnh nứt chính chạy dọc đường, đi trước các viên đá.
 
-### 2.13 Sét 2: tia sét vector ba tông (vòng 12)
+### 2.13 Sét 2: tia từ trời xuống, vẽ như sét của lửa (vòng 12)
 
-Góp ý: không cần làm tối nền; làm lại sét theo kiểu vector như các hiệu ứng trên, theo một ảnh tham khảo (một bộ tia sét xanh đánh xuống chớp sáng và vòng elip dưới đất); vết nứt đất như Đất 2 và 3, đổi màu cho hợp.
+Góp ý lần 1: không làm tối nền; làm lại sét theo kiểu vector, theo một bộ tia sét tham khảo (`ref/vfx/lightning/bolt-sheet.png`); vết nứt đất như Đất 2 và 3, đổi màu cho hợp. Bản đầu vẽ tia thành dải ba tông góc vát sắc (viền xanh, thân xanh nhạt, lõi trắng), chớp sao và vòng elip tím: user thấy chưa đẹp.
 
-1. Tia là một dải tô kín, không phải nét vẽ: đường gấp khúc góc nhọn (7 đến 9 khúc, biên độ nhỏ dần về gần đất), thỉnh thoảng lùi ngược một đoạn ngắn thành chỗ móc; bề rộng nhọn ở trên rồi dày mỏng xen kẽ (0,45 đến 1,45 lần); góc gấp giữ nhọn (nối vát theo góc); gai nhỏ chĩa ra ở các khúc gấp phía ngoài.
-2. Ba tông phẳng chồng nhau: viền xanh `#3d9bff`, thân xanh nhạt `#9be9ff` (58 % bề rộng), lõi trắng `#f4feff` (24 %). Quầng là chính hình tia làm nhòe thật (bóng mờ canvas, hai tầng), cộng sáng.
-3. Nhịp: hiện từ trên xuống trong 0,03 s, nháy, rồi bị ăn mòn từ trên xuống (bề rộng về 0, đầu trên mất trước). Ba lần đánh, mỗi lần một hình mới, yếu và mảnh dần. Không tối nền, không chớp toàn khung.
-4. Chân tia: chớp sao (chùm tia mảnh toả lên, vài tia nằm ngang sát đất, elip trắng ở tâm), vòng elip dẹt xanh tím sát đất có mép sáng, đốm sáng bốn cánh bay lên.
-5. Vết nứt dùng chung hàm `crackPoly` với Đất 2 và 3 (giờ đặt ở đầu file), đổi màu: lòng `#0d1530`, thành xa `#264a80`, môi `#93ccff`, lòng sáng `#f2fdff` rồi `#5cc6ff` rồi `#2650d8`; sáng lại mỗi lần đánh. Điện dư bò dọc rãnh.
+Góp ý lần 2: sét trong lửa ("Sét tái tạo") khá ổn, chỉ có hình chưa hợp; giữ cách vẽ đó, đổi hình thành tia từ trời xuống, màu trắng xanh. Bản hiện tại:
+
+1. Cách vẽ lấy từ sét của lửa: mỗi hình là một khối phẳng, phần lớn là lõi trắng xanh `#f2fcff`, viền xanh `#5fc4ff` mảnh; mép rách mềm (mỗi bên của hình bị đẩy ra vào theo nhiễu, lõi có nhiễu riêng); quầng là chính hình làm nhòe hai tầng (`#7fd8ff` gần 9 px, `#2a6cff` xa 26 px), cộng sáng. Cam của sét lửa đổi sang xanh theo đúng thứ bậc sáng tối.
+2. Hình mới: tia gấp khúc từ trời xuống chân mục tiêu (6 đến 7 khúc, lắc to ở trên, nhỏ dần gần đất, thỉnh thoảng lùi ngược một đoạn), kim nhọn ở trên, dày mỏng xen kẽ, to nhất sát đất.
+3. Các phần của sét lửa giữ lại, đặt vào chỗ tia chạm đất: chớp chữ V bung lên hai bên, khối chớp mép rách ở chân, hai móc cong vẩy ra hai bên, vòng sét đứt đoạn xoay quanh chân, mảnh nhỏ nháy báo trước.
+4. Nhịp: tia hiện từ trên xuống trong 0,03 s, sáng 0,1 s (nháy theo 25 hình mỗi giây), rồi vỡ thành mảnh cong nhọn hai đầu, trôi nhẹ ra và bị ăn mòn tại chỗ (0,15 đến 0,3 s), như mảnh sét lửa bay ra. Đánh lại một lần, hình mới, yếu hơn.
+5. Vết nứt dùng chung hàm `crackPoly` với Đất 2 và 3 (đặt ở đầu file), đổi màu: lòng `#0d1530`, thành xa `#264a80`, môi `#93ccff`, lòng sáng `#f2fdff` rồi `#5cc6ff` rồi `#2650d8`; sáng lại khi đánh lại; điện dư (mảnh sét nhỏ cùng kiểu) nháy dọc rãnh.
+
+Quy tắc rút ra: khi user khen cách vẽ của một hiệu ứng, giữ nguyên cách vẽ (khối, viền, mép, quầng, cách vỡ) và chỉ thay hình và màu; đừng nghĩ ra cách vẽ mới.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -555,27 +559,22 @@ Dài 1,60 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#0b0820` `
 | Điện dư | Tan biến | cộng màu | 0,80 đến 1,60 | Tia nhỏ nháy lách tách quanh mục tiêu, thưa dần: dư âm của cú đánh. |
 | Khói khét | Khói | thường | 0,60 đến 1,60 | Vài cụm khói xám nhỏ bốc lên từ vết cháy. |
 
-### Sét 2: Sét đánh xuống (bản vector)
+### Sét 2: Sét đánh xuống (vẽ như sét của lửa)
 
-Dài 1,50 s, va chạm lúc 0,40 s. Dải màu (tối đến sáng): `#0b1640` `#1f4fe0` `#2f7dff` `#3d9bff` `#9be9ff` `#dff9ff` `#ffffff`, màu nhấn `#6fd3ff`.
+Dài 1,50 s, va chạm lúc 0,40 s. Dải màu (tối đến sáng): `#0b1640` `#1d47d6` `#2f7dff` `#5fc4ff` `#a8e6ff` `#e4f8ff` `#ffffff`, màu nhấn `#7fd8ff`.
 
-- **Hình:** Tia sét là một dải dày gấp khúc góc nhọn (có chỗ móc ngược và gai nhỏ ở các khúc gấp), nhọn ở trên, dày mỏng xen kẽ, đánh từ trời xuống đúng chân mục tiêu; vài nhánh ngắn chĩa ra rồi tắt trước. Chân tia: một chớp sáng hình sao toả tia lên trên và một vòng elip xanh tím dẹt sát đất. Đất nứt thành các rãnh hình nêm như Đất 2 và Đất 3.
-- **Màu:** Ba tông phẳng chồng nhau như các hiệu ứng vector khác: viền xanh #3d9bff, thân xanh nhạt #9be9ff, lõi trắng #f4feff; quầng xanh dương làm nhòe từ chính hình tia. Vòng nền xanh tím #2b3ccc, mép sáng #86a6ff. Rãnh nứt đổi sang màu sét: lòng xanh đen, thành xanh thép, lòng rãnh sáng trắng xanh lúc đánh rồi tắt. Không làm tối nền.
-- **Nhịp:** Báo trước 0,4 s (vòng nền hiện mờ, tia điện nhỏ bò trên đất, đốm sáng bay lên, tia dẫn đường mảnh 0,1 s cuối). Đánh: tia hiện từ trên xuống trong 0,03 s, nháy, rồi bị ăn mòn từ trên xuống; đánh lại 2 lần với hình mới, yếu dần. Rãnh nứt mở trong 0,07 s lúc đánh, sáng lại mỗi lần đánh, điện dư bò dọc rãnh rồi tắt; rãnh mờ đi ở cuối.
+- **Hình:** Vẽ như "Sét tái tạo" (sét tách từ ảnh lửa) nhưng đổi hình: tia gấp khúc từ trời xuống chân mục tiêu, kim nhọn ở trên, dày mỏng xen kẽ, to nhất sát đất; mép rách mềm. Tia chạm đất (sau 0,03 s) thì bung chớp chữ V, một khối chớp mép rách ở chân, hai móc cong vẩy ra hai bên và một vòng sét đứt đoạn xoay quanh chân. Sau khi đánh, tia vỡ thành các mảnh cong nhọn hai đầu, trôi nhẹ ra rồi bị ăn mòn tại chỗ. Đất nứt thành rãnh hình nêm như Đất 2 và Đất 3.
+- **Màu:** Như sét của lửa, đổi cam thành xanh: phần lớn là lõi trắng xanh #f2fcff, viền mảnh xanh #5fc4ff, quầng là chính hình làm nhòe hai tầng (xanh nhạt #7fd8ff gần, xanh dương #2a6cff xa), cộng sáng. Rãnh nứt màu sét: lòng xanh đen, thành xanh thép, lòng sáng trắng xanh lúc đánh. Không làm tối nền.
+- **Nhịp:** Báo trước 0,4 s: mảnh sét nhỏ nháy quanh chân, dày dần, tia dẫn đường mảnh trong 0,08 s cuối. Đánh: tia hiện từ trên xuống trong 0,03 s, sáng 0,1 s (nháy theo 25 hình mỗi giây), chớp chữ V bung trong 0,04 s; rồi tia vỡ thành mảnh và tan trong 0,15 đến 0,3 s. Đánh lại một lần yếu hơn ở 0,6 s. Vòng sét quanh chân xoay và tan trong 0,5 s; điện dư nháy dọc rãnh nứt rồi tắt.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Nứt đất (sau mục tiêu) | Vết đất | thường | 0,40 đến 1,50 | Rãnh nứt hình nêm như Đất 2 và Đất 3 (gãy góc thẳng, to ở tâm, nhọn ở đầu, có nhánh), mở trong 0,07 s lúc sét đánh. Đổi màu theo sét: lòng xanh đen, thành xa xanh thép, môi sáng xanh nhạt; gần tâm lòng rãnh sáng trắng xanh, sáng lại mỗi lần đánh rồi tắt; rãnh mờ dần ở cuối. |
-| Vòng nền (sau mục tiêu) | Vết đất | thường | 0,05 đến 1,20 | Vòng elip dẹt xanh tím sát đất quanh chân: hiện mờ lúc tích điện, nở ra khi đánh (mặt trong xanh tím trong suốt, mép sáng, một vòng trong mảnh), đập lại nhẹ mỗi lần đánh lại rồi tan. |
-| Quầng chân (sau mục tiêu) | Quầng sáng | cộng màu | 0,00 đến 1,10 | Quầng xanh dương trên đất quanh chân: lớn dần lúc tích điện, bừng lên mỗi lần đánh rồi tắt. |
-| Tích điện | Báo trước | thường | 0,00 đến 0,40 | Tia điện nhỏ (dải ba tông như tia chính) bò trên đất quanh chân, dày dần; 0,1 s cuối có tia dẫn đường mảnh và mờ đi từ trời xuống theo đúng đường tia chính. |
-| Quầng tia | Quầng sáng | cộng màu | 0,40 đến 0,80 | Chính hình tia làm nhòe thật thành quầng xanh hai tầng (gần sáng, xa rộng), cộng sáng lên nền: viền nhạt dần liền, không có vòng nét. |
-| Tia chính | Lõi | thường | 0,40 đến 0,80 | Dải dày gấp khúc góc nhọn, có chỗ móc ngược, gai nhỏ ở các khúc gấp; nhọn ở trên, dày mỏng xen kẽ. Ba tông phẳng chồng nhau: viền xanh, thân xanh nhạt, lõi trắng. Hiện từ trên xuống trong 0,03 s, nháy, rồi bị ăn mòn từ trên xuống. Đánh 3 lần, mỗi lần một hình mới, yếu và mảnh dần. |
-| Nhánh rẽ | Phụ | thường | 0,40 đến 0,80 | Nhánh ngắn gấp khúc chĩa ra từ các khúc gấp, hai tông, tắt sau 0,07 s, trước tia chính: thứ bậc rõ. |
-| Chớp chân | Chớp | thường | 0,40 đến 0,80 | Chớp sáng ở chỗ tia chạm đất: chùm tia mảnh hình sao toả lên trên (vài tia nằm ngang sát đất), thân xanh nhạt, lõi trắng, một elip trắng ở tâm và quầng xanh. Bung trong 0,04 s, thu lại trong 0,25 s, bung lại nhỏ hơn mỗi lần đánh lại. |
-| Tia lửa điện | Tia lửa | thường | 0,40 đến 1,10 | Vệt thuôn bắn rất nhanh rồi phanh gấp, từ trắng sang xanh nhạt rồi xanh: điện văng ra khỏi chỗ đánh. |
-| Đốm sáng | Hạt | thường | 0,10 đến 1,50 | Đốm sáng nhỏ hình sao bốn cánh bay chậm lên quanh chân, lấp lánh rồi tắt, như các chấm sáng trong ảnh tham khảo. |
-| Điện dư | Tan biến | thường | 0,52 đến 1,30 | Tia điện nhỏ nháy lách tách dọc các rãnh nứt, thưa dần: dư âm của cú đánh chạy trong đất. |
+| Nứt đất (sau mục tiêu) | Vết đất | thường | 0,40 đến 1,50 | Rãnh nứt hình nêm như Đất 2 và Đất 3 (gãy góc thẳng, to ở tâm, nhọn ở đầu, có nhánh), mở trong 0,07 s lúc sét đánh. Màu sét: lòng xanh đen, thành xa xanh thép, môi sáng xanh nhạt; gần tâm lòng rãnh sáng trắng xanh, sáng lại khi đánh lại rồi tắt; rãnh mờ dần ở cuối. |
+| Quầng sét | Quầng sáng | cộng màu | 0,00 đến 1,30 | Như quầng của sét lửa: mọi hình sét (tia, chớp chữ V, móc, vòng, mảnh vỡ) làm nhòe hai tầng, xanh nhạt gần, xanh dương xa, sáng mạnh; viền nhạt dần liền, không có vòng nét. |
+| Tia sét | Lõi | thường | 0,40 đến 1,00 | Tia gấp khúc từ trời xuống chân mục tiêu: kim nhọn ở trên, dày mỏng xen kẽ, to nhất sát đất, khúc gấp hơi bo, mép rách mềm; viền xanh mảnh, lõi trắng xanh chiếm gần hết. Hiện từ trên xuống trong 0,03 s, sáng 0,1 s, rồi vỡ thành mảnh cong nhọn hai đầu trôi nhẹ ra và bị ăn mòn tại chỗ. Đánh lại một lần, hình mới, yếu hơn. |
+| Chớp chân | Chớp | thường | 0,40 đến 0,90 | Ở chỗ tia chạm đất: chớp chữ V bung lên hai bên trong 0,04 s rồi bị ăn mòn từ đầu, một khối chớp mép rách sát chân, hai móc cong vẩy ra hai bên, và vòng sét đứt đoạn (bốn cung dày mép rách) xoay quanh chân, ngắn dần rồi tan, như các phần của sét lửa. |
+| Mảnh sét nhỏ | Báo trước | thường | 0,00 đến 1,30 | Trước khi đánh: mảnh sét nhỏ nháy quanh chân, dày dần, và tia dẫn đường mảnh trong 0,08 s cuối. Sau khi đánh: điện dư nháy dọc các rãnh nứt, thưa dần. |
+| Mảnh văng | Tia lửa | thường | 0,40 đến 1,10 | Mảnh sét nhỏ văng ra từ chân, phanh gấp, nhỏ dần rồi tắt; cùng kiểu viền xanh lõi trắng. |
 
 ### Đất 2: Núi đá trồi (bản 2)
 
