@@ -17,6 +17,17 @@
   // local age helpers
   const age = (t, p) => t - p.t0;
   const decay = (t, t0, len) => (t < t0 || t > t0 + len) ? 0 : 1 - (t - t0) / len;
+  // tapered angular groove (Earth 2, Earth 3, Lightning 2): wide at the start, pointed at the end, opened to q (0..1)
+  function crackPoly(pts, W0, q, d0) {
+    const n = pts.length, L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const s = i / (n - 1); if (s > q + 1e-6 && i) break;
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+      const w = W0 * (1 - s) ** .85 * clamp((q - s) / .2 + .05, 0, 1) / 2;
+      L.push([pts[i][0] + ty / l * w, pts[i][1] - tx / l * w]); R.push([pts[i][0] - ty / l * w, pts[i][1] + tx / l * w]);
+    }
+    return { L, R };
+  }
 
   const ELEMENTS = [];
 
@@ -1737,6 +1748,285 @@
     });
   }
 
+  /* ============================ LIGHTNING 2 ============================ */
+  // Review of 2026-12-18: lightning redone after a reference sheet of vector bolts (thick ribbons with sharp bends,
+  // hooks and little barbs, three stacked tones: blue rim, cyan body, white core, a blurred blue glow) striking a
+  // white-cyan flare and a flat blue-violet ring on the ground. No darkened background. The ground cracks are the
+  // Earth 2 / Earth 3 wedge cracks recoloured to the bolt's blues.
+  {
+    const hit = .4, dur = 1.5, OFF = 6000;
+    const pal = ['#0b1640', '#1f4fe0', '#2f7dff', '#3d9bff', '#9be9ff', '#dff9ff', '#ffffff'];
+    const LC = { glow: '#2f7dff', deep: '#1d47d6', rim: '#3d9bff', body: '#9be9ff', core: '#f4feff', ring: '#2b3ccc', ringL: '#86a6ff' };
+    const CB = { dark: '#0d1530', wall: '#264a80', lip: '#93ccff', hot: '#f2fdff', glow: '#5cc6ff', ember: '#2650d8' };
+    // main strike, two weaker re-strikes with new shapes: [start, end, strength]
+    const strikes = [[hit, hit + .12, 1], [hit + .2, hit + .27, .78], [hit + .34, hit + .39, .58]];
+    const strikeAt = t => strikes.find(s => t >= s[0] && t <= s[1]);
+    // a bolt path: sharp zigzag from the sky to the ground, the swing shrinking near the ground, now and then a
+    // short back-step (the hooks and curls of the reference)
+    function zig(r, x0, y0, x1, y1, n, amp) {
+      const pts = [[x0, y0]]; let side = r.s();
+      for (let i = 1; i < n; i++) {
+        const u = (i + r.r(-.3, .3)) / n, a = r.r(.45, 1) * amp * (1 - .55 * u);
+        side = -side; const p = [lerp(x0, x1, u) + side * a, lerp(y0, y1, u)]; pts.push(p);
+        if (i < n - 1 && r() < .22) pts.push([p[0] + side * r.r(5, 13), p[1] - r.r(5, 12)]);
+      }
+      pts.push([x1, y1]); return pts;
+    }
+    // ribbon polygon along pts with a width per point; mitred so the bends stay sharp
+    function ribbon2(pts, ws) {
+      const n = pts.length, L = [], R = [];
+      const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+      for (let i = 0; i < n; i++) {
+        const b = pts[i], n1 = nrm(pts[Math.max(0, i - 1)], pts[Math.max(1, i)]), n2 = nrm(pts[Math.min(i, n - 2)], pts[Math.min(n - 1, i + 1)]);
+        let mx = n1[0] + n2[0], my = n1[1] + n2[1]; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+        const w = ws[i] / 2 / Math.max(.5, mx * n1[0] + my * n1[1]);
+        L.push([b[0] + mx * w, b[1] + my * w]); R.push([b[0] - mx * w, b[1] - my * w]);
+      }
+      return L.concat(R.reverse());
+    }
+    // one bolt: path, width rhythm (pointed at the sky, thick and thin by turns), barbs on the outer bends, branches
+    function makeBolt(r, x0, y0, x1, y1, W0, n, amp) {
+      const pts = zig(r, x0, y0, x1, y1, n, amp), N = pts.length;
+      const ws = pts.map((p, i) => { const v = i / (N - 1); return W0 * Math.min(1, v / .12) * (1 - .3 * v) * (i === N - 1 ? .7 : r.r(.45, 1.45)); });
+      const barbs = [];
+      for (let i = 1; i < N - 1; i++) if (r() < .5) {
+        const a = pts[i - 1], b = pts[i], d = pts[i + 1], tx = d[0] - a[0], ty = d[1] - a[1], l = Math.hypot(tx, ty) || 1;
+        const side = ((b[0] - a[0]) * ty - (b[1] - a[1]) * tx) > 0 ? 1 : -1, L = r.r(6, 14) * W0 / 13;
+        barbs.push({ i, nx: -ty / l * side, ny: tx / l * side, L, tilt: r.r(.2, .6) });
+      }
+      const branches = arr(r.i(2, 4), () => {
+        const k = r.i(2, Math.max(2, N - 3)), p = pts[k], dir = p[0] < pts[Math.max(0, k - 1)][0] ? -1 : 1, Lb = r.r(22, 52);
+        const bp = zig(r, p[0], p[1], p[0] + dir * Lb * r.r(.6, 1), p[1] + Lb * r.r(.3, .8), 3, 10);
+        return { k, pts: bp, ws: bp.map((_, i) => ws[k] * .7 * (1 - i / (bp.length - 1)) + .3) };
+      });
+      return { pts, ws, barbs, branches };
+    }
+    // width multiplier of the bolt over its strike: appears top to bottom in 0,03 s, flickers, then is eaten from the top
+    function boltK(s, t, v) {
+      const a = t - s[0], len = s[1] - s[0]; if (a < 0 || a > len) return 0;
+      if (v > a / .03) return 0;
+      const fl = Math.floor(t * 30) % 2 ? 1 : .82, e = inv(len * .45, len, a);
+      return fl * clamp(1 - e * 1.7 + v * .7, 0, 1);
+    }
+    function drawBolt(c, B, t, s, jseed) {
+      const N = B.pts.length, r = rng(Math.floor(t * 15) * 7 + jseed);
+      const pts = B.pts.map((p, i) => i === 0 || i === N - 1 ? p : [p[0] + r.r(-1.5, 1.5), p[1] + r.r(-1, 1)]);
+      const ks = pts.map((_, i) => boltK(s, t, i / (N - 1))); if (!ks.some(k => k > 0)) return null;
+      const tone = (m, col) => { c.fillStyle = col; poly(c, ribbon2(pts, B.ws.map((w, i) => w * m * ks[i]))); c.fill(); };
+      const outer = ribbon2(pts, B.ws.map((w, i) => w * ks[i]));
+      c.fillStyle = LC.rim; poly(c, outer); c.fill();
+      for (const b of B.barbs) {   // little spikes on the outer bends, rim colour
+        const k = ks[b.i]; if (k <= 0) continue;
+        const p = pts[b.i], w = B.ws[b.i] * k / 2, L = b.L * k;
+        poly(c, [[p[0] + b.nx * w - b.ny * 3, p[1] + b.ny * w + b.nx * 3], [p[0] + b.nx * (w + L) + b.ny * L * b.tilt, p[1] + b.ny * (w + L) + L * b.tilt * .5], [p[0] + b.nx * w + b.ny * 3, p[1] + b.ny * w - b.nx * 3]]); c.fill();
+      }
+      tone(.58, LC.body); tone(.24, LC.core);
+      return outer;
+    }
+    function drawBranches(c, B, t, s) {
+      const a = t - s[0]; if (a < .01 || a > Math.min(.09, s[1] - s[0])) return;
+      const f = 1 - a / .09;
+      for (const br of B.branches) {
+        c.fillStyle = LC.rim; poly(c, ribbon2(br.pts, br.ws.map(w => w * f))); c.fill();
+        c.fillStyle = LC.body; poly(c, ribbon2(br.pts, br.ws.map(w => w * f * .5))); c.fill();
+      }
+    }
+    // soft glow following a polygon: drawn far off the canvas, only its blurred shadow lands here
+    function softPoly(c, polys, passes) {
+      const m = c.getTransform(), sc = Math.hypot(m.a, m.b);
+      c.save(); c.translate(-OFF, 0); c.fillStyle = '#000';
+      for (const [col, a, blur] of passes) {
+        if (a <= 0) continue;
+        c.shadowColor = rgba(col, a); c.shadowBlur = blur * sc; c.shadowOffsetX = OFF * m.a; c.shadowOffsetY = OFF * m.b;
+        for (const p of polys) { poly(c, p); c.fill(); }
+      }
+      c.restore();
+    }
+    const strength = t => { let m = 0; for (const s of strikes) if (t >= s[0]) m = Math.max(m, s[2] * (1 - inv(s[0], s[0] + .3, t))); return m; };
+    // a small crawling arc (charge, residual): a short ribbon zigzag in the three tones
+    function spark(c, r, x0, y0, x1, y1, w, a) {
+      const B = zig(r, x0, y0, x1, y1, 4, 5), ws = B.map((_, i) => w * Math.sin(Math.PI * (i + .5) / B.length));
+      c.globalAlpha = a;
+      c.fillStyle = LC.rim; poly(c, ribbon2(B, ws)); c.fill();
+      c.fillStyle = LC.core; poly(c, ribbon2(B, ws.map(v => v * .4))); c.fill();
+      c.globalAlpha = 1;
+    }
+
+    ELEMENTS.push({
+      id: 'lightning2', name: 'Sét 2', title: 'Sét đánh xuống (bản vector)', dur, hit, pal, accent: '#6fd3ff',
+      shape: 'Tia sét là một dải dày gấp khúc góc nhọn (có chỗ móc ngược và gai nhỏ ở các khúc gấp), nhọn ở trên, dày mỏng xen kẽ, đánh từ trời xuống đúng chân mục tiêu; vài nhánh ngắn chĩa ra rồi tắt trước. Chân tia: một chớp sáng hình sao toả tia lên trên và một vòng elip xanh tím dẹt sát đất. Đất nứt thành các rãnh hình nêm như Đất 2 và Đất 3.',
+      colour: 'Ba tông phẳng chồng nhau như các hiệu ứng vector khác: viền xanh #3d9bff, thân xanh nhạt #9be9ff, lõi trắng #f4feff; quầng xanh dương làm nhòe từ chính hình tia. Vòng nền xanh tím #2b3ccc, mép sáng #86a6ff. Rãnh nứt đổi sang màu sét: lòng xanh đen, thành xanh thép, lòng rãnh sáng trắng xanh lúc đánh rồi tắt. Không làm tối nền.',
+      timing: 'Báo trước 0,4 s (vòng nền hiện mờ, tia điện nhỏ bò trên đất, đốm sáng bay lên, tia dẫn đường mảnh 0,1 s cuối). Đánh: tia hiện từ trên xuống trong 0,03 s, nháy, rồi bị ăn mòn từ trên xuống; đánh lại 2 lần với hình mới, yếu dần. Rãnh nứt mở trong 0,07 s lúc đánh, sáng lại mỗi lần đánh, điện dư bò dọc rãnh rồi tắt; rãnh mờ đi ở cuối.',
+      shake: t => { const s = strikeAt(t); return s ? 7 * s[2] * (1 - (t - s[0]) / (s[1] - s[0] + .12)) : 2.5 * decay(t, hit + .12, .25); },
+      build(seed) {
+        const r = rng(seed + 911);
+        const bolts = strikes.map((s, i) => makeBolt(rng(seed * 13 + i * 71), P.x + r.r(-60, 60), 60 + r.r(0, 40), P.x + r.r(-3, 3), P.y - 2, 19 - 3 * i, r.i(7, 9), 36));
+        const cracks = [];
+        for (let i = 0; i < 7; i++) {
+          const a = i / 7 * TAU + r.r(-.3, .3), L = r.r(70, 120), nseg = r.i(3, 4), main = [gp(a, 5)];
+          let aa = a, d = 5;
+          for (let j = 0; j < nseg; j++) { aa += r.r(-.35, .35); d += L / nseg * r.r(.8, 1.2); main.push(gp(aa, d)); }
+          cracks.push({ pts: main, w: r.r(7, 10), d0: 0 });
+          if (r() < .7) {
+            const j0 = r.i(1, nseg - 1), p0 = main[j0], ba = aa + r.s() * r.r(.5, .9), bl = r.r(25, 45);
+            const m1 = [p0[0] + Math.cos(ba) * bl * .55, p0[1] + Math.sin(ba) * bl * .55 * K], b2 = ba + r.r(-.3, .3);
+            cracks.push({ pts: [p0, m1, [m1[0] + Math.cos(b2) * bl * .5, m1[1] + Math.sin(b2) * bl * .5 * K]], w: r.r(3, 5) * (1 - j0 / (nseg + 1)), d0: j0 / nseg });
+          }
+        }
+        // flare: thin rays fanning up from the strike point, a few flat ones along the ground
+        const rays = arr(20, i => { const flat = i % 5 === 0; return { a: flat ? (r.s() > 0 ? -.12 : Math.PI + .12) + r.r(-.1, .1) : -Math.PI / 2 + r.r(-1.25, 1.25), L: flat ? r.r(30, 50) : r.r(22, 72), w: r.r(2.5, 5) }; });
+        return {
+          bolts, cracks, rays,
+          sparks: arr(34, i => { const an = -Math.PI / 2 + r.r(-1.4, 1.4), sp = r.r(260, 620); return { t0: i < 24 ? hit : hit + .2, x: P.x, y: P.y - 4, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .8, life: r.r(.18, .42) }; }),
+          dots: arr(26, () => { const [x, y] = gp(r.r(0, TAU), r.r(6, 58)); return { t0: r.r(hit - .3, hit + .6), x, y, vy: r.r(35, 80), life: r.r(.5, .9), s: r.r(1.8, 3.4), ph: r.r(0, TAU) }; }),
+        };
+      },
+      layers: [
+        {
+          id: 'crack', name: 'Nứt đất', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
+          desc: 'Rãnh nứt hình nêm như Đất 2 và Đất 3 (gãy góc thẳng, to ở tâm, nhọn ở đầu, có nhánh), mở trong 0,07 s lúc sét đánh. Đổi màu theo sét: lòng xanh đen, thành xa xanh thép, môi sáng xanh nhạt; gần tâm lòng rãnh sáng trắng xanh, sáng lại mỗi lần đánh rồi tắt; rãnh mờ dần ở cuối.',
+          draw(c, t, S) {
+            const p = ease.outC(inv(hit, hit + .07, t)), a = 1 - inv(dur - .35, dur, t); if (p <= 0 || a <= 0) return;
+            const hot = Math.min(1, strength(t) * 1.15);
+            c.save(); c.globalAlpha = a;
+            for (const cr of S.cracks) {
+              const q = clamp((p - cr.d0) / (1 - cr.d0), 0, 1); if (q <= 0) continue;
+              const { L: Lp, R: Rp } = crackPoly(cr.pts, cr.w, q, cr.d0); if (Lp.length < 2) continue;
+              const mid = Lp.map((pt, i) => [(pt[0] + Rp[i][0]) / 2, (pt[1] + Rp[i][1]) / 2]);
+              const sy = Lp.reduce((m, pt, i) => m + pt[1] - Rp[i][1], 0), far = sy < 0 ? Lp : Rp, near = far === Lp ? Rp : Lp;
+              c.fillStyle = CB.dark; poly(c, Lp.concat(Rp.slice().reverse())); c.fill();
+              c.fillStyle = CB.wall; poly(c, far.concat(far.map((pt, i) => [pt[0] + (mid[i][0] - pt[0]) * .55, pt[1] + (mid[i][1] - pt[1]) * .55]).reverse())); c.fill();
+              if (hot > .01) {
+                c.save(); poly(c, Lp.concat(Rp.slice().reverse())); c.clip();
+                const g = c.createRadialGradient(P.x, P.y, 0, P.x, P.y, 75);
+                g.addColorStop(0, rgba(CB.hot, hot)); g.addColorStop(.22, rgba(CB.glow, hot)); g.addColorStop(.6, rgba(CB.ember, hot * .45)); g.addColorStop(1, rgba(CB.ember, 0));
+                c.fillStyle = g; c.fillRect(P.x - 200, P.y - 100, 400, 200); c.restore();
+              }
+              c.strokeStyle = rgba(CB.lip, .55); c.lineWidth = 1; polyline(c, near); c.stroke();
+            }
+            c.restore();
+          },
+        },
+        {
+          id: 'ring', name: 'Vòng nền', role: 'Vết đất', blend: 'normal', back: true, t: [.05, hit + .8],
+          desc: 'Vòng elip dẹt xanh tím sát đất quanh chân: hiện mờ lúc tích điện, nở ra khi đánh (mặt trong xanh tím trong suốt, mép sáng, một vòng trong mảnh), đập lại nhẹ mỗi lần đánh lại rồi tan.',
+          draw(c, t) {
+            const pre = .35 * ease.inQ(inv(.05, hit, t)), u = inv(hit, hit + .25, t), s = strength(t);
+            const a = t < hit ? pre : (.45 + .55 * s) * (1 - inv(hit + .35, hit + .8, t)); if (a <= .01) return;
+            const R = (t < hit ? 24 : 26 + 24 * ease.outC(u)) * (1 + .06 * s);
+            c.fillStyle = rgba(LC.ring, .32 * a); ellipse(c, P.x, P.y, R, R * K * .78); c.fill();
+            ring(c, P.x, P.y, R, 3.2 * a + .6, rgba(LC.ringL, .85 * a), K * .78);
+            ring(c, P.x, P.y, R * .68, 1.6 * a, rgba(LC.body, .6 * a), K * .78);
+          },
+        },
+        {
+          id: 'groundglow', name: 'Quầng chân', role: 'Quầng sáng', blend: 'add', back: true, t: [0, hit + .7],
+          desc: 'Quầng xanh dương trên đất quanh chân: lớn dần lúc tích điện, bừng lên mỗi lần đánh rồi tắt.',
+          draw(c, t) {
+            const a = t < hit ? .25 * inv(0, hit, t) : .2 + .6 * strength(t);
+            glow(c, P.x, P.y - 4, 95, col(pal, .45), a * (1 - inv(hit + .3, hit + .7, t)));
+          },
+        },
+        {
+          id: 'charge', name: 'Tích điện', role: 'Báo trước', blend: 'normal', t: [0, hit],
+          desc: 'Tia điện nhỏ (dải ba tông như tia chính) bò trên đất quanh chân, dày dần; 0,1 s cuối có tia dẫn đường mảnh và mờ đi từ trời xuống theo đúng đường tia chính.',
+          draw(c, t, S) {
+            const u = inv(0, hit, t), n = Math.floor(1 + 4 * u), r = rng(Math.floor(t * 20) + 3);
+            for (let i = 0; i < n; i++) {
+              const [x, y] = gp(r.r(0, TAU), r.r(8, 55)), an = r.r(0, TAU), L = r.r(12, 28);
+              spark(c, r, x, y, x + Math.cos(an) * L, y + Math.sin(an) * L * K, 2.6, .55 + .45 * u);
+            }
+            const lp = inv(hit - .1, hit, t);
+            if (lp > 0) {
+              const B = S.bolts[0], k = Math.max(2, Math.ceil(B.pts.length * lp)), pts = B.pts.slice(0, k);
+              c.globalAlpha = .55 * (Math.floor(t * 40) % 2 ? 1 : .5);
+              c.fillStyle = LC.rim; poly(c, ribbon2(pts, B.ws.slice(0, k).map(w => w * .3))); c.fill();
+              c.globalAlpha = 1;
+            }
+          },
+        },
+        {
+          id: 'boltglow', name: 'Quầng tia', role: 'Quầng sáng', blend: 'add', t: [hit, hit + .4],
+          desc: 'Chính hình tia làm nhòe thật thành quầng xanh hai tầng (gần sáng, xa rộng), cộng sáng lên nền: viền nhạt dần liền, không có vòng nét.',
+          draw(c, t, S) {
+            const s = strikeAt(t); if (!s) return;
+            const B = S.bolts[strikes.indexOf(s)], N = B.pts.length, ks = B.pts.map((_, i) => boltK(s, t, i / (N - 1)));
+            if (!ks.some(k => k > 0)) return;
+            softPoly(c, [ribbon2(B.pts, B.ws.map((w, i) => w * ks[i]))], [['#5ab8ff', .8 * s[2], 9], [LC.deep, .7 * s[2], 26]]);
+          },
+        },
+        {
+          id: 'bolt', name: 'Tia chính', role: 'Lõi', blend: 'normal', t: [hit, hit + .4],
+          desc: 'Dải dày gấp khúc góc nhọn, có chỗ móc ngược, gai nhỏ ở các khúc gấp; nhọn ở trên, dày mỏng xen kẽ. Ba tông phẳng chồng nhau: viền xanh, thân xanh nhạt, lõi trắng. Hiện từ trên xuống trong 0,03 s, nháy, rồi bị ăn mòn từ trên xuống. Đánh 3 lần, mỗi lần một hình mới, yếu và mảnh dần.',
+          draw(c, t, S) { strikes.forEach((s, i) => { if (t >= s[0] && t <= s[1]) drawBolt(c, S.bolts[i], t, s, i); }); },
+        },
+        {
+          id: 'branches', name: 'Nhánh rẽ', role: 'Phụ', blend: 'normal', t: [hit, hit + .4],
+          desc: 'Nhánh ngắn gấp khúc chĩa ra từ các khúc gấp, hai tông, tắt sau 0,07 s, trước tia chính: thứ bậc rõ.',
+          draw(c, t, S) { strikes.forEach((s, i) => drawBranches(c, S.bolts[i], t, s)); },
+        },
+        {
+          id: 'flare', name: 'Chớp chân', role: 'Chớp', blend: 'normal', t: [hit, hit + .4],
+          desc: 'Chớp sáng ở chỗ tia chạm đất: chùm tia mảnh hình sao toả lên trên (vài tia nằm ngang sát đất), thân xanh nhạt, lõi trắng, một elip trắng ở tâm và quầng xanh. Bung trong 0,04 s, thu lại trong 0,25 s, bung lại nhỏ hơn mỗi lần đánh lại.',
+          draw(c, t, S) {
+            for (const s of strikes) {
+              const a = t - s[0]; if (a < 0 || a > .25) continue;
+              const k = s[2] * ease.outBack(Math.min(1, a / .04), 1.4) * (1 - ease.inQ(inv(.04, .25, a)));
+              if (k <= .01) continue;
+              glow(c, P.x, P.y - 6, 55 * k + 10, a2 => rgba(LC.glow, a2), .6 * k);
+              for (const [m, colr] of [[1, LC.body], [.45, LC.core]]) {
+                c.fillStyle = colr;
+                for (const ry of S.rays) {
+                  const L = ry.L * k * m, w = ry.w * m * k + .4, ca = Math.cos(ry.a), sa = Math.sin(ry.a);
+                  poly(c, [[P.x - sa * w, P.y - 3 + ca * w * .4], [P.x + ca * L, P.y - 3 + sa * L * (ry.a > -.5 || ry.a < -2.6 ? K : 1)], [P.x + sa * w, P.y - 3 - ca * w * .4]]); c.fill();
+                }
+              }
+              c.fillStyle = LC.core; ellipse(c, P.x, P.y - 3, 15 * k, 6 * k); c.fill();
+            }
+          },
+        },
+        {
+          id: 'sparks', name: 'Tia lửa điện', role: 'Tia lửa', blend: 'normal', t: [hit, hit + .7],
+          desc: 'Vệt thuôn bắn rất nhanh rồi phanh gấp, từ trắng sang xanh nhạt rồi xanh: điện văng ra khỏi chỗ đánh.',
+          draw(c, t, S) {
+            for (const p of S.sparks) {
+              const a = age(t, p); if (a < 0 || a > p.life) continue;
+              const u = a / p.life, [x, y] = ball(p, a, 3.5, 700), [vx, vy] = ballVel(p, a, 3.5, 700);
+              c.fillStyle = u < .35 ? LC.core : u < .7 ? LC.body : LC.rim;
+              taper(c, [[x, y], [x - vx * .03, y - vy * .03]], 3 * (1 - u * .5), 2, .3);
+            }
+          },
+        },
+        {
+          id: 'dots', name: 'Đốm sáng', role: 'Hạt', blend: 'normal', t: [hit - .3, dur],
+          desc: 'Đốm sáng nhỏ hình sao bốn cánh bay chậm lên quanh chân, lấp lánh rồi tắt, như các chấm sáng trong ảnh tham khảo.',
+          draw(c, t, S) {
+            for (const d of S.dots) {
+              const a = age(t, d); if (a < 0 || a > d.life) continue;
+              const u = a / d.life, tw = .6 + .4 * Math.sin(a * 30 + d.ph), s = d.s * Math.sin(Math.PI * u) * tw;
+              if (s < .3) continue;
+              c.fillStyle = LC.body; star(c, d.x + 6 * Math.sin(a * 4 + d.ph), d.y - d.vy * a, s * 1.8, .25);
+              c.fillStyle = LC.core; star(c, d.x + 6 * Math.sin(a * 4 + d.ph), d.y - d.vy * a, s, .3);
+            }
+          },
+        },
+        {
+          id: 'arcs', name: 'Điện dư', role: 'Tan biến', blend: 'normal', t: [hit + .12, dur - .2],
+          desc: 'Tia điện nhỏ nháy lách tách dọc các rãnh nứt, thưa dần: dư âm của cú đánh chạy trong đất.',
+          draw(c, t, S) {
+            const u = inv(hit + .12, dur - .2, t), slot = Math.floor(t * 16), r = rng(slot * 13 + 5);
+            if (r() > (1 - u) * .95) return;
+            const main = S.cracks.filter(cr => cr.d0 === 0);
+            for (let i = 0, n = r.i(1, 3); i < n; i++) {
+              const cr = main[r.i(0, main.length - 1)], j = r.i(0, cr.pts.length - 2), a = cr.pts[j], b = cr.pts[j + 1];
+              spark(c, r, a[0], a[1] - 2, b[0], b[1] - 2, 2.4 * (1 - u * .5), 1 - u * .6);
+            }
+          },
+        },
+      ],
+    });
+  }
+
   /* ============================ EARTH ============================ */
   {
     const hit = .6, dur = 2.4, TS = dur - .95, GR = 1150;
@@ -2099,16 +2389,6 @@
       }
       // cracks: tapered angular grooves (wide at the centre, pointed at the ends), branching; a lit far wall,
       // a dark near wall, a thin light lip on the near edge and an orange glow deep inside near the centre
-      function crackPoly(pts, W0, q, d0) {
-        const n = pts.length, L = [], R = [];
-        for (let i = 0; i < n; i++) {
-          const s = i / (n - 1); if (s > q + 1e-6 && i) break;
-          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
-          const w = W0 * (1 - s) ** .85 * clamp((q - s) / .2 + .05, 0, 1) / 2;
-          L.push([pts[i][0] + ty / l * w, pts[i][1] - tx / l * w]); R.push([pts[i][0] - ty / l * w, pts[i][1] + tx / l * w]);
-        }
-        return { L, R };
-      }
       const CR = { dark: '#24140a', wall: '#6b4227', lip: '#d8b07f', hot: '#ffe08a', glow: '#ff9a2e', ember: '#c2481a' };
       ELEMENTS.splice(ELEMENTS.indexOf(E0), 1);
       ELEMENTS.push(Object.assign({}, E0, {
