@@ -206,7 +206,7 @@ Góp ý lần 1: "Độc" cũ vẫn có lỗi vẽ (viền tối, gradient đụ
 1. "Độc" cũ: bỏ bảng màu tím; bùn, vũng và khí đều là một họ xanh (thân `#45a83e` lên `#8fdf58`, `#c4f57a`, `#efffd0`; vũng `#4aa83f` đến `#276f30`; khí `#3d8a44` đến `#98d85e`), các dải màu mềm hơn; bọt bỏ nét viền tím, chỉ còn khối trong mờ và một chấm sáng.
 2. Cách vẽ của hiệu ứng mới (bảng `PZ`: `#0f3d24` sâu, `#1f7034` đậm, `#3aae46` giữa, `#76da4e` thân, `#b8f46a` sáng, `#eeffc8` nhạt, quầng `#7dff52`, khói `#173f2a`): mỗi hình là đường cong khép kín (bezier qua các điểm, chỉ đầu gai là góc nhọn), hai tông chồng nhau với gradient tuyến tính mượt, không có nét viền; quầng là chính hình đó làm nhòe (vẽ hình ra ngoài canvas, chỉ để bóng nhòe rơi vào), cộng sáng. Đầu lâu dùng chung một hình đơn vị (sọ tròn, hàm bo góc, hốc mắt, hốc mũi tam giác, ba răng), trắng xanh ở đỉnh xuống xanh lá, hốc xanh rêu.
 3. Hai thẻ "Độc nổ gai" (vương miện gai bật lên từ vũng) và "Vũng độc sủi" (vũng sủi bọt có đầu lâu trồi lên) làm cùng vòng này đã bị user bỏ; "Độc" sau khi sửa được chốt.
-4. "Đầu lâu độc" (`poison_skull`): đầu lâu bay 0,6 s theo vòng cung nhẹ, năm lưỡi lửa sau đầu (mỗi khúc đi sau khúc trước 0,016 s trên đường bay nên lưỡi uốn theo vòng cung; lưỡi sau sẫm, lưỡi trước sáng, trong suốt ở ngọn) và dải khói xanh đen mềm. Trúng: sao gai độc 8 cánh bung 0,08 s rồi thu và tan, khói vỡ tỏa ra, giọt rơi xuống. Vũng độc dưới chân to bằng vũng của "Độc" (góp ý: vũng nhỏ quá): cùng trường nhiễu bán kính 110 px và cùng dải màu, loang ra có vượt quá trong 0,4 s khi trúng, co lại một phần tư rồi tan ở cuối. Phần toé văng giữ nguyên (user thấy ổn).
+4. "Đầu lâu độc" (`poison_skull`): đầu lâu bay 0,6 s theo vòng cung nhẹ, năm lưỡi lửa sau đầu (mỗi khúc đi sau khúc trước 0,016 s trên đường bay nên lưỡi uốn theo vòng cung; lưỡi sau sẫm, lưỡi trước sáng, trong suốt ở ngọn) và dải khói xanh đen mềm. Trúng: sao gai độc 8 cánh bung 0,08 s rồi thu và tan, khói vỡ tỏa ra, giọt rơi xuống. Vũng độc dưới chân to bằng vũng của "Độc" (góp ý: vũng nhỏ quá): cùng trường nhiễu bán kính 110 px và cùng dải màu, loang ra có vượt quá trong 0,4 s khi trúng, co lại một phần tư rồi tan ở cuối. Phần toé văng giữ nguyên (user thấy ổn). Thêm cục độc văng như "Độc" (góp ý tiếp): 11 cục bùn to nhỏ và 12 giọt nhỏ bay ra từ chỗ trúng theo parabol (trọng lực 900), cục to kéo đuôi dính; chạm đất thì bẹt chậm, nằm lại trên vũng và teo dần; cùng hàm metaball, dải màu và ánh sáng giả của "Độc" (chép nguyên). Thẻ dài thành 2,4 s để cục độc kịp nằm trên đất.
 
 Quy tắc rút ra: một lớp dùng hình của lớp khác (quầng từ hình gai, hình lưỡi lửa) phải đứng sau lớp đó trong danh sách, nếu không nó vẽ theo hình của khung trước.
 
@@ -670,7 +670,7 @@ Dài 2,40 s, va chạm lúc 0,55 s. Dải màu (tối đến sáng): `#1d3a10` `
 
 ### Đầu lâu độc: Đầu lâu độc bay tới, kéo lưỡi lửa và khói (theo phác thảo)
 
-Dài 1,70 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
+Dài 2,40 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
 
 - **Hình:** Theo phác thảo đầu lâu bay: đầu lâu sáng ở đầu, phía sau là các lưỡi lửa độc dài nhọn uốn lượn theo đường bay (lưỡi sau sẫm, lưỡi trước sáng) và một dải khói xanh đen mềm kéo dài phía sau. Trúng mục tiêu thì vỡ thành hình sao gai độc, giọt độc rơi xuống thành vũng nhỏ, khói độc tỏa.
 - **Màu:** Một họ xanh độc, không tím, không viền tối: đầu lâu trắng xanh chuyển xuống xanh lá, hốc mắt xanh rêu; lưỡi lửa chuyển mượt dọc chiều dài từ xanh chanh ở gốc sang xanh lá rồi trong suốt ở ngọn; khói xanh đen #173f2a mềm; quầng xanh chanh là chính hình làm nhòe.
@@ -678,14 +678,15 @@ Dài 1,70 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Vũng độc (sau mục tiêu) | Vết đất | thường | 0,65 đến 1,70 | Vũng độc to như vũng của thẻ "Độc": trường nhiễu quanh chân mục tiêu, mép loang theo nhiễu và trôi chậm, lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Loang ra có vượt quá ngay khi trúng, co lại một phần tư rồi tan ở cuối. |
-| Khói đuôi (sau mục tiêu) | Khói | thường | 0,05 đến 1,70 | Dải khói xanh đen mềm kéo dài sau đầu lâu: chính đường bay làm nhòe, nở to và trôi lên chậm rồi tan. |
+| Vũng độc (sau mục tiêu) | Vết đất | thường | 0,65 đến 2,40 | Vũng độc to như vũng của thẻ "Độc": trường nhiễu quanh chân mục tiêu, mép loang theo nhiễu và trôi chậm, lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Loang ra có vượt quá ngay khi trúng, co lại một phần tư rồi tan ở cuối. |
+| Khói đuôi (sau mục tiêu) | Khói | thường | 0,05 đến 2,40 | Dải khói xanh đen mềm kéo dài sau đầu lâu: chính đường bay làm nhòe, nở to và trôi lên chậm rồi tan. |
 | Lưỡi lửa độc | Thân | thường | 0,05 đến 0,65 | Năm lưỡi lửa dài nhọn mọc từ sau đầu lâu: mỗi khúc đi sau khúc trước 0,016 s trên đường bay và lắc ngang theo sóng, nên lưỡi uốn lượn theo vòng cung. Lưỡi sau sẫm hơn, lưỡi trước sáng; mỗi lưỡi chuyển màu từ gốc ra ngọn và trong suốt ở ngọn. |
 | Đầu lâu | Lõi | thường | 0,05 đến 0,65 | Đầu lâu sáng ở đầu, nghiêng theo hướng bay và lắc nhẹ; cỡ nở ra trong 0,08 s đầu. |
 | Sao gai độc | Va chạm | thường | 0,65 đến 1,05 | Lúc trúng: hình sao gai độc bung quanh chỗ trúng (9 gai dài ngắn khác nhau, chân cong mềm, đầu nhọn), hai tông chồng nhau, rồi thu và tan; một đầu lâu nhỏ mờ hiện trong lòng sao. |
 | Quầng | Quầng sáng | cộng màu | 0,05 đến 1,00 | Đầu lâu và lưỡi lửa làm nhòe thành quầng xanh chanh. |
-| Khói vỡ | Tan biến | thường | 0,65 đến 1,70 | Cụm khói độc xanh mềm tỏa ra quanh chỗ trúng, nở to, trôi lên và tan. |
-| Giọt độc | Hạt | thường | 0,65 đến 1,70 | Giọt hình giọt lệ văng ra từ chỗ trúng, rơi xuống đất thành vệt nhỏ. |
+| Khói vỡ | Tan biến | thường | 0,65 đến 2,40 | Cụm khói độc xanh mềm tỏa ra quanh chỗ trúng, nở to, trôi lên và tan. |
+| Cục độc văng | Hạt | thường | 0,65 đến 2,40 | Như thẻ "Độc": cục bùn độc to nhỏ văng ra từ chỗ trúng theo đường parabol, mỗi cục kéo đuôi dính rồi đứt; chạm đất thì bẹt chậm, nằm lại trên vũng và teo dần, tan ở cuối. Cùng dải màu và ánh sáng giả từ trên trái. |
+| Giọt độc | Hạt | thường | 0,65 đến 2,40 | Giọt hình giọt lệ văng ra từ chỗ trúng, rơi xuống đất thành vệt nhỏ. |
 
 ### Ánh sáng: Cột sáng thánh
 

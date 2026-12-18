@@ -3072,8 +3072,37 @@
       }
     }
     /* ---- Độc: đầu lâu bay ---- */
+    // the sticky goo of the approved "Độc", copied as is: a glob flies on a parabola with a tail of smaller blobs a
+    // moment behind it, lands, squashes into a slow thick blob and stays; same ramp and the same top-left lighting
+    const GG = 900;
+    const LGOO2 = lut([[.06, '#3f9e3c', 0], [.2, '#45a83e', .96], [.4, '#62c447', 1], [.6, '#8fdf58', 1], [.8, '#c4f57a', 1], [.95, '#efffd0', 1]], .1);
+    function gooAt(b, t, lag) {
+      const a = t - b.t0 - lag; if (a < 0) return null;
+      const tl = b.land;
+      if (a < tl) { const vy = b.vy + GG * a; return { x: b.x + b.vx * a, y: b.y + b.vy * a + .5 * GG * a * a, vx: b.vx, vy, st: 1 + Math.min(Math.hypot(b.vx, vy) * .0012, .7) }; }
+      const u = smooth(0, .35, a - tl);
+      return { x: b.x + b.vx * tl, y: b.gy, vx: 1, vy: 0, st: 1, sy: lerp(1, .38, u), spread: 1 + .7 * u, sink: a - tl };
+    }
+    function gooField(t, globs, fade) {
+      const bl = [];
+      for (const b of globs) for (let k = 0; k <= b.tail; k++) {
+        const q = gooAt(b, t, k * .035); if (!q) continue;
+        if (q.sink != null && k) continue;
+        const sink = q.sink != null ? Math.exp(-.35 * q.sink) : 1;
+        bl.push({ x: q.x, y: q.y, vx: q.vx, vy: q.vy, st: q.st, sy: q.sy || 1, r: b.r * (1 - k * .22) * (q.spread || 1) * sink, w: fade });
+      }
+      return bl.length ? metaballs(P.x - 220, P.y - 260, P.x + 220, P.y + 50, 2, bl) : null;
+    }
+    function gooShade(Gd) {
+      const g = Gd.g, C = Gd.cols, R = Gd.rows, cap = v => v > 2.2 ? 2.2 : v;
+      return (v, i, j) => {
+        if (v < .72) return v < .55 ? 0 : (v - .55) / .17 * .12;
+        const a = cap(g[Math.max(j - 2, 0) * C + Math.max(i - 2, 0)]), b = cap(g[Math.min(j + 2, R - 1) * C + Math.min(i + 2, C - 1)]);
+        return lerp(.17, .46 + clamp((b - a) * .34, -.2, .46), smooth(.98, 1.3, v));
+      };
+    }
     {
-      const dur = 1.7, t0 = .05, fl = .6, hit = t0 + fl, A = [30, 250], B = [P.x - 6, P.y - 42], LAG = .016, NT = 14;
+      const dur = 2.4, t0 = .05, fl = .6, hit = t0 + fl, A = [30, 250], B = [P.x - 6, P.y - 42], LAG = .016, NT = 14;
       const path = u => { const x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u) - Math.sin(Math.PI * u) * 28; return [x, y]; };
       const pathAng = u => { const a = path(Math.max(0, u - .01)), b = path(Math.min(1, u + .01)); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
       const uAt = t => clamp((t - t0) / fl, 0, 1);
@@ -3091,6 +3120,8 @@
             drops: arr(12, () => { const an = r.r(-Math.PI, 0) + r.r(-.3, .3), v = r.r(120, 300); return { t0: hit + r.r(0, .04), x: B[0], y: B[1], vx: Math.cos(an) * v + 60, vy: Math.sin(an) * v, r: r.r(2, 4), gy: P.y + r.r(-4, 14) }; }),
             puffs: arr(8, () => ({ t0: hit + r.r(0, .1), a: r.r(0, TAU), v: r.r(30, 70), r: r.r(12, 20) })),
             pseed: r.r(0, 50),
+            globs: arr(11, () => { const p = { t0: hit + r.r(0, .04), x: B[0] + r.r(-10, 10), y: B[1] + r.r(-6, 6), vx: r.r(-210, 230) + 40, vy: -skew(r, 120, 340, 1.3), r: skew(r, 5, 11, 1.4), gy: P.y + r.r(-14, 30), tail: r.i(1, 3) }; p.land = land({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, gy: p.gy }, GG); return p; })
+              .concat(arr(12, () => { const p = { t0: hit + r.r(0, .05), x: B[0], y: B[1], vx: r.r(-260, 280), vy: -r.r(180, 420), r: skew(r, 2.5, 4.5, 1.6), gy: P.y + r.r(-12, 32), tail: 0 }; p.land = land({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, gy: p.gy }, GG); return p; })),
           };
         },
         layers: [
@@ -3169,6 +3200,9 @@
                 p.moveTo(x + rr, y); p.ellipse(x, y, rr, rr * .8, 0, 0, TAU); amax = Math.max(amax, 1 - u); }
               if (amax > 0) { soft(c, p, PZ.mid, .55 * amax, 12); soft(c, p, PZ.smoke, .4 * amax, 22); }
             } },
+          { id: 'goo', name: 'Cục độc văng', role: 'Hạt', blend: 'normal', t: [hit, dur],
+            desc: 'Như thẻ "Độc": cục bùn độc to nhỏ văng ra từ chỗ trúng theo đường parabol, mỗi cục kéo đuôi dính rồi đứt; chạm đất thì bẹt chậm, nằm lại trên vũng và teo dần, tan ở cuối. Cùng dải màu và ánh sáng giả từ trên trái.',
+            draw(c, t, S) { const Gd = memo(S, 'goo', t, () => gooField(t, S.globs, 1 - inv(dur - .5, dur, t))); if (Gd) paint(c, Gd, LGOO2, gooShade(Gd)); } },
           { id: 'drops', name: 'Giọt độc', role: 'Hạt', blend: 'normal', t: [hit, dur],
             desc: 'Giọt hình giọt lệ văng ra từ chỗ trúng, rơi xuống đất thành vệt nhỏ.',
             draw(c, t, S) { drawDrops(c, S.drops, t, 900); } },
