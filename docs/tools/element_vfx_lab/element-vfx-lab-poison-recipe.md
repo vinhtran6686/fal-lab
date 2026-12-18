@@ -58,3 +58,7 @@ Quy tắc:
 1. Khi một hiệu ứng đã được duyệt, hiệu ứng cùng nguyên tố mượn nguyên phần của nó (vũng, bùn, dải màu) thay vì vẽ lại theo cách khác.
 2. Không viền trên vector phẳng; đọc hình bằng hai tông và quầng nhòe.
 3. Vật lỏng chuyển màu mềm; chỉ vật rắn mới có bậc gắt.
+
+## 6. "Dải độc" (vòng 15, chờ duyệt)
+
+Dải độc phun dọc mặt đất theo ảnh concept `ref/vfx/poison/poison-stream-concept.png`, không đầu lâu. Dùng lại bảng `PZ`, cách vẽ không viền (mục 4), bùn dính của "Độc" cho cục độc rơi và dải màu vũng cho vệt đất. Chi tiết: `element-vfx-lab-guide.md` mục 2.16.

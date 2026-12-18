@@ -1394,218 +1394,6 @@
     });
   }
 
-  /* ============================ ICE ============================ */
-  {
-    const hit = .55, dur = 2.3, TS = dur - .8;
-    const pal = ['#0a1730', '#1c4a8a', '#3a86cc', '#6ec4f0', '#b8ecff', '#e8fbff', '#ffffff'];
-    const LFROST = lut([[.08, '#bfe6ff', 0], [.22, '#8fd0ff', .22], [.42, '#c4ecff', .38], [.62, '#f2fbff', .55], [.85, '#ffffff', .7]], .06);
-    const LFOG = lut([[0, '#dff4ff', 0], [.25, '#e4f7ff', .2], [.5, '#f0fbff', .36]], .14);
-    // a crystal: irregular hexagonal prism seen from the side. Points are built once in local units
-    // (x across, y up, 0..1) and scaled by growth, so each spike keeps its own uneven facets.
-    const crystal = (r, lean) => {
-      const sh = r.r(.55, .82), tipx = r.r(-.25, .25) + lean * .2, ridge = r.r(-.35, .25);
-      const ls = [-1 + r.r(-.08, .1), r.r(.0, .08)], rs = [1 + r.r(-.1, .08), r.r(0, .06)];
-      return {
-        L: [ls, [-r.r(.75, .95), sh * r.r(.9, 1.06)], [tipx, 1], [r.r(.7, .95), sh * r.r(.85, 1.05)], rs],
-        ridge: [[ridge, 0], [ridge * .5 + tipx * .5, sh * r.r(.85, 1)], [tipx, 1]],
-        cracks: arr(r.i(2, 3), () => [[r.r(-.7, .5), r.r(.05, .4)], [r.r(-.4, .6), r.r(.4, .8)], [r.r(-.2, .3), r.r(.55, .95)]]),
-        streak: r.r(-.5, .1),
-      };
-    };
-    // local (u, v) on a spike to screen, with lean and overshoot growth
-    function toScreen(p, g, u, v) {
-      const H = p.h * g, x = u * p.w, y = -v * H;
-      const ca = Math.cos(p.ang), sa = Math.sin(p.ang);
-      return [p.x + x * ca - y * sa, p.y + x * sa + y * ca];
-    }
-    const growth = (p, t) => ease.outBack(inv(p.t0, p.t0 + .13, t), 2.0);
-    ELEMENTS.push({
-      id: 'ice', name: 'Băng', title: 'Gai băng trồi', dur, hit, pal, accent: '#8fdcff',
-      shape: 'Vẫn góc cạnh, nhưng không đều: mỗi gai là một lăng trụ sáu cạnh có vai, đỉnh lệch và đường sống lệch tâm, ngả ra ngoài theo khoảng cách tới tâm. Cụm gai mọc dây chuyền từ giữa ra (gai gần tâm cao và sớm hơn). Sương giá là trường nhiễu có gân (nhiễu "sống lưng") lan với mép răng cưa.',
-      colour: 'Xanh lạnh, ít bão hoà ở vùng sáng. Mỗi mặt gai có màu theo hướng của nó so với nguồn sáng, đậm dần xuống chân (ánh sáng bị hấp thụ trong băng), đỉnh sáng; vết rạn trắng mờ bên trong, viền xanh đậm mảnh.',
-      timing: 'Báo trước 0,55 s (sương giá bò ra, hơi lạnh hút vào), gai bật dây chuyền trong 0,15 s có vượt quá, đứng yên, rạn lan 0,2 s rồi vỡ thành mảnh không đều, nảy một lần trên đất; sương lạnh bò sát đất và tuyết trôi theo dòng xoáy nhẹ.',
-      shake: t => 3.5 * decay(t, hit, .15) + 2.5 * decay(t, TS, .2),
-      build(seed) {
-        const r = rng(seed);
-        const spikes = [{ gx: 0, gz: 3, h: 196, w: 22 }];
-        for (let i = 0; i < 12; i++) {
-          const a = i / 12 * TAU + r.r(-.25, .25), R = i % 2 ? r.r(48, 72) : r.r(22, 42);
-          spikes.push({ gx: Math.cos(a) * R, gz: Math.sin(a) * R, h: lerp(150, 60, (R - 22) / 50) * r.r(.8, 1.1), w: lerp(17, 11, (R - 22) / 50) * r.r(.85, 1.15) });
-        }
-        for (const s of spikes) {
-          const d = Math.hypot(s.gx, s.gz);
-          s.x = P.x + s.gx; s.y = P.y + s.gz * K; s.ang = (s.gx / 80) * .75 + r.r(-.1, .1);
-          s.t0 = hit + d * .0016 + r.r(0, .025); s.geo = crystal(r, Math.sign(s.gx)); s.seed = r.r(0, 99);
-        }
-        spikes.sort((a, b) => a.y - b.y);
-        const shards = [];
-        for (const s of spikes) for (let k = 0; k < Math.round(s.h / 30); k++) {
-          const f = r.r(.1, .9), x = s.x + Math.sin(s.ang) * s.h * f, y = s.y - Math.cos(s.ang) * s.h * f, n = r.i(3, 5), sz = skew(r, 4, 14, 1.6);
-          shards.push({ t0: TS + r.r(0, .06), x, y, vx: r.r(-140, 140) + Math.sin(s.ang) * 90, vy: -r.r(40, 240), spin: r.r(-11, 11), rot: r.r(0, TAU), floor: s.y + r.r(-6, 22), lit: r.r(.35, .8),
-            pts: arr(n, j => { const a = j / n * TAU + r.r(-.3, .3), rr = sz * r.r(.45, 1); return [Math.cos(a) * rr, Math.sin(a) * rr * r.r(.5, 1)]; }) });
-        }
-        return {
-          spikes, shards,
-          motes: arr(22, () => ({ a: r.r(0, TAU), r0: r.r(90, 170), t0: r.r(0, .28), h: r.r(0, 90), sp: r.r(1.6, 3), seed: r.r(0, 20) })),
-          glints: arr(16, () => ({ k: r.i(0, spikes.length - 1), t0: hit + .15 + r.r(0, 1.05), f: r.r(.4, .97), u: r.r(-.6, .6), s: skew(r, 7, 15) })),
-          snow: arr(40, () => ({ x: P.x + r.r(-150, 150), y: P.y - r.r(40, 260), t0: hit + r.r(-.1, .7), vx: r.r(-10, 10), vy: r.r(20, 50), s: skew(r, .9, 2.6), seed: r.r(0, 40) })),
-        };
-      },
-      layers: [
-        {
-          id: 'frost', name: 'Sương giá', role: 'Vết đất', blend: 'normal', back: true, t: [.05, dur],
-          desc: 'Mảng sương giá là trường nhiễu: mép lan ra theo nhiễu (răng cưa, không tròn), bên trong có gân tinh thể từ nhiễu sống lưng. Vừa báo trước vừa là vết đất ở lại.',
-          draw(c, t) {
-            const p = ease.outQ(inv(.05, hit + .1, t)), a = 1 - inv(dur - .45, dur, t);
-            const R = 125 * p + 2;
-            const Gd = field(P.x - 150, P.y - 55, P.x + 150, P.y + 55, 2, (x, y) => {
-              const dx = (x - P.x) / R, dy = (y - P.y) / (R * K), d = Math.hypot(dx, dy);
-              const ang = Math.atan2(dy, dx);
-              const front = 1 - d + .22 * fbm(Math.cos(ang) * 2.2, Math.sin(ang) * 2.2 + 3, 3);
-              if (front < -.1) return 0;
-              const vein = ridge(x * .03, y * .075, 4);
-              return (smooth(-.05, .3, front) * (.3 + .7 * Math.pow(vein, 4)) * (1 - .45 * smooth(.35, .9, front)) + smooth(.75, 1.1, front) * .25) * a;
-            });
-            paint(c, Gd, LFROST);
-          },
-        },
-        {
-          id: 'inhale', name: 'Hơi lạnh hút vào', role: 'Báo trước', blend: 'add', t: [0, hit + .02],
-          desc: 'Hạt lạnh bị hút về tâm theo đường xoắn có nhiễu, mỗi hạt một tốc độ; lõi lạnh sáng dần: dồn năng lượng trước khi bật.',
-          draw(c, t, S) {
-            const u0 = inv(0, hit, t);
-            glow(c, P.x, P.y - 20, 20 + 30 * u0, col(pal, .85), .6 * u0);
-            for (const p of S.motes) {
-              const u = inv(p.t0, hit, t); if (u <= 0 || u >= 1) continue;
-              const rr = p.r0 * (1 - ease.inQ(u)) * (1 + .15 * n2(u * 3, p.seed)) + 4, a = p.a + u * p.sp, y = P.y - p.h * (1 - u) - 10;
-              const x = P.x + Math.cos(a) * rr, yy = y + Math.sin(a) * rr * .4;
-              const x2 = P.x + Math.cos(a - .25) * (rr + 16), y2 = y + Math.sin(a - .25) * (rr + 16) * .4;
-              c.fillStyle = ramp(pal, .9, Math.min(u * 3, 1)); taper(c, [[x2, y2], [x, yy]], 0, 1.3, 2.4);
-            }
-          },
-        },
-        {
-          id: 'spikes', name: 'Gai băng', role: 'Thân', blend: 'normal', t: [hit, TS],
-          desc: 'Thân chính: 13 gai lăng trụ không đều, ngả ra ngoài, mọc dây chuyền từ tâm. Mỗi mặt tô theo hướng so với nguồn sáng, đậm dần xuống chân; vết rạn trắng mờ bên trong, rạn lan ra trước khi vỡ.',
-          draw(c, t, S) {
-            const ck = inv(TS - .22, TS, t);
-            for (const p of S.spikes) {
-              if (t < p.t0) continue;
-              const g = growth(p, t), Gm = p.geo, sc = (pts) => pts.map(q => toScreen(p, g, q[0], q[1]));
-              const O = sc(Gm.L), Rg = sc(Gm.ridge), base = toScreen(p, g, 0, 0), top = toScreen(p, g, Gm.L[2][0], 1);
-              const depth = clamp((p.y - P.y) / 25, -1, 1);
-              // two faces split by the off-centre ridge, each with a vertical gradient (dark foot, light tip)
-              const face = (pts, lo, hi) => {
-                const gr = c.createLinearGradient(base[0], base[1], top[0], top[1]);
-                gr.addColorStop(0, ramp(pal, lo, 1)); gr.addColorStop(.7, ramp(pal, (lo + hi) / 2, 1)); gr.addColorStop(1, ramp(pal, hi, 1));
-                c.fillStyle = gr; poly(c, pts); c.fill();
-              };
-              const lean = p.ang;
-              face([O[0], O[1], O[2], Rg[1], Rg[0]], .5 + depth * .06 - lean * .12, .9 - lean * .1);
-              face([Rg[0], Rg[1], O[2], O[3], O[4]], .26 + depth * .05 + lean * .1, .58 + lean * .08);
-              // small top facet catches the light
-              c.fillStyle = ramp(pal, .88, .9); poly(c, [O[1], O[2], Rg[1]]); c.fill();
-              // inner cracks: faint at rest, spreading and brightening before the break
-              c.strokeStyle = rgba(pal[6], .25 + .65 * ck); c.lineWidth = .9 + .8 * ck; c.lineJoin = 'round';
-              for (const cr of Gm.cracks) {
-                const pts = sc(cr.slice(0, 2 + Math.round(ck)));
-                polyline(c, pts); c.stroke();
-              }
-              c.strokeStyle = ramp(pal, .1, 1); c.lineWidth = 1.8; c.lineJoin = 'round'; poly(c, O); c.stroke();
-            }
-          },
-        },
-        {
-          id: 'facets', name: 'Cạnh sáng', role: 'Lõi', blend: 'add', t: [hit, TS],
-          desc: 'Đường trắng trên cạnh và sống hướng về nguồn sáng, cùng một dải loé chạy dọc trong thân (khúc xạ): làm băng trong và sắc.',
-          draw(c, t, S) {
-            for (const p of S.spikes) {
-              if (t < p.t0) continue;
-              const g = growth(p, t), Gm = p.geo;
-              const e = [toScreen(p, g, Gm.L[0][0] * .9, .05), toScreen(p, g, Gm.L[1][0], Gm.L[1][1]), toScreen(p, g, Gm.L[2][0], 1)];
-              c.fillStyle = rgba(pal[6], .7); taper(c, e, .6, 1.6, .4);
-              const rg = Gm.ridge.map(q => toScreen(p, g, q[0], q[1]));
-              c.fillStyle = rgba(pal[5], .45); taper(c, rg, 1.4, 1, .3);
-              const s = ((t - p.t0) * .8 + p.seed / 9) % 1, q = toScreen(p, g, Gm.streak, .15 + .7 * s);
-              glow(c, q[0], q[1], 6 + p.w * .25, a => rgba(pal[6], a), .5 * Math.sin(Math.PI * s));
-            }
-          },
-        },
-        {
-          id: 'flash', name: 'Chớp lạnh', role: 'Chớp', blend: 'add', t: [hit, hit + .12],
-          desc: 'Chớp trắng xanh ngắn khi gai bật lên.',
-          draw(c, t) { const u = inv(hit, hit + .12, t); glow(c, P.x, P.y - 50, 120, col(pal, .95), .85 * (1 - ease.outQ(u))); },
-        },
-        {
-          id: 'ring', name: 'Vòng băng', role: 'Phụ', blend: 'add', t: [hit, hit + .45],
-          desc: 'Vòng xung kích răng cưa (đa giác lởm chởm theo nhiễu) và đứt quãng: cùng ngôn ngữ góc cạnh với gai nhưng không đều.',
-          draw(c, t) {
-            const u = inv(hit, hit + .45, t), R = 20 + 135 * ease.outC(u);
-            const pts = wobbleLoop(P.x, P.y, R, 6.6, u * 2, .2, 26);
-            c.fillStyle = ramp(pal, .88, 1 - u);
-            ribbon(c, pts, () => 4.5 * (1 - u) + .6, 3, 0, .7, -.35 + u * .4, 5);
-          },
-        },
-        {
-          id: 'glints', name: 'Lấp lánh', role: 'Tia lửa', blend: 'add', t: [hit + .1, TS],
-          desc: 'Sao bốn cánh cỡ khác nhau loé lên ở điểm ngẫu nhiên trên gai, mỗi cái 0,22 s: dấu hiệu của băng.',
-          draw(c, t, S) {
-            for (const q of S.glints) {
-              const u = inv(q.t0, q.t0 + .22, t); if (u <= 0 || u >= 1) continue;
-              const p = S.spikes[q.k]; if (t < p.t0) continue;
-              const [x, y] = toScreen(p, growth(p, t), q.u * (1 - q.f), q.f);
-              const s = Math.sin(Math.PI * u) * q.s;
-              c.fillStyle = rgba(pal[6], 1); star(c, x, y, s); glow(c, x, y, s * 1.3, col(pal, .9), .5);
-            }
-          },
-        },
-        {
-          id: 'mist', name: 'Khói lạnh', role: 'Khói', blend: 'normal', t: [hit, dur],
-          desc: 'Sương lạnh là trường nhiễu kéo dẹt theo chiều ngang, bò sát đất và lan ra (khí lạnh nặng hơn không khí), mép tơi theo nhiễu.',
-          draw(c, t) {
-            const a = env(t, hit, dur, .3, .6), sp = ease.outC(inv(hit, hit + 1.2, t));
-            const Gd = field(P.x - 180, P.y - 70, P.x + 180, P.y + 45, 3, (x, y) => {
-              const dx = (x - P.x) / (60 + 110 * sp), dy = (y - P.y + 8) / (26 + 14 * sp);
-              const m = 1 - Math.hypot(dx, dy);
-              const n = fbm(x * .014 - Math.sign(x - P.x) * t * .5, y * .045 + t * .2, 4);
-              return (m * .9 + n * .75) * a;
-            });
-            paint(c, Gd, LFOG);
-          },
-        },
-        {
-          id: 'shards', name: 'Mảnh vỡ', role: 'Tan biến', blend: 'normal', t: [TS, dur],
-          desc: 'Gai vỡ thành mảnh không đều (3 đến 5 cạnh, cỡ lệch), xoay, rơi theo trọng lực, nảy một lần và trượt trên đất rồi tan.',
-          draw(c, t, S) {
-            for (const p of S.shards) {
-              const a = age(t, p); if (a < 0) continue;
-              const fade = 1 - inv(.45, .8, a); if (fade <= 0) continue;
-              const q = advect(p, a, { g: 900, floor: p.floor, bounce: .3 });
-              const rot = p.rot + p.spin * a * (q.y >= p.floor - .5 ? .3 : 1);
-              c.save(); c.translate(q.x, q.y); c.rotate(rot); c.globalAlpha = fade;
-              c.fillStyle = ramp(pal, p.lit, 1); poly(c, p.pts); c.fill();
-              c.fillStyle = ramp(pal, p.lit + .2, 1); poly(c, [p.pts[0], p.pts[1], [0, 0]]); c.fill();
-              c.strokeStyle = ramp(pal, .1, 1); c.lineWidth = 1.2; poly(c, p.pts); c.stroke();
-              c.restore();
-            }
-          },
-        },
-        {
-          id: 'snow', name: 'Tuyết rơi', role: 'Hạt', blend: 'add', t: [hit, dur],
-          desc: 'Tuyết cỡ lệch rơi chậm trong dòng nhiễu cuộn, mỗi hạt trôi một đường riêng: kéo dài cảm giác lạnh.',
-          draw(c, t, S) {
-            for (const p of S.snow) {
-              const a = age(t, p); if (a < 0) continue;
-              const q = advect(p, a, { turb: 22, sc: .015 }); if (q.y > P.y + 20) continue;
-              const al = Math.min(a * 3, 1) * (1 - inv(dur - .4, dur, t));
-              glow(c, q.x, q.y, p.s * 3, a2 => rgba(pal[5], a2), .7 * al);
-            }
-          },
-        },
-      ],
-    });
-  }
-
   /* ============================ LIGHTNING ============================ */
   {
     const hit = .5, dur = 1.6;
@@ -3288,6 +3076,177 @@
             draw(c, t, S) { const Gd = memo(S, 'goo', t, () => gooField(t, S.globs, 1 - inv(dur - .5, dur, t))); if (Gd) paint(c, Gd, LGOO2, gooShade(Gd)); } },
           { id: 'drops', name: 'Giọt độc', role: 'Hạt', blend: 'normal', t: [hit, dur],
             desc: 'Giọt hình giọt lệ văng ra từ chỗ trúng, rơi xuống đất thành vệt nhỏ.',
+            draw(c, t, S) { drawDrops(c, S.drops, t, 900); } },
+        ],
+      });
+    }
+    /* ---- Dải độc: một dải độc phun dọc mặt đất (theo concept "Poison Projectile", không đầu lâu) ---- */
+    // Review of 2026-12-18: the longest strip of ref/vfx/poison/poison-stream-concept.png redrawn for the side view:
+    // a fat strip of poison sprays from the left past the target with a sharp bright head, lime rim, darker
+    // mottled patches flowing inside, flame tongues peeling off the top edge, oval drops, then it drains forward,
+    // drops globs that land like "Độc" and leaves a streak of residue on the ground. Same no-outline house style.
+    {
+      const dur = 2.4, t0 = .08, run = .42, XS = -10, XE = P.x + 175, R0 = .55, R1 = 1.25, END = 1.32, WM = 64;
+      const fH = x => clamp((x - XS) / (XE - XS), 0, 1);
+      const headX = t => lerp(XS, XE, ease.outC(inv(t0, t0 + run, t)));
+      const tailX = t => lerp(XS, XE - 30, ease.inQ(inv(R0, R1, t)));
+      const headAt = x => t0 + run * (1 - Math.cbrt(1 - fH(x) * .999));         // when the head passes x
+      const tailAt = x => R0 + (R1 - R0) * Math.sqrt(clamp((x - XS) / (XE - 30 - XS), 0, 1));  // when the tail passes x
+      const hit = headAt(P.x);
+      const yAt = (x, t) => P.y - 30 - 40 * (1 - fH(x)) ** 2 + 4 * Math.sin(x * .03 - t * 9) + 14 * ease.inQ(inv(R0, END, t));
+      const prof = q => q < .68 ? lerp(.5, 1, smooth(0, .55, q)) : Math.pow(Math.max(0, (1 - q) / .32), .7);
+      const NQ = 30;
+      // the strip at time t: centreline, widths, the outer outline and an inset outline (memo per frame)
+      function strip(S, t) {
+        return memo(S, 'strip', t, () => {
+          if (t < t0 || t > END) return null;
+          const xh = headX(t), xt = tailX(t), len = xh - xt; if (len < 4) return null;
+          const gw = Math.min(1, len / 140) * (1 - .55 * inv(R0, R1, t)) * (1 - inv(R1 - .1, END, t));
+          if (gw <= .02) return null;
+          const cl = [], w = [], nx = [], ny = [];
+          for (let i = 0; i <= NQ; i++) { const q = i / NQ, x = lerp(xt, xh, q); cl.push([x, yAt(x, t)]); w.push(WM * gw * prof(q)); }
+          for (let i = 0; i <= NQ; i++) {
+            const a = cl[Math.max(0, i - 1)], b = cl[Math.min(NQ, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+            nx.push(-dy / l); ny.push(dx / l);      // (nx,ny) points down-ish: bottom side
+          }
+          const edge = (k, ph) => {
+            const top = [], bot = [];
+            for (let i = 0; i < NQ; i++) {
+              const q = i / NQ, fade = 1 - smooth(.8, 1, q), s = t * 5;
+              const wt = w[i] / 2 * k * (1 + .3 * fade * n2(q * 7 - s + ph, 1.3)), wb = w[i] / 2 * k * (1 + .16 * fade * n2(q * 6 - s + ph, 7.7));
+              top.push([cl[i][0] - nx[i] * wt, cl[i][1] - ny[i] * wt]); bot.push([cl[i][0] + nx[i] * wb, cl[i][1] + ny[i] * wb]);
+            }
+            const tip = [cl[NQ][0] + 4 * k, cl[NQ][1] + 1];
+            const pts = top.concat([tip], bot.reverse());
+            return smoothPath(pts, new Set([NQ]));
+          };
+          return { cl, w, nx, ny, xh, xt, gw, outer: edge(1, 0), inner: edge(.74, 3.1), core: edge(.34, 6.2) };
+        });
+      }
+      // a soft blob shape (noisy ellipse) along angle an
+      function blob(cx, cy, rx, ry, an, sd, t) {
+        const pts = [], n = 9, ca = Math.cos(an), sa = Math.sin(an);
+        for (let i = 0; i < n; i++) {
+          const th = i / n * TAU, k = 1 + .28 * n2(Math.cos(th) * 1.3 + sd, Math.sin(th) * 1.3 + t * .8);
+          const x = Math.cos(th) * rx * k, y = Math.sin(th) * ry * k; pts.push([cx + x * ca - y * sa, cy + x * sa + y * ca]);
+        }
+        return smoothPath(pts);
+      }
+      ELEMENTS.push({
+        id: 'poison_stream', name: 'Dải độc', title: 'Dải độc phun dọc mặt đất (theo concept, không đầu lâu)', dur, hit, pal, accent: PZ.light,
+        shape: 'Một dải độc dày phun từ bên trái qua mục tiêu, đầu nhọn sáng, thân phình ở giữa và đuôi to xơ: mép ngoài xanh chanh, lòng xanh lá có các mảng xanh sẫm loang trôi về phía trước, lõi sáng gần đầu. Mép trên bong ra các lưỡi lửa nhọn bay ngược về sau, giọt độc hình bầu dục văng quanh. Sau đó dải rút dần về phía đầu, rơi các cục độc xuống đất và để lại một vệt độc dài trên mặt đất.',
+        colour: 'Một họ xanh độc như "Độc" và "Đầu lâu độc", không tím, không viền tối: mép xanh chanh #b8f46a, lòng #3aae46, mảng loang #1f7034, lõi trắng xanh #eeffc8 ở đầu, quầng là chính dải làm nhòe màu #7dff52; vệt đất cùng dải màu vũng của "Độc".',
+        timing: 'Phun từ 0,08 s, đầu dải lao tới trong 0,42 s (chậm dần), qua mục tiêu ở ' + hit.toFixed(2).replace('.', ',') + ' s. Giữ đến 0,55 s rồi đuôi rút về phía đầu tới 1,25 s, dải mỏng dần, chùng xuống và tan ở 1,32 s. Cục độc rơi nằm lại và vệt đất còn tới cuối rồi tan trong 0,6 s.',
+        shake: t => 2.5 * decay(t, hit, .22),
+        build(seed) {
+          const r = rng(seed + 733);
+          const along = (n, a, b) => arr(n, i => lerp(a, b, (i + r.r(.1, .9)) / n));
+          return {
+            mott: arr(8, i => ({ q0: i / 8 + r.r(0, .08), side: r.r(-.35, .35), rx: r.r(.06, .1), ry: r.r(.18, .3), sd: r.r(0, 50) })),
+            tongues: arr(10, i => ({ q: lerp(.08, .78, (i + r.r(.2, .8)) / 11), len: r.r(26, 50), w: r.r(9, 14), ph: r.r(0, 1), sp: r.r(1.6, 2.6), cur: r.r(-.6, .6), down: i % 4 === 3 })),
+            wisps: along(9, XS + 40, XE - 40).map(x => ({ x, t0: tailAt(x), vx: -r.r(30, 70), vy: -r.r(25, 55), len: r.r(26, 42), w: r.r(8, 12), cur: r.r(-.8, .8) })),
+            drops: along(22, XS + 50, XE - 10).map(x => { const th = headAt(x), up = r.r(0, 1) < .7; return { t0: th + r.r(0, .05), x, y: yAt(x, th) + (up ? -1 : 1) * r.r(10, 18), vx: r.r(60, 220), vy: up ? -r.r(80, 260) : r.r(0, 60), r: r.r(1.8, 3.8), gy: P.y + r.r(-6, 22) }; }),
+            beads: along(8, XS + 60, XE - 20).map(x => { const th = headAt(x); return { t0: th + r.r(.05, .2), x: x + r.r(-10, 10), y: yAt(x, th) - r.r(22, 40), vx: -r.r(10, 30), vy: -r.r(6, 18), rx: r.r(4, 8), ry: r.r(2.5, 4), life: r.r(.6, 1) }; }),
+            globs: along(12, XS + 70, XE - 10).map(x => { const tb = tailAt(x); const p = { t0: tb + r.r(-.03, .03), x, y: yAt(x, tb) + r.r(4, 10), vx: r.r(10, 70), vy: r.r(-60, 40), r: skew(r, 4, 9, 1.3), gy: P.y + r.r(-8, 22), tail: r.i(0, 2) }; p.land = land({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, gy: p.gy }, GG); return p; }),
+          };
+        },
+        layers: [
+          { id: 'residue', name: 'Vệt độc trên đất', role: 'Vết đất', blend: 'normal', back: true, t: [t0 + .1, dur],
+            desc: 'Vệt độc dài trên mặt đất dưới đường dải đi qua: hiện dần ngay sau khi đầu dải đi qua từng đoạn, mép loang theo nhiễu, cùng dải màu vũng của "Độc"; nằm lại rồi tan trong 0,6 s cuối.',
+            draw(c, t) {
+              const a = 1 - inv(dur - .6, dur, t); if (a <= 0) return;
+              const Gd = field(0, P.y - 22, XE + 40, P.y + 34, 2, (x, y) => {
+                const g = smooth(0, .4, t - headAt(x) - .08); if (g <= 0) return 0;
+                const ends = smooth(XS + 30, XS + 110, x) * (1 - smooth(XE - 50, XE + 2, x));
+                const hh = (10 + 8 * fbm(x * .02, 3.3, 2)) * (.5 + .5 * g) * (.6 + .4 * ends);
+                return ((1 - Math.abs(y - P.y - 6) / hh) * 1.25 + .22 * fbm(x * .025 + t * .1, y * .05, 2)) * g * ends * a;
+              });
+              paint(c, Gd, LPOOL2);
+            } },
+          { id: 'glow', name: 'Quầng độc', role: 'Phát sáng', blend: 'normal', t: [t0, END],
+            desc: 'Quầng xanh chanh mềm quanh dải: chính hình dải làm nhòe (không vẽ vòng tròn sáng).',
+            draw(c, t, S) { const s = strip(S, t); if (s) soft(c, s.outer, PZ.glow, .55 * Math.min(1, s.gw * 1.5), 16); } },
+          { id: 'tongues', name: 'Lưỡi lửa bong', role: 'Viền', blend: 'normal', t: [t0, END],
+            desc: 'Lưỡi lửa nhọn mọc từ mép trên dải, cong ngược về sau và lên trên, mọc ra rồi rút lại theo nhịp riêng; vài lưỡi nhỏ rủ xuống ở mép dưới. Màu từ xanh lá ở gốc ra trong suốt ở ngọn, cùng màu thân nên trông như thân bong ra.',
+            draw(c, t, S) {
+              const s = strip(S, t); if (!s) return;
+              for (const g of S.tongues) {
+                const i = Math.round(g.q * NQ), w = s.w[i]; if (w < 6) continue;
+                const u = (t * g.sp + g.ph) % 1, life = Math.sin(Math.PI * u), L = g.len * life * s.gw * (g.down ? .6 : 1);
+                if (L < 3) continue;
+                const sg = g.down ? 1 : -1, bx = s.cl[i][0] + s.nx[i] * sg * w * .4, by = s.cl[i][1] + s.ny[i] * sg * w * .4;
+                const cl = [], ws = [];
+                for (let k = 0; k <= 6; k++) {
+                  const q = k / 6, bend = g.cur * q * q + Math.sin(t * 10 + k * .7 + g.ph * 9) * .15 * q;
+                  const dx = -Math.cos(.55 + bend) * L * q, dy = sg * Math.sin(.55 + bend) * L * q * .9;
+                  cl.push([bx + dx, by + dy]); ws.push(g.w * s.gw * (1 - q) ** 1.2 + .3);
+                }
+                const p = ribbonPath(cl, ws), e = cl[6];
+                c.fillStyle = grad(c, bx, by, e[0], e[1], [[0, PZ.body, .95], [.5, PZ.mid, .7], [1, PZ.mid, 0]]); c.fill(p);
+              }
+            } },
+          { id: 'body', name: 'Thân dải độc', role: 'Thân', blend: 'normal', t: [t0, END],
+            desc: 'Thân dải: mép ngoài xanh chanh, lớp trong xanh lá thu hẹp còn 74%, cả hai trong suốt dần về phía đuôi và sáng dần về phía đầu nhọn. Mép trên gợn nhiễu mạnh hơn mép dưới và trôi về phía trước.',
+            draw(c, t, S) {
+              const s = strip(S, t); if (!s) return;
+              const x0 = s.xt, x1 = s.xh, y = s.cl[NQ >> 1][1];
+              c.fillStyle = grad(c, x0, y, x1, y, [[0, PZ.mid, 0], [.18, PZ.body, .8], [.65, PZ.light, .95], [1, PZ.pale, 1]]); c.fill(s.outer);
+              c.fillStyle = grad(c, x0, y, x1, y, [[0, PZ.dark, 0], [.2, PZ.mid, .85], [.7, PZ.body, .95], [1, PZ.light, 1]]); c.fill(s.inner);
+            } },
+          { id: 'mottle', name: 'Mảng loang', role: 'Chi tiết', blend: 'normal', t: [t0, END],
+            desc: 'Các mảng xanh sẫm hình hữu cơ trong lòng dải (cắt theo lớp trong), dài theo chiều dải, trôi về phía đầu và biến dạng chậm; nhạt dần ở đuôi và ở đầu.',
+            draw(c, t, S) {
+              const s = strip(S, t); if (!s) return;
+              c.save(); c.clip(s.inner);
+              const L = s.xh - s.xt;
+              for (const m of S.mott) {
+                const q = (m.q0 + t * .45) % 1, i = Math.min(NQ - 1, Math.round(q * NQ)), w = s.w[i];
+                const a = smooth(.05, .25, q) * (1 - smooth(.72, .92, q)) * .85;
+                if (a <= .02 || w < 4) continue;
+                const an = Math.atan2(s.ny[i], s.nx[i]) - Math.PI / 2, cx = s.cl[i][0] - s.nx[i] * m.side * w, cy = s.cl[i][1] - s.ny[i] * m.side * w;
+                const p = blob(cx, cy, Math.max(6, L * m.rx), w * m.ry, an, m.sd, t);
+                c.fillStyle = grad(c, cx, cy - w * .3, cx, cy + w * .3, [[0, PZ.dark, a], [1, PZ.mid, a * .6]]); c.fill(p);
+              }
+              c.restore();
+            } },
+          { id: 'core', name: 'Lõi sáng', role: 'Lõi', blend: 'normal', t: [t0, END],
+            desc: 'Lõi trắng xanh hẹp (34% bề ngang) chỉ hiện ở nửa trước, sáng nhất ngay sau mũi nhọn; thêm một vệt sáng mảnh dọc mép trên.',
+            draw(c, t, S) {
+              const s = strip(S, t); if (!s) return;
+              const y = s.cl[NQ >> 1][1];
+              c.fillStyle = grad(c, s.xt, y, s.xh, y, [[0, PZ.light, 0], [.45, PZ.light, 0], [.8, PZ.light, .75], [1, PZ.pale, 1]]); c.fill(s.core);
+              const cl = [], ws = [];
+              for (let i = Math.round(NQ * .3); i <= Math.round(NQ * .88); i++) { const w = s.w[i]; cl.push([s.cl[i][0] - s.nx[i] * w * .33, s.cl[i][1] - s.ny[i] * w * .33]); ws.push(2.6 * s.gw * Math.sin(Math.PI * (i / NQ - .3) / .58) + .2); }
+              if (cl.length > 2) { const p = ribbonPath(cl, ws); c.fillStyle = rgba(PZ.pale, .7 * Math.min(1, s.gw * 1.4)); c.fill(p); }
+            } },
+          { id: 'wisps', name: 'Lưỡi bay tàn', role: 'Hạt', blend: 'normal', t: [R0, R1 + .8],
+            desc: 'Khi đuôi rút qua, các lưỡi lửa còn lại tách khỏi dải, bay ngược về sau và lên trên, cong, thu nhỏ và tan trong 0,6 s.',
+            draw(c, t, S) {
+              for (const g of S.wisps) {
+                const a = t - g.t0; if (a < 0 || a > .6) continue;
+                const k = 1 - a / .6, bx = g.x + g.vx * a, by = yAt(g.x, g.t0) - 12 + g.vy * a, L = g.len * (.5 + .5 * k);
+                const cl = [], ws = [];
+                for (let j = 0; j <= 5; j++) { const q = j / 5, bend = g.cur * q * q; cl.push([bx - Math.cos(.5 + bend) * L * q, by - Math.sin(.5 + bend) * L * q * .8]); ws.push(g.w * k * (1 - q) ** 1.2 + .2); }
+                const p = ribbonPath(cl, ws), e = cl[5];
+                c.fillStyle = grad(c, bx, by, e[0], e[1], [[0, PZ.body, .9 * k], [1, PZ.mid, 0]]); c.fill(p);
+              }
+            } },
+          { id: 'beads', name: 'Bọt bầu dục', role: 'Hạt', blend: 'normal', t: [t0, dur],
+            desc: 'Vài giọt độc bầu dục lơ lửng phía trên dải như trong concept, trôi chậm lên và về sau, có chấm sáng, nhỏ dần rồi tan.',
+            draw(c, t, S) {
+              for (const b of S.beads) {
+                const a = t - b.t0; if (a < 0 || a > b.life) continue;
+                const k = Math.sin(Math.PI * a / b.life), x = b.x + b.vx * a, y = b.y + b.vy * a, rx = b.rx * (.6 + .4 * k), ry = b.ry * (.6 + .4 * k);
+                const p = new Path2D(); p.ellipse(x, y, rx, ry, -.25, 0, TAU);
+                c.fillStyle = grad(c, x, y - ry, x, y + ry, [[0, PZ.light, k], [1, PZ.mid, k]]); c.fill(p);
+                c.fillStyle = rgba(PZ.pale, .7 * k); c.beginPath(); c.ellipse(x - rx * .3, y - ry * .3, rx * .3, ry * .3, -.25, 0, TAU); c.fill();
+              }
+            } },
+          { id: 'goo', name: 'Cục độc rơi', role: 'Hạt', blend: 'normal', t: [R0 - .05, dur],
+            desc: 'Như thẻ "Độc": khi đuôi rút qua, cục độc rơi từ bụng dải xuống, chạm đất thì bẹt chậm, nằm lại trên vệt và teo dần, tan ở cuối.',
+            draw(c, t, S) { const Gd = memo(S, 'goo', t, () => gooField(t, S.globs, 1 - inv(dur - .5, dur, t))); if (Gd) paint(c, Gd, LGOO2, gooShade(Gd)); } },
+          { id: 'drops', name: 'Giọt độc', role: 'Hạt', blend: 'normal', t: [t0, dur],
+            desc: 'Giọt hình giọt lệ văng ra từ mép trên và dưới khi đầu dải đi qua, bay về phía trước theo đường parabol và rơi xuống đất thành vệt nhỏ.',
             draw(c, t, S) { drawDrops(c, S.drops, t, 900); } },
         ],
       });

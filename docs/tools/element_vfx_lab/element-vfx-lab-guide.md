@@ -28,6 +28,8 @@ Vòng 13 (2026-12-18): "Sét tái tạo" và "Sét 2" được duyệt, giữ ng
 
 Vòng 14 (2026-12-18): "Độc" và "Đầu lâu độc" được duyệt; công thức ở `element-vfx-lab-poison-recipe.md`. Thêm bốn thẻ băng (mục 2.15): "Băng 2" và "Băng 3" giống hệt Đất 2 và Đất 3, chỉ đổi đá sang băng trong suốt; "Băng 4 (nhọn)" và "Băng 5 (nhọn)" là hai thẻ đó với khối băng nhọn chọn từ cùng bộ đá mẫu. Thẻ "Băng" cũ giữ để so.
 
+Vòng 15 (2026-12-18): bốn thẻ băng được duyệt, công thức ở `element-vfx-lab-ice-recipe.md`; thẻ "Băng" cũ (gai băng trồi) bị xoá. Thêm "Dải độc" (mục 2.16): một dải độc phun dọc mặt đất theo ảnh concept `ref/vfx/poison/poison-stream-concept.png` (dải dài nhất), vẽ lại cho góc nhìn ngang, không đầu lâu.
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -224,6 +226,20 @@ Yêu cầu: dùng lại ảnh đá mẫu của Đất (`ref/vfx/earth-rocks/rock
 4. Vết nứt: lòng `#10243a`, thành xa `#3d709a`, môi `#e2f7ff`, lòng rãnh sáng trắng rồi `#7fdcff` rồi `#2f86e0` thay cho cam. Đất đội ở chân thành tuyết sương hai tông (`#bfe0f0`, `#e6f6fd`); bụi thành sương băng trắng xanh.
 5. Khối nhọn chọn từ cùng bộ đá mẫu, ba dáng mới: `fang` (đá tam giác, hàng trên), `horn` (đá nhọn lệch một bên, hàng hai bên phải) và `crystal` (lăng trụ cao như viên trụ bên phải nhưng đỉnh nhọn). Mặt sáng là mặt vát bên trái đỉnh, mặt tối là phần bên phải. Góc gần như không bo (0,12 thay cho 0,5) để đỉnh sắc.
 6. "Băng 4 (nhọn)": bố cục Đất 2, đổi dáng: trụ và khối dẹt thành lăng trụ (hẹp hơn 18 %, cao hơn 8 %), đá nhọn tù thành tam giác, đá tròn thành sừng. "Băng 5 (nhọn)": đường dư chấn Đất 3, đá tròn thành sừng, đá mảnh dài thành lăng trụ, đá nhọn tù thành tam giác.
+
+Duyệt (vòng 15): user chốt cả bốn thẻ băng, không sửa gì; công thức ở `element-vfx-lab-ice-recipe.md`. Thẻ "Băng" cũ bị xoá.
+
+### 2.16 Dải độc: dải độc phun dọc mặt đất (vòng 15)
+
+Yêu cầu: một hiệu ứng là một dải độc bị phun ra như dải dài nhất trong ảnh concept (`ref/vfx/poison/poison-stream-concept.png`), vẽ lại theo góc nhìn của mình, không vẽ đầu lâu; chỉ dải độc và hiệu ứng quanh nó.
+
+1. Cùng bảng màu và cách vẽ của "Đầu lâu độc" (bảng `PZ`, hình bezier khép kín, hai tông chồng nhau, quầng là chính hình làm nhòe, không viền). Code ở cuối khối `POISON 2`.
+2. Dải (`poison_stream`): đường tâm từ ngoài mép trái (cao hơn ngực mục tiêu 40 px) chúc xuống, đi qua mục tiêu tới 175 px sau nó, lượn sóng nhẹ trôi về phía trước. Bề ngang tối đa 64 px: đuôi to bằng một nửa, phình dần tới 68 % chiều dài, rồi thuôn thành mũi nhọn (mũi là góc nhọn duy nhất). Mép trên gợn nhiễu mạnh hơn mép dưới.
+3. Ba lớp màu: mép ngoài xanh chanh, lớp trong xanh lá 74 % bề ngang, lõi trắng xanh 34 % chỉ ở nửa trước; cả ba trong suốt dần về phía đuôi và sáng dần về phía mũi. Thêm một vệt sáng mảnh dọc mép trên.
+4. Mảng loang xanh sẫm hình hữu cơ trong lòng (cắt theo lớp trong), dài theo chiều dải, trôi về phía mũi và biến dạng chậm như các mảng trong concept.
+5. Quanh dải: lưỡi lửa nhọn bong từ mép trên, cong ngược về sau và lên, mọc rồi rút theo nhịp riêng (vài lưỡi nhỏ rủ ở mép dưới); giọt lệ văng từ mép khi mũi đi qua và rơi xuống đất; vài giọt bầu dục có chấm sáng lơ lửng trôi lên rồi tan; khi đuôi rút qua, lưỡi lửa tách ra bay về sau và tan (phần "aftermath" của concept).
+6. Nhịp: phun từ 0,08 s, mũi lao tới trong 0,42 s và chậm dần, qua mục tiêu ở khoảng 0,19 s. Giữ tới 0,55 s, rồi đuôi rút về phía mũi tới 1,25 s, dải mỏng dần, chùng xuống và tan ở 1,32 s. Thẻ dài 2,4 s.
+7. Trên đất: khi đuôi rút qua, cục độc rơi từ bụng dải xuống (chép nguyên bùn dính, dải màu và ánh sáng giả của "Độc"), bẹt và nằm lại. Một vệt độc dài trên đất (cùng dải màu vũng của "Độc") hiện dần ngay sau khi mũi đi qua từng đoạn, nằm lại rồi tan trong 0,6 s cuối.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -548,27 +564,6 @@ Dài 2,10 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#061a38` `
 | Khúc xạ | Méo | méo | 0,50 đến 1,50 | Mặt đất quanh chân cột gợn méo theo nhiễu như nhìn qua lớp nước. |
 | Hơi nước | Tan biến | thường | 0,80 đến 2,10 | Hơi nước là hai mảng phẳng trong suốt (xanh nhạt và trắng lệch lên trên) loang quanh chân và trôi lên chậm: kết thúc êm mà vẫn giữ nét vector. |
 
-### Băng: Gai băng trồi
-
-Dài 2,30 s, va chạm lúc 0,55 s. Dải màu (tối đến sáng): `#0a1730` `#1c4a8a` `#3a86cc` `#6ec4f0` `#b8ecff` `#e8fbff` `#ffffff`, màu nhấn `#8fdcff`.
-
-- **Hình:** Vẫn góc cạnh, nhưng không đều: mỗi gai là một lăng trụ sáu cạnh có vai, đỉnh lệch và đường sống lệch tâm, ngả ra ngoài theo khoảng cách tới tâm. Cụm gai mọc dây chuyền từ giữa ra (gai gần tâm cao và sớm hơn). Sương giá là trường nhiễu có gân (nhiễu "sống lưng") lan với mép răng cưa.
-- **Màu:** Xanh lạnh, ít bão hoà ở vùng sáng. Mỗi mặt gai có màu theo hướng của nó so với nguồn sáng, đậm dần xuống chân (ánh sáng bị hấp thụ trong băng), đỉnh sáng; vết rạn trắng mờ bên trong, viền xanh đậm mảnh.
-- **Nhịp:** Báo trước 0,55 s (sương giá bò ra, hơi lạnh hút vào), gai bật dây chuyền trong 0,15 s có vượt quá, đứng yên, rạn lan 0,2 s rồi vỡ thành mảnh không đều, nảy một lần trên đất; sương lạnh bò sát đất và tuyết trôi theo dòng xoáy nhẹ.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Sương giá (sau mục tiêu) | Vết đất | thường | 0,05 đến 2,30 | Mảng sương giá là trường nhiễu: mép lan ra theo nhiễu (răng cưa, không tròn), bên trong có gân tinh thể từ nhiễu sống lưng. Vừa báo trước vừa là vết đất ở lại. |
-| Hơi lạnh hút vào | Báo trước | cộng màu | 0,00 đến 0,57 | Hạt lạnh bị hút về tâm theo đường xoắn có nhiễu, mỗi hạt một tốc độ; lõi lạnh sáng dần: dồn năng lượng trước khi bật. |
-| Gai băng | Thân | thường | 0,55 đến 1,50 | Thân chính: 13 gai lăng trụ không đều, ngả ra ngoài, mọc dây chuyền từ tâm. Mỗi mặt tô theo hướng so với nguồn sáng, đậm dần xuống chân; vết rạn trắng mờ bên trong, rạn lan ra trước khi vỡ. |
-| Cạnh sáng | Lõi | cộng màu | 0,55 đến 1,50 | Đường trắng trên cạnh và sống hướng về nguồn sáng, cùng một dải loé chạy dọc trong thân (khúc xạ): làm băng trong và sắc. |
-| Chớp lạnh | Chớp | cộng màu | 0,55 đến 0,67 | Chớp trắng xanh ngắn khi gai bật lên. |
-| Vòng băng | Phụ | cộng màu | 0,55 đến 1,00 | Vòng xung kích răng cưa (đa giác lởm chởm theo nhiễu) và đứt quãng: cùng ngôn ngữ góc cạnh với gai nhưng không đều. |
-| Lấp lánh | Tia lửa | cộng màu | 0,65 đến 1,50 | Sao bốn cánh cỡ khác nhau loé lên ở điểm ngẫu nhiên trên gai, mỗi cái 0,22 s: dấu hiệu của băng. |
-| Khói lạnh | Khói | thường | 0,55 đến 2,30 | Sương lạnh là trường nhiễu kéo dẹt theo chiều ngang, bò sát đất và lan ra (khí lạnh nặng hơn không khí), mép tơi theo nhiễu. |
-| Mảnh vỡ | Tan biến | thường | 1,50 đến 2,30 | Gai vỡ thành mảnh không đều (3 đến 5 cạnh, cỡ lệch), xoay, rơi theo trọng lực, nảy một lần và trượt trên đất rồi tan. |
-| Tuyết rơi | Hạt | cộng màu | 0,55 đến 2,30 | Tuyết cỡ lệch rơi chậm trong dòng nhiễu cuộn, mỗi hạt trôi một đường riêng: kéo dài cảm giác lạnh. |
-
 ### Sét: Sét đánh xuống
 
 Dài 1,60 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#0b0820` `#2a1f7a` `#4a4be0` `#6f8cff` `#a8d4ff` `#dff3ff` `#ffffff`, màu nhấn `#8fb2ff`.
@@ -770,6 +765,27 @@ Dài 2,40 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `
 | Khói vỡ | Tan biến | thường | 0,65 đến 2,40 | Cụm khói độc xanh mềm tỏa ra quanh chỗ trúng, nở to, trôi lên và tan. |
 | Cục độc văng | Hạt | thường | 0,65 đến 2,40 | Như thẻ "Độc": cục bùn độc to nhỏ văng ra từ chỗ trúng theo đường parabol, mỗi cục kéo đuôi dính rồi đứt; chạm đất thì bẹt chậm, nằm lại trên vũng và teo dần, tan ở cuối. Cùng dải màu và ánh sáng giả từ trên trái. |
 | Giọt độc | Hạt | thường | 0,65 đến 2,40 | Giọt hình giọt lệ văng ra từ chỗ trúng, rơi xuống đất thành vệt nhỏ. |
+
+### Dải độc: Dải độc phun dọc mặt đất (theo concept, không đầu lâu)
+
+Dài 2,40 s, va chạm lúc 0,19 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
+
+- **Hình:** Một dải độc dày phun từ bên trái qua mục tiêu, đầu nhọn sáng, thân phình ở giữa và đuôi to xơ: mép ngoài xanh chanh, lòng xanh lá có các mảng xanh sẫm loang trôi về phía trước, lõi sáng gần đầu. Mép trên bong ra các lưỡi lửa nhọn bay ngược về sau, giọt độc hình bầu dục văng quanh. Sau đó dải rút dần về phía đầu, rơi các cục độc xuống đất và để lại một vệt độc dài trên mặt đất.
+- **Màu:** Một họ xanh độc như "Độc" và "Đầu lâu độc", không tím, không viền tối: mép xanh chanh #b8f46a, lòng #3aae46, mảng loang #1f7034, lõi trắng xanh #eeffc8 ở đầu, quầng là chính dải làm nhòe màu #7dff52; vệt đất cùng dải màu vũng của "Độc".
+- **Nhịp:** Phun từ 0,08 s, đầu dải lao tới trong 0,42 s (chậm dần), qua mục tiêu ở 0,19 s. Giữ đến 0,55 s rồi đuôi rút về phía đầu tới 1,25 s, dải mỏng dần, chùng xuống và tan ở 1,32 s. Cục độc rơi nằm lại và vệt đất còn tới cuối rồi tan trong 0,6 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vệt độc trên đất (sau mục tiêu) | Vết đất | thường | 0,18 đến 2,40 | Vệt độc dài trên mặt đất dưới đường dải đi qua: hiện dần ngay sau khi đầu dải đi qua từng đoạn, mép loang theo nhiễu, cùng dải màu vũng của "Độc"; nằm lại rồi tan trong 0,6 s cuối. |
+| Quầng độc | Phát sáng | thường | 0,08 đến 1,32 | Quầng xanh chanh mềm quanh dải: chính hình dải làm nhòe (không vẽ vòng tròn sáng). |
+| Lưỡi lửa bong | Viền | thường | 0,08 đến 1,32 | Lưỡi lửa nhọn mọc từ mép trên dải, cong ngược về sau và lên trên, mọc ra rồi rút lại theo nhịp riêng; vài lưỡi nhỏ rủ xuống ở mép dưới. Màu từ xanh lá ở gốc ra trong suốt ở ngọn, cùng màu thân nên trông như thân bong ra. |
+| Thân dải độc | Thân | thường | 0,08 đến 1,32 | Thân dải: mép ngoài xanh chanh, lớp trong xanh lá thu hẹp còn 74%, cả hai trong suốt dần về phía đuôi và sáng dần về phía đầu nhọn. Mép trên gợn nhiễu mạnh hơn mép dưới và trôi về phía trước. |
+| Mảng loang | Chi tiết | thường | 0,08 đến 1,32 | Các mảng xanh sẫm hình hữu cơ trong lòng dải (cắt theo lớp trong), dài theo chiều dải, trôi về phía đầu và biến dạng chậm; nhạt dần ở đuôi và ở đầu. |
+| Lõi sáng | Lõi | thường | 0,08 đến 1,32 | Lõi trắng xanh hẹp (34% bề ngang) chỉ hiện ở nửa trước, sáng nhất ngay sau mũi nhọn; thêm một vệt sáng mảnh dọc mép trên. |
+| Lưỡi bay tàn | Hạt | thường | 0,55 đến 2,05 | Khi đuôi rút qua, các lưỡi lửa còn lại tách khỏi dải, bay ngược về sau và lên trên, cong, thu nhỏ và tan trong 0,6 s. |
+| Bọt bầu dục | Hạt | thường | 0,08 đến 2,40 | Vài giọt độc bầu dục lơ lửng phía trên dải như trong concept, trôi chậm lên và về sau, có chấm sáng, nhỏ dần rồi tan. |
+| Cục độc rơi | Hạt | thường | 0,50 đến 2,40 | Như thẻ "Độc": khi đuôi rút qua, cục độc rơi từ bụng dải xuống, chạm đất thì bẹt chậm, nằm lại trên vệt và teo dần, tan ở cuối. |
+| Giọt độc | Hạt | thường | 0,08 đến 2,40 | Giọt hình giọt lệ văng ra từ mép trên và dưới khi đầu dải đi qua, bay về phía trước theo đường parabol và rơi xuống đất thành vệt nhỏ. |
 
 ### Ánh sáng: Cột sáng thánh
 
