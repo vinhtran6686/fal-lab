@@ -1822,8 +1822,8 @@
     }
     function makeBolt(r, x0, y0, W0) {
       const c0 = zig(r, x0, y0, P.x + r.r(-3, 3), P.y - 4, r.i(6, 7), 48);
-      // width: needle at the sky, swelling and thinning by turns, widest near the ground where it hits
-      const ws = c0.map((_, i) => { const v = i / (c0.length - 1); return W0 * Math.min(1, v / .15) ** .8 * (.65 + .55 * v) * (.7 + .5 * Math.abs(Math.sin(v * 9 + r.r(0, 1)))); });
+      // width: thickest at the sky, tapering down to a thin tip at the ground (swelling and thinning a little by turns)
+      const ws = c0.map((_, i) => { const v = i / (c0.length - 1); return W0 * Math.min(1, .6 + v / .05 * .4) * (1.4 - 1.1 * v ** .85) * (.82 + .3 * Math.abs(Math.sin(v * 9 + r.r(0, 1)))); });
       const d = dense(c0, ws), seed = r.r(0, 200);
       // fragments: the bolt breaks into curved slivers (pieces of ~30 px, pointed at both ends) after the strike
       const frags = []; let i = 0;
@@ -1947,7 +1947,7 @@
 
     ELEMENTS.push({
       id: 'lightning2', name: 'Sét 2', title: 'Sét đánh xuống (vẽ như sét của lửa)', dur, hit, pal, accent: '#7fd8ff',
-      shape: 'Vẽ như "Sét tái tạo" (sét tách từ ảnh lửa) nhưng đổi hình: tia gấp khúc từ trời xuống chân mục tiêu, kim nhọn ở trên, dày mỏng xen kẽ, to nhất sát đất; mép rách mềm. Tia chạm đất (sau 0,03 s) thì bung chớp chữ V, một khối chớp mép rách ở chân, hai móc cong vẩy ra hai bên và một vòng sét đứt đoạn xoay quanh chân. Sau khi đánh, tia vỡ thành các mảnh cong nhọn hai đầu, trôi nhẹ ra rồi bị ăn mòn tại chỗ. Đất nứt thành rãnh hình nêm như Đất 2 và Đất 3.',
+      shape: 'Vẽ như "Sét tái tạo" (sét tách từ ảnh lửa) nhưng đổi hình: tia gấp khúc từ trời xuống chân mục tiêu, to nhất ở trên trời rồi nhỏ dần xuống thành mũi nhọn ở chân, hơi dày mỏng xen kẽ; mép rách mềm. Tia chạm đất (sau 0,03 s) thì bung chớp chữ V, một khối chớp mép rách ở chân, hai móc cong vẩy ra hai bên và một vòng sét đứt đoạn xoay quanh chân. Sau khi đánh, tia vỡ thành các mảnh cong nhọn hai đầu, trôi nhẹ ra rồi bị ăn mòn tại chỗ. Đất nứt thành rãnh hình nêm như Đất 2 và Đất 3.',
       colour: 'Như sét của lửa, đổi cam thành xanh: phần lớn là lõi trắng xanh #f2fcff, viền mảnh xanh #5fc4ff, quầng là chính hình làm nhòe hai tầng (xanh nhạt #7fd8ff gần, xanh dương #2a6cff xa), cộng sáng. Rãnh nứt màu sét: lòng xanh đen, thành xanh thép, lòng sáng trắng xanh lúc đánh. Không làm tối nền.',
       timing: 'Báo trước 0,4 s: mảnh sét nhỏ nháy quanh chân, dày dần, tia dẫn đường mảnh trong 0,08 s cuối. Đánh: tia hiện từ trên xuống trong 0,03 s, sáng 0,1 s (nháy theo 25 hình mỗi giây), chớp chữ V bung trong 0,04 s; rồi tia vỡ thành mảnh và tan trong 0,15 đến 0,3 s. Đánh lại một lần yếu hơn ở 0,6 s. Vòng sét quanh chân xoay và tan trong 0,5 s; điện dư nháy dọc rãnh nứt rồi tắt.',
       shake: t => { const s = strikeAt(t); return s ? 7 * s[2] * (1 - (t - s[0]) / (s[1] - s[0] + .12)) : 2.5 * decay(t, hit + .1, .25); },
@@ -2010,7 +2010,7 @@
         },
         {
           id: 'bolt', name: 'Tia sét', role: 'Lõi', blend: 'normal', t: [hit, hit + .6],
-          desc: 'Tia gấp khúc từ trời xuống chân mục tiêu: kim nhọn ở trên, dày mỏng xen kẽ, to nhất sát đất, khúc gấp hơi bo, mép rách mềm; viền xanh mảnh, lõi trắng xanh chiếm gần hết. Hiện từ trên xuống trong 0,03 s, sáng 0,1 s, rồi vỡ thành mảnh cong nhọn hai đầu trôi nhẹ ra và bị ăn mòn tại chỗ. Đánh lại một lần, hình mới, yếu hơn.',
+          desc: 'Tia gấp khúc từ trời xuống chân mục tiêu: to nhất ở trên trời rồi nhỏ dần xuống thành mũi nhọn ở chân, hơi dày mỏng xen kẽ, khúc gấp hơi bo, mép rách mềm; viền xanh mảnh, lõi trắng xanh chiếm gần hết. Hiện từ trên xuống trong 0,03 s, sáng 0,1 s, rồi vỡ thành mảnh cong nhọn hai đầu trôi nhẹ ra và bị ăn mòn tại chỗ. Đánh lại một lần, hình mới, yếu hơn.',
           draw(c, t, S) { fillShapes(c, boltShapes(S, t)); },
         },
         {
