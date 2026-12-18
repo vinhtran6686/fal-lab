@@ -16,6 +16,8 @@ Vòng 7 (2026-12-18): nước làm lại theo một ảnh gif tham khảo là m�
 
 Vòng 8 (2026-12-18): bản 2 của đòn bắn nước theo góp ý: đạn thành "Quả cầu nước" (khối chất lỏng bằng metaball, phần nước bị quán tính kéo lại phía sau thành chuỗi khối tròn uốn theo đường bay, rớt giọt), "Nước té 2" (viền và dải sáng cho từng mảng, chơi chậm hơn, giọt hạt lệ), "Đòn bắn nước 2" và "Loạt cầu nước". Sau đó quả cầu tô mềm và trong suốt, thêm "Cầu nước lớn" và "Đòn cầu nước lớn" (to hơn 50 %, luồng khí trắng nhạt ôm phía trước như thiên thạch; cầu lớn té nhiều nước hơn chứ không té to hơn, nước té tô mềm trong suốt). Mục 2.10 và §4 của `element-vfx-lab-water-shot-rebuild.md`. Bốn thẻ bản 1 giữ để so.
 
+Vòng 9 (2026-12-18): hai hiệu ứng mới. "Mưa nước xối", "Mưa nước nhẹ" và "Mưa nước theo dải": chiêu dồn nhiều hạt nước rơi nhanh xuống một vùng tròn hoặc một dải, hạt chạm đất vỡ thành vương miện nước nhỏ tô mềm như nước té của cầu lớn, cường độ là số hạt mỗi giây (§5 của `element-vfx-lab-water-shot-rebuild.md`). "Đất 2": chín tảng đá bốn dáng (nhọn, vát, khối, tảng tròn) xếp thành ngọn núi nhỏ, mỗi tảng giữ nguyên hình và trồi đều lên, tô bằng chuyển màu cứng có bậc (mục 2.11). Thẻ "Đất" cũ giữ để so.
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -151,6 +153,15 @@ Trong phòng thử, viền ngoài của lửa đỏ và quầng sét vẽ bằng
 1. Nước té: `tools/element_vfx_lab/rebuild_water_shot.py` dựng lại theo công thức của lửa (lồng lớp, nhòe, cắt ở 0,5, bỏ mẩu nhỏ, `smooth_simplify`), nhưng nền có vân nên không đọc lớp theo bảng màu của profile: lấy nền là trung vị các hình trống, cộng trung bình ba lần lặp của đòn bắn (bớt nhiễu chấm của gif), phóng to 4 lần rồi chia bốn tông theo độ khác nền và độ xanh (trắng, xanh nhạt, xanh dương, hơi nước tối). Đuôi đạn còn lại trong 4 hình đầu được cắt đi. Ghi `vfx_water_shot_data.js` (`window.VFX_WATERSHOT`), toạ độ tính từ tâm mục tiêu nên đặt nước té ở đâu, cỡ nào cũng được.
 2. Đạn và vòng bắn: vẽ bằng code (đầu hình liềm, thân, các dải đuôi đan chéo, quầng), vì ở ảnh gốc đạn chỉ cao khoảng 25 px và cần dùng lại. Một đòn là `shot(A, B, t0, fl, s, h, seed)`: điểm bắn, điểm trúng, lúc bắn, thời gian bay, cỡ, độ cao vòng cung, hạt giống; nước té lấy `hit` của đòn.
 3. Bản 2 (vòng 8): dải thẳng nhọn không giống nước. Một khối nước bị ném đi thì phần nước phía sau bị quán tính kéo lại: vẽ đạn là một trường metaball, đầu tròn hơi dẹt, đuôi là chuỗi khối tròn đặt ở đúng chỗ đầu đã đi qua cách đây vài phần trăm giây (nên tự uốn theo đường bay), lắc qua lại và một nhánh nhỏ tách ra, cuối đuôi rớt giọt rơi theo trọng lực. Khối nước tô bằng dải chuyển màu liền và lõi sáng nhòe, không chia tông cứng (tông cứng làm nước trông nặng). Nước té 2 vẫn dùng hình dựng lại nhưng mỗi mảng có viền đậm, dải sáng ở mép trên trái và chơi chậm hơn, để từng mảnh đọc được riêng.
+
+### 2.11 Đất 2: tảng đá giữ dáng, chuyển màu cứng (vòng 9)
+
+Góp ý: đất phải trồi lên thành từng tảng, mỗi tảng là một khối duy nhất từ đầu tới cuối, chỉ đi lên chứ không đổi dáng; màu dùng chuyển màu nhưng cứng và chắc hơn nước và lửa; các tảng khác dáng nhau để cả cụm như một ngọn núi.
+
+1. Mỗi tảng là một hình cố định (`slabShape`), chọn một trong bốn dáng: `spire` (cao, đỉnh nhọn lệch), `wedge` (đỉnh vát lên một góc, có thể lật), `block` (rộng, đỉnh gần phẳng), `boulder` (tròn, mập). Điểm đỉnh chia mặt sáng (trái) và mặt tối (phải, cắt bởi một sống đá xuống chân).
+2. Trồi lên: cả hình tịnh tiến lên khỏi mặt đất (cắt ở mặt đất), chậm dần (`ease.outC`) trong 0,4 đến 0,6 s, không vượt rồi bật lại; cuối hiệu ứng lún xuống, cũng giữ nguyên hình. Tảng giữa trồi trước, tảng ngoài trễ dần.
+3. Màu cứng và chắc: không trong suốt; mỗi mặt là một dải chuyển màu dọc có một bậc gắt bên trong (mặt sáng ở 30 %, mặt tối ở 45 %) như tô cel; mặt đỉnh sáng nhất; chân tảng tối dần để bám đất; viền nâu đen 2,6 px, viền sáng mảnh ở mép trên trái, vân lớp và vết nứt có viền sáng.
+4. Núi: tảng nhọn cao nhất ở giữa và ở sau, hai tảng vát ngả ra hai bên, khối và tảng tròn ở trước, tảng tròn nhỏ ở hai đầu; vẽ từ sau ra trước.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -405,6 +416,54 @@ Dài 1,50 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#0e2456` `
 | Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,50 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
 | Giọt bắn | Hạt | thường | 0,00 đến 1,50 | Cả bốn bộ giọt (52 giọt hạt lệ, một nửa số bọt vòng), mỗi bộ cỡ lớn hơn một chút và bung trễ hơn 0,015 s; giọt tô mềm trong suốt: thân xanh dương, phần trong xanh sáng lệch lên, chấm trắng, không viền đậm. |
 
+### Mưa nước xối: Mưa nước xối xuống vùng tròn
+
+Dài 2,60 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#7fd8ff`.
+
+- **Hình:** Chiêu xối nước: nhiều hạt nước dồn dập rơi thẳng xuống một vùng tròn quanh mục tiêu (bầu dục 240 x 68 px trên mặt đất). Mỗi hạt là một vệt nước dài mảnh; chạm đất thì vỡ thành vương miện nước nhỏ với vài giọt văng ra.
+- **Màu:** Cùng dải màu trong suốt của quả cầu lớn: vệt mưa từ trong suốt ở đuôi sang xanh #4ab2f2 và đầu xanh sáng #c4f2ff, lõi trắng; té nước #b4efff, #4ab2f2, #2470d2; đất ướt là vệt xanh đậm trong suốt.
+- **Nhịp:** Vòng báo 0,3 s, mưa 1,5 s, cường độ 140 hạt/s ở đỉnh (dâng 0,25 s, thưa 0,3 s cuối), mỗi hạt rơi khoảng 0,25 s, té nước 0,34 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vùng mưa (sau mục tiêu) | Báo trước | thường | 0,10 đến 2,60 | Trước khi mưa: một vòng (hoặc dải) xanh nhạt hiện trên mặt đất đánh dấu vùng sẽ bị xối, rồi mờ đi khi mưa đến. Trong lúc mưa, mặt đất trong vùng ướt dần: một vệt xanh đậm trong suốt (dải chuyển màu tròn, tối ở giữa), rút đi sau khi mưa tạnh. |
+| Té nước (sau) (sau mục tiêu) | Va chạm | thường | 0,40 đến 2,40 | Nửa sau của mỗi vương miện nước và vòng gợn trên mặt đất (vẽ sau hình nhân để có chiều sâu). |
+| Hơi nước | Quầng sáng | thường | 0,40 đến 2,60 | Một lớp hơi nước trắng xanh rất mờ sát mặt đất, dày theo lượng hạt đang chạm đất (mưa càng nặng càng mù), tan sau khi tạnh. |
+| Hạt mưa | Thân | thường | 0,40 đến 1,90 | Thân chính: mỗi hạt là một vệt nước dài mảnh rơi rất nhanh (khoảng 1700 px/s, nghiêng nhẹ), đuôi trong suốt ở trên, đầu xanh sáng tròn ở dưới, lõi trắng mảnh gần đầu. Số hạt mỗi giây là cường độ (140 hạt/s ở đỉnh), dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối. |
+| Té nước | Va chạm | thường | 0,40 đến 2,40 | Mỗi hạt chạm đất vỡ thành một vương miện nước nhỏ: 4 đến 6 lưỡi nước mọc lên quanh một vòng đang nở, ngả ra ngoài, đỉnh có hạt trắng, rồi lún xuống (0,34 s); tô mềm như té nước của quả cầu lớn (dải chuyển màu dọc trong suốt, mép đậm nhẹ). Thêm 2 đến 3 giọt văng lên rồi rơi lại theo trọng lực, và một chớp trắng nhỏ lúc chạm. |
+
+### Mưa nước nhẹ: Mưa nước nhẹ (cường độ thấp)
+
+Dài 2,60 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#7fd8ff`.
+
+- **Hình:** Cùng chiêu nhưng cường độ thấp (40 hạt/s thay vì 140), hạt nhỏ hơn một chút: để so cách chỉnh cường độ. Mỗi hạt là một vệt nước dài mảnh; chạm đất thì vỡ thành vương miện nước nhỏ với vài giọt văng ra.
+- **Màu:** Cùng dải màu trong suốt của quả cầu lớn: vệt mưa từ trong suốt ở đuôi sang xanh #4ab2f2 và đầu xanh sáng #c4f2ff, lõi trắng; té nước #b4efff, #4ab2f2, #2470d2; đất ướt là vệt xanh đậm trong suốt.
+- **Nhịp:** Vòng báo 0,3 s, mưa 1,5 s, cường độ 40 hạt/s ở đỉnh (dâng 0,25 s, thưa 0,3 s cuối), mỗi hạt rơi khoảng 0,25 s, té nước 0,34 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vùng mưa (sau mục tiêu) | Báo trước | thường | 0,10 đến 2,60 | Trước khi mưa: một vòng (hoặc dải) xanh nhạt hiện trên mặt đất đánh dấu vùng sẽ bị xối, rồi mờ đi khi mưa đến. Trong lúc mưa, mặt đất trong vùng ướt dần: một vệt xanh đậm trong suốt (dải chuyển màu tròn, tối ở giữa), rút đi sau khi mưa tạnh. |
+| Té nước (sau) (sau mục tiêu) | Va chạm | thường | 0,40 đến 2,40 | Nửa sau của mỗi vương miện nước và vòng gợn trên mặt đất (vẽ sau hình nhân để có chiều sâu). |
+| Hơi nước | Quầng sáng | thường | 0,40 đến 2,60 | Một lớp hơi nước trắng xanh rất mờ sát mặt đất, dày theo lượng hạt đang chạm đất (mưa càng nặng càng mù), tan sau khi tạnh. |
+| Hạt mưa | Thân | thường | 0,40 đến 1,90 | Thân chính: mỗi hạt là một vệt nước dài mảnh rơi rất nhanh (khoảng 1700 px/s, nghiêng nhẹ), đuôi trong suốt ở trên, đầu xanh sáng tròn ở dưới, lõi trắng mảnh gần đầu. Số hạt mỗi giây là cường độ (40 hạt/s ở đỉnh), dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối. |
+| Té nước | Va chạm | thường | 0,40 đến 2,40 | Mỗi hạt chạm đất vỡ thành một vương miện nước nhỏ: 4 đến 6 lưỡi nước mọc lên quanh một vòng đang nở, ngả ra ngoài, đỉnh có hạt trắng, rồi lún xuống (0,34 s); tô mềm như té nước của quả cầu lớn (dải chuyển màu dọc trong suốt, mép đậm nhẹ). Thêm 2 đến 3 giọt văng lên rồi rơi lại theo trọng lực, và một chớp trắng nhỏ lúc chạm. |
+
+### Mưa nước theo dải: Mưa nước xối theo dải
+
+Dài 2,60 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#7fd8ff`.
+
+- **Hình:** Một dải mưa xối chạy từ phía người tung chiêu (trái) sang phải qua mục tiêu: hạt rơi trong một dải rộng 110 px, dải trượt dần theo thời gian, đất ướt kéo dài theo vết dải. Mỗi hạt là một vệt nước dài mảnh; chạm đất thì vỡ thành vương miện nước nhỏ với vài giọt văng ra.
+- **Màu:** Cùng dải màu trong suốt của quả cầu lớn: vệt mưa từ trong suốt ở đuôi sang xanh #4ab2f2 và đầu xanh sáng #c4f2ff, lõi trắng; té nước #b4efff, #4ab2f2, #2470d2; đất ướt là vệt xanh đậm trong suốt.
+- **Nhịp:** Vòng báo 0,3 s, mưa 1,5 s, cường độ 120 hạt/s ở đỉnh (dâng 0,25 s, thưa 0,3 s cuối), mỗi hạt rơi khoảng 0,25 s, té nước 0,34 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vùng mưa (sau mục tiêu) | Báo trước | thường | 0,10 đến 2,60 | Trước khi mưa: một vòng (hoặc dải) xanh nhạt hiện trên mặt đất đánh dấu vùng sẽ bị xối, rồi mờ đi khi mưa đến. Trong lúc mưa, mặt đất trong vùng ướt dần: một vệt xanh đậm trong suốt (dải chuyển màu tròn, tối ở giữa), rút đi sau khi mưa tạnh. |
+| Té nước (sau) (sau mục tiêu) | Va chạm | thường | 0,40 đến 2,40 | Nửa sau của mỗi vương miện nước và vòng gợn trên mặt đất (vẽ sau hình nhân để có chiều sâu). |
+| Hơi nước | Quầng sáng | thường | 0,40 đến 2,60 | Một lớp hơi nước trắng xanh rất mờ sát mặt đất, dày theo lượng hạt đang chạm đất (mưa càng nặng càng mù), tan sau khi tạnh. |
+| Hạt mưa | Thân | thường | 0,40 đến 1,90 | Thân chính: mỗi hạt là một vệt nước dài mảnh rơi rất nhanh (khoảng 1700 px/s, nghiêng nhẹ), đuôi trong suốt ở trên, đầu xanh sáng tròn ở dưới, lõi trắng mảnh gần đầu. Số hạt mỗi giây là cường độ (120 hạt/s ở đỉnh), dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối. |
+| Té nước | Va chạm | thường | 0,40 đến 2,40 | Mỗi hạt chạm đất vỡ thành một vương miện nước nhỏ: 4 đến 6 lưỡi nước mọc lên quanh một vòng đang nở, ngả ra ngoài, đỉnh có hạt trắng, rồi lún xuống (0,34 s); tô mềm như té nước của quả cầu lớn (dải chuyển màu dọc trong suốt, mép đậm nhẹ). Thêm 2 đến 3 giọt văng lên rồi rơi lại theo trọng lực, và một chớp trắng nhỏ lúc chạm. |
+
 ### Nước: Cột nước phun
 
 Dài 2,10 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#061a38` `#0c3b7c` `#1670c4` `#2ea4ea` `#7fd8ff` `#d2f5ff` `#ffffff`, màu nhấn `#2ea4ea`.
@@ -486,6 +545,28 @@ Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#1a120b` `
 | Bụi tung (sau mục tiêu) | Phụ | thường | 0,60 đến 2,00 | Bụi là trường mật độ: các cụm bụi lan ngang sát đất, phanh nhanh (lực cản), dẹt theo chiều ngang, bị nhiễu ăn mòn mép; chỗ đặc sáng hơn. |
 | Sỏi nảy | Báo trước | thường | 0,10 đến 0,60 | Sỏi cỡ lệch nảy lên xuống, mỗi viên một nhịp theo nhiễu, mạnh dần: rung lắc hiện ra bằng vật thể. |
 | Trụ đá | Thân | thường | 0,60 đến 2,20 | Thân chính: trụ đá ba mặt, mép mẻ theo nhiễu; mặt đá phủ vân lớp, đốm sần, vết nứt nhỏ; chân tối dần (khuất sáng, bám đất). Trồi lên nhanh có vượt nhẹ, đội đất ở chân thành gò vỡ, cuối cùng lún xuống. |
+| Chớp đục | Chớp | cộng màu | 0,60 đến 0,70 | Chớp ấm, đục và nhỏ: đất không phát sáng, cú va chạm dựa vào rung và bụi, không dựa vào ánh sáng. |
+| Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
+| Đá văng | Hạt | thường | 0,60 đến 2,40 | Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), mép mẻ, xoay, rơi nặng, nảy một lần rồi trượt và nằm lại; thêm sạn nhỏ li ti bay xa hơn. |
+| Ánh khoáng | Tia lửa | cộng màu | 0,60 đến 1,70 | Vài đốm vàng loé trên đỉnh trụ: giữ màu nhấn vàng sau khi khe nứt tắt. |
+| Bụi lắng | Tan biến | thường | 0,75 đến 2,40 | Đám bụi lớn (trường mật độ) bốc chậm, nở ra, mép bị nhiễu cuộn ăn mòn rồi tan: kết thúc kéo dài, nặng nề. |
+
+### Đất 2: Núi đá trồi (bản 2)
+
+Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#1a120b` `#3b2a1b` `#5e4430` `#86643f` `#b18c5c` `#dcc191` `#f4e6c2`, màu nhấn `#c9a066`.
+
+- **Hình:** Chín tảng đá bốn dáng: nhọn (cao, đỉnh lệch), vát (đỉnh xiên lên một góc), khối (rộng, đỉnh gần phẳng) và tảng tròn (mập), mép mẻ, xếp thành một cụm như ngọn núi nhỏ: tảng giữa cao nhất ở sau, hai bên thấp dần ra ngoài và ra trước. Mỗi tảng là một hình cố định từ đầu tới cuối: chỉ trồi thẳng lên khỏi mặt đất, chậm dần, không vượt quá rồi bật lại, không đổi dáng; đến cuối thì lún xuống, cũng giữ nguyên hình.
+- **Màu:** Chuyển màu cứng và chắc, không trong suốt: mặt sáng (trái sườn) từ vàng đất #f2cb92 xuống nâu #6d4425, có một bậc gắt ở 30 % như tô cel; mặt tối (phải sườn) từ #93603a xuống gần đen #2c1a0e, bậc ở 45 %; mặt đỉnh sáng nhất; chân tảng tối dần (bám đất); viền nâu đen, mép trái trên có viền sáng mảnh; vài vân lớp và vết nứt.
+- **Nhịp:** Báo trước như bản 1 (rung, nứt, khe vàng); tảng giữa trồi trước, các tảng ngoài trễ dần, mỗi tảng trồi trong 0,4 đến 0,6 s, chậm dần đều; giữ, rồi lún xuống cùng lúc với bản 1.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Bóng đè (sau mục tiêu) | Vết đất | thường | 0,60 đến 2,40 | Bóng tối dưới cụm trụ, mép tơi theo nhiễu: vật nặng phải có bóng để ngồi lên mặt đất. |
+| Nứt đất (sau mục tiêu) | Báo trước | thường | 0,05 đến 2,40 | Vết nứt chính đi lệch hướng ngẫu nhiên, có nhánh phụ, nét to nhỏ theo nhiễu và một mép sáng (thành vết nứt hắt sáng); lan ra nhanh dần. |
+| Khe sáng vàng (sau mục tiêu) | Báo trước | cộng màu | 0,10 đến 1,20 | Ánh vàng khoáng chạy trong khe nứt, chập chờn theo nhiễu, sáng nhất ngay trước khi trồi: màu nhấn duy nhất của đất. |
+| Bụi tung (sau mục tiêu) | Phụ | thường | 0,60 đến 2,00 | Bụi là trường mật độ: các cụm bụi lan ngang sát đất, phanh nhanh (lực cản), dẹt theo chiều ngang, bị nhiễu ăn mòn mép; chỗ đặc sáng hơn. |
+| Sỏi nảy | Báo trước | thường | 0,10 đến 0,60 | Sỏi cỡ lệch nảy lên xuống, mỗi viên một nhịp theo nhiễu, mạnh dần: rung lắc hiện ra bằng vật thể. |
+| Tảng đá | Thân | thường | 0,60 đến 2,20 | Thân chính: chín tảng đá hình cố định, bốn dáng (nhọn, vát, khối, tròn), trồi thẳng lên khỏi mặt đất (cắt ở mặt đất), chậm dần trong 0,4 đến 0,6 s, không vượt, không đổi dáng; rung nhẹ lúc mới trồi. Mỗi tảng: mặt sáng tô dải chuyển màu vàng đất xuống nâu có một bậc gắt, mặt tối sau sườn từ nâu xuống gần đen, mặt đỉnh sáng nhất, chân tối dần, viền đậm, viền sáng mảnh ở mép trên trái, vân lớp và vết nứt; chân tảng đội đất lên thành gò. |
 | Chớp đục | Chớp | cộng màu | 0,60 đến 0,70 | Chớp ấm, đục và nhỏ: đất không phát sáng, cú va chạm dựa vào rung và bụi, không dựa vào ánh sáng. |
 | Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
 | Đá văng | Hạt | thường | 0,60 đến 2,40 | Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), mép mẻ, xoay, rơi nặng, nảy một lần rồi trượt và nằm lại; thêm sạn nhỏ li ti bay xa hơn. |
@@ -580,7 +661,7 @@ Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `
 | File | Nội dung |
 |---|---|
 | `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
-| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và mười thẻ đòn bắn nước (bản 1, bản 2 và cầu lớn), mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và mười thẻ đòn bắn nước (bản 1, bản 2 và cầu lớn), ba thẻ mưa nước và "Đất 2", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
 | `tools/element_vfx_lab/vfx_burst_data.js` | `window.VFX_BURST`: hiệu ứng dựng lại (mục 2.8), tạo bằng `export_burst.py`, không sửa tay |
 | `tools/element_vfx_lab/export_burst.py` | đổi SVG của `vectorfx.py rebuild smoke-burst` sang `vfx_burst_data.js` |
 | `tools/element_vfx_lab/rebuild_burst2.py`, `vfx_burst2_data.js` | bản 2: tách sét, lớp lồng nhau, làm mượt theo thời gian (mục 2.9); dữ liệu tạo bằng script, không sửa tay |

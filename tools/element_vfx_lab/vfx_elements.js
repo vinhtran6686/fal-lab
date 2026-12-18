@@ -1058,6 +1058,125 @@
           timing: 'Cầu bay ' + s2.fl.toFixed(2).replace('.', ',') + ' s, trúng ở ' + s2.hit.toFixed(2).replace('.', ',') + ' s. ' + timing2,
           shake: t => 4 * decay(t, s2.hit, .22) ** 2, layers: L });
       }
+      /* ---- water rain (review of 2026-12-18): a skill that pours many water drops down hard over a circle on the
+         ground or along a strip. Each drop is a thin fast streak (tail clear, head light blue), falling at
+         about 1700 px/s with a slight lean; on the ground it breaks into a small crown of water tongues with the
+         soft shading of the big splash, a few flung drops and a ripple ring. Intensity = drops per second,
+         a parameter of the card (rain(...).rate); the rate swells in, holds, then eases off ---- */
+      function rain(o) {
+        const r = rng(o.seed), V = o.speed || 1700, LEAN = o.lean ?? .1, Y0 = -70;
+        const env = t => smooth(o.t0, o.t0 + .25, t) * (1 - smooth(o.t1 - .3, o.t1, t));
+        const drops = [];
+        for (let t = o.t0; t < o.t1; t += 1 / o.rate) {
+          const ti = t + r.r(0, 1 / o.rate); if (r.r(0, 1) > env(ti)) continue;
+          let gx, gy;
+          if (o.area === 'strip') {   // a band that sweeps from the caster's side across the screen
+            const c0 = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, ti);
+            gx = c0 + r.r(-o.band, o.band); gy = P.y + r.r(-o.depth, o.depth);
+          } else { const a = r.r(0, TAU), q = Math.sqrt(r.r(0, 1)); gx = P.x + Math.cos(a) * q * o.rx; gy = P.y + Math.sin(a) * q * o.ry; }
+          const s = r.r(.65, 1.15) * (o.size || 1), ft = (gy - Y0) / V;
+          drops.push({ ts: ti, th: ti + ft, gx, gy, s, len: r.r(80, 150) * s, w: r.r(2.4, 3.6) * s, k: r.i(4, 6), ph: r.r(0, TAU), fly: arr(r.i(2, 3), () => ({ vx: r.r(-120, 120), vy: -r.r(140, 250), r: r.r(1.1, 1.9) })) });
+        }
+        const LIFE = .34, G = 950;
+        // the falling streak: a long thin tapered body, clear at the top, light blue toward the head, with a
+        // brighter core near the head
+        function streak(c, d, t) {
+          if (t < d.ts || t >= d.th) return;
+          const yh = d.gy - (d.th - t) * V, xh = d.gx - (d.th - t) * V * LEAN, L = d.len, w = d.w;
+          const ux = -LEAN, uy = -1, n = Math.hypot(ux, uy), ax = ux / n, ay = uy / n, tx = xh + ax * L, ty = yh + ay * L;
+          const g = c.createLinearGradient(tx, ty, xh, yh);
+          g.addColorStop(0, rgba(SS.top, 0)); g.addColorStop(.55, rgba(SS.mid, .4)); g.addColorStop(.9, rgba(SS.mid, .78)); g.addColorStop(1, rgba(SS.light, .95));
+          const px = -ay * w / 2, py = ax * w / 2;
+          c.fillStyle = g; c.beginPath(); c.moveTo(tx, ty); c.lineTo(xh + px, yh + py); c.lineTo(xh - px, yh - py); c.closePath(); c.fill();
+          c.fillStyle = rgba(SS.light, .95); ellipse(c, xh, yh, w / 2, w / 2); c.fill();
+          c.strokeStyle = rgba(SS.white, .55); c.lineWidth = Math.max(.6, w * .28);
+          c.beginPath(); c.moveTo(xh + ax * L * .35, yh + ay * L * .35); c.lineTo(xh + ax * w * .6, yh + ay * w * .6); c.stroke();
+        }
+        // the impact: a crown of k water tongues on a little ring that widens, rising then sinking; the tongues at
+        // the back are drawn first. Soft shading as the big splash: a vertical clear gradient, a denser edge,
+        // a light tip; a white flash at the first instant
+        function crown(c, d, t, back) {
+          const a = t - d.th; if (a < 0 || a > LIFE) return;
+          const u = a / LIFE, s = d.s, rr = (3 + 17 * ease.outC(u)) * s, H = 19 * s * Math.sin(Math.PI * Math.min(1, u / .8)) ** .8;
+          const f = 1 - smooth(.6, 1, u);
+          if (back) {   // ring on the ground and the back half of the crown
+            c.strokeStyle = rgba(SS.light, .35 * f * (1 - u)); c.lineWidth = 1.1 * s; ellipse(c, d.gx, d.gy, rr * 1.4, rr * .4); c.stroke();
+          }
+          for (let i = 0; i < d.k; i++) {
+            const ph = d.ph + i / d.k * TAU, sy = Math.sin(ph); if ((sy < 0) !== back) continue;
+            // a liquid tongue: a round bead at the tip and a body that narrows down into the ring (the drop shape
+            // of the splash, pointing up and out), never a straight spike
+            const cx = Math.cos(ph), bx = d.gx + cx * rr, by = d.gy + sy * rr * .3, h = H * (.7 + .3 * Math.cos(ph * 3 + d.ph));
+            const tipx = bx + cx * h * .6, tipy = by - h, br = (1.5 + .6 * Math.cos(ph * 2)) * s * (1 - .3 * u);
+            if (h < br * 1.5) continue;
+            const g = c.createLinearGradient(0, tipy - br, 0, by);
+            g.addColorStop(0, rgba(SS.top, .85 * f)); g.addColorStop(.45, rgba(SS.mid, .62 * f)); g.addColorStop(1, rgba(SS.low, .2 * f));
+            drop(c, tipx, tipy, br, Math.atan2(tipy - by, tipx - bx), Math.hypot(tipx - bx, tipy - by) + br * .4); c.fillStyle = g; c.fill();
+            c.fillStyle = rgba(SS.white, .8 * f); ellipse(c, tipx - br * .3, tipy - br * .35, br * .35, br * .35); c.fill();
+          }
+          if (!back) {
+            if (u < .12) { const gl = c.createRadialGradient(d.gx, d.gy - 3, 0, d.gx, d.gy - 3, 12 * s); gl.addColorStop(0, rgba(SS.white, .7 * (1 - u / .12))); gl.addColorStop(1, rgba(SS.white, 0)); c.fillStyle = gl; ellipse(c, d.gx, d.gy - 3, 12 * s, 8 * s); c.fill(); }
+            // flung drops: thrown from the rim, falling back under gravity, soft and clear like the big splash's
+            for (const q of d.fly) {
+              const b = a - .03; if (b < 0) continue;
+              const px = d.gx + q.vx * s * b, py = d.gy - 4 * s + q.vy * s * b + .5 * G * b * b; if (py > d.gy + 3) continue;
+              const vx = q.vx * s, vy = q.vy * s + G * b, rad = q.r * s, an = Math.atan2(vy, vx), ff = 1 - smooth(.7, 1, u);
+              drop(c, px, py, rad, an, rad + Math.min(rad * 3, Math.hypot(vx, vy) * .02)); c.fillStyle = rgba(SS.mid, .62 * ff); c.fill();
+              c.fillStyle = rgba(SS.white, .8 * ff); ellipse(c, px - rad * .3, py - rad * .3, rad * .32, rad * .32); c.fill();
+            }
+          }
+        }
+        const zone = o.area === 'strip' ? null : { rx: o.rx, ry: o.ry };
+        const level = t => { let n = 0; for (const d of drops) if (d.th < t && d.th > t - .4) n++; return n; };
+        const peak = Math.max(1, o.rate * .4);
+        return { drops, rate: o.rate, layers: [
+          { id: 'zone', name: 'Vùng mưa', role: 'Báo trước', blend: 'normal', back: true, t: [o.t0 - .3, o.t1 + .8],
+            desc: 'Trước khi mưa: một vòng (hoặc dải) xanh nhạt hiện trên mặt đất đánh dấu vùng sẽ bị xối, rồi mờ đi khi mưa đến. Trong lúc mưa, mặt đất trong vùng ướt dần: một vệt xanh đậm trong suốt (dải chuyển màu tròn, tối ở giữa), rút đi sau khi mưa tạnh.',
+            draw(c, t) {
+              const pre = smooth(o.t0 - .3, o.t0, t) * (1 - smooth(o.t0, o.t0 + .3, t)) * .5;
+              const wet = smooth(o.t0 + .1, o.t0 + .6, t) * (1 - smooth(o.t1 + .2, o.t1 + .8, t));
+              const shape = (k) => { if (zone) ellipse(c, P.x, P.y, zone.rx * k, zone.ry * k); else { const cx = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t); ellipse(c, (o.x0 + cx) / 2, P.y, (cx - o.x0) / 2 + o.band * k, o.depth * 1.6 * k); } };
+              if (wet > .01) { c.fillStyle = rgba(SS.low, .22 * wet); shape(1.05); c.fill(); c.fillStyle = rgba(SS.mid, .14 * wet); shape(.7); c.fill(); }
+              if (pre > .01) { c.strokeStyle = rgba(SS.light, pre); c.lineWidth = 2; shape(1); c.stroke(); }
+            } },
+          { id: 'crown_b', name: 'Té nước (sau)', role: 'Va chạm', blend: 'normal', back: true, t: [o.t0, o.t1 + .5],
+            desc: 'Nửa sau của mỗi vương miện nước và vòng gợn trên mặt đất (vẽ sau hình nhân để có chiều sâu).',
+            draw(c, t) { for (const d of drops) crown(c, d, t, true); } },
+          { id: 'mist', name: 'Hơi nước', role: 'Quầng sáng', blend: 'normal', t: [o.t0, o.t1 + .8],
+            desc: 'Một lớp hơi nước trắng xanh rất mờ sát mặt đất, dày theo lượng hạt đang chạm đất (mưa càng nặng càng mù), tan sau khi tạnh.',
+            draw(c, t) {
+              const m = Math.min(1, level(t) / peak) * .7 + .3 * (1 - smooth(o.t1, o.t1 + .8, t)) * smooth(o.t0, o.t0 + .4, t) * 0;
+              if (m < .02) return;
+              const xs = zone ? [P.x - zone.rx * .5, P.x, P.x + zone.rx * .5] : [0, 1, 2, 3].map(k => o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t) * k / 3);
+              for (const x of xs) { const g = c.createRadialGradient(x, P.y - 8, 0, x, P.y - 8, 70); g.addColorStop(0, rgba(SS.top, .22 * m)); g.addColorStop(1, rgba(SS.top, 0)); c.fillStyle = g; ellipse(c, x, P.y - 8, 80, 24); c.fill(); }
+            } },
+          { id: 'streaks', name: 'Hạt mưa', role: 'Thân', blend: 'normal', t: [o.t0, o.t1],
+            desc: 'Thân chính: mỗi hạt là một vệt nước dài mảnh rơi rất nhanh (khoảng ' + V + ' px/s, nghiêng nhẹ), đuôi trong suốt ở trên, đầu xanh sáng tròn ở dưới, lõi trắng mảnh gần đầu. Số hạt mỗi giây là cường độ (' + o.rate + ' hạt/s ở đỉnh), dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối.',
+            draw(c, t) { for (const d of drops) streak(c, d, t); } },
+          { id: 'crown', name: 'Té nước', role: 'Va chạm', blend: 'normal', t: [o.t0, o.t1 + .5],
+            desc: 'Mỗi hạt chạm đất vỡ thành một vương miện nước nhỏ: 4 đến 6 lưỡi nước mọc lên quanh một vòng đang nở, ngả ra ngoài, đỉnh có hạt trắng, rồi lún xuống (0,34 s); tô mềm như té nước của quả cầu lớn (dải chuyển màu dọc trong suốt, mép đậm nhẹ). Thêm 2 đến 3 giọt văng lên rồi rơi lại theo trọng lực, và một chớp trắng nhỏ lúc chạm.',
+            draw(c, t) { for (const d of drops) crown(c, d, t, false); } },
+        ] };
+      }
+      {
+        const mk = (id, name, title, o, dur, words) => {
+          const R = rain(o);
+          ELEMENTS.push({ id, name, title, dur, hit: o.t0 + .25, pal, accent: '#7fd8ff', build() { return {}; },
+            shape: words + ' Mỗi hạt là một vệt nước dài mảnh; chạm đất thì vỡ thành vương miện nước nhỏ với vài giọt văng ra.',
+            colour: 'Cùng dải màu trong suốt của quả cầu lớn: vệt mưa từ trong suốt ở đuôi sang xanh #4ab2f2 và đầu xanh sáng #c4f2ff, lõi trắng; té nước #b4efff, #4ab2f2, #2470d2; đất ướt là vệt xanh đậm trong suốt.',
+            timing: 'Vòng báo 0,3 s, mưa ' + (o.t1 - o.t0).toFixed(1).replace('.', ',') + ' s, cường độ ' + o.rate + ' hạt/s ở đỉnh (dâng 0,25 s, thưa 0,3 s cuối), mỗi hạt rơi khoảng 0,25 s, té nước 0,34 s.',
+            shake: t => (o.rate >= 100 ? 1.6 : .6) * smooth(o.t0, o.t0 + .3, t) * (1 - smooth(o.t1 - .3, o.t1, t)), layers: R.layers });
+        };
+        mk('water_rain', 'Mưa nước xối', 'Mưa nước xối xuống vùng tròn',
+          { seed: 21, area: 'circle', rx: 120, ry: 34, rate: 140, t0: .4, t1: 1.9 }, 2.6,
+          'Chiêu xối nước: nhiều hạt nước dồn dập rơi thẳng xuống một vùng tròn quanh mục tiêu (bầu dục 240 x 68 px trên mặt đất).');
+        mk('water_rain_light', 'Mưa nước nhẹ', 'Mưa nước nhẹ (cường độ thấp)',
+          { seed: 22, area: 'circle', rx: 120, ry: 34, rate: 40, t0: .4, t1: 1.9, size: .85 }, 2.6,
+          'Cùng chiêu nhưng cường độ thấp (40 hạt/s thay vì 140), hạt nhỏ hơn một chút: để so cách chỉnh cường độ.');
+        mk('water_rain_strip', 'Mưa nước theo dải', 'Mưa nước xối theo dải',
+          { seed: 23, area: 'strip', x0: 60, x1: 430, band: 55, depth: 16, rate: 120, t0: .4, t1: 1.9 }, 2.6,
+          'Một dải mưa xối chạy từ phía người tung chiêu (trái) sang phải qua mục tiêu: hạt rơi trong một dải rộng 110 px, dải trượt dần theo thời gian, đất ướt kéo dài theo vết dải.');
+      }
     }
   }
 
@@ -1872,6 +1991,99 @@
         },
       ],
     });
+    /* ---- Earth 2 (review of 2026-12-18): solid slabs that keep their shape and rise steadily out of the
+       ground (no overshoot, no change of shape), a cluster like a small mountain, each slab a different rock;
+       shading with hard, solid gradients: a lit face and a shadow face split by a ridge, a cel step inside each
+       gradient, dark ground contact, a thin light rim on the lit edges ---- */
+    {
+      const E0 = ELEMENTS.find(e => e.id === 'earth');
+      const RISE = .5, EL = { lit0: '#f2cb92', lit1: '#d79f62', lit2: '#bd8246', lit3: '#6d4425', sh0: '#93603a', sh1: '#6c4229', sh2: '#2c1a0e',
+        top: '#f8dcae', line: '#26170c', rim: '#fde7bf', strata: '#5a3920' };
+      // one slab of a given kind: spire (tall, pointed), wedge (top slanted up to one corner), block (broad, nearly flat top)
+      // or boulder (rounded, chunky); outline from the bottom left round to the bottom right, the peak point splits the
+      // lit face (left) from the shadow face (right, cut by a ridge down to rb), a top facet under the peak
+      const KIND = {
+        spire: r => ({ out: [[-1, 0], [-1.02, -r.r(.4, .6)], [-.9, -r.r(.6, .78)], [r.r(-.5, -.3), -r.r(.82, .93)], [r.r(-.25, .2), -1], [r.r(.3, .45), -r.r(.82, .92)], [.85, -r.r(.4, .7)], [1.03, -r.r(.2, .4)], [1, 0]], pk: 4, top: [3, 4, 5] }),
+        wedge: r => ({ out: [[-1, 0], [-1.03, -r.r(.3, .42)], [-.55, -r.r(.55, .66)], [.1, -r.r(.78, .86)], [r.r(.55, .7), -1], [.98, -r.r(.85, .93)], [1.02, -r.r(.35, .5)], [1, 0]], pk: 4, top: [3, 4, 5] }),
+        block: r => ({ out: [[-1, 0], [-1.04, -r.r(.62, .72)], [-.78, -r.r(.88, .95)], [-.1, -1], [r.r(.45, .6), -r.r(.94, .99)], [.97, -r.r(.78, .86)], [1.02, -r.r(.3, .45)], [1, 0]], pk: 4, top: [2, 3, 4] }),
+        boulder: r => ({ out: [[-1, 0], [-1.06, -r.r(.32, .42)], [-.82, -r.r(.72, .8)], [-.38, -r.r(.94, 1)], [r.r(.05, .2), -1], [.66, -r.r(.84, .92)], [1.02, -r.r(.42, .55)], [1, 0]], pk: 4, top: [3, 4, 5] }),
+      };
+      function slabShape(r, w, h, kind, flip) {
+        const k = KIND[kind](r);
+        let out = k.out.map(([x, y], i) => [(x + (i && i < k.out.length - 1 ? r.r(-.04, .04) : 0)) * w, y * h]);
+        let pi = k.pk, ti = k.top;
+        if (flip) {   // mirror the outline but keep the light from the upper left: re-order so it still runs left to right
+          out = out.map(([x, y]) => [-x, y]).reverse(); pi = out.length - 1 - pi; ti = ti.map(i => out.length - 1 - i).reverse();
+        }
+        const pk = out[pi], rb = [Math.min(pk[0] + r.r(.2, .4) * w, w * .85), 0];
+        const top = ti.map(i => out[i]).concat([[(pk[0] + rb[0]) / 2 + r.r(-.05, .05) * w, pk[1] + h * r.r(.14, .22)]]);
+        const strata = arr(r.i(2, 3), () => { const y = -h * r.r(.2, .6), q = r.r(-.08, .08); return arr(5, i => [(-1 + i / 2) * w, y + (i - 2) * q * w + r.r(-2, 2)]); });
+        const cracks = arr(r.i(1, 3), () => { const x0 = r.r(-.7, .5) * w, y0 = -r.r(.25, .7) * h; return arr(4, q => [x0 + q * r.r(-.12, .2) * w, y0 + q * r.r(.06, .13) * h]); });
+        return { out, rb, pk, pi, top, strata, cracks };
+      }
+      function gradFace(c, pts, y0, y1, stops) {
+        const g = c.createLinearGradient(0, y0, 0, y1);
+        for (const [u, col] of stops) g.addColorStop(u, col);
+        c.fillStyle = g; poly(c, pts); c.fill();
+      }
+      function drawSlab(c, sl, t) {
+        const u = inv(sl.t0, sl.t0 + RISE * sl.slow, t); if (u <= 0) return;
+        const rise = ease.outC ? ease.outC(u) : 1 - (1 - u) ** 3, sink = ease.inQ(inv(TS, TS + .55, t));
+        const off = sl.h * (1 - rise) + sl.h * 1.05 * sink; if (off >= sl.h) return;
+        const bx = P.x + sl.dx, by = P.y + sl.dy, { out, rb, pk, top } = sl.sh, w = sl.w, h = sl.h;
+        c.save(); c.beginPath(); c.rect(-20, -20, W + 40, by + 3 + 20); c.clip();
+        c.translate(bx + Math.sin(t * 70 + sl.seed) * 1.2 * (1 - rise), by + off); c.rotate(sl.tilt); c.lineJoin = 'round';
+        // lit face (the whole outline), then the shadow side cut by the ridge, then the top facet
+        gradFace(c, out, -h, 0, [[0, EL.lit0], [.3, EL.lit1], [.31, EL.lit2], [1, EL.lit3]]);
+        c.save(); poly(c, out); c.clip();
+        gradFace(c, [pk, rb, [w * 2, 0], [w * 2, -h * 1.2], [pk[0], -h * 1.2]], -h, 0, [[0, EL.sh0], [.45, EL.sh1], [.46, '#5a3621'], [1, EL.sh2]]);
+        gradFace(c, top, pk[1], pk[1] + h * .25, [[0, EL.top], [1, EL.lit1]]);
+        for (const s of sl.sh.strata) { c.strokeStyle = rgba(EL.strata, .45); c.lineWidth = 1.6; polyline(c, s); c.stroke(); }
+        const g = c.createLinearGradient(0, 0, 0, -h * .4); g.addColorStop(0, rgba(EL.sh2, .7)); g.addColorStop(1, rgba(EL.sh2, 0));
+        c.fillStyle = g; c.fillRect(-w * 2, -h * .4, w * 4, h * .4 + 4);
+        c.restore();
+        // edges: rim light on the upper left edges, dark outline, ridge and cracks
+        c.strokeStyle = rgba(EL.rim, .85); c.lineWidth = 1.6; polyline(c, out.slice(1, sl.sh.pi + 1).map(([x, y]) => [x + 1.6, y + 1.6])); c.stroke();
+        c.strokeStyle = EL.line; c.lineWidth = 2.6; poly(c, out); c.stroke();
+        c.lineWidth = 1.5; polyline(c, [pk, rb]); c.stroke(); polyline(c, top.slice(-2).concat([top[0]])); c.stroke();
+        c.lineWidth = 1.2; for (const k of sl.sh.cracks) { polyline(c, k); c.stroke(); }
+        c.strokeStyle = rgba(EL.rim, .4); c.lineWidth = 1; for (const k of sl.sh.cracks) { polyline(c, k.map(([x, y]) => [x + 1.2, y + 1])); c.stroke(); }
+        c.restore();
+        // heaved soil at the foot while it comes up
+        const m = (1 - sink) * Math.min(1, u * 3);
+        if (m > .02) { c.fillStyle = ramp(pal, .2, .95); lumpy(c, bx, by + 3, w * 1.18 * m, sl.seed, .22, 24, .24); c.fill(); c.fillStyle = ramp(pal, .45, .9); lumpy(c, bx - 3, by + 1, w * .9 * m, sl.seed + 2, .25, 20, .2); c.fill(); }
+      }
+      ELEMENTS.push(Object.assign({}, E0, {
+        id: 'earth2', name: 'Đất 2', title: 'Núi đá trồi (bản 2)',
+        shape: 'Chín tảng đá bốn dáng: nhọn (cao, đỉnh lệch), vát (đỉnh xiên lên một góc), khối (rộng, đỉnh gần phẳng) và tảng tròn (mập), mép mẻ, xếp thành một cụm như ngọn núi nhỏ: tảng giữa cao nhất ở sau, hai bên thấp dần ra ngoài và ra trước. Mỗi tảng là một hình cố định từ đầu tới cuối: chỉ trồi thẳng lên khỏi mặt đất, chậm dần, không vượt quá rồi bật lại, không đổi dáng; đến cuối thì lún xuống, cũng giữ nguyên hình.',
+        colour: 'Chuyển màu cứng và chắc, không trong suốt: mặt sáng (trái sườn) từ vàng đất #f2cb92 xuống nâu #6d4425, có một bậc gắt ở 30 % như tô cel; mặt tối (phải sườn) từ #93603a xuống gần đen #2c1a0e, bậc ở 45 %; mặt đỉnh sáng nhất; chân tảng tối dần (bám đất); viền nâu đen, mép trái trên có viền sáng mảnh; vài vân lớp và vết nứt.',
+        timing: 'Báo trước như bản 1 (rung, nứt, khe vàng); tảng giữa trồi trước, các tảng ngoài trễ dần, mỗi tảng trồi trong 0,4 đến 0,6 s, chậm dần đều; giữ, rồi lún xuống cùng lúc với bản 1.',
+        build(seed) {
+          const S = E0.build(seed), r = rng(seed + 77);
+          // a small mountain: the tall spire in the middle and at the back, wedges leaning out on both sides,
+          // a broad block and boulders in front, small boulders at the ends
+          const spec = [
+            { dx: 0, dy: -14, h: 168, w: 38, kind: 'spire' }, { dx: -48, dy: -6, h: 124, w: 34, kind: 'wedge', flip: 1 },
+            { dx: 50, dy: -8, h: 112, w: 33, kind: 'wedge' }, { dx: -92, dy: 4, h: 76, w: 32, kind: 'block' },
+            { dx: 94, dy: 6, h: 90, w: 24, kind: 'spire' }, { dx: -18, dy: 10, h: 60, w: 34, kind: 'block' },
+            { dx: 30, dy: 12, h: 50, w: 28, kind: 'boulder' }, { dx: -132, dy: 14, h: 38, w: 26, kind: 'boulder' },
+            { dx: 134, dy: 16, h: 42, w: 22, kind: 'wedge' },
+          ];
+          const slabs = spec.map(p => Object.assign(p, {
+            tilt: p.dx * .0016 + r.r(-.05, .05), t0: hit + Math.abs(p.dx) / 700 + r.r(0, .03), slow: r.r(.8, 1.2), seed: r.r(0, 90),
+            sh: slabShape(rng(r.i(1, 1e6)), p.w, p.h, p.kind, p.flip),
+          }));
+          slabs.sort((a, b) => a.dy - b.dy);
+          S.slabs = slabs; S.pillars = spec.slice(0, 5);
+          return S;
+        },
+        layers: E0.layers.map(L => L.id !== 'pillars' ? L : Object.assign({}, L, {
+          name: 'Tảng đá', t: [hit, dur - .2],
+          desc: 'Thân chính: chín tảng đá hình cố định, bốn dáng (nhọn, vát, khối, tròn), trồi thẳng lên khỏi mặt đất (cắt ở mặt đất), chậm dần trong 0,4 đến 0,6 s, không vượt, không đổi dáng; rung nhẹ lúc mới trồi. Mỗi tảng: mặt sáng tô dải chuyển màu vàng đất xuống nâu có một bậc gắt, mặt tối sau sườn từ nâu xuống gần đen, mặt đỉnh sáng nhất, chân tối dần, viền đậm, viền sáng mảnh ở mép trên trái, vân lớp và vết nứt; chân tảng đội đất lên thành gò.',
+          draw(c, t, S) { for (const sl of S.slabs) drawSlab(c, sl, t); },
+        })),
+      }));
+    }
   }
 
   /* ============================ WIND ============================ */

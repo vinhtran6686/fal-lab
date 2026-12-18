@@ -115,7 +115,27 @@ Nước té 2 (`splash2Body`, `splash2Glow`, `splash2Drops`):
 
 Đã kiểm: nền tối, sáng và cỏ, ở cỡ 200 và 160 px; dưới 20 ms một hình cho loạt bốn quả trên canvas CPU, thường 1 đến 12 ms.
 
-## 5. Việc có thể cải tiến sau
+## 5. Mưa nước xối (vòng 9)
+
+Chiêu dồn nhiều hạt nước rơi rất nhanh xuống một vùng, hạt chạm đất thì vỡ ra như nước té của cầu lớn. Code: `rain(o)` trong `vfx_elements.js`, trả về các lớp; ba thẻ:
+
+| Thẻ | Vùng | Cường độ |
+|---|---|---|
+| `water_rain` Mưa nước xối | bầu dục 240 x 68 px quanh mục tiêu | 140 hạt/s |
+| `water_rain_light` Mưa nước nhẹ | như trên, hạt nhỏ hơn 15 % | 40 hạt/s |
+| `water_rain_strip` Mưa nước theo dải | dải rộng 110 px chạy từ trái sang phải qua mục tiêu | 120 hạt/s |
+
+Tham số của `rain(o)`: `area` (`circle` với `rx`, `ry`; `strip` với `x0`, `x1`, `band`, `depth`), `rate` (cường độ, hạt mỗi giây ở đỉnh), `t0`, `t1` (lúc mưa), `size`, `speed` (mặc định 1700 px/s), `lean` (độ nghiêng, mặc định 0,1), `seed`. Cường độ dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối.
+
+- Hạt mưa: một vệt nước dài 80 đến 150 px, rộng 2,4 đến 3,6 px, đuôi trong suốt ở trên, xanh #4ab2f2 dần đậm xuống, đầu tròn xanh sáng #c4f2ff, lõi trắng mảnh gần đầu. Rơi từ trên khung xuống điểm chạm trong khoảng 0,25 s.
+- Té nước: một vương miện 4 đến 6 lưỡi nước quanh một vòng đang nở, mỗi lưỡi là hình giọt (đầu tròn ở trên, thân thon dần xuống vòng) chứ không phải gai nhọn, ngả ra ngoài, lên rồi lún xuống trong 0,34 s; tô bằng dải chuyển màu dọc trong suốt như nước té của cầu lớn và chấm trắng ở đầu. Nửa sau vương miện vẽ sau hình nhân, nửa trước vẽ trước. Thêm 2 đến 3 giọt văng lên rồi rơi lại, một vòng gợn mờ trên đất và một chớp trắng nhỏ lúc chạm.
+- Vùng: vòng xanh nhạt báo trước 0,3 s, đất ướt dần thành vệt xanh đậm trong suốt rồi rút đi; hơi nước mờ sát đất dày theo lượng hạt đang chạm.
+
+Đã kiểm: nền tối, sáng và cỏ ở cỡ 200 px và phóng to; dưới 11 ms một hình ở 140 hạt/s trên canvas CPU. Trên nền sáng, vệt mưa nhạt hơn nhưng vẫn đọc được.
+
+## 6. Việc có thể cải tiến sau
+
+- Mưa: hạt rơi chưa có mây hay khối nước tụ lại ở trên; té nước của mỗi hạt là vương miện vẽ bằng code, chưa dựng lại từ ảnh.
 
 - Nước té mới có bốn tông; ảnh gốc còn bọt li ti và gợn sáng trong mảng nước.
 - Hơi nước tối còn nhạt trên nền sáng.
