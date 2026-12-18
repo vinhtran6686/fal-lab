@@ -6,7 +6,7 @@
   'use strict';
   const V = G.VFX;
   const { P, K, W, H, env, inv, ease, lerp, clamp, rng, noise, ramp, rgba, glow, puff, ellipse, ring, taper, tongue, bolt, polyline, poly, star, ball, ballVel,
-    n2, fbm, ridge, curl, advect, smooth, lut, field, paint, sampleGrid, memo, ribbon, wobbleLoop, lumpy, texture, skew, metaballs } = V;
+    n2, fbm, ridge, curl, advect, smooth, lut, field, paint, sampleGrid, memo, ribbon, wobbleLoop, lumpy, texture, skew, metaballs, contours, chaikin, vshape, vstack, vlight } = V;
   const TAU = Math.PI * 2;
   const arr = (n, f) => Array.from({ length: n }, (_, i) => f(i));
   const col = (pal, x) => a => ramp(pal, x, a);
@@ -24,162 +24,178 @@
   {
     const hit = .42, dur = 2.0;
     const pal = ['#4a0c06', '#9a1d0c', '#d63d18', '#f2752a', '#ffad3a', '#ffde74', '#fff8e2'];
-    // gradient map of the flame density: dark red rim, red, orange, amber, yellow, pale core (crisp toon bands)
-    const LBODY = lut([[.02, '#6e1408', 1], [.15, '#b82a0e', 1], [.29, '#e9561a', 1], [.44, '#ff8f2c', 1], [.62, '#ffc14d', 1], [.84, '#ffe9a6', 1]], .018);
-    const LCORE = lut([[.45, '#ff7a1c', 0], [.6, '#ff9a30', .16], [.76, '#ffd36a', .36], [.92, '#fff6dc', .6]], .06);
-    const LSMOKE = lut([[0, '#2b211d', 0], [.15, '#33261f', .3], [.35, '#3d2e26', .55], [.6, '#4a3a31', .65]], .12);
-    // flame height and base width over time (one function, shared by every flame layer)
+    // vector flame: two density fields (an outer flame and a smaller inner flame with its own tongues),
+    // each cut into flat tones with crisp smooth edges and stacked like a vector illustration.
+    // Inner tones sit lower than the outer ones (dy), so every tongue tip is outlined by the darker tones.
+    const OUT = [{ lv: 0, fill: '#b51f0c' }, { lv: .16, fill: '#ec4f1c', dy: 3 }];
+    const INN = [{ lv: 0, fill: '#ff8c22', minA: 12 }, { lv: .28, fill: '#ffc23a', dy: 5, minA: 12 }, { lv: .6, fill: '#fff0b0', dy: 9, minA: 12 }];
     const rise = t => ease.outBack(inv(hit - .02, hit + .16, t), 1.3);
     const fall = t => ease.inQ(inv(hit + .7, dur - .15, t));
-    const Hf = t => 200 * rise(t) * (1 - fall(t)) * (1 + .07 * n2(t * 3.1, 1.7));
-    const TONG = [{ k: 1, w: 1, dx: 0, ph: 0, m: 1 }, { k: .62, w: .62, dx: -30, ph: .37, m: .95 }, { k: .7, w: .6, dx: 31, ph: .71, m: .95 }, { k: .42, w: .5, dx: -52, ph: .15, m: .85 }, { k: .46, w: .48, dx: 52, ph: .55, m: .85 }];
-    const Wb = t => 52 * Math.sqrt(Math.max(rise(t), 0)) * (1 - .5 * fall(t));
-    // flame density: a tapering column mask, eroded by upward-scrolling, domain-warped noise.
-    // Bulges travel up the column (vortex rings shed by buoyancy, about 3 per second) and pinch off at the top.
-    function flame(t) {
-      const H = Hf(t), Wbase = Wb(t), er = .55 * fall(t);
-      return field(P.x - 120, P.y - 280, P.x + 120, P.y + 22, 2, (x, y) => {
-        if (H < 2) return 0;
+    const Hf = t => 205 * rise(t) * (1 - fall(t)) * (1 + .07 * n2(t * 3.1, 1.7));
+    const Wb = t => 54 * Math.sqrt(Math.max(rise(t), 0)) * (1 - .45 * fall(t));
+    // tongues: k height, w width, dx offset, ph phase, m strength
+    const TONG = [
+      [{ k: 1, w: 1, dx: 0, ph: 0, m: 1 }, { k: .64, w: .62, dx: -32, ph: .37, m: .95 }, { k: .72, w: .6, dx: 32, ph: .71, m: .95 }, { k: .42, w: .5, dx: -54, ph: .15, m: .85 }, { k: .46, w: .48, dx: 54, ph: .55, m: .85 }],
+      [{ k: .86, w: .8, dx: 4, ph: .5, m: 1 }, { k: .55, w: .55, dx: -24, ph: .9, m: .9 }, { k: .6, w: .52, dx: 26, ph: .2, m: .9 }],
+    ];
+    // density of flame k (0 outer, 1 inner): tapering tongues whose bulges travel up (about 3 per second),
+    // eroded by upward-scrolling, domain-warped noise with few octaves (bold shapes, not grain)
+    function flame(t, k) {
+      const H = Hf(t) * (k ? .8 : 1), Wbase = Wb(t) * (k ? .9 : 1), er = .55 * fall(t) + (k ? .12 : 0), sp = k ? 210 : 165, o = k * 17.3;
+      let rowY = NaN; const row = [];
+      return field(P.x - 125, Math.max(P.y - 285, P.y - 20 - H * 1.36), P.x + 125, P.y + 24, k ? 4 : 3, (x, y) => {
+        if (H < 2) return -1;
         const h = P.y + 8 - y, v = h / H;
-        if (v > 1.3 || h < -16) return 0;
-        let mask = -9;
-        for (const T of TONG) {
-          const hv = h / (H * T.k), vv = hv;
-          if (vv > 1.3) continue;
-          const ph = vv * 2.3 - t * 2.9 + T.ph;
-          const prof = Math.pow(Math.max(1 - vv, 0), .6) * smooth(-4, 14, h);
-          const w = Wbase * T.w * (prof + .17 * Math.sin(ph * 6.2832) * vv + .02);
-          const cx = P.x + T.dx * (1 + .3 * vv) + vv * vv * 30 * fbm(t * .8 + 3 + T.ph, vv * 1.1 - t * 1.4, 2) + 5 * vv * n2(t * 2.4, 7 + T.ph);
-          mask = Math.max(mask, (1 - Math.abs(x - cx) / Math.max(w, 1)) * T.m - Math.max(vv - v, 0) * .5);
+        if (v > 1.35 || h < -18) return -1;
+        // tongue centre and width depend only on the row: compute them once per row
+        if (y !== rowY) {
+          rowY = y; row.length = 0;
+          for (const T of TONG[k]) {
+            const vv = h / (H * T.k);
+            if (vv > 1.35) continue;
+            const ph = vv * 2.2 - t * 2.9 + T.ph + o;
+            const prof = Math.pow(Math.max(1 - vv, 0), .62) * smooth(-4, 14, h);
+            const w = Math.max(Wbase * T.w * (prof + .2 * Math.sin(ph * 6.2832) * vv + .02), 1);
+            const cx = P.x + T.dx * (1 + .3 * vv) + vv * vv * 30 * fbm(t * .8 + 3 + T.ph + o, vv * 1.1 - t * 1.4, 2) + 5 * vv * n2(t * 2.4, 7 + T.ph + o);
+            row.push(cx, w, T.m, Math.max(vv - v, 0) * .5);
+          }
         }
-        mask = Math.max(mask, (1 - Math.hypot((x - P.x) / (Wbase * 1.55), (h - 4) / 16)) * .9);
-        const qx = x * .034, qy = (y + t * 165) * .016;
-        const wx = fbm(qx * .6 + 5.2, qy * .6 - t * .3, 2);
-        const n = fbm(qx + wx * 1.3, qy + wx * .5, 4);
-        return mask * 1.3 + n * .6 * smooth(-4, 40, h) - v * .5 - er + .05 + .25 * smooth(26, 0, h) * (mask > 0 ? 1 : 0);
+        let mask = -9;
+        for (let q = 0; q < row.length; q += 4) mask = Math.max(mask, (1 - Math.abs(x - row[q]) / row[q + 1]) * row[q + 2] - row[q + 3]);
+        mask = Math.max(mask, (1 - Math.hypot((x - P.x) / (Wbase * 1.5), (h - 4) / 15)) * .9);
+        if (mask * 1.3 + .8 < 0) return -1; // noise cannot lift it above the edge: skip the noise
+        const qx = x * .026, qy = (y + t * sp) * .013;
+        const wx = fbm(qx * .6 + 5.2 + o, qy * .6 - t * .3, 2);
+        const n = fbm(qx + wx * 1.2 + o, qy + wx * .5, 3);
+        return mask * 1.3 + n * .55 * smooth(-4, 40, h) - v * .5 - er + .05;
       });
     }
     function smokeField(t) {
       const H = Hf(t), a = env(t, hit + .2, dur, .35, .7);
-      return field(P.x - 130, P.y - 330, P.x + 130, P.y - 60, 3, (x, y) => {
-        if (a <= 0) return 0;
+      return field(P.x - 135, P.y - 335, P.x + 135, P.y - 55, 4, (x, y) => {
+        if (a <= 0) return -1;
         const h = P.y - y, v = (h - Math.max(H * .55, 80)) / 220;
-        if (v < -.15 || v > 1.1) return 0;
+        if (v < -.15 || v > 1.1) return -1;
         const cx = P.x + 40 * fbm(v * 1.2 - t * .5, 9, 2) * v;
-        const w = 34 + 70 * v;
-        const mask = 1 - Math.abs(x - cx) / w;
-        const qx = x * .018, qy = (y + t * 70) * .018, wx = fbm(qx + 3, qy - t * .2, 2);
-        const n = fbm(qx + wx, qy + wx * .7, 4);
-        return (mask * .9 + n * .7 - v * .55) * a * smooth(-.15, .1, v);
+        const mask = 1 - Math.abs(x - cx) / (34 + 70 * v);
+        const qx = x * .014, qy = (y + t * 70) * .014, wx = fbm(qx + 3, qy - t * .2, 2);
+        const n = fbm(qx + wx, qy + wx * .7, 3);
+        return (mask * .9 + n * .75 - v * .6) * a * smooth(-.15, .1, v) - .25;
       });
+    }
+    // a flat ember: a small diamond with a lighter centre, pointing along its velocity
+    function ember(c, x, y, vx, vy, s, a, hot) {
+      const d = Math.hypot(vx, vy) || 1, ux = vx / d, uy = vy / d, L = s * (1.4 + Math.min(d * .004, 1.6));
+      const pt = (f, g) => [x + ux * f - uy * g, y + uy * f + ux * g];
+      const q = [pt(L, 0), pt(0, s * .7), pt(-L * 1.6, 0), pt(0, -s * .7)];
+      c.fillStyle = ramp(pal, .45 + .35 * hot, a); c.beginPath(); q.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill();
+      if (s > 1.6) { c.fillStyle = ramp(pal, .8 + .2 * hot, a); c.beginPath(); q.forEach(p => c.lineTo(x + (p[0] - x) * .45, y + (p[1] - y) * .45)); c.closePath(); c.fill(); }
     }
     ELEMENTS.push({
       id: 'fire', name: 'Lửa', title: 'Cột lửa bùng', dur, hit, pal, accent: '#ff8a2a',
-      shape: 'Một khối mật độ (không phải từng lưỡi vẽ tay): cột thon dần, bị nhiễu cuộn lên trên ăn mòn mép. Chỗ phình chạy dọc cột và thắt lại ở đỉnh, tách thành mẩu lửa rời; lưỡi nhọn tự sinh ra vì nhiễu bị kéo dài theo chiều dọc.',
-      colour: 'Bản đồ màu theo mật độ: mép đỏ thẫm, đỏ, cam, hổ phách, vàng, lõi vàng nhạt; dải màu rõ (toon) nhưng ranh giới các dải chạy theo nhiễu nên luôn gợn. Thân vẽ thường để đọc được trên nền sáng; lõi, quầng và tàn cộng màu.',
-      timing: 'Báo trước 0,42 s, bùng lên trong 0,16 s có vượt nhẹ, cháy với nhịp phình khoảng 3 lần mỗi giây (như ngọn lửa thật), tắt bằng cách ăn mòn tăng dần chứ không thu nhỏ đều; khói và tàn ra đi sau cùng.',
+      shape: 'Phong cách vector: mỗi tông màu là một mảng phẳng mép sắc, mượt (đường đồng mức của trường mật độ, làm tròn bằng cắt góc Chaikin). Hai ngọn lửa chồng nhau: ngọn ngoài đỏ, ngọn trong cam vàng có lưỡi riêng lệch nhịp, nên các lớp bổ sung nhau chứ không là các vòng đồng tâm. Đỉnh lưỡi thắt lại và tách thành mẩu rời.',
+      colour: 'Năm tông phẳng: đỏ thẫm (viền), đỏ cam, cam, vàng, kem. Tông trong đặt thấp hơn tông ngoài vài px nên đỉnh mỗi lưỡi có viền tối dày, chân lửa sáng nhất. Mỗi tông bị cắt trong hình bóng ngoài cùng nên không tràn ra ngoài. Quầng sáng mềm là lớp cộng màu duy nhất.',
+      timing: 'Báo trước 0,42 s, bùng lên trong 0,16 s có vượt nhẹ, cháy với nhịp phình khoảng 3 lần mỗi giây; ngọn trong cuộn nhanh hơn ngọn ngoài (210 so với 165 px/s) nên hai lớp trượt lên nhau. Tắt bằng ăn mòn tăng dần; khói và tàn ra đi sau cùng.',
       shake: t => 5 * decay(t, hit, .3) ** 2,
       build(seed) {
         const r = rng(seed);
         return {
-          embers: arr(70, i => ({ x: P.x + r.r(-28, 28), y: P.y - r.r(0, 60), vx: r.r(-90, 90), vy: -r.r(120, 360), t0: hit + skew(r, 0, 1.05, 1.4), life: r.r(.5, 1.25), s: skew(r, 1, 3.8, 2.5), seed: r.r(0, 50), fl: r.r(10, 26) })),
-          gather: arr(22, () => ({ a: r.r(0, TAU), r0: r.r(70, 160), t0: r.r(0, .18), sp: r.r(1.5, 3.5), s: skew(r, 1.5, 4.5), seed: r.r(0, 40) })),
+          embers: arr(60, () => ({ x: P.x + r.r(-28, 28), y: P.y - r.r(0, 60), vx: r.r(-90, 90), vy: -r.r(120, 360), t0: hit + skew(r, 0, 1.05, 1.4), life: r.r(.5, 1.25), s: skew(r, 1.2, 4.2, 2.5), seed: r.r(0, 50), fl: r.r(10, 26) })),
+          gather: arr(20, () => ({ a: r.r(0, TAU), r0: r.r(70, 160), t0: r.r(0, .18), sp: r.r(1.5, 3.5), s: skew(r, 1.5, 4.5), seed: r.r(0, 40) })),
         };
       },
       layers: [
         {
           id: 'scorch', name: 'Vết cháy', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
-          desc: 'Mảng đất cháy sẫm, mép lởm chởm theo nhiễu, lớn dần: neo hiệu ứng xuống đất và làm nền tối cho lửa.',
+          desc: 'Hai mảng phẳng: đất cháy nâu đen mép lởm chởm và một viền than đỏ mỏng bên trong, nguội dần: neo hiệu ứng xuống đất.',
           draw(c, t) {
-            const g = ease.outC(inv(hit, hit + .3, t)), a = 1 - inv(dur - .5, dur, t);
-            c.fillStyle = `rgba(22,8,4,${(.55 * a).toFixed(3)})`;
-            lumpy(c, P.x, P.y, 80 * g, 4.2, .22, 40, K); c.fill();
-            c.globalCompositeOperation = 'lighter';
-            glow(c, P.x, P.y, 50 * g, col(pal, .45), .5 * a * (1 - inv(hit + .3, dur - .3, t) * .6));
+            const g = ease.outC(inv(hit, hit + .3, t)), a = 1 - inv(dur - .5, dur, t), hot = 1 - inv(hit + .3, dur - .3, t);
+            c.fillStyle = `rgba(34,12,6,${(.7 * a).toFixed(3)})`; lumpy(c, P.x, P.y, 82 * g, 4.2, .22, 40, K); c.fill();
+            c.fillStyle = rgba('#c2360e', .9 * a * hot);
+            ribbon(c, wobbleLoop(P.x, P.y, 60 * g, 4.6, 0, .14, 70, K), () => 3.2, 3, 0, .8, -.25, 6);
           },
         },
         {
           id: 'smoke', name: 'Khói', role: 'Tan biến', blend: 'normal', back: true, t: [hit + .2, dur],
-          desc: 'Khói nâu sẫm là một trường nhiễu bốc chậm (70 px/s) phía trên ngọn lửa, mép mềm, tương phản thấp: mang hiệu ứng ra đi.',
-          draw(c, t, S) { paint(c, smokeField(t), LSMOKE); },
+          desc: 'Khói là ba mảng phẳng nâu xám: tông tối, tông giữa lệch lên trái (mặt được lửa soi) và một mảng sáng nhỏ; mép mượt, bốc chậm 70 px/s và bị nhiễu ăn mòn dần.',
+          draw(c, t, S) {
+            const Gd = smokeField(t);
+            vstack(c, Gd, [{ lv: 0, fill: 'rgba(58,44,40,.82)' }, { lv: .18, fill: 'rgba(86,68,60,.9)', dx: -3, dy: -4 }, { lv: .42, fill: 'rgba(116,96,86,.9)', dx: -5, dy: -7 }]);
+          },
         },
         {
-          id: 'gather', name: 'Tàn tụ về', role: 'Báo trước', blend: 'add', t: [0, hit + .05],
-          desc: 'Đốm tàn xoáy vào điểm nổ theo đường xoắn bị nhiễu bẻ cong, cỡ khác nhau; mặt đất ấm dần.',
+          id: 'gather', name: 'Tàn tụ về', role: 'Báo trước', blend: 'normal', t: [0, hit + .05],
+          desc: 'Tàn hình thoi phẳng (cam, tâm vàng) xoáy vào điểm nổ theo đường xoắn bị nhiễu bẻ cong; một vệt ấm lớn dần dưới chân.',
           draw(c, t, S) {
             const u0 = inv(0, hit, t);
-            glow(c, P.x, P.y - 6, 18 + 40 * u0, col(pal, .55), .55 * u0 * (1 - inv(hit, hit + .05, t)));
+            c.fillStyle = rgba('#ff8c22', .5 * u0 * (1 - inv(hit, hit + .05, t))); ellipse(c, P.x, P.y, 18 + 30 * u0, (18 + 30 * u0) * K); c.fill();
             for (const p of S.gather) {
               const u = inv(p.t0, hit, t); if (u <= 0 || u >= 1) continue;
               const rr = p.r0 * (1 - ease.inQ(u)) * (1 + .18 * n2(u * 3, p.seed)), a = p.a + u * p.sp + .4 * n2(u * 2, p.seed + 9);
               const x = P.x + Math.cos(a) * rr, y = P.y - 30 + Math.sin(a) * rr * .55;
-              const fl = .6 + .4 * n2(t * 18, p.seed);
-              glow(c, x, y, p.s * 3, col(pal, .8), Math.min(u * 3, 1) * fl);
-              c.fillStyle = ramp(pal, .95, fl); c.beginPath(); c.arc(x, y, p.s * .45, 0, TAU); c.fill();
+              ember(c, x, y, -Math.sin(a) * 100, Math.cos(a) * 55, p.s * .8, Math.min(u * 3, 1), .5 + .5 * u);
             }
           },
         },
         {
           id: 'body', name: 'Thân lửa', role: 'Thân', blend: 'normal', t: [hit - .02, dur - .15],
-          desc: 'Thân chính là một trường mật độ: mặt nạ cột thon dần trừ đi nhiễu fBm bị méo miền, cuộn lên 165 px/s. Ngưỡng tăng theo chiều cao nên đỉnh vỡ thành mẩu rời; dải màu đỏ thẫm ra vàng.',
-          draw(c, t, S) { paint(c, memo(S, 'flame', t, () => flame(t)), LBODY); },
+          desc: 'Ngọn ngoài: hai tông phẳng đỏ thẫm và đỏ cam, cắt từ một trường mật độ (cột thon dần, nhiễu méo miền cuộn lên 165 px/s). Đây là hình bóng của cả ngọn lửa; mọi tông khác nằm gọn trong nó.',
+          draw(c, t, S) { const p = vstack(c, memo(S, 'fo', t, () => flame(t, 0)), OUT); memo(S, 'fclip', t, () => p); },
         },
         {
-          id: 'core', name: 'Lõi nóng', role: 'Lõi', blend: 'add', t: [hit - .02, dur - .15],
-          desc: 'Cùng trường mật độ, chỉ lấy phần đặc nhất và cộng màu vàng trắng: lõi đổi hình theo nhiễu chứ không là hình cố định.',
+          id: 'core', name: 'Lõi nóng', role: 'Lõi', blend: 'normal', t: [hit - .02, dur - .15],
+          desc: 'Ngọn trong: cam, vàng, kem, từ một trường riêng có lưỡi riêng và cuộn nhanh hơn, đặt thấp xuống, cắt trong ngọn ngoài. Hai ngọn lệch nhịp nên lớp màu đổi chỗ liên tục mà vẫn gọn.',
           draw(c, t, S) {
-            paint(c, memo(S, 'flame', t, () => flame(t)), LCORE);
-            const a = env(t, hit, hit + .9, .02, .6);
-            glow(c, P.x, P.y - 8, 40, col(pal, 1), .35 * a);
+            const clip = memo(S, 'fclip', t, () => vshape(memo(S, 'fo', t, () => flame(t, 0)), 0));
+            c.save(); c.clip(clip, 'evenodd');
+            vstack(c, memo(S, 'fi', t, () => flame(t, 1)), INN.map(T => ({ ...T, dy: (T.dy || 0) + 8 })));
+            c.restore();
           },
         },
         {
           id: 'glow', name: 'Quầng sáng', role: 'Quầng sáng', blend: 'add', t: [hit - .12, dur - .3],
-          desc: 'Ánh cam lớn, mờ, nhấp nháy theo nhiễu ở hai tần số và theo chiều cao ngọn lửa: lửa phát sáng nên soi sáng xung quanh.',
+          desc: 'Quầng cam mềm phía sau, nhấp nháy theo nhiễu ở hai tần số: lớp mềm duy nhất, làm nền cho các mảng phẳng sắc nét.',
           draw(c, t) {
             const a = env(t, hit - .12, dur - .3, .14, .6), f = .78 + .14 * n2(t * 9, 2) + .08 * n2(t * 23, 5);
-            glow(c, P.x, P.y - 40 - Hf(t) * .2, 150 + Hf(t) * .2, col(pal, .5), .5 * a * f);
+            glow(c, P.x, P.y - 40 - Hf(t) * .2, 150 + Hf(t) * .2, col(pal, .5), .45 * a * f);
           },
         },
         {
-          id: 'ring', name: 'Sóng xung kích', role: 'Phụ', blend: 'add', t: [hit, hit + .45],
-          desc: 'Vòng lửa chạy trên mặt đất lúc bùng, dày mỏng theo nhiễu và đứt quãng: không có vòng tròn hoàn hảo trong tự nhiên.',
+          id: 'ring', name: 'Sóng xung kích', role: 'Phụ', blend: 'normal', t: [hit, hit + .45],
+          desc: 'Vòng lửa phẳng hai tông (cam ngoài, vàng trong) chạy trên mặt đất, dày mỏng theo nhiễu và đứt quãng.',
           draw(c, t) {
             const u = inv(hit, hit + .42, t), r = 20 + 130 * ease.outC(u);
             const pts = wobbleLoop(P.x, P.y, r, 2.1, t, .07, 90);
-            c.fillStyle = ramp(pal, .6, (1 - u) * .85);
-            ribbon(c, pts, () => 9 * (1 - u) + 1.2, 4, t * 2, .45, -.3 + u * .5, 7);
-            c.fillStyle = ramp(pal, .95, (1 - u));
-            ribbon(c, pts, () => 3.5 * (1 - u) + .5, 9, t * 2, .7, -.2 + u * .5, 9);
+            c.fillStyle = rgba('#e8481a', .95 * (1 - u));
+            ribbon(c, pts, () => 9 * (1 - u) + 1.5, 4, t * 2, .45, -.3 + u * .5, 7);
+            c.fillStyle = rgba('#ffc23a', (1 - u));
+            ribbon(c, pts, () => 3.5 * (1 - u) + .6, 4, t * 2, .45, -.3 + u * .5, 7);
           },
         },
         {
-          id: 'embers', name: 'Tàn lửa', role: 'Hạt', blend: 'add', t: [hit, dur],
-          desc: 'Tàn bay trong dòng nhiễu cuộn: lực nổi đẩy lên, lực cản hãm lại, xoáy nhỏ bẻ đường bay. Cỡ lệch (nhiều tàn nhỏ, ít tàn to), nhấp nháy, kéo dài theo vận tốc, nguội từ vàng sang đỏ.',
+          id: 'embers', name: 'Tàn lửa', role: 'Hạt', blend: 'normal', t: [hit, dur],
+          desc: 'Tàn hình thoi phẳng hai tông, dài ra theo vận tốc, bay trong dòng nhiễu cuộn (lực nổi, lực cản, xoáy nhỏ). Cỡ lệch: nhiều tàn nhỏ, ít tàn to; nguội từ vàng sang đỏ rồi tắt.',
           draw(c, t, S) {
             for (const p of S.embers) {
               const a = age(t, p); if (a < 0 || a > p.life) continue;
               const u = a / p.life, q = advect(p, a, { drag: 1.6, lift: 70, turb: 95, sc: .02 });
-              const fl = .55 + .45 * n2(a * p.fl, p.seed);
-              const s = p.s * (1 - .5 * u);
-              c.fillStyle = ramp(pal, 1 - u * .7, (1 - u * u) * fl);
-              taper(c, [[q.x, q.y], [q.x - q.vx * .035, q.y - q.vy * .035]], s, s * .6, .2);
-              if (p.s > 2.8) glow(c, q.x, q.y, s * 3.5, col(pal, .7), .35 * (1 - u) * fl);
+              const fl = .7 + .3 * n2(a * p.fl, p.seed);
+              ember(c, q.x, q.y, q.vx, q.vy, p.s * (1 - .5 * u), (1 - u * u) * fl, 1 - u);
             }
           },
         },
         {
-          id: 'flash', name: 'Chớp bùng', role: 'Chớp', blend: 'add', t: [hit, hit + .14],
-          desc: 'Một chớp vàng trắng rất ngắn (0,14 s) đúng khung va chạm: đánh dấu giây phút mạnh nhất.',
+          id: 'flash', name: 'Chớp bùng', role: 'Chớp', blend: 'normal', t: [hit, hit + .14],
+          desc: 'Chớp phẳng 0,14 s: một sao bốn cánh kem trên đĩa vàng, đúng khung va chạm.',
           draw(c, t) {
             const u = inv(hit, hit + .14, t), a = 1 - ease.outQ(u);
-            glow(c, P.x, P.y - 30, 70 + 60 * u, col(pal, .95), a);
-            c.fillStyle = ramp(pal, 1, a * .8); ellipse(c, P.x, P.y - 30, 150 * (.6 + .4 * u), 6 * (1 - u) + .5); c.fill();
+            c.fillStyle = rgba('#ffc23a', a * .9); ellipse(c, P.x, P.y - 30, 34 + 30 * u, (34 + 30 * u) * .8); c.fill();
+            c.fillStyle = rgba('#fff4cc', a); star(c, P.x, P.y - 30, 70 + 50 * u, .12);
           },
         },
         {
           id: 'haze', name: 'Hơi nóng', role: 'Méo', blend: 'distort', t: [hit, dur - .2],
-          desc: 'Không khí phía trên lửa gợn theo nhiễu cuộn lên (không phải sóng sin đều): làm lửa có nhiệt.',
+          desc: 'Không khí phía trên lửa gợn theo nhiễu cuộn lên: làm lửa có nhiệt.',
           draw(c, t) {
             const a = env(t, hit, dur - .2, .1, .5);
             V.distortRows(c, P.y - 280, P.y - 10, P.x - 110, P.x + 110,
@@ -194,11 +210,10 @@
   {
     const hit = .5, dur = 2.1, G = 1150;
     const pal = ['#061a38', '#0c3b7c', '#1670c4', '#2ea4ea', '#7fd8ff', '#d2f5ff', '#ffffff'];
-    // liquid gradient map: soft edge, dark outline, body, lit side, specular
-    const LLIQ = lut([[.06, '#0c3b7c', .0], [.16, '#0c3b7c', .95], [.34, '#1a73c9', .9], [.5, '#3aa9ee', .92], [.72, '#9ee3ff', .95], [.88, '#ffffff', 1]], .035);
-    const LSPEC = lut([[.66, '#7fd8ff', 0], [.8, '#bff0ff', .35], [.93, '#ffffff', .7]], .04);
-    const LFOAM = lut([[.3, '#d2f5ff', 0], [.42, '#e8fbff', .85], [.62, '#ffffff', 1]], .03);
-    const LMIST = lut([[0, '#bfe6ff', 0], [.3, '#cdeeff', .14], [.6, '#e0f6ff', .24]], .15);
+    // vector tones of the water surface, light from the upper left: each inner tone is the same surface at a
+    // higher density, shifted toward the light, and clipped inside the silhouette. The dark outline stays
+    // thicker on the lower right, the lit tones crowd the upper left.
+    const LIT = { rim: '#e8fbff', light: '#5cc0f6', mid: '#2486d8', dark: '#134a98', rimW: 2.4, darkW: 4.5, bandW: 9 };
     // a blob lives on the ground plane (gx, gz) and flies up (h) under gravity, then lands and flattens
     function blobAt(b, t) {
       const a = t - b.t0; if (a < 0) return null;
@@ -220,21 +235,10 @@
       for (const b of S.blobs) { const q = blobAt(b, t); if (q) bl.push(q); }
       return metaballs(P.x - 170, P.y - 290, P.x + 170, P.y + 40, 2, bl);
     }
-    // turn density into a lut index: edge, outline, body, then fake light from the upper left
-    function shade(Gd) {
-      const g = Gd.g, C = Gd.cols, R = Gd.rows, cap = v => v > 2.2 ? 2.2 : v;
-      return (v, i, j) => {
-        if (v < .72) return v < .55 ? 0 : (v - .55) / .17 * .12;
-        const a = cap(g[Math.max(j - 2, 0) * C + Math.max(i - 2, 0)]), b = cap(g[Math.min(j + 2, R - 1) * C + Math.min(i + 2, C - 1)]);
-        const lit = b - a; // density grows toward lower right = surface faces upper left
-        const inner = .5 + clamp(lit * .32, -.22, .44);
-        return lerp(.17, inner, smooth(.98, 1.25, v));
-      };
-    }
     ELEMENTS.push({
       id: 'water', name: 'Nước', title: 'Cột nước phun', dur, hit, pal, accent: '#2ea4ea',
       shape: 'Nước là chất lỏng có sức căng bề mặt: vẽ bằng metaball (nhiều khối tròn cộng mật độ, mặt nước là đường đồng mức). Khối nào bay nhanh hơn thì tách khỏi cột, nên đỉnh cột tự vỡ thành giọt; vương miện là các ngón nước, mỗi ngón ba khối bay lệch tốc độ nên kéo thành dây rồi thắt thành giọt.',
-      colour: 'Thang xanh từ viền đậm đến trắng. Ánh sáng giả từ trên trái (so mật độ hai phía của mỗi điểm) cho mặt sáng, mặt tối và chấm phản chiếu: nước đọc ra "ướt" nhờ phản chiếu chứ không nhờ phát sáng.',
+      colour: 'Phong cách vector: năm tông phẳng mép sắc (xanh đậm viền, xanh thân, xanh trời, xanh nhạt, trắng). Mỗi tông là cùng mặt nước ở mật độ cao hơn, lệch về nguồn sáng trên trái, nên viền tối dày ở dưới phải và mảng sáng dồn lên trên trái: nước đọc ra "ướt" nhờ phản chiếu chứ không nhờ phát sáng.',
       timing: 'Báo trước 0,5 s (gợn co vào, bọt sủi), phun lên với vận tốc ban đầu khác nhau cho từng khối, trọng lực 1150 px/s² kéo xuống theo parabol, giọt rơi chạm đất thì bẹt ra, thấm và bắn gợn; vũng nước rút dần.',
       shake: t => 3 * decay(t, hit, .2) ** 2,
       build(seed) {
@@ -264,91 +268,110 @@
         return {
           blobs, lands,
           spray: arr(46, () => ({ t0: hit + skew(r, 0, .35, 1.5), x: P.x + r.r(-12, 12), y: P.y - r.r(20, 200), vx: r.r(-260, 260), vy: -r.r(80, 360), s: skew(r, 1, 3.2, 2), seed: r.r(0, 30), life: r.r(.5, 1.1) })),
+          foam: arr(26, () => ({ a: r.r(0, TAU), rr: r.r(.55, 1.05), s: skew(r, 4, 11, 1.6), t0: hit + r.r(0, .12), life: r.r(.7, 1.2), seed: r.r(0, 40) })),
           bubbles: arr(12, () => ({ a: r.r(0, TAU), R: r.r(5, 50), t0: r.r(0, hit - .2), life: r.r(.22, .4), s: skew(r, 1.5, 5, 2) })),
         };
       },
       layers: [
         {
           id: 'puddle', name: 'Vũng nước', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
-          desc: 'Vũng nước loang nhanh rồi rút chậm, mép gợn theo nhiễu chứ không phải elip tròn: nước có khối lượng và ở lại một chút.',
+          desc: 'Vũng nước ba tông phẳng: xanh đậm, xanh giữa lệch lên trên, viền sáng trắng đứt quãng ở mép xa. Loang nhanh rồi rút chậm, mép gợn theo nhiễu.',
           draw(c, t) {
             const g = ease.outBack(inv(hit, hit + .3, t), 1.2), sh = 1 - .45 * inv(hit + .9, dur, t), a = 1 - inv(dur - .45, dur, t);
             const rx = 86 * g * sh;
-            c.fillStyle = rgba(pal[1], .5 * a); lumpy(c, P.x, P.y, rx, 1.3 + t * .2, .12, 48, K); c.fill();
-            c.fillStyle = rgba(pal[4], .45 * a);
-            ribbon(c, wobbleLoop(P.x, P.y - 1, rx * .94, 1.3, t * .2, .1, 80, K * .95), () => 2.2, 5, t, .6, -.5, 6);
+            c.fillStyle = rgba('#14468f', .85 * a); lumpy(c, P.x, P.y, rx, 1.3 + t * .2, .12, 48, K); c.fill();
+            c.fillStyle = rgba('#2a88dc', .9 * a); lumpy(c, P.x - 4, P.y - 3, rx * .82, 2.1 + t * .2, .14, 48, K); c.fill();
+            c.fillStyle = rgba('#c9f1ff', .9 * a);
+            ribbon(c, wobbleLoop(P.x - 4, P.y - 4, rx * .7, 1.7, t * .2, .1, 80, K * .9).slice(44, 76), () => 2.4, 5, t, .6, -.5, 6);
           },
         },
         {
           id: 'pre', name: 'Gợn co và bọt sủi', role: 'Báo trước', blend: 'normal', t: [0, hit],
-          desc: 'Gợn méo co vào tâm, bọt cỡ khác nhau sủi lên rồi vỡ: báo trước mà không cần ánh sáng.',
+          desc: 'Gợn phẳng màu nhạt co vào tâm, bọt tròn phẳng (xanh nhạt, chấm trắng) cỡ khác nhau sủi lên rồi vỡ thành giọt.',
           draw(c, t, S) {
             for (let k = 0; k < 3; k++) {
               const u = ((t / hit) * 1.6 + k / 3) % 1, rr = 70 * (1 - ease.outQ(u)) + 6;
-              c.fillStyle = rgba(pal[4], .7 * Math.sin(Math.PI * u) * inv(0, .15, t));
-              ribbon(c, wobbleLoop(P.x, P.y, rr, k * 3.1, t, .1, 60), () => 2, k, t * 3, .6, -.45, 5);
+              c.fillStyle = rgba('#7fd0ff', .85 * Math.sin(Math.PI * u) * inv(0, .15, t));
+              ribbon(c, wobbleLoop(P.x, P.y, rr, k * 3.1, t, .1, 60), () => 2.4, k, t * 3, .6, -.45, 5);
             }
             for (const p of S.bubbles) {
               const u = inv(p.t0, p.t0 + p.life, t); if (u <= 0 || u >= 1) continue;
               const [x, y] = [P.x + Math.cos(p.a) * p.R, P.y + Math.sin(p.a) * p.R * K - u * 7];
               const s = p.s * ease.outQ(Math.min(u * 1.3, 1));
-              if (u < .85) { c.strokeStyle = rgba(pal[5], .85); c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, s, 0, TAU); c.stroke(); c.fillStyle = rgba(pal[6], .9); c.beginPath(); c.arc(x - s * .35, y - s * .35, s * .25, 0, TAU); c.fill(); }
-              else { c.fillStyle = rgba(pal[5], .8); for (let k = 0; k < 5; k++) { const aa = k / 5 * TAU; c.beginPath(); c.arc(x + Math.cos(aa) * s * 1.6, y + Math.sin(aa) * s * 1.1, .9, 0, TAU); c.fill(); } }
+              if (u < .85) {
+                c.fillStyle = '#1f78d2'; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+                c.fillStyle = '#6cc4f6'; c.beginPath(); c.arc(x - s * .15, y - s * .2, s * .78, 0, TAU); c.fill();
+                c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - s * .38, y - s * .4, s * .26, 0, TAU); c.fill();
+              } else { c.fillStyle = '#9fe0ff'; for (let k = 0; k < 5; k++) { const aa = k / 5 * TAU; c.beginPath(); c.arc(x + Math.cos(aa) * s * 1.6, y + Math.sin(aa) * s * 1.1, 1.1, 0, TAU); c.fill(); } }
             }
           },
         },
         {
           id: 'liquid', name: 'Khối nước', role: 'Thân', blend: 'normal', t: [hit, hit + 1.45],
-          desc: 'Thân chính: 95 khối metaball bay theo trọng lực. Cột, vương miện ngón và giọt đều là một mặt nước, nên chúng dính vào nhau, kéo dài rồi thắt đứt như nước thật. Viền xanh đậm giữ hình trên nền sáng, mặt trên trái sáng, chấm trắng phản chiếu.',
-          draw(c, t, S) { const Gd = memo(S, 'liq', t, () => liquid(t, S)); paint(c, Gd, LLIQ, shade(Gd)); },
+          desc: 'Thân chính: 95 khối metaball bay theo trọng lực, cắt thành bốn tông phẳng mép sắc: viền xanh đậm, thân xanh, mặt sáng xanh trời, mảng sáng nhạt. Tông trong là cùng mặt nước ở mật độ cao hơn, lệch về phía nguồn sáng (trên trái) và nằm gọn trong hình bóng, nên viền tối dày ở dưới phải như hình vẽ vector có khối.',
+          draw(c, t, S) { const Gd = memo(S, 'liq', t, () => liquid(t, S)); const p = vlight(c, Gd, .6, LIT); memo(S, 'lclip', t, () => p); },
         },
         {
           id: 'spray', name: 'Bụi nước', role: 'Hạt', blend: 'normal', t: [hit, dur],
-          desc: 'Giọt li ti văng ra với lực cản không khí và nhiễu xoáy nhẹ, kéo dài theo vận tốc; cỡ lệch: nhiều giọt rất nhỏ, ít giọt to.',
+          desc: 'Giọt hình hạt lệ phẳng hai tông (xanh, chấm trắng), dài ra theo vận tốc, văng với lực cản không khí và nhiễu xoáy nhẹ; cỡ lệch: nhiều giọt rất nhỏ, ít giọt to.',
           draw(c, t, S) {
             for (const p of S.spray) {
               const a = age(t, p); if (a < 0 || a > p.life) continue;
               const q = advect(p, a, { drag: 1.3, g: 900, turb: 30, sc: .02 }), u = a / p.life;
               if (q.y > P.y + 30) continue;
-              c.fillStyle = ramp(pal, .55 + .3 * (1 - u), .9 * (1 - u * u));
-              taper(c, [[q.x, q.y], [q.x - q.vx * .03, q.y - q.vy * .03]], p.s, p.s * .7, .3);
+              const s = p.s * (1 - .35 * u), al = 1 - u * u;
+              c.fillStyle = rgba('#2a88dc', al);
+              taper(c, [[q.x, q.y], [q.x - q.vx * .035, q.y - q.vy * .035]], s, s * .5, .2);
+              if (s > 1.8) { c.fillStyle = rgba('#ffffff', al); c.beginPath(); c.arc(q.x - s * .3, q.y - s * .3, s * .35, 0, TAU); c.fill(); }
             }
           },
         },
         {
           id: 'foam', name: 'Bọt trắng', role: 'Phụ', blend: 'normal', t: [hit, hit + 1.3],
-          desc: 'Bọt ở chân cột là trường nhiễu bị ăn mòn dần: mép vỡ thành lỗ và đốm chứ không là các hình tròn chồng nhau.',
+          desc: 'Bọt ở chân cột là các cụm mây phẳng mép lổn nhổn: bóng xanh nhạt lệch xuống dưới, mảng trắng ở trên. Mỗi cụm có cỡ, thời điểm và nhịp co riêng, co lại rồi tan theo thứ tự lệch nhau.',
           draw(c, t, S) {
-            const u = inv(hit, hit + 1.3, t), sp = ease.outC(inv(hit, hit + .35, t));
-            const Gd = field(P.x - 110, P.y - 50, P.x + 110, P.y + 40, 2, (x, y) => {
-              const dx = (x - P.x) / (70 * sp + 10), dy = (y - P.y + 6) / ((70 * sp + 10) * K * 1.6);
-              const d = Math.hypot(dx, dy), ringm = 1 - Math.abs(d - .55) / .5;
-              const n = fbm(x * .06 + t * .6, y * .09 - t * .3, 3);
-              return ringm * .85 + n * .55 - u * .95 + .02;
-            });
-            paint(c, Gd, LFOAM);
+            const sp = ease.outC(inv(hit, hit + .35, t));
+            for (const pass of [0, 1]) for (const f of S.foam) {
+              const u = inv(f.t0, f.t0 + f.life, t); if (u <= 0 || u >= 1) continue;
+              const g = ease.outBack(Math.min(u * 4, 1), 1.4) * (1 - ease.inQ(inv(.55, 1, u)));
+              const R = (18 + 52 * sp) * f.rr, x = P.x + Math.cos(f.a) * R, y = P.y + Math.sin(f.a) * R * K - 3;
+              const r = f.s * g; if (r < .8) continue;
+              c.fillStyle = pass ? '#f4fdff' : '#7cc8f2';
+              lumpy(c, x + (pass ? -1 : 1), y + (pass ? -2 : 1.5), r * (pass ? .86 : 1), f.seed + t * .8, .22, 18, .8); c.fill();
+            }
           },
         },
         {
-          id: 'ripples', name: 'Gợn lan', role: 'Phụ', blend: 'add', t: [hit, dur],
-          desc: 'Gợn lan ra từ chân cột và từ chỗ mỗi giọt lớn rơi xuống: thời điểm và vị trí lấy từ đường bay của chính các giọt, nên gợn luôn khớp với nước.',
+          id: 'ripples', name: 'Gợn lan', role: 'Phụ', blend: 'normal', t: [hit, dur],
+          desc: 'Gợn phẳng xanh nhạt lan ra từ chân cột và từ chỗ mỗi giọt lớn rơi xuống: thời điểm và vị trí lấy từ đường bay của chính các giọt.',
           draw(c, t, S) {
             for (let k = 0; k < 2; k++) {
               const u = inv(hit + k * .18, hit + k * .18 + 1.1, t); if (u <= 0 || u >= 1) continue;
-              c.fillStyle = ramp(pal, .75, .6 * (1 - u));
-              ribbon(c, wobbleLoop(P.x, P.y, 34 + 120 * ease.outC(u), k * 2.3, t * .3, .05, 90), () => 3.2 * (1 - u) + .8, k * 5, t, .35, -.75, 4);
+              c.fillStyle = rgba('#8fd8ff', .85 * (1 - u));
+              ribbon(c, wobbleLoop(P.x, P.y, 34 + 120 * ease.outC(u), k * 2.3, t * .3, .05, 90), () => 3.4 * (1 - u) + .9, k * 5, t, .35, -.75, 4);
             }
             for (const L of S.lands) {
               const u = inv(L.t0, L.t0 + .5, t); if (u <= 0 || u >= 1) continue;
-              c.fillStyle = ramp(pal, .8, .6 * (1 - u));
-              ribbon(c, wobbleLoop(L.x, L.y, L.s * (.8 + 2.2 * ease.outC(u)), L.x * .1, 0, .1, 28), () => 1.8 * (1 - u) + .5, L.x, 0, .3, -.9, 3);
+              c.fillStyle = rgba('#b6e9ff', .85 * (1 - u));
+              ribbon(c, wobbleLoop(L.x, L.y, L.s * (.8 + 2.2 * ease.outC(u)), L.x * .1, 0, .1, 28), () => 1.9 * (1 - u) + .6, L.x, 0, .3, -.9, 3);
             }
           },
         },
         {
-          id: 'spec', name: 'Ánh phản chiếu', role: 'Lõi', blend: 'add', t: [hit, hit + 1.45],
-          desc: 'Cùng mặt nước, chỉ lấy phần hướng về nguồn sáng và cộng màu trắng: chấm phản chiếu đi theo hình nước, không phải vệt vẽ sẵn.',
-          draw(c, t, S) { const Gd = memo(S, 'liq', t, () => liquid(t, S)); paint(c, Gd, LSPEC, shade(Gd)); },
+          id: 'spec', name: 'Ánh phản chiếu', role: 'Lõi', blend: 'normal', t: [hit, hit + 1.45],
+          desc: 'Mảng trắng phẳng nơi mặt nước dày nhất hướng về nguồn sáng, cộng vệt sáng mảnh chạy dọc cột: chỗ phản chiếu đi theo hình nước, nằm gọn trong hình bóng.',
+          draw(c, t, S) {
+            const Gd = memo(S, 'liq', t, () => liquid(t, S));
+            const clip = memo(S, 'lclip', t, () => vshape(Gd, .6));
+            const u = inv(hit, hit + 1.2, t), h = Math.min(1, inv(hit, hit + .25, t)) * 210 * (1 - ease.inQ(inv(hit + .5, hit + 1.2, t)));
+            if (h < 8) return;
+            c.save(); c.clip(clip, 'evenodd'); c.fillStyle = 'rgba(255,255,255,.85)';
+            for (const [ox, w, k] of [[-9, 3.2, 0], [-3, 1.3, 1]]) {
+              const pts = arr(12, i => { const f = i / 11; return [P.x + ox + 4 * n2(f * 2 - t * 2, k * 7), P.y - 20 - f * h]; });
+              ribbon(c, pts, () => w, k * 3, t * 2, .7, -.35, 3);
+            }
+            c.restore();
+          },
         },
         {
           id: 'glow', name: 'Ánh nước', role: 'Quầng sáng', blend: 'add', t: [hit - .05, hit + 1],
@@ -356,9 +379,9 @@
           draw(c, t) { glow(c, P.x, P.y - 80, 130, col(pal, .55), .22 * env(t, hit - .05, hit + 1, .1, .5)); },
         },
         {
-          id: 'flash', name: 'Chớp nước', role: 'Chớp', blend: 'add', t: [hit, hit + .1],
-          desc: 'Chớp nhỏ, nhạt, ngắn: va chạm của nước mềm hơn lửa và sét.',
-          draw(c, t) { const u = inv(hit, hit + .1, t); glow(c, P.x, P.y - 20, 60 + 40 * u, col(pal, .9), .6 * (1 - u)); },
+          id: 'flash', name: 'Chớp nước', role: 'Chớp', blend: 'normal', t: [hit, hit + .12],
+          desc: 'Một vòng trắng phẳng nở nhanh rồi mảnh dần, 0,12 s: va chạm của nước mềm hơn lửa và sét.',
+          draw(c, t) { const u = inv(hit, hit + .12, t); c.fillStyle = rgba('#ffffff', 1 - u); ribbon(c, wobbleLoop(P.x, P.y - 4, 20 + 60 * ease.outC(u), 3.3, 0, .08, 48, K), () => 6 * (1 - u) + .5, 2, 0, .3, -1, 3); },
         },
         {
           id: 'refract', name: 'Khúc xạ', role: 'Méo', blend: 'distort', t: [hit, hit + 1],
@@ -370,16 +393,16 @@
         },
         {
           id: 'mist', name: 'Hơi nước', role: 'Tan biến', blend: 'normal', t: [hit + .3, dur],
-          desc: 'Hơi nước là trường nhiễu mềm loang ra quanh chân và trôi lên chậm, độ mờ thấp: kết thúc êm.',
+          desc: 'Hơi nước là hai mảng phẳng trong suốt (xanh nhạt và trắng lệch lên trên) loang quanh chân và trôi lên chậm: kết thúc êm mà vẫn giữ nét vector.',
           draw(c, t) {
             const a = env(t, hit + .3, dur, .4, .6);
-            const Gd = field(P.x - 150, P.y - 160, P.x + 150, P.y + 30, 3, (x, y) => {
+            const Gd = field(P.x - 150, P.y - 160, P.x + 150, P.y + 30, 4, (x, y) => {
               const dx = (x - P.x) / 130, dy = (y - P.y + 40 + (t - hit) * 25) / 70;
               const m = 1 - Math.hypot(dx, dy);
-              const n = fbm(x * .02 + t * .3, y * .025 + t * .4, 4);
-              return (m * .8 + n * .6) * a;
+              const n = fbm(x * .015 + t * .3, y * .02 + t * .4, 3);
+              return (m * .8 + n * .6) * a - .32;
             });
-            paint(c, Gd, LMIST);
+            vstack(c, Gd, [{ lv: 0, fill: 'rgba(170,220,250,.28)' }, { lv: .14, fill: 'rgba(235,249,255,.3)', dx: -3, dy: -5 }]);
           },
         },
       ],

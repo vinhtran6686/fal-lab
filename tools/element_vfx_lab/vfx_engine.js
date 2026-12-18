@@ -388,6 +388,111 @@
   // log-normal-ish size: many small, a few big (how particle sizes look in nature)
   const skew = (r, lo, hi, p = 2.2) => lo + (hi - lo) * Math.pow(r(), p);
 
+  // ---------- vector kit: crisp smooth flat shapes from a field ----------
+  // contours: marching squares on a field at one level -> closed loops in logical px.
+  // The grid is padded with "outside" so every loop closes; saddles use the cell average.
+  function contours(G, level, map) {
+    const C = G.cols, R = G.rows, g = G.g, res = G.res;
+    const val = (i, j) => (i < 0 || j < 0 || i >= C || j >= R) ? -1e9 : (map ? map(g[j * C + i], i, j) : g[j * C + i]) - level;
+    const W = C + 2, vals = new Float64Array(W * (R + 2));
+    for (let j = -1; j <= R; j++) for (let i = -1; i <= C; i++) vals[(j + 1) * W + i + 1] = val(i, j);
+    const V = (i, j) => vals[(j + 1) * W + i + 1];
+    const px = i => G.x0 + (i + .5) * res, py = j => G.y0 + (j + .5) * res;
+    const NE = W * (R + 2) * 2, PX = new Float32Array(NE * 2), nxt = new Int32Array(NE).fill(-1), has = new Uint8Array(NE);
+    // edge keys: horizontal edge from (i,j) to (i+1,j) and vertical edge from (i,j) to (i,j+1)
+    const hk = (i, j) => ((j + 1) * W + i + 1) * 2, vk = (i, j) => ((j + 1) * W + i + 1) * 2 + 1;
+    const ep = (k, i, j) => {
+      if (has[k]) return; has[k] = 1;
+      if (k & 1) { const a = V(i, j), b = V(i, j + 1), u = a / (a - b); PX[k * 2] = px(i); PX[k * 2 + 1] = py(j) + u * res; }
+      else { const a = V(i, j), b = V(i + 1, j), u = a / (a - b); PX[k * 2] = px(i) + u * res; PX[k * 2 + 1] = py(j); }
+    };
+    const starts = [];
+    const seg = (a, ai, aj, b, bi, bj) => { ep(a, ai, aj); ep(b, bi, bj); nxt[a] = b; starts.push(a); };
+    for (let j = -1; j < R; j++) for (let i = -1; i < C; i++) {
+      const a = V(i, j), b = V(i + 1, j), c2 = V(i + 1, j + 1), d = V(i, j + 1);
+      const cs = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c2 > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
+      if (cs === 0 || cs === 15) continue;
+      const T = [hk(i, j), i, j], Rr = [vk(i + 1, j), i + 1, j], B = [hk(i, j + 1), i, j + 1], L = [vk(i, j), i, j];
+      const S2 = (p, q) => seg(p[0], p[1], p[2], q[0], q[1], q[2]);
+      // each segment keeps the inside on the same side, so the pieces chain into loops
+      switch (cs) {
+        case 1: S2(L, B); break; case 2: S2(B, Rr); break; case 3: S2(L, Rr); break;
+        case 4: S2(Rr, T); break; case 6: S2(B, T); break; case 7: S2(L, T); break;
+        case 8: S2(T, L); break; case 9: S2(T, B); break; case 11: S2(T, Rr); break;
+        case 12: S2(Rr, L); break; case 13: S2(Rr, B); break; case 14: S2(B, L); break;
+        case 5: if ((a + b + c2 + d) / 4 > 0) { S2(L, T); S2(Rr, B); } else { S2(Rr, T); S2(L, B); } break;
+        case 10: if ((a + b + c2 + d) / 4 > 0) { S2(T, Rr); S2(B, L); } else { S2(T, L); S2(B, Rr); } break;
+      }
+    }
+    const loops = [], seen = new Uint8Array(NE);
+    for (const k0 of starts) {
+      if (seen[k0]) continue;
+      const loop = []; let k = k0;
+      while (k >= 0 && !seen[k]) { seen[k] = 1; loop.push([PX[k * 2], PX[k * 2 + 1]]); k = nxt[k]; }
+      if (loop.length > 3) loops.push(loop);
+    }
+    return loops;
+  }
+  // Chaikin corner cutting (closed loop): smooth vector edges from the grid staircase
+  function chaikin(p, it = 2) {
+    for (let n = 0; n < it; n++) {
+      const q = [], m = p.length;
+      for (let i = 0; i < m; i++) {
+        const a = p[i], b = p[(i + 1) % m];
+        q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]);
+      }
+      p = q;
+    }
+    return p;
+  }
+  const area = p => { let s = 0; for (let i = 0, m = p.length; i < m; i++) { const a = p[i], b = p[(i + 1) % m]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+  // vshape: field -> Path2D of the region above level, smoothed, shifted by (dx, dy), specks under minA px^2 dropped
+  function vshape(G, level, o = {}) {
+    const P2 = new Path2D(), dx = o.dx || 0, dy = o.dy || 0, minA = o.minA == null ? 4 : o.minA;
+    for (let loop of contours(G, level, o.map)) {
+      if (area(loop) < minA) continue;
+      loop = chaikin(loop, o.smooth == null ? 2 : o.smooth);
+      const m = loop.length, mid = (a, b) => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy];
+      let s = mid(loop[m - 1], loop[0]); P2.moveTo(s[0], s[1]);
+      for (let i = 0; i < m; i++) { const q = loop[i], e = mid(q, loop[(i + 1) % m]); P2.quadraticCurveTo(q[0] + dx, q[1] + dy, e[0], e[1]); }
+      P2.closePath();
+    }
+    return P2;
+  }
+  // vstack: flat tones stacked like a vector illustration. tones: [{ lv, fill, dx, dy, G }], each tone
+  // is clipped to the first (the silhouette) so offset inner tones never spill outside it.
+  function vstack(c, G, tones, o = {}) {
+    let clip = null;
+    for (const T of tones) {
+      const p = vshape(T.G || G, T.lv, { dx: T.dx, dy: T.dy, map: T.map || o.map, smooth: o.smooth, minA: T.minA });
+      c.save();
+      if (clip && !T.free) c.clip(clip, 'evenodd');
+      if (T.alpha != null) c.globalAlpha *= T.alpha;
+      c.fillStyle = T.fill; c.fill(p, 'evenodd');
+      c.restore();
+      if (!clip) clip = p;
+    }
+    return clip;
+  }
+
+  // vlight: cel shading of one flat silhouette, like a vector illustration lit from one side.
+  // The silhouette is moved against itself (no extra contour work): a rim band on the lit edge,
+  // a shadow band on the far edge, a lit band just inside the rim, the main tone in the middle.
+  // o.s: unit vector pointing away from the light; o.rim, o.dark, o.band: band widths in px.
+  function vlight(c, G, lv, o) {
+    const S0 = vshape(G, lv, { minA: o.minA, map: o.map }), [sx, sy] = o.s || [.6, .8];
+    const at = (d, f) => { c.save(); c.translate(sx * d, sy * d); f(); c.restore(); };
+    c.save(); c.clip(S0, 'evenodd');
+    c.fillStyle = o.rim; c.fill(S0, 'evenodd');
+    at(o.rimW || 2.5, () => { c.fillStyle = o.dark; c.fill(S0, 'evenodd'); });
+    const dw = o.darkW || 4;
+    c.save(); c.translate(-sx * dw, -sy * dw); c.clip(S0, 'evenodd'); c.translate(sx * dw, sy * dw);
+    at(o.rimW || 2.5, () => { c.fillStyle = o.light; c.fill(S0, 'evenodd'); });
+    at(o.bandW || 8, () => { c.fillStyle = o.mid; c.fill(S0, 'evenodd'); });
+    c.restore(); c.restore();
+    return S0;
+  }
+
   // ---------- stage ----------
   const BG = {
     dark: c => {
@@ -453,6 +558,6 @@
     W, H, P, K, clamp, lerp, inv, ease, env, rng, noise, hex, ramp, rgba,
     glow, puff, ellipse, ring, taper, tongue, bolt, polyline, poly, star, ball, ballVel,
     distortRows, distortCols, BG, render, shake, dummy,
-    n2, fbm, ridge, curl, advect, smooth, lut, field, paint, sampleGrid, memo, ribbon, wobbleLoop, lumpy, texture, skew, metaballs,
+    n2, fbm, ridge, curl, advect, smooth, lut, field, paint, sampleGrid, memo, ribbon, wobbleLoop, lumpy, texture, skew, metaballs, contours, chaikin, vshape, vstack, vlight,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
