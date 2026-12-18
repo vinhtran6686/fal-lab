@@ -1,0 +1,12 @@
+{
+  "id": "sky_huntress",
+  "class": "hero",
+  "tier": "M",
+  "H": 60,
+  "role": "ranged",
+  "sources": {
+    "design": [
+      "master_v01.png"
+    ]
+  }
+}
