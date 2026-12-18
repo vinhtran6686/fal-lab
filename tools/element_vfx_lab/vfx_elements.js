@@ -727,6 +727,187 @@
           timing: 'Bốn viên bắn cách nhau 0,12 s, mỗi viên bay 0,38 s; nước té mỗi viên dài như ảnh gốc.',
           shake: t => shots.reduce((m, sh) => Math.max(m, 1.6 * decay(t, sh.hit, .15) ** 2), 0), layers: mkLayers(shots, shots.map(() => .75)) });
       }
+
+      /* ======== version 2 (after review): a liquid water ball, and a splash with clearer details ======== */
+      const BALL = { dark: '#134a98', mid: '#2486d8', light: '#5cc0f6', core: '#bff0ff', spec: '#f4fdff' };
+      // the ball is a metaball field: the head, a chain of blobs that lag behind on the path (the water dragged by
+      // inertia, so the tail bends with the path and sloshes), and drops that pinch off the tail end and fall
+      const LAG = .019, NT = 7;
+      function ballBlobs(sh, t) {
+        const v = t - sh.t0; if (v < 0) return null;
+        const fade = t > sh.hit ? 1 - (t - sh.hit) / .12 : 1; if (fade <= 0) return null;
+        const s = sh.s, R = 15 * s * (.35 + .65 * smooth(0, .1, v));
+        const uAt = tt => clamp((tt - sh.t0) / sh.fl, 0, 1);
+        const speed = Math.hypot(sh.B[0] - sh.A[0], sh.B[1] - sh.A[1]) / sh.fl;
+        const p0 = sh.path(uAt(t)), dx = Math.cos(p0.ang), dy = Math.sin(p0.ang), sd = sh.seed * 1.7;
+        const fly = t < sh.hit ? 1 : 0, lag = LAG * clamp(sh.s / 1.1, .45, 1.15);
+        const blobs = [{ x: p0.x, y: p0.y, r: R * (1 + .05 * Math.sin(t * 31 + sd)), vx: dx, vy: dy, st: 1 + .16 * fly + .05 * Math.sin(t * 23 + sd) }];
+        // two lagging strands: the main one bends with the path and sloshes, a thinner one peels off the
+        // lower side; both are chains of round blobs, so the tail reads as beads of water joined by necks
+        const strands = [[1, .0, 1, NT], [.55, 1, -1, NT - 2]];
+        for (const [sz, off, sgn, n] of strands) for (let k = 1; k <= n; k++) {
+          const tk = t - k * lag * (off ? 1.15 : 1); if (tk < sh.t0) break;
+          const p = sh.path(uAt(tk)), nx = -Math.sin(p.ang), ny = Math.cos(p.ang), q = k / NT;
+          const wob = Math.sin(t * 14 + k * 1.3 + sd + off * 2) * R * .42 * q + sgn * off * R * (.35 + .9 * q);
+          const r = R * sz * (.8 - .1 * k) * (1 + .16 * Math.sin(t * 19 + k * 2.3 + sd + off));
+          if (r <= R * .08) continue;
+          blobs.push({ x: p.x + nx * wob, y: p.y + ny * wob, r, vx: Math.cos(p.ang), vy: Math.sin(p.ang), st: 1.25 });
+        }
+        // drops pinched off the tail end: they keep a little of the ball's speed, fall and shrink
+        const r = rng(500 + sh.seed);
+        for (let te = sh.t0 + .09; te < sh.hit; te += r.r(.04, .085)) {
+          const age = t - te, life = r.r(.2, .32), side = r.s(), up = r.r(.1, .45);
+          if (age < 0 || age > life) continue;
+          const p = sh.path(uAt(te - NT * lag * .8)), nx = -Math.sin(p.ang), ny = Math.cos(p.ang);
+          const vx = Math.cos(p.ang) * speed * .28 + nx * side * 30 * s, vy = Math.sin(p.ang) * speed * .28 + ny * side * 30 * s - up * 60 * s;
+          const rr = R * r.r(.22, .34) * (1 - .55 * age / life);
+          blobs.push({ x: p.x + nx * side * R * .3 + vx * age, y: p.y + ny * side * R * .3 + vy * age + 300 * s * age * age, r: rr, vx, vy, st: 1.2 });
+        }
+        return { blobs, fade, R, head: p0 };
+      }
+      function waterBall(c, sh, t) {
+        const B = ballBlobs(sh, t); if (!B) return;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const b of B.blobs) { x0 = Math.min(x0, b.x - b.r * 2.2); y0 = Math.min(y0, b.y - b.r * 2.2); x1 = Math.max(x1, b.x + b.r * 2.2); y1 = Math.max(y1, b.y + b.r * 2.2); }
+        const G2 = metaballs(x0, y0, x1, y1, Math.max(1.1, 1.5 * sh.s), B.blobs, 2.2), s = sh.s;
+        c.save(); c.globalAlpha *= B.fade;
+        vstack(c, G2, [
+          { lv: .7, fill: BALL.dark },
+          { lv: .7, dx: -1.8 * s, dy: -2 * s, fill: BALL.mid },
+          { lv: 1.7, dx: -2.6 * s, dy: -3 * s, fill: BALL.light },
+          { lv: 4.2, dx: -3.4 * s, dy: -4 * s, fill: BALL.core },
+        ], { smooth: 2 });
+        // highlights on the head: a soft-edged oval and a thin arc on the leading upper edge
+        const { x, y, ang } = B.head, R = B.R;
+        c.fillStyle = rgba(BALL.spec, .95);
+        c.save(); c.translate(x - R * .3, y - R * .45); c.rotate(ang - .5); ellipse(c, 0, 0, R * .3, R * .16); c.fill(); c.restore();
+        ellipse(c, x + R * .15, y - R * .62, R * .08, R * .08); c.fill();
+        c.strokeStyle = rgba(BALL.spec, .8); c.lineWidth = R * .1; c.lineCap = 'round';
+        c.beginPath(); c.arc(x, y, R * .76, ang - 1.5, ang - .55); c.stroke();
+        c.restore();
+      }
+
+      // splash v2: slower (22 drawings a second), every shape outlined in deep blue, a lit band on the upper left of
+      // each tone (the shape moved against itself), weaker glow so the shapes read on any ground
+      const fps2 = 22, idx2 = t => Math.floor(t * fps2 + 1e-6);
+      const S2C = { line: '#173f96', blue: '#2f78dc', blueLit: '#5aa6f2', light: '#7fcdf2', lightLit: '#d4f4ff', white: '#ffffff', whiteShade: '#c4eeff', edge: '#3a8fe0' };
+      function litFill(c, p, base, lit, d) {
+        c.save(); c.clip(p, 'evenodd'); c.fillStyle = lit; c.fill(p, 'evenodd');
+        c.translate(d, d * 1.15); c.fillStyle = base; c.fill(p, 'evenodd'); c.restore();
+      }
+      function splash2Body(c, x, y, s, t, a = 1) {
+        const i = idx2(t); if (i < 0 || i >= NS) return;
+        const k = s / U, pb = pathOf(i, 1), pl = pathOf(i, 2), pw = pathOf(i, 3);
+        c.save(); c.translate(x, y); c.scale(k, k); c.globalAlpha = a * splashFade(i); c.lineJoin = 'round';
+        if (pb) { c.strokeStyle = S2C.line; c.lineWidth = 4 / k; c.stroke(pb); litFill(c, pb, S2C.blue, S2C.blueLit, 2.2 / k); }
+        // a thin line on each inner tone edge keeps the pieces apart where the light parts merge
+        if (pl) { litFill(c, pl, S2C.light, S2C.lightLit, 2 / k); c.strokeStyle = S2C.edge; c.lineWidth = 1.4 / k; c.stroke(pl); }
+        if (pw) { c.save(); c.clip(pw, 'evenodd'); c.fillStyle = S2C.white; c.fill(pw, 'evenodd'); c.translate(1.6 / k, 1.8 / k); c.fillStyle = S2C.whiteShade; c.fill(pw, 'evenodd'); c.restore(); }
+        c.restore();
+      }
+      function splash2Glow(c, x, y, s, t, a = 1) {
+        const i = idx2(t); if (i < 0 || i > 4) return;
+        const ps = [2, 3].map(l => pathOf(i, l)).filter(Boolean); if (!ps.length) return;
+        const g = a * (1 - i / 5);
+        c.save(); c.translate(x, y);
+        softFill(c, ps, s / U, [['#46c8ff', .16 * g, 8 * s / 1.4], ['#1e6fd0', .2 * g, 24 * s / 1.4]]);
+        c.restore();
+      }
+      function splash2Haze(c, x, y, s, t, a = 1) {
+        const i = idx2(t); if (i < 2 || i >= NS) return;
+        const p = pathOf(i, 0); if (!p) return;
+        c.save(); c.translate(x, y);
+        softFill(c, [p], s / U, [[C.deep, .55 * a * (1 - smooth(6, NS, i)), 7 * s / 1.4]]);
+        c.restore();
+      }
+      // flung drops as small water drops: round front, tail pulled back along the flight, outline and a light dot
+      function drop(c, x, y, r, ang, len) {
+        const ca = Math.cos(ang), sa = Math.sin(ang), tx = x - ca * len, ty = y - sa * len;
+        c.beginPath(); c.moveTo(tx, ty);
+        c.quadraticCurveTo(x - ca * r * .6 - sa * r * 1.05, y - sa * r * .6 + ca * r * 1.05, x - sa * r, y + ca * r);
+        c.arc(x, y, r, ang + Math.PI / 2, ang - Math.PI / 2, true);
+        c.quadraticCurveTo(x - ca * r * .6 + sa * r * 1.05, y - sa * r * .6 - ca * r * 1.05, tx, ty);
+        c.closePath();
+      }
+      function splash2Drops(c, x, y, s, t, set = 0, a = 1) {
+        if (t < 0) return;
+        for (const d of DROPS[set % DROPS.length]) {
+          const u = t - d.t0 * 1.4; if (u < 0 || u > d.life * 1.3) continue;
+          const L = d.life * 1.3, g = 260 * s;
+          const dd = d.r0 + d.v * u, px = x + Math.cos(d.ang) * dd * s, py = y + Math.sin(d.ang) * dd * s * .8 + .5 * g * u * u;
+          const vx = Math.cos(d.ang) * d.v * s, vy = Math.sin(d.ang) * d.v * s * .8 + g * u, sp = Math.hypot(vx, vy);
+          const f = (1 - smooth(L * .6, L, u)) * a, r = d.rad * 1.15 * s * (1 - .35 * u / L);
+          if (d.bub) { c.strokeStyle = rgba(S2C.light, .85 * f); c.lineWidth = Math.max(.8, .4 * r); ellipse(c, px, py, r * 1.2, r * 1.2); c.stroke(); continue; }
+          drop(c, px, py, r, Math.atan2(vy, vx), r + Math.min(r * 3.2, sp * .03));
+          c.fillStyle = rgba(S2C.line, f); c.fill();
+          c.save(); c.translate(-.5 * s, -.5 * s); drop(c, px, py, r * .78, Math.atan2(vy, vx), r * .78 + Math.min(r * 2.6, sp * .025)); c.fillStyle = rgba(S2C.light, f); c.fill(); c.restore();
+          c.fillStyle = rgba(S2C.white, f); ellipse(c, px - r * .3, py - r * .35, r * .3, r * .3); c.fill();
+        }
+      }
+
+      const mkLayers2 = (shots, ss, opt = {}) => [
+        ...(opt.noSplash ? [] : [{ id: 'haze', name: 'Hơi nước tối', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
+          desc: 'Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần.',
+          draw(c, t) { shots.forEach((sh, k) => splash2Haze(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } }]),
+        ...(opt.noLaunch ? [] : [{ id: 'launch', name: 'Vòng bắn', role: 'Báo trước', blend: 'add', t: [0, 9],
+          desc: 'Vòng nước mỏng dựng ngang đường bay ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh.',
+          draw(c, t) { shots.forEach(sh => { const p = sh.path(0); launch(c, sh.A[0], sh.A[1], p.ang, sh.s, t - sh.t0); }); } }]),
+        { id: 'bglow', name: 'Quầng cầu nước', role: 'Quầng sáng', blend: 'add', t: [0, 9],
+          desc: 'Quầng xanh mềm quanh quả cầu.',
+          draw(c, t) { shots.forEach(sh => { const b = ballBlobs(sh, t); if (b) glow(c, b.head.x, b.head.y, 26 * sh.s, q => rgba('#3fc8ff', q), .45 * b.fade); }); } },
+        { id: 'ball', name: 'Quả cầu nước', role: 'Lõi', blend: 'normal', t: [0, 9],
+          desc: 'Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu.',
+          draw(c, t) { shots.forEach(sh => waterBall(c, sh, t)); } },
+        ...(opt.noSplash ? [] : [
+          { id: 'splash', name: 'Nước té', role: 'Va chạm', blend: 'normal', t: [0, 9],
+            desc: 'Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền.',
+            draw(c, t) { shots.forEach((sh, k) => splash2Body(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } },
+          { id: 'sglow', name: 'Quầng té', role: 'Quầng sáng', blend: 'add', t: [0, 9],
+            desc: 'Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước.',
+            draw(c, t) { shots.forEach((sh, k) => splash2Glow(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } },
+          { id: 'drops', name: 'Giọt bắn', role: 'Hạt', blend: 'normal', t: [0, 9],
+            desc: 'Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng.',
+            draw(c, t) { shots.forEach((sh, k) => splash2Drops(c, sh.B[0], sh.B[1], ss[k] * 1.1, t - sh.hit, k)); } },
+        ]),
+      ];
+      const timing2 = 'Nước té ' + NS + ' hình dựng lại, chơi 22 hình mỗi giây (' + (NS / fps2).toFixed(2).replace('.', ',') + ' s, chậm hơn ảnh gốc 30 ms một hình để đọc rõ chi tiết), giọt bắn còn thêm khoảng 0,4 s.';
+      {
+        const s1 = shot([-40, 300], [520, 300], .05, .9, 1.25, 40, 1);
+        ELEMENTS.push({ id: 'water_ball', name: 'Quả cầu nước', title: 'Quả cầu nước bay (bản 2)',
+          dur: 1.1, hit: .95, pal, accent: '#5cc0f6', build() { return {}; },
+          shape: 'Đạn nước làm lại thành một khối chất lỏng: quả cầu ở đầu, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền nhau (không còn dải thẳng nhọn), nhỏ dần về sau, lắc qua lại và uốn theo đường bay vòng cung; cuối đuôi thắt lại và rớt ra từng giọt.',
+          colour: 'Bốn tông xanh như vector có ánh sáng từ trên trái: viền xanh đậm dưới phải, xanh giữa, xanh sáng, lõi gần trắng ở đầu cầu; vệt bóng trắng hình bầu dục và một cung sáng trên đầu cầu; quầng xanh mềm.',
+          timing: 'Mỗi khối đuôi đi sau khối trước 0,022 s trên cùng đường bay; giọt rớt ra mỗi 0,045 s, sống 0,2 đến 0,32 s. Cỡ, đường bay và số quả là tham số như bản 1.',
+          shake: () => 0, layers: mkLayers2([s1], [1], { noSplash: true, noLaunch: true }) });
+      }
+      {
+        const s2 = Object.assign(shot([T[0] - 60, T[1]], T, 0, .05, 1.2), { hit: .1 });
+        ELEMENTS.push({ id: 'water_splash2', name: 'Nước té 2', title: 'Nước té khi trúng, rõ chi tiết hơn (bản 2)',
+          dur: 1.2, hit: .1, pal, accent: '#86d4f4', build() { return {}; },
+          shape: 'Cùng các hình dựng lại của "Nước té" nhưng từng mảng nước được tách rõ: viền xanh đậm quanh mỗi mảng, dải sáng ở mép trên trái của mỗi tông, chơi chậm hơn; giọt bắn thành hạt lệ có viền.',
+          colour: 'Viền xanh đậm, xanh dương, xanh nhạt, trắng; dải sáng xanh nhạt trên mảng xanh và trắng xanh trên mảng nhạt; quầng nhẹ hơn bản 1.',
+          timing: timing2,
+          shake: t => 2.5 * decay(t, .1, .2) ** 2, layers: mkLayers2([s2], [1.7], { noLaunch: true }).filter(L => L.id !== 'ball' && L.id !== 'bglow') });
+      }
+      {
+        const s3 = shot([30, 300], T, .08, .42, 1.05, 0, 2);
+        ELEMENTS.push({ id: 'water_shot2', name: 'Đòn bắn nước 2', title: 'Quả cầu nước bắn tới và té nước (bản 2)',
+          dur: 1.5, hit: s3.hit, pal, accent: '#5cc0f6', build() { return {}; },
+          shape: 'Vòng bắn, quả cầu nước bay tới (đuôi chất lỏng dồn vào chỗ trúng), rồi nước té bản 2 kèm giọt hạt lệ.',
+          colour: 'Như hai thẻ "Quả cầu nước" và "Nước té 2".',
+          timing: 'Vòng bắn 0,3 s, cầu bay ' + s3.fl.toFixed(2).replace('.', ',') + ' s, trúng ở ' + s3.hit.toFixed(2).replace('.', ',') + ' s. ' + timing2,
+          shake: t => 3 * decay(t, s3.hit, .2) ** 2, layers: mkLayers2([s3], [1.6]) });
+      }
+      {
+        const v = [[30, 290, .00, 35], [36, 312, .12, -12], [26, 300, .24, 60], [34, 296, .36, 18]];
+        const shots = v.map(([x, y, t0, h], k) => shot([x, y], [T[0] + (k % 2 ? 6 : -8), T[1] + (k - 1.5) * 8], .05 + t0, .38, .55, h, 10 + k));
+        ELEMENTS.push({ id: 'water_volley2', name: 'Loạt cầu nước', title: 'Loạt cầu nước nhỏ (bản 2)',
+          dur: 1.8, hit: shots[0].hit, pal, accent: '#5cc0f6', build() { return {}; },
+          shape: 'Bốn quả cầu nước cỡ một nửa bay theo vòng cung khác nhau, đuôi chất lỏng uốn theo từng đường bay; mỗi quả té nước bản 2 thu nhỏ.',
+          colour: 'Như "Đòn bắn nước 2".',
+          timing: 'Bốn quả bắn cách nhau 0,12 s, mỗi quả bay 0,38 s.',
+          shake: t => shots.reduce((m, sh) => Math.max(m, 1.6 * decay(t, sh.hit, .15) ** 2), 0), layers: mkLayers2(shots, shots.map(() => .8)) });
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-# Đòn bắn nước: dựng lại từ ảnh tham khảo (bản cơ bản)
+# Đòn bắn nước: dựng lại từ ảnh tham khảo (bản cơ bản và bản 2)
 
 Vòng 7 của phòng thử VFX nguyên tố (`tools/element_vfx_lab/`). Ảnh tham khảo (gif 800 x 450, 30 ms một hình, nằm ở
 `lib-fx/_study/water-shot/reference.gif`, không vào git) là một đòn bắn nước trên nền cỏ: vòng nước ở chỗ bắn, đạn bay
@@ -50,9 +50,47 @@ Dùng lại trong `vfx_elements.js` (khối WATER SHOT):
 - `mkLayers(shots, splashScales, opt)`: các lớp cho một hay nhiều đòn; `opt.noSplash`, `opt.noLaunch` bỏ phần tương ứng.
 - Hàm rời: `bullet`, `bulletGlow`, `trailDrops`, `launch`, `splashBody`, `splashGlow`, `splashHaze`, `splashDrops`.
 
-## 4. Việc có thể cải tiến sau
+## 4. Bản 2: quả cầu nước và nước té rõ chi tiết hơn
+
+User góp ý bản cơ bản (2026-12-18): nước té tạm ổn nhưng chi tiết phải rõ hơn; đạn mới là một hình tròn với các dải
+thẳng nhọn bám sau, không giống nước. Đạn phải là một khối chất lỏng: ném một cục nước đi thì phần nước bị quán tính kéo
+lại nằm phía sau, cong và tròn. Bốn thẻ mới, giữ bốn thẻ bản 1 để so:
+
+| Thẻ | id | Nội dung |
+|---|---|---|
+| Quả cầu nước | `water_ball` | Quả cầu nước bay ngang, vòng cung nhẹ. |
+| Nước té 2 | `water_splash2` | Cùng hình dựng lại, vẽ lại cho rõ mảng. |
+| Đòn bắn nước 2 | `water_shot2` | Vòng bắn, quả cầu, nước té 2. |
+| Loạt cầu nước | `water_volley2` | Bốn quả cầu nhỏ bay vòng cung khác nhau. |
+
+Quả cầu (`ballBlobs`, `waterBall` trong `vfx_elements.js`) là một trường metaball (`VFX.metaballs`, ngưỡng 0,7) gồm:
+
+- Đầu: một khối tròn hơi dẹt theo hướng bay (st 1,16) và rung nhẹ.
+- Đuôi chính: 7 khối tròn, khối thứ k nằm đúng chỗ đầu đã đi qua cách đây k x 0,019 s (nhân thêm cỡ / 1,1, nên quả nhỏ
+  có đuôi ngắn), bán kính giảm dần, lệch ngang theo một sóng sin để đuôi lắc qua lại. Vì lấy theo đường bay cũ, đuôi tự uốn
+  theo vòng cung.
+- Đuôi phụ: 5 khối nhỏ hơn tách sang mép dưới, xa dần về sau: phần nước bị xé ra như một nhánh.
+- Giọt rớt: cứ 0,04 đến 0,085 s một giọt tách từ cuối đuôi, giữ 28 % tốc độ, rơi theo trọng lực và nhỏ dần.
+- Màu: bốn tông lệch lên trên trái (`vstack`): viền xanh đậm `#134a98`, xanh giữa, xanh sáng, lõi `#bff0ff`; vệt bóng
+  trắng bầu dục, một chấm và một cung sáng ở mép trước; quầng xanh mềm; tắt trong 0,12 s sau khi trúng.
+
+Nước té 2 (`splash2Body`, `splash2Glow`, `splash2Drops`):
+
+- Chơi 22 hình mỗi giây (ảnh gốc 33): mỗi hình đứng lâu hơn để mắt đọc được từng mảng.
+- Mảng xanh có viền xanh đậm `#173f96` dày 4 px ở cỡ lab, nên từng tia, từng mảnh hình liềm tách khỏi nền.
+- Mỗi tông có dải sáng ở mép trên trái (`litFill`: tô màu sáng rồi tô lại màu nền lệch xuống phải 2 px); mảng xanh nhạt
+  có thêm đường viền mảnh `#3a8fe0` để các phần sáng dính nhau vẫn thấy ranh giới; mảng trắng có bóng xanh nhạt ở mép
+  dưới phải.
+- Quầng giảm còn 0,16 và 0,2 (bản 1: 0,42 và 0,38) để không che hình.
+- Giọt bắn thành hạt lệ: đầu tròn, đuôi kéo ngược hướng bay (dài hơn khi bay nhanh), viền xanh đậm, thân xanh nhạt và
+  chấm sáng; vẫn có vài bọt vòng.
+
+Đã kiểm: nền tối, sáng và cỏ, ở cỡ 200 và 160 px; dưới 20 ms một hình cho loạt bốn quả trên canvas CPU, thường 1 đến 12 ms.
+
+## 5. Việc có thể cải tiến sau
 
 - Nước té mới có bốn tông; ảnh gốc còn bọt li ti và gợn sáng trong mảng nước.
 - Hơi nước tối còn nhạt trên nền sáng.
-- Đạn chưa có đuôi uốn theo đường cong (đạn bay vòng cung vẫn là thân thẳng xoay theo hướng bay).
+- Bản 1: đạn chưa có đuôi uốn theo đường cong (bản 2 đã có).
+- Quả cầu chưa đổi dáng khi mới bắn (từ vòng bắn phình ra) và khi trúng (dẹt vào mục tiêu): hiện chỉ lớn dần và tắt.
 - Vòng bắn mới là một elip mảnh; ảnh gốc có thêm tia nước bắn ngược ở chỗ bắn.

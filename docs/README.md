@@ -72,7 +72,7 @@ docs/
 │   └── element_vfx_lab/
 │       ├── element-vfx-lab-guide.md                       tools/element_vfx_lab/: 9 VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố, lửa, sét và đòn bắn nước dựng lại từ ảnh tham khảo
 │       ├── element-vfx-lab-fire-rebuild-lessons.md        điểm user khen và lỗi đã sửa khi dựng lại lửa từ ảnh tham khảo, quy tắc để sau gộp vào lib-fx
-│       └── element-vfx-lab-water-shot-rebuild.md          đòn bắn nước: nước té dựng lại từ ảnh tham khảo, đạn vẽ bằng code dùng lại được (bản cơ bản)
+│       └── element-vfx-lab-water-shot-rebuild.md          đòn bắn nước: nước té dựng lại từ ảnh tham khảo, đạn vẽ bằng code dùng lại được (bản cơ bản), bản 2 quả cầu nước bằng metaball và nước té rõ mảng
 ```
 
 ## Docs nằm cạnh code (không chuyển vào docs/)

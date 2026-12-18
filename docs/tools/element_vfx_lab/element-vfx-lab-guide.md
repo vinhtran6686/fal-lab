@@ -14,6 +14,8 @@ Vòng 6 (2026-12-18): thêm "Lửa tái tạo 2" (lửa và khói), "Sét tái t
 
 Vòng 7 (2026-12-18): nước làm lại theo một ảnh gif tham khảo là một đòn bắn: "Đạn nước" (đạn vẽ bằng code, đổi cỡ và đường bay được), "Nước té" (dựng lại từ ảnh theo công thức của lửa), "Đòn bắn nước" (ghép hai phần) và "Loạt đạn nước" (ví dụ dùng lại: bốn viên nhỏ bay vòng cung). Bản cơ bản, mục 2.10 và `element-vfx-lab-water-shot-rebuild.md`. Thẻ "Nước" cũ giữ nguyên.
 
+Vòng 8 (2026-12-18): bản 2 của đòn bắn nước theo góp ý: đạn thành "Quả cầu nước" (khối chất lỏng bằng metaball, phần nước bị quán tính kéo lại phía sau thành chuỗi khối tròn uốn theo đường bay, rớt giọt), "Nước té 2" (viền và dải sáng cho từng mảng, chơi chậm hơn, giọt hạt lệ), "Đòn bắn nước 2" và "Loạt cầu nước". Mục 2.10 và §4 của `element-vfx-lab-water-shot-rebuild.md`. Bốn thẻ bản 1 giữ để so.
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -148,6 +150,7 @@ Trong phòng thử, viền ngoài của lửa đỏ và quầng sét vẽ bằng
 
 1. Nước té: `tools/element_vfx_lab/rebuild_water_shot.py` dựng lại theo công thức của lửa (lồng lớp, nhòe, cắt ở 0,5, bỏ mẩu nhỏ, `smooth_simplify`), nhưng nền có vân nên không đọc lớp theo bảng màu của profile: lấy nền là trung vị các hình trống, cộng trung bình ba lần lặp của đòn bắn (bớt nhiễu chấm của gif), phóng to 4 lần rồi chia bốn tông theo độ khác nền và độ xanh (trắng, xanh nhạt, xanh dương, hơi nước tối). Đuôi đạn còn lại trong 4 hình đầu được cắt đi. Ghi `vfx_water_shot_data.js` (`window.VFX_WATERSHOT`), toạ độ tính từ tâm mục tiêu nên đặt nước té ở đâu, cỡ nào cũng được.
 2. Đạn và vòng bắn: vẽ bằng code (đầu hình liềm, thân, các dải đuôi đan chéo, quầng), vì ở ảnh gốc đạn chỉ cao khoảng 25 px và cần dùng lại. Một đòn là `shot(A, B, t0, fl, s, h, seed)`: điểm bắn, điểm trúng, lúc bắn, thời gian bay, cỡ, độ cao vòng cung, hạt giống; nước té lấy `hit` của đòn.
+3. Bản 2 (vòng 8): dải thẳng nhọn không giống nước. Một khối nước bị ném đi thì phần nước phía sau bị quán tính kéo lại: vẽ đạn là một trường metaball, đầu tròn hơi dẹt, đuôi là chuỗi khối tròn đặt ở đúng chỗ đầu đã đi qua cách đây vài phần trăm giây (nên tự uốn theo đường bay), lắc qua lại và một nhánh nhỏ tách ra, cuối đuôi rớt giọt rơi theo trọng lực. Nước té 2 vẫn dùng hình dựng lại nhưng mỗi mảng có viền đậm, dải sáng ở mép trên trái và chơi chậm hơn, để từng mảnh đọc được riêng.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -304,6 +307,70 @@ Dài 1,70 s, va chạm lúc 0,43 s. Dải màu (tối đến sáng): `#0e2456` `
 | Nước té | Va chạm | thường | 0,00 đến 1,70 | Ba lớp lồng nhau dựng lại từ ảnh gốc (xanh chứa xanh nhạt chứa trắng): chớp sao trắng, rồi các mảng nước hình liềm và răng cưa bắn ra phía trước, mép là đường cong mịn; nhạt dần như ảnh gốc. |
 | Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,70 | Các mảng sáng của nước té làm nhòe thật thành quầng xanh liền một dải trong 6 hình đầu. |
 | Giọt bắn | Hạt | thường | 0,00 đến 1,70 | Giọt nước tròn có chấm sáng và vài bọt vòng bay ra theo đường cong rơi, phần lớn hướng về phía trước. |
+
+### Quả cầu nước: Quả cầu nước bay (bản 2)
+
+Dài 1,10 s, va chạm lúc 0,95 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#5cc0f6`.
+
+- **Hình:** Đạn nước làm lại thành một khối chất lỏng: quả cầu ở đầu, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền nhau (không còn dải thẳng nhọn), nhỏ dần về sau, lắc qua lại và uốn theo đường bay vòng cung; cuối đuôi thắt lại và rớt ra từng giọt.
+- **Màu:** Bốn tông xanh như vector có ánh sáng từ trên trái: viền xanh đậm dưới phải, xanh giữa, xanh sáng, lõi gần trắng ở đầu cầu; vệt bóng trắng hình bầu dục và một cung sáng trên đầu cầu; quầng xanh mềm.
+- **Nhịp:** Mỗi khối đuôi đi sau khối trước 0,022 s trên cùng đường bay; giọt rớt ra mỗi 0,045 s, sống 0,2 đến 0,32 s. Cỡ, đường bay và số quả là tham số như bản 1.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,10 | Quầng xanh mềm quanh quả cầu. |
+| Quả cầu nước | Lõi | thường | 0,00 đến 1,10 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu. |
+
+### Nước té 2: Nước té khi trúng, rõ chi tiết hơn (bản 2)
+
+Dài 1,20 s, va chạm lúc 0,10 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#86d4f4`.
+
+- **Hình:** Cùng các hình dựng lại của "Nước té" nhưng từng mảng nước được tách rõ: viền xanh đậm quanh mỗi mảng, dải sáng ở mép trên trái của mỗi tông, chơi chậm hơn; giọt bắn thành hạt lệ có viền.
+- **Màu:** Viền xanh đậm, xanh dương, xanh nhạt, trắng; dải sáng xanh nhạt trên mảng xanh và trắng xanh trên mảng nhạt; quầng nhẹ hơn bản 1.
+- **Nhịp:** Nước té 12 hình dựng lại, chơi 22 hình mỗi giây (0,55 s, chậm hơn ảnh gốc 30 ms một hình để đọc rõ chi tiết), giọt bắn còn thêm khoảng 0,4 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Hơi nước tối (sau mục tiêu) | Thân | thường | 0,00 đến 1,20 | Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần. |
+| Nước té | Va chạm | thường | 0,00 đến 1,20 | Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền. |
+| Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,20 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
+| Giọt bắn | Hạt | thường | 0,00 đến 1,20 | Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng. |
+
+### Đòn bắn nước 2: Quả cầu nước bắn tới và té nước (bản 2)
+
+Dài 1,50 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#5cc0f6`.
+
+- **Hình:** Vòng bắn, quả cầu nước bay tới (đuôi chất lỏng dồn vào chỗ trúng), rồi nước té bản 2 kèm giọt hạt lệ.
+- **Màu:** Như hai thẻ "Quả cầu nước" và "Nước té 2".
+- **Nhịp:** Vòng bắn 0,3 s, cầu bay 0,42 s, trúng ở 0,50 s. Nước té 12 hình dựng lại, chơi 22 hình mỗi giây (0,55 s, chậm hơn ảnh gốc 30 ms một hình để đọc rõ chi tiết), giọt bắn còn thêm khoảng 0,4 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Hơi nước tối (sau mục tiêu) | Thân | thường | 0,00 đến 1,50 | Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần. |
+| Vòng bắn | Báo trước | cộng màu | 0,00 đến 1,50 | Vòng nước mỏng dựng ngang đường bay ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh. |
+| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,50 | Quầng xanh mềm quanh quả cầu. |
+| Quả cầu nước | Lõi | thường | 0,00 đến 1,50 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu. |
+| Nước té | Va chạm | thường | 0,00 đến 1,50 | Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền. |
+| Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,50 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
+| Giọt bắn | Hạt | thường | 0,00 đến 1,50 | Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng. |
+
+### Loạt cầu nước: Loạt cầu nước nhỏ (bản 2)
+
+Dài 1,80 s, va chạm lúc 0,43 s. Dải màu (tối đến sáng): `#0e2456` `#1c3d8a` `#2448a0` `#2f78dc` `#45c4f6` `#86d4f4` `#effcff`, màu nhấn `#5cc0f6`.
+
+- **Hình:** Bốn quả cầu nước cỡ một nửa bay theo vòng cung khác nhau, đuôi chất lỏng uốn theo từng đường bay; mỗi quả té nước bản 2 thu nhỏ.
+- **Màu:** Như "Đòn bắn nước 2".
+- **Nhịp:** Bốn quả bắn cách nhau 0,12 s, mỗi quả bay 0,38 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Hơi nước tối (sau mục tiêu) | Thân | thường | 0,00 đến 1,80 | Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần. |
+| Vòng bắn | Báo trước | cộng màu | 0,00 đến 1,80 | Vòng nước mỏng dựng ngang đường bay ở chỗ bắn, mở ra và tắt trong 0,3 s, kèm chớp sáng xanh. |
+| Quầng cầu nước | Quầng sáng | cộng màu | 0,00 đến 1,80 | Quầng xanh mềm quanh quả cầu. |
+| Quả cầu nước | Lõi | thường | 0,00 đến 1,80 | Một khối chất lỏng: quả cầu ở đầu hơi dẹt theo hướng bay và rung nhẹ, phần nước phía sau bị quán tính kéo lại thành chuỗi khối tròn nối liền, nhỏ dần và lắc qua lại, uốn theo đường bay; cuối đuôi thắt lại rồi rớt ra giọt rơi xuống. Bốn tông theo ánh sáng từ trên trái (viền xanh đậm dưới phải, lõi sáng lệch lên trên), vệt bóng trắng trên đầu cầu. |
+| Nước té | Va chạm | thường | 0,00 đến 1,80 | Các mảng nước dựng lại từ ảnh gốc, chơi chậm hơn (22 hình mỗi giây) cho dễ đọc; mỗi mảng có viền xanh đậm, dải sáng ở mép trên trái của từng tông, nên từng tia, từng mảnh hình liềm tách rõ trên mọi nền. |
+| Quầng té | Quầng sáng | cộng màu | 0,00 đến 1,80 | Quầng xanh nhòe liền quanh phần sáng trong 5 hình đầu, nhẹ hơn bản 1 để không che hình nước. |
+| Giọt bắn | Hạt | thường | 0,00 đến 1,80 | Giọt nước hình hạt lệ (đầu tròn, đuôi kéo ngược hướng bay, dài hơn khi bay nhanh), viền xanh đậm và chấm sáng, cùng vài bọt vòng. |
 
 ### Nước: Cột nước phun
 
@@ -480,7 +547,7 @@ Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `
 | File | Nội dung |
 |---|---|
 | `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
-| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và bốn thẻ đòn bắn nước, mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và tám thẻ đòn bắn nước (bản 1 và bản 2), mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
 | `tools/element_vfx_lab/vfx_burst_data.js` | `window.VFX_BURST`: hiệu ứng dựng lại (mục 2.8), tạo bằng `export_burst.py`, không sửa tay |
 | `tools/element_vfx_lab/export_burst.py` | đổi SVG của `vectorfx.py rebuild smoke-burst` sang `vfx_burst_data.js` |
 | `tools/element_vfx_lab/rebuild_burst2.py`, `vfx_burst2_data.js` | bản 2: tách sét, lớp lồng nhau, làm mượt theo thời gian (mục 2.9); dữ liệu tạo bằng script, không sửa tay |
