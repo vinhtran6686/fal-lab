@@ -70,7 +70,9 @@ docs/
 │   ├── launcher/
 │   │   └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
 │   └── element_vfx_lab/
-│       ├── element-vfx-lab-guide.md                       tools/element_vfx_lab/: 9 VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố, lửa, sét và đòn bắn nước dựng lại từ ảnh tham khảo
+│       ├── element-vfx-lab-guide.md                       tools/element_vfx_lab/: VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố, lửa, sét và đòn bắn nước dựng lại từ ảnh tham khảo
+│       ├── element-vfx-lab-base-effects.md                 bộ hiệu ứng nguyên tố cơ sở đã duyệt để làm skill: thẻ nào, công thức nào, ảnh tham khảo nào, cách dùng lại
+│       ├── element-vfx-lab-lightning-recipe.md             công thức sét đã duyệt: Sét tái tạo (đi kèm lửa) và Sét 2 (tia từ trời xuống, vẽ như sét của lửa)
 │       ├── element-vfx-lab-earth-recipe.md                 công thức đất đã duyệt: Đất 2 (núi đá trồi) và Đất 3 (đường dư chấn), dáng đá, màu không viền, vết nứt hình nêm
 │       ├── element-vfx-lab-poison-recipe.md                công thức độc đã duyệt: "Độc" (bùn độc nổ bọt) và "Đầu lâu độc" (cộng "Dải độc"), một họ xanh không viền, bùn dính metaball, đầu lâu và lưỡi lửa độc
 │       ├── element-vfx-lab-ice-recipe.md                   công thức băng đã duyệt: Băng 2 đến 5 là Đất 2 và 3 đổi sang bảng màu băng trong suốt lúc vẽ, ba dáng khối nhọn

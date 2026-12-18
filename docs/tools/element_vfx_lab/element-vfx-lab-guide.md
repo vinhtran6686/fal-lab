@@ -1,6 +1,6 @@
 # Phòng thử VFX nguyên tố: nghiên cứu và cấu hình lớp
 
-Trang `tools/element_vfx_lab/index.html` vẽ chín hiệu ứng nguyên tố (lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối), cộng lửa và sét dựng lại từ ảnh tham khảo (vòng 5 và 6), bằng Canvas 2D, không gọi fal.ai (0 USD). Bộ này làm mới từ nghiên cứu, độc lập với `lib-fx/` và các công thức có sẵn trong repo: không dùng chung code, không dùng chung bảng màu. Doc này ghi lại các nguyên tắc đã nghiên cứu, cấu hình lớp của từng nguyên tố và cách thêm nguyên tố mới.
+Trang `tools/element_vfx_lab/index.html` vẽ bộ hiệu ứng nguyên tố cơ sở đã duyệt (lửa, sét, bóng tối, nước, mưa, đất, băng, độc, ánh sáng; danh sách ở `element-vfx-lab-base-effects.md`), trong đó lửa, sét đi kèm và nước té dựng lại từ ảnh tham khảo, bằng Canvas 2D, không gọi fal.ai (0 USD). Bộ này làm mới từ nghiên cứu, độc lập với `lib-fx/` và các công thức có sẵn trong repo: không dùng chung code, không dùng chung bảng màu. Doc này ghi lại các nguyên tắc đã nghiên cứu, cấu hình lớp của từng nguyên tố và cách thêm nguyên tố mới.
 
 Vòng 2 (2026-12-17): sau lần review đầu (sét và ánh sáng đẹp nhất, đất tạm ổn, các nguyên tố còn lại "fake" vì nét thô cứng, không ngẫu nhiên như vật lý), lửa, nước, băng, gió, độc, bóng tối được làm lại từ đầu và đất được làm thật hơn, theo các quy luật ở mục 2.5. Sét và ánh sáng giữ nguyên.
 
@@ -31,6 +31,8 @@ Vòng 14 (2026-12-18): "Độc" và "Đầu lâu độc" được duyệt; công
 Vòng 15 (2026-12-18): bốn thẻ băng được duyệt, công thức ở `element-vfx-lab-ice-recipe.md`; thẻ "Băng" cũ (gai băng trồi) bị xoá. Thêm "Dải độc" (mục 2.16): một dải độc phun dọc mặt đất theo ảnh concept `ref/vfx/poison/poison-stream-concept.png` (dải dài nhất), vẽ lại cho góc nhìn ngang, không đầu lâu.
 
 Vòng 16 (2026-12-18): "Dải độc" làm lại thành vũng dài nằm sát đất và được duyệt. Thêm "Bóng tối 2" (mục 2.17): y hệt "Lửa tái tạo 2", chỉ đổi màu tối. Thẻ "Bóng tối" cũ giữ để so.
+
+Vòng 17 (2026-12-18): "Bóng tối 2" được duyệt. Xoá bốn thẻ cũ bị chê: "Lửa" (cột lửa bùng), "Nước" (cột nước phun), "Gió" (lốc xoáy), "Bóng tối" (hố bóng tối); các mục nghiên cứu cũ về chúng ở mục 2 giữ làm lịch sử. Các thẻ còn lại là bộ hiệu ứng cơ sở để làm skill: danh sách, công thức và ảnh tham khảo ở `element-vfx-lab-base-effects.md`; công thức sét ở `element-vfx-lab-lightning-recipe.md`. Hai ảnh gốc của lửa và đòn bắn nước giờ lưu trong git ở `ref/vfx/fire-smoke-burst/` và `ref/vfx/water-shot/`.
 
 ## 1. Chạy
 
@@ -255,32 +257,11 @@ Yêu cầu: bóng tối làm y hệt lửa, chỉ đổi sang màu tối.
 2. Màu: khói đen tím `#1c1128` dưới, `#3a2650` trên; lõi tím sẫm `#4b1a8a` chứa tím `#8f4ae8` chứa tím nhạt gần trắng `#ecdcff`. Viền ngoài nhòe liền ra nền: tím `#7a2cff` sát mép, tím than `#3a0c78` xa hơn; lõi nhạt phát sáng `#c08cff`. Khói mềm lúc cuối đen tím.
 3. Khói lấy tông sáng hơn đen một chút (`#1c1128` thay cho gần đen) để vẫn đọc được trên nền tối.
 
+Duyệt (vòng 17): user chốt "Bóng tối 2"; thẻ "Bóng tối" cũ bị xoá.
+
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
-
-### Lửa: Cột lửa bùng
-
-Dài 2,00 s, va chạm lúc 0,42 s. Dải màu (tối đến sáng): `#4a0c06` `#9a1d0c` `#d63d18` `#f2752a` `#ffad3a` `#ffde74` `#fff8e2`, màu nhấn `#ff8a2a`.
-
-- **Hình:** Theo lớp của ảnh tham khảo (một hiệu ứng khói lửa màu lam), đổi sang đỏ cam: chớp hình chữ V, một cụm khói gồm các hình tròn thật bật ra, lõi lửa sáng nhọn đầu cháy trong lòng khói có giọt màu đậm bên trong, quầng mềm ôm lõi, roi lửa cong hình chữ J và vòng bắn sát đất. Khói tan bằng các hình tròn "tẩy" mở trong từng thùy, nên mỗi thùy thành một mảnh trăng khuyết nhọn đầu ôm quanh lõi rồi trôi lên và mất; lõi thắt thành dải chữ S rồi tắt. Mọi mép là cung tròn hoặc đường cong mượt, mẩu nào đứt ra cũng gọn và nhọn.
-- **Màu:** Cặp màu bổ túc như ảnh tham khảo: khói tím xám (bổ túc với cam) ba tông phẳng, tối ở dưới phải, sáng ở trên trái từng thùy. Lõi ba tông: đỏ cam ở mép, vàng cam, kem ở giữa; giọt trong màu cam. Quầng cam mềm ôm sát lõi là lớp cộng màu, tỏa đè lên khói như ánh lửa soi vào khói; roi lửa màu kem có quầng cam.
-- **Nhịp:** Báo trước 0,42 s (tàn tụ về), chớp chữ V đúng khung va chạm, các thùy khói bật ra lần lượt trong 0,2 s có nảy, lõi lớn nhất ở 0,2 s sau va chạm, roi lửa và vòng bắn trong 0,5 s đầu. Từ 0,3 s sau va chạm các thùy bị tẩy lần lượt từ giữa ra (mỗi thùy 0,5 đến 0,7 s), mảnh khói trôi lên và tản ra trong lúc lõi thắt lại; khói mềm và tàn đi sau cùng.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Vết cháy (sau mục tiêu) | Vết đất | thường | 0,42 đến 2,00 | Vệt đất tối mép mềm dưới chân và một vòng than đỏ mỏng: neo hiệu ứng xuống đất. |
-| Khói (sau mục tiêu) | Thân | thường | 0,42 đến 1,67 | Cụm khói 15 thùy là hình tròn thật bật ra có nảy, nên viền là các bướu tròn như mây. Ba tông phẳng: tông tối là cả cụm, tông giữa là cụm dịch lên trái, tông sáng là các thùy thu nhỏ dịch xa hơn. Từ 0,3 s sau va chạm, 11 hình tròn "tẩy" mở ra trong lòng khói lần lượt từ giữa ra và lớn dần; phần khói còn lại là các mảnh trăng khuyết nhọn đầu ôm quanh lõi, trôi lên rồi bị tẩy tiếp. Mép tẩy có một viền tối mảnh. Mọi mép là cung tròn thật, nên mẩu nào đứt ra cũng gọn và nhọn. |
-| Khói mềm (sau mục tiêu) | Tan biến | thường | 1,12 đến 2,00 | Cuối hiệu ứng, khói mềm (mép nhòe, không cắt tông) bốc lên mảnh và tan: kết thúc êm như ảnh tham khảo. |
-| Tàn tụ về | Báo trước | thường | 0,00 đến 0,47 | Tàn hình thoi phẳng (cam, tâm vàng) xoáy vào điểm nổ; một vệt ấm lớn dần dưới chân. |
-| Quầng sáng | Quầng sáng | cộng màu | 0,37 đến 1,90 | Quầng mềm ôm sát hình lõi (chính hình lõi, làm nhòe) cộng một vùng sáng lớn: lớp mềm duy nhất, tỏa đè lên khói như ánh lửa soi vào khói. |
-| Thân lửa | Lõi | thường | 0,42 đến 1,95 | Lõi lửa ba tông phẳng (đỏ cam ở mép, vàng cam, kem ở giữa), mép mượt. Lúc đầu là khối tròn to trong lòng khói, sau thắt lại thành dải chữ S đung đưa rồi thu nhỏ thành ngọn lửa nhỏ dưới chân và tắt. |
-| Giọt lửa trong | Lõi | thường | 0,44 đến 1,80 | Ba giọt lửa cam mảnh (đáy tròn, đầu nhọn, hơi nghiêng) trôi lên bên trong lõi và nhỏ dần, nằm gọn trong hình lõi: chỗ tối cắt vào chỗ sáng cho lõi có khối, như các mảng màu đậm trong lõi của ảnh tham khảo. |
-| Vòng bắn | Phụ | thường | 0,42 đến 0,92 | Hai vòng bắn sát mặt đất, mỗi vòng là vài cung elip thon hai đầu (không phải nét đứt lởm chởm), nở ra và mảnh dần ngay lúc bùng. |
-| Roi lửa | Phụ | cộng màu | 0,42 đến 0,92 | Năm roi lửa mảnh cong vút văng ra hai bên từ chân lửa, mọc ra rồi rút từ đuôi, có quầng mềm: giống các tia điện cong trong ảnh tham khảo, đổi sang màu lửa. |
-| Tàn lửa | Hạt | thường | 0,42 đến 2,00 | Tàn hình thoi phẳng hai tông bay lên trong dòng nhiễu cuộn; cỡ lệch, nguội từ vàng sang đỏ rồi tắt. |
-| Chớp bùng | Chớp | thường | 0,36 đến 0,52 | Chớp hình chữ V: hai mũi nhọn kem bắn chéo lên từ chân, có quầng cam, rồi co lại; đúng khung va chạm. |
-| Hơi nóng | Méo | méo | 0,42 đến 1,80 | Chỉ phần không khí phía trên đỉnh lửa gợn theo nhiễu cuộn lên (không cắt qua mép lõi, để mép vector không bị răng cưa): làm lửa có nhiệt. |
 
 ### Lửa tái tạo: Khói lửa bùng (dựng lại từ ảnh tham khảo)
 
@@ -572,28 +553,6 @@ Dài 2,60 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0e2456` `
 | Hạt mưa | Thân | thường | 0,40 đến 1,90 | Thân chính: mỗi hạt là một vệt nước dài mảnh rơi rất nhanh (khoảng 1700 px/s, nghiêng nhẹ), đuôi trong suốt ở trên, đầu xanh sáng tròn ở dưới, lõi trắng mảnh gần đầu. Số hạt mỗi giây là cường độ (120 hạt/s ở đỉnh), dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối. |
 | Té nước | Va chạm | thường | 0,40 đến 2,40 | Mỗi hạt chạm đất vỡ thành một vương miện nước nhỏ: 4 đến 6 lưỡi nước mọc lên quanh một vòng đang nở, ngả ra ngoài, đỉnh có hạt trắng, rồi lún xuống (0,34 s); tô mềm như té nước của quả cầu lớn (dải chuyển màu dọc trong suốt, mép đậm nhẹ). Thêm 2 đến 3 giọt văng lên rồi rơi lại theo trọng lực, và một chớp trắng nhỏ lúc chạm. |
 
-### Nước: Cột nước phun
-
-Dài 2,10 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#061a38` `#0c3b7c` `#1670c4` `#2ea4ea` `#7fd8ff` `#d2f5ff` `#ffffff`, màu nhấn `#2ea4ea`.
-
-- **Hình:** Nước là chất lỏng có sức căng bề mặt: vẽ bằng metaball (nhiều khối tròn cộng mật độ, mặt nước là đường đồng mức). Khối nào bay nhanh hơn thì tách khỏi cột, nên đỉnh cột tự vỡ thành giọt; vương miện là các ngón nước, mỗi ngón ba khối bay lệch tốc độ nên kéo thành dây rồi thắt thành giọt.
-- **Màu:** Phong cách vector: năm tông phẳng mép sắc (xanh đậm viền, xanh thân, xanh trời, xanh nhạt, trắng). Mỗi tông là cùng mặt nước ở mật độ cao hơn, lệch về nguồn sáng trên trái, nên viền tối dày ở dưới phải và mảng sáng dồn lên trên trái: nước đọc ra "ướt" nhờ phản chiếu chứ không nhờ phát sáng.
-- **Nhịp:** Báo trước 0,5 s (gợn co vào, bọt sủi), phun lên với vận tốc ban đầu khác nhau cho từng khối, trọng lực 1150 px/s² kéo xuống theo parabol, giọt rơi chạm đất thì bẹt ra, thấm và bắn gợn; vũng nước rút dần.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Vũng nước (sau mục tiêu) | Vết đất | thường | 0,50 đến 2,10 | Vũng nước ba tông phẳng: xanh đậm, xanh giữa lệch lên trên, viền sáng trắng đứt quãng ở mép xa. Loang nhanh rồi rút chậm, mép gợn theo nhiễu. |
-| Gợn co và bọt sủi | Báo trước | thường | 0,00 đến 0,50 | Gợn phẳng màu nhạt co vào tâm, bọt tròn phẳng (xanh nhạt, chấm trắng) cỡ khác nhau sủi lên rồi vỡ thành giọt. |
-| Khối nước | Thân | thường | 0,50 đến 1,95 | Thân chính: 95 khối metaball bay theo trọng lực, cắt thành bốn tông phẳng mép sắc: viền xanh đậm, thân xanh, mặt sáng xanh trời, mảng sáng nhạt. Tông trong là cùng mặt nước ở mật độ cao hơn, lệch về phía nguồn sáng (trên trái) và nằm gọn trong hình bóng, nên viền tối dày ở dưới phải như hình vẽ vector có khối. |
-| Bụi nước | Hạt | thường | 0,50 đến 2,10 | Giọt hình hạt lệ phẳng hai tông (xanh, chấm trắng), dài ra theo vận tốc, văng với lực cản không khí và nhiễu xoáy nhẹ; cỡ lệch: nhiều giọt rất nhỏ, ít giọt to. |
-| Bọt trắng | Phụ | thường | 0,50 đến 1,80 | Bọt ở chân cột là các cụm mây phẳng mép lổn nhổn: bóng xanh nhạt lệch xuống dưới, mảng trắng ở trên. Mỗi cụm có cỡ, thời điểm và nhịp co riêng, co lại rồi tan theo thứ tự lệch nhau. |
-| Gợn lan | Phụ | thường | 0,50 đến 2,10 | Gợn phẳng xanh nhạt lan ra từ chân cột và từ chỗ mỗi giọt lớn rơi xuống: thời điểm và vị trí lấy từ đường bay của chính các giọt. |
-| Ánh phản chiếu | Lõi | thường | 0,50 đến 1,95 | Mảng trắng phẳng nơi mặt nước dày nhất hướng về nguồn sáng, cộng vệt sáng mảnh chạy dọc cột: chỗ phản chiếu đi theo hình nước, nằm gọn trong hình bóng. |
-| Ánh nước | Quầng sáng | cộng màu | 0,45 đến 1,50 | Quầng xanh rất nhẹ: nước không phát sáng, chỉ cần một chút để tách khỏi nền tối. |
-| Chớp nước | Chớp | thường | 0,50 đến 0,62 | Một vòng trắng phẳng nở nhanh rồi mảnh dần, 0,12 s: va chạm của nước mềm hơn lửa và sét. |
-| Khúc xạ | Méo | méo | 0,50 đến 1,50 | Mặt đất quanh chân cột gợn méo theo nhiễu như nhìn qua lớp nước. |
-| Hơi nước | Tan biến | thường | 0,80 đến 2,10 | Hơi nước là hai mảng phẳng trong suốt (xanh nhạt và trắng lệch lên trên) loang quanh chân và trôi lên chậm: kết thúc êm mà vẫn giữ nét vector. |
-
 ### Sét: Sét đánh xuống
 
 Dài 1,60 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#0b0820` `#2a1f7a` `#4a4be0` `#6f8cff` `#a8d4ff` `#dff3ff` `#ffffff`, màu nhấn `#8fb2ff`.
@@ -734,29 +693,6 @@ Dài 2,30 s, va chạm lúc 0,32 s. Dải màu (tối đến sáng): `#0f2238` `
 | Bụi tung | Phụ | thường | 0,32 đến 2,30 | Mỗi khối trồi tung một cụm sương băng thấp, dẹt, lan ngang và tan trong 0,8 đến 1,3 s. |
 | Đá văng | Hạt | thường | 0,32 đến 2,30 | Vài mảnh băng nhỏ cùng kiểu (không viền) văng lên từ chân mỗi khối, nhiều và to hơn về cuối, rơi nặng, nảy một lần rồi nằm lại. |
 
-### Gió: Lốc xoáy
-
-Dài 2,20 s, va chạm lúc 0,40 s. Dải màu (tối đến sáng): `#0c2b2a` `#1d6a61` `#36a594` `#69d6c1` `#a8f0de` `#dbfff5` `#ffffff`, màu nhấn `#69d6c1`.
-
-- **Hình:** Không còn các vòng elip đều. Phễu lốc là một trường nhiễu trên mặt trụ quay: nhiễu sống lưng kéo dài theo chiều quay tạo ra sợi khí xoắn, phễu loe dần lên trên và thân uốn lượn theo nhiễu như lốc thật. Gió vô hình nên phải thấy nó qua sợi khí, bụi và vật bị cuốn.
-- **Màu:** Xanh ngọc nhạt, gần như trong suốt; chỉ chỗ sợi khí dày mới hiện. Mặt trước sáng (cộng màu), mặt sau tối và mờ hơn, hai mép phễu dày hơn (nhìn xuyên qua nhiều lớp khí hơn). Bụi màu cát ở chân, lá xanh vàng làm điểm nhấn.
-- **Nhịp:** Báo trước 0,4 s (sợi gió cuốn vào), phễu mọc từ dưới lên, quay đều liên tục; mỗi mảnh vụn có bán kính, tốc độ leo và thời điểm văng riêng nên không bay thành hàng. Cuối cùng phễu loe ra, tan từ trên xuống và kéo thành vệt ngang.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Bóng lốc (sau mục tiêu) | Vết đất | thường | 0,40 đến 2,20 | Bóng mờ dưới chân lốc, mép tơi theo nhiễu, lệch theo thân phễu: neo khối gió xuống đất. |
-| Mặt sau phễu (sau mục tiêu) | Thân | thường | 0,35 đến 2,00 | Mặt sau của phễu: cùng trường sợi khí nhưng nhìn từ phía sau (góc lệch nửa vòng), màu tối và mờ hơn. Tạo chiều sâu để phễu tròn ra. |
-| Gió cuốn vào | Báo trước | cộng màu | 0,00 đến 0,52 | Sợi gió xoắn vào tâm, mỗi sợi một độ dày, số vòng và độ cao riêng, nét tơi theo nhiễu: không khí bị hút trước khi thành lốc. |
-| Bụi chân lốc | Khói | thường | 0,40 đến 2,10 | Đám bụi cát ở chân là trường nhiễu trong toạ độ cực quay theo lốc, dày ở một vành quanh chân, mép tơi; cuối hiệu ứng bị thổi bung ra. |
-| Mặt trước phễu | Thân | cộng màu | 0,35 đến 2,00 | Thân chính: mặt trụ quay mang nhiễu sống lưng kéo dài theo chiều quay, xoắn dần lên cao, thành các sợi khí cong mảnh không đều. Hai mép dày hơn (nhìn xuyên nhiều lớp khí), mép ngoài tơi theo nhiễu, đỉnh loe và tan dần. |
-| Vòng nén khí | Chớp | cộng màu | 0,38 đến 0,70 | Gió không chớp sáng: thay vào đó một vòng khí nén bật ra, vành méo và đứt quãng theo nhiễu. |
-| Lưỡi gió | Phụ | cộng màu | 0,40 đến 0,95 | Ba lưỡi gió phóng ra: mỗi lưỡi là một dải cong vuốt nhọn hai đầu, mép tơi theo nhiễu, kéo theo hai sợi mảnh phía sau; cỡ và tầm bay khác nhau. |
-| Mảnh vụn | Hạt | thường | 0,40 đến 2,20 | Bụi và mảnh vụn nhỏ quay quanh phễu, mỗi hạt một bán kính, tốc độ leo và lúc văng riêng (vài hạt văng sớm); sau khi văng chúng bay theo dòng nhiễu xoáy, có lực cản và trọng lực. |
-| Lá cuốn | Hạt | thường | 0,40 đến 2,20 | Lá bay theo quỹ đạo riêng quanh phễu, lật mặt liên tục (co giãn theo chiều rộng như đang xoay 3D), khi văng ra thì rơi chậm và chao theo dòng khí. |
-| Vệt tốc độ | Tia lửa | cộng màu | 0,40 đến 1,65 | Vệt sáng chạy vòng trên mặt trước phễu ở độ cao, độ dài, độ dày và tuổi thọ khác nhau, xuất hiện rải rác chứ không theo nhịp. |
-| Gió tan | Tan biến | cộng màu | 1,45 đến 2,20 | Lốc nới ra thành những sợi ngang dài cỡ khác nhau, uốn theo nhiễu, mép tơi và đứt dần trước khi tắt. |
-| Méo khí | Méo | méo | 0,40 đến 1,75 | Nền sau lốc bị xô méo theo nhiễu (không theo sóng sin đều): không khí đang chuyển động. |
-
 ### Độc: Bùn độc nổ bọt
 
 Dài 2,40 s, va chạm lúc 0,55 s. Dải màu (tối đến sáng): `#1d3a10` `#2f6a18` `#4fa82a` `#7fd43a` `#b6f25a` `#e6ff9e` `#fbffe6`, màu nhấn `#9be24a`.
@@ -836,26 +772,6 @@ Dài 2,20 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#5a3a08` `
 | Lóa | Chớp | cộng màu | 0,60 đến 0,82 | Quầng lớn, vệt lóa ngang dài và sao bốn cánh ở điểm chạm: khoảnh khắc chói nhất. |
 | Sóng thánh | Phụ | cộng màu | 0,60 đến 1,40 | Hai vòng mảnh, sạch lan trên mặt đất cách nhau 0,1 s. |
 | Hạt sáng | Hạt | cộng màu | 0,60 đến 2,20 | Sao nhỏ bốn cánh bay lên chậm và nhấp nháy: kết thúc êm, nhẹ. |
-
-### Bóng tối: Hố bóng tối
-
-Dài 2,30 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#020104` `#0b0614` `#1a0c2e` `#341458` `#6a2ca8` `#a865ea` `#e8cdff`, màu nhấn `#a865ea`.
-
-- **Hình:** Hướng vào trong: hút, co, sụp. Vũng tối, khối sụp và xúc tu là CÙNG một trường metaball nên xúc tu mọc liền ra từ vũng như mực đặc. Mỗi xúc tu là chuỗi khối dọc một sống lưng có độ cong chạy dần lên theo nhiễu: nó quằn quại, không lắc đều.
-- **Màu:** Đảo giá trị: thân gần đen với gân tím mờ (nhiễu sống lưng) trôi bên trong; viền ngoài bóng là vành tím hồng sáng (ngược sáng), có lớp cộng màu riêng cho vành để phát sáng. Khói đen tím là trường nhiễu mờ, ăn vào nền.
-- **Nhịp:** Báo trước dài 0,65 s, tăng tốc dần (sợi bóng bị hút vào nhanh dần, vũng lớn theo ease in), khối tối nở ra rồi sụp vào tâm, xúc tu vươn lên lệch nhịp, quằn quại, rút xuống mỗi cái một lúc, vũng co lại.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Quầng tím sau (sau mục tiêu) | Quầng sáng | cộng màu | 0,20 đến 2,20 | Quầng tím phía SAU các khối đen, nhấp nháy theo nhiễu: vật tối chỉ đọc được khi có nền sáng hơn sau lưng (ngược sáng). |
-| Vũng và xúc tu sau (sau mục tiêu) | Vết đất | thường | 0,02 đến 2,30 | Vũng tối lớn dần theo ease in và các xúc tu đứng sau nhân vật (metaball, cùng cách vẽ với lớp Thân), vẽ sau nhân vật để có chiều sâu. |
-| Hút vào | Báo trước | cộng màu | 0,00 đến 0,70 | Sợi tím xoắn về tâm, nhanh dần (ease in), mỗi sợi một độ dày và độ cao, nét tơi theo nhiễu: ngược hẳn với lửa toả ra. |
-| Mực tối | Thân | thường | 0,60 đến 2,30 | Thân chính (metaball): khối sụp nở ra rồi bị kéo vào tâm, xúc tu phía trước vươn lên từ vũng, quằn quại và rút xuống lệch nhịp. Thân gần đen có gân tím trôi, viền là vành tím hồng. |
-| Chớp tối | Chớp | thường | 0,65 đến 0,79 | Cả khung tối sầm trong 0,14 s: "chớp" của bóng tối là bớt sáng, không phải thêm sáng. |
-| Viền sáng | Quầng sáng | cộng màu | 0,60 đến 2,10 | Cộng màu lên đúng vành ngoài của mực tối phía trước (cùng trường, chỉ lấy dải mép): viền phát sáng nên bóng tối đọc được trên mọi nền. |
-| Khói đen | Khói | thường | 0,75 đến 2,30 | Khói đen tím là trường mật độ: các cụm khí bốc lên theo dòng nhiễu xoáy, bị nhiễu fBm ăn mòn mép, đặc và mờ hơn khói lửa: bóng tối "ăn" nền. |
-| Hạt tím | Hạt | cộng màu | 0,60 đến 2,30 | Hạt sáng cỡ lệch xoáy dần vào tâm theo đường xoắn có nhiễu, mỗi hạt một số vòng và tuổi thọ: hút vào vẫn tiếp tục sau va chạm. |
-| Méo hút | Méo | méo | 0,55 đến 1,15 | Nền quanh tâm bị xô méo theo nhiễu lúc khối tối sụp. |
 
 ## 4. Code
 

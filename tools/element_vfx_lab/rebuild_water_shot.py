@@ -1,6 +1,6 @@
 """Rebuild of the reference water shot: the splash on impact, traced into smooth vector layers.
 
-The reference (lib-fx/_study/water-shot/reference.gif, not in git) is a 800x450 GIF at 30 ms a drawing: a water bullet
+The reference (lib-fx/_study/water-shot/reference.gif, kept in git as ref/vfx/water-shot/reference.gif) is a 800x450 GIF at 30 ms a drawing: a water bullet
 flies from one sphere to the other and splashes on it, three times in a row (drawings 37-72, again +66 and +132).
 The ground is a textured grass plane, so the layers are not read from a flat colour palette as in the fire rebuild:
 1. background: median of the empty drawings 74-99; the three repeats of the shot are averaged (less GIF dithering).
@@ -27,6 +27,8 @@ sys.path.insert(0, str(ROOT / 'lib-fx/_core/formulas'))
 from vector.smooth import smooth_simplify  # noqa: E402
 
 REF = ROOT / 'lib-fx/_study/water-shot/reference.gif'
+if not REF.exists():  # the same GIF is kept in git under ref/ since 2026-12-18
+    REF = ROOT / 'ref/vfx/water-shot/reference.gif'
 OUT = Path(__file__).resolve().parent / 'vfx_water_shot_data.js'
 FPS = 1000 / 30
 FIRST, LAST, REPEAT = 58, 69, 66            # splash drawings of the first repeat, distance between repeats
