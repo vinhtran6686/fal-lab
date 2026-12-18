@@ -24,7 +24,7 @@ Vòng 11 (2026-12-18): Đất 2 được duyệt, giữ nguyên. Hai ảnh tham 
 
 Vòng 12 (2026-12-18): Đất 2 và Đất 3 được duyệt; công thức của cả hai ghi ở `element-vfx-lab-earth-recipe.md`. Thêm "Sét 2": tia sét từ trời xuống, vẽ như sét của lửa ("Sét tái tạo") nhưng màu trắng xanh, không làm tối nền, vết nứt đất như Đất 2 và 3 đổi sang màu sét (mục 2.13). Thẻ "Sét" cũ giữ để so.
 
-Vòng 13 (2026-12-18): "Sét tái tạo" và "Sét 2" được duyệt, giữ nguyên. Sửa "Độc" cũ (bỏ vệt tím, chỉ một họ xanh độc, không viền tối) và thêm ba hiệu ứng độc theo một tờ phác thảo (`ref/vfx/poison/poison-sketches.png`): "Độc nổ gai", "Vũng độc sủi", "Đầu lâu độc" (mục 2.14).
+Vòng 13 (2026-12-18): "Sét tái tạo" và "Sét 2" được duyệt, giữ nguyên. Sửa "Độc" cũ (bỏ vệt tím, chỉ một họ xanh độc, không viền tối) và thêm hiệu ứng "Đầu lâu độc" theo một tờ phác thảo (`ref/vfx/poison/poison-sketches.png`) (mục 2.14). "Độc" sau khi sửa được duyệt.
 
 ## 1. Chạy
 
@@ -201,13 +201,12 @@ Duyệt (vòng 13): user chốt cả "Sét tái tạo" và "Sét 2" như hiện 
 
 ### 2.14 Độc: sửa màu và ba hiệu ứng theo phác thảo (vòng 13)
 
-Góp ý: "Độc" cũ vẫn có lỗi vẽ (viền tối, gradient đục) như các hiệu ứng trước, và vệt tím không đẹp. Làm thêm vài hiệu ứng độc theo hình trong tờ phác thảo (`ref/vfx/poison/poison-sketches.png`: nổ gai từ vũng, vũng sủi bọt có đầu lâu, đầu lâu bay kéo lửa và khói, mũi tên độc).
+Góp ý lần 1: "Độc" cũ vẫn có lỗi vẽ (viền tối, gradient đục) như các hiệu ứng trước, và vệt tím không đẹp. Làm thêm vài hiệu ứng độc theo hình trong tờ phác thảo (`ref/vfx/poison/poison-sketches.png`: nổ gai từ vũng, vũng sủi bọt có đầu lâu, đầu lâu bay kéo lửa và khói, mũi tên độc).
 
 1. "Độc" cũ: bỏ bảng màu tím; bùn, vũng và khí đều là một họ xanh (thân `#45a83e` lên `#8fdf58`, `#c4f57a`, `#efffd0`; vũng `#4aa83f` đến `#276f30`; khí `#3d8a44` đến `#98d85e`), các dải màu mềm hơn; bọt bỏ nét viền tím, chỉ còn khối trong mờ và một chấm sáng.
-2. Cách vẽ chung của ba hiệu ứng mới (bảng `PZ`: `#0f3d24` sâu, `#1f7034` đậm, `#3aae46` giữa, `#76da4e` thân, `#b8f46a` sáng, `#eeffc8` nhạt, quầng `#7dff52`, khói `#173f2a`): mỗi hình là đường cong khép kín (bezier qua các điểm, chỉ đầu gai là góc nhọn), hai tông chồng nhau với gradient tuyến tính mượt, không có nét viền; quầng là chính hình đó làm nhòe (vẽ hình ra ngoài canvas, chỉ để bóng nhòe rơi vào), cộng sáng. Đầu lâu dùng chung một hình đơn vị (sọ tròn, hàm bo góc, hốc mắt, hốc mũi tam giác, ba răng), trắng xanh ở đỉnh xuống xanh lá, hốc xanh rêu.
-3. "Độc nổ gai" (`poison_spikes`): vũng loang 0,3 s rồi 7 gai sau và 5 gai trước bật lên từ giữa ra ngoài (0,09 s có vượt quá), cao nhất ở giữa và ngả ra hai bên, vài gai có ngạnh phụ, chấm đốm tối trong gai; đứng 0,2 s rồi thon lại và thụt xuống 0,4 s. Giọt độc hình giọt lệ bắn từ đầu gai, rơi theo trọng lực.
-4. "Vũng độc sủi" (`poison_pool`): vũng mép mềm có bốn vũng con; bọt trong mờ phình lệch nhịp rồi vỡ thành giọt và gợn tròn; một đầu lâu trồi lên ở mép vũng, nhấp nhô, chìm lại ở cuối; hai làn khói hình lưỡi lửa uốn chữ S mọc lên, đứt chân rồi tan; đầu lâu nhỏ mờ bay lên; bào tử sáng lơ lửng.
-5. "Đầu lâu độc" (`poison_skull`): đầu lâu bay 0,6 s theo vòng cung nhẹ, năm lưỡi lửa sau đầu (mỗi khúc đi sau khúc trước 0,016 s trên đường bay nên lưỡi uốn theo vòng cung; lưỡi sau sẫm, lưỡi trước sáng, trong suốt ở ngọn) và dải khói xanh đen mềm. Trúng: sao gai độc 8 cánh bung 0,08 s rồi thu và tan, khói vỡ tỏa ra, giọt rơi thành vũng nhỏ.
+2. Cách vẽ của hiệu ứng mới (bảng `PZ`: `#0f3d24` sâu, `#1f7034` đậm, `#3aae46` giữa, `#76da4e` thân, `#b8f46a` sáng, `#eeffc8` nhạt, quầng `#7dff52`, khói `#173f2a`): mỗi hình là đường cong khép kín (bezier qua các điểm, chỉ đầu gai là góc nhọn), hai tông chồng nhau với gradient tuyến tính mượt, không có nét viền; quầng là chính hình đó làm nhòe (vẽ hình ra ngoài canvas, chỉ để bóng nhòe rơi vào), cộng sáng. Đầu lâu dùng chung một hình đơn vị (sọ tròn, hàm bo góc, hốc mắt, hốc mũi tam giác, ba răng), trắng xanh ở đỉnh xuống xanh lá, hốc xanh rêu.
+3. Hai thẻ "Độc nổ gai" (vương miện gai bật lên từ vũng) và "Vũng độc sủi" (vũng sủi bọt có đầu lâu trồi lên) làm cùng vòng này đã bị user bỏ; "Độc" sau khi sửa được chốt.
+4. "Đầu lâu độc" (`poison_skull`): đầu lâu bay 0,6 s theo vòng cung nhẹ, năm lưỡi lửa sau đầu (mỗi khúc đi sau khúc trước 0,016 s trên đường bay nên lưỡi uốn theo vòng cung; lưỡi sau sẫm, lưỡi trước sáng, trong suốt ở ngọn) và dải khói xanh đen mềm. Trúng: sao gai độc 8 cánh bung 0,08 s rồi thu và tan, khói vỡ tỏa ra, giọt rơi xuống. Vũng độc dưới chân to bằng vũng của "Độc" (góp ý: vũng nhỏ quá): cùng trường nhiễu bán kính 110 px và cùng dải màu, loang ra có vượt quá trong 0,4 s khi trúng, co lại một phần tư rồi tan ở cuối. Phần toé văng giữ nguyên (user thấy ổn).
 
 Quy tắc rút ra: một lớp dùng hình của lớp khác (quầng từ hình gai, hình lưỡi lửa) phải đứng sau lớp đó trong danh sách, nếu không nó vẽ theo hình của khung trước.
 
@@ -669,41 +668,6 @@ Dài 2,40 s, va chạm lúc 0,55 s. Dải màu (tối đến sáng): `#1d3a10` `
 | Bọt vỡ | Tan biến | thường | 0,80 đến 2,40 | Bọt méo phình trên vũng (cỡ và tốc độ phình khác nhau), vỡ thành vài giọt nhỏ bắn lên rồi rơi: vũng còn "sống". |
 | Bào tử | Tia lửa | cộng màu | 0,55 đến 2,40 | Bào tử cỡ lệch trôi lên theo dòng nhiễu xoáy, nhấp nháy theo nhiễu riêng. |
 
-### Độc nổ gai: Gai độc bùng lên từ vũng (theo phác thảo)
-
-Dài 1,60 s, va chạm lúc 0,30 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#76da4e`.
-
-- **Hình:** Theo hai phác thảo nổ gai: một hàng gai nhọn bật lên từ vũng độc, cao nhất ở giữa, thấp và ngả dần ra hai bên; chân gai nối nhau bằng đường cong mềm, chỉ đầu gai nhọn sắc; vài gai có ngạnh phụ một bên; hàng gai thấp hơn ở phía trước. Trong gai có chấm đốm tối như phác thảo. Giọt độc hình giọt lệ bắn ra từ đầu gai rồi rơi xuống vũng.
-- **Màu:** Một họ xanh độc, không tím, không viền tối: gai ngoài chuyển mượt từ xanh đậm #1f7034 ở chân lên xanh lá #76da4e ở ngọn, gai trong nhỏ hơn từ #76da4e lên xanh chanh và trắng xanh #eeffc8; quầng xanh #7dff52 là chính hình gai làm nhòe. Vũng xanh rêu trong mờ, lòng sáng hơn.
-- **Nhịp:** Báo trước 0,3 s (vũng loang ra, sủi nhẹ). Gai bật lên từ giữa ra hai bên trong 0,09 s có vượt quá, đứng 0,2 s, rồi thon lại và thụt xuống trong 0,4 s. Giọt bắn ra ngay sau khi gai bật, rơi theo trọng lực; vũng tan ở cuối.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Vũng độc (sau mục tiêu) | Vết đất | thường | 0,00 đến 1,60 | Vũng độc hình loang mép mềm (không viền), lan ra trước khi gai bật, lòng sáng hơn, tan ở cuối. |
-| Gai sau | Thân | thường | 0,30 đến 1,20 | Hàng gai chính: 9 gai, giữa cao ngả dần ra ngoài, chân cong mềm, đầu nhọn, vài ngạnh phụ; hai tông chồng nhau (gai ngoài đậm, gai trong sáng) và chấm đốm tối. Bật từ giữa ra ngoài, đứng, rồi thon và thụt xuống. |
-| Gai trước | Phụ | thường | 0,30 đến 1,20 | Hàng gai thấp ở phía trước (6 gai, bằng một nửa), bật trễ hơn một chút, che chân hàng sau. |
-| Quầng độc | Quầng sáng | cộng màu | 0,30 đến 1,20 | Chính hàng gai làm nhòe (xanh chanh gần), cộng sáng, tắt dần khi gai thụt xuống. |
-| Giọt độc | Hạt | thường | 0,30 đến 1,60 | Giọt hình giọt lệ (đầu tròn, đuôi theo hướng bay) bắn ra từ các đầu gai, rơi theo trọng lực và loang thành vệt nhỏ khi chạm vũng. |
-
-### Vũng độc sủi: Vũng độc sủi bọt, đầu lâu trồi lên (theo phác thảo)
-
-Dài 2,80 s, va chạm lúc 0,35 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
-
-- **Hình:** Theo phác thảo vũng độc: vũng loang mép mềm có vài vũng con quanh mép, bọt tròn trong mờ phình lên rồi vỡ thành giọt và gợn tròn; một đầu lâu trồi lên từ giữa vũng rồi chìm lại; hai làn khói độc hình lưỡi lửa uốn chữ S bốc lên từ vũng; vài đầu lâu nhỏ mờ bay lên rồi tan; bào tử sáng lơ lửng.
-- **Màu:** Một họ xanh độc, không tím, không viền tối: vũng xanh rêu trong mờ chuyển mượt, lòng sáng hơn; bọt xanh lá trong mờ có chấm sáng trắng xanh; đầu lâu trắng xanh ở đỉnh chuyển xuống xanh lá, hốc mắt xanh rêu đậm; khói độc xanh lá nhạt dần lên ngọn; quầng xanh chanh là chính hình làm nhòe.
-- **Nhịp:** Vũng loang trong 0,4 s có vượt quá. Đầu lâu giữa trồi lên trong 0,5 s, nhấp nhô, chìm lại ở cuối. Bọt phình 0,3 đến 0,6 s lệch nhịp rồi vỡ. Khói độc mọc lên 0,5 s, lắc theo nhiễu, rồi đứt và tan. Đầu lâu nhỏ bay lên 0,9 s, lắc ngang, tan dần.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Vũng độc (sau mục tiêu) | Vết đất | thường | 0,00 đến 2,80 | Vũng loang mép mềm, hai tông chồng nhau (ngoài xanh rêu, lòng sáng hơn), không viền; bốn vũng con quanh mép. |
-| Gợn tròn (sau mục tiêu) | Phụ | thường | 0,35 đến 2,80 | Gợn tròn mảnh màu xanh chanh lan ra từ chỗ bọt vỡ, mờ dần. |
-| Lân quang | Quầng sáng | cộng màu | 0,00 đến 2,80 | Vũng làm nhòe thành ánh xanh âm ỉ, nhịp đập theo nhiễu. |
-| Đầu lâu trồi | Thân | thường | 0,35 đến 2,60 | Đầu lâu to trồi lên từ giữa vũng (phần dưới mặt vũng bị che), nhấp nhô theo nhiễu, cuối cùng chìm lại. |
-| Bọt sủi | Phụ | thường | 0,35 đến 2,80 | Bọt tròn trong mờ (không viền) phình lên lệch nhịp, có chấm sáng; vài bọt to. Vỡ thành 4 giọt nhỏ bắn lên rồi rơi. |
-| Khói độc | Khói | thường | 0,35 đến 2,80 | Hai làn khói hình lưỡi lửa uốn chữ S: chân dày bám vũng, ngọn nhọn, lắc theo nhiễu; mọc lên rồi đứt chân, trôi lên và tan. Xanh lá ở chân nhạt dần lên ngọn. |
-| Đầu lâu bay | Tan biến | thường | 0,35 đến 2,80 | Đầu lâu nhỏ mờ bay lên từ vũng, lắc ngang, to dần một chút rồi tan. |
-| Bào tử | Hạt | cộng màu | 0,35 đến 2,80 | Chấm sáng xanh chanh trôi lên lơ lửng, nhấp nháy theo nhiễu. |
-
 ### Đầu lâu độc: Đầu lâu độc bay tới, kéo lưỡi lửa và khói (theo phác thảo)
 
 Dài 1,70 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#b8f46a`.
@@ -714,7 +678,7 @@ Dài 1,70 s, va chạm lúc 0,65 s. Dải màu (tối đến sáng): `#0f3d24` `
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Vũng nhỏ (sau mục tiêu) | Vết đất | thường | 0,65 đến 1,70 | Vũng độc nhỏ dưới chân mục tiêu nơi giọt rơi xuống, tan dần. |
+| Vũng độc (sau mục tiêu) | Vết đất | thường | 0,65 đến 1,70 | Vũng độc to như vũng của thẻ "Độc": trường nhiễu quanh chân mục tiêu, mép loang theo nhiễu và trôi chậm, lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Loang ra có vượt quá ngay khi trúng, co lại một phần tư rồi tan ở cuối. |
 | Khói đuôi (sau mục tiêu) | Khói | thường | 0,05 đến 1,70 | Dải khói xanh đen mềm kéo dài sau đầu lâu: chính đường bay làm nhòe, nở to và trôi lên chậm rồi tan. |
 | Lưỡi lửa độc | Thân | thường | 0,05 đến 0,65 | Năm lưỡi lửa dài nhọn mọc từ sau đầu lâu: mỗi khúc đi sau khúc trước 0,016 s trên đường bay và lắc ngang theo sóng, nên lưỡi uốn lượn theo vòng cung. Lưỡi sau sẫm hơn, lưỡi trước sáng; mỗi lưỡi chuyển màu từ gốc ra ngọn và trong suốt ở ngọn. |
 | Đầu lâu | Lõi | thường | 0,05 đến 0,65 | Đầu lâu sáng ở đầu, nghiêng theo hướng bay và lắc nhẹ; cỡ nở ra trong 0,08 s đầu. |

@@ -2996,15 +2996,16 @@
   }
 
   /* ============================ POISON 2 (shape sketches) ============================ */
-  // Review of 2026-12-18: three poison effects taken from a sheet of grey poison concept sketches
-  // (ref/vfx/poison/poison-sketches.png): a crown of spikes bursting from a puddle, a bubbling puddle with a skull
-  // rising out of it and skull wisps, and a skull-headed comet trailing flame tongues and dark smoke. Drawn the way
-  // the approved effects are: smooth vector shapes (sharp only at spike tips), two or three stacked flat tones with
-  // smooth linear gradients, NO dark outline, glow = the shape itself blurred and added. One green family, no purple.
+  // Review of 2026-12-18: a skull-headed comet from a sheet of grey poison concept sketches (ref/vfx/poison/poison-sketches.png),
+  // trailing flame tongues and dark smoke, bursting into a spiky star and leaving a pool as big as the approved "Độc" pool.
+  // Drawn the way the approved effects are: smooth vector shapes, two stacked flat tones with smooth linear gradients,
+  // NO dark outline, glow = the shape itself blurred and added. One green family, no purple.
+  // (The spike-crown and bubbling-pool cards of the same round were dropped by the user.)
   {
     const PZ = { deep: '#0f3d24', dark: '#1f7034', mid: '#3aae46', body: '#76da4e', light: '#b8f46a', pale: '#eeffc8', glow: '#7dff52', smoke: '#173f2a' };
     const pal = ['#0f3d24', '#1f7034', '#3aae46', '#76da4e', '#b8f46a', '#eeffc8', '#ffffff'];
     const OFF = 6000;
+    const LPOOL2 = lut([[.06, '#5cc04a', 0], [.18, '#4aa83f', .55], [.4, '#2f8236', .68], [.7, '#276f30', .72]], .1);   // same ramp as the approved "Độc" pool
     // the house glow: the path drawn far off-canvas so only its blurred shadow lands (blur in screen px)
     function soft(c, path, colr, a, blur) {
       if (a <= .002) return;
@@ -3024,8 +3025,6 @@
       p.closePath(); return p;
     }
     const grad = (c, x0, y0, x1, y1, stops, a = 1) => { const g = c.createLinearGradient(x0, y0, x1, y1); for (const [o, cl, al] of stops) g.addColorStop(o, rgba(cl, clamp(al * a, 0, 1))); return g; };
-    // an organic blob: points round an ellipse, radii jittered by noise
-    const blobPts = (x, y, rx, ry, seed, amt = .16, n = 14) => arr(n, i => { const a = i / n * TAU, k = 1 + amt * n2(Math.cos(a) * 1.3 + seed, Math.sin(a) * 1.3 + seed * .7) * 1.6; return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
     // a tapered ribbon along a centreline (widths per point), as one smooth closed path
     function ribbonPath(cl, ws) {
       const n = cl.length, L = [], R = [];
@@ -3064,58 +3063,6 @@
       c.fillStyle = rgba(PZ.pale, .8 * a); c.beginPath(); c.arc(x - r * .3, y - r * .35, r * .3, 0, TAU); c.fill();
     }
 
-    // ---- the spike crown: a row of sharp spikes rising from the ground, tallest in the middle, leaning outward;
-    // valleys are smooth curves, tips are sharp corners, a few spikes carry a barb on one side
-    function makeCrown(r, cx, gy, span, hMax, n, front) {
-      const sp = arr(n, i => {
-        const u = n === 1 ? 0 : i / (n - 1) * 2 - 1, x = cx + u * span * r.r(.85, 1.05);
-        const h = hMax * (1 - .62 * Math.abs(u) ** 1.3) * r.r(.72, 1.08) * (front ? r.r(.35, .55) : 1);
-        return { x, h, lean: u * r.r(18, 34) + r.r(-6, 6), w: r.r(28, 40) * (front ? .8 : 1), d: Math.abs(u) * .06 + r.r(0, .03),
-          barb: r() < .45 ? { side: r.s(), at: r.r(.45, .7), len: r.r(6, 12) } : null,
-          dots: arr(r.i(2, 4), () => ({ f: r.r(.15, .6), o: r.r(-.3, .3), s: r.r(1.4, 3) })) };
-      });
-      return { sp: sp.sort((a, b) => a.x - b.x), cx, gy, span, front };
-    }
-    // outline points of the crown at growth g(spike) and thinning th; returns { pts, sharp }
-    function crownOutline(C, gOf, thOf, inner) {
-      const pts = [], sharp = new Set(), gy = C.gy;
-      pts.push([C.sp[0].x - C.sp[0].w, gy + 3]);
-      for (const s of C.sp) {
-        const g = gOf(s); if (g <= .02) continue;
-        const th = thOf(s), k = inner ? .5 : 1, hw = s.w / 2 * (1 - .55 * th) * k, h = s.h * g * (inner ? .7 : 1);
-        const tip = [s.x + s.lean * g * (inner ? .7 : 1), gy - h];
-        pts.push([s.x - hw * 1.6, gy - Math.min(12, h * .18)]);
-        if (s.barb && !inner && s.barb.side < 0) { const q = s.barb.at; pts.push([lerp(s.x - hw, tip[0], q), lerp(gy, tip[1], q)]); sharp.add(pts.length); pts.push([lerp(s.x - hw, tip[0], q) - s.barb.len * g, lerp(gy, tip[1], q) - s.barb.len * .2 * g]); pts.push([lerp(s.x - hw, tip[0], q + .08), lerp(gy, tip[1], q + .08)]); }
-        sharp.add(pts.length); pts.push(tip);
-        if (s.barb && !inner && s.barb.side > 0) { const q = s.barb.at; pts.push([lerp(s.x + hw, tip[0], q + .08), lerp(gy, tip[1], q + .08)]); sharp.add(pts.length); pts.push([lerp(s.x + hw, tip[0], q) + s.barb.len * g, lerp(gy, tip[1], q) - s.barb.len * .2 * g]); pts.push([lerp(s.x + hw, tip[0], q), lerp(gy, tip[1], q)]); }
-        pts.push([s.x + hw * 1.6, gy - Math.min(12, h * .18)]);
-      }
-      const last = C.sp[C.sp.length - 1]; pts.push([last.x + last.w, gy + 3]); pts.push([C.cx, gy + 8]);
-      return { pts, sharp };
-    }
-    function drawCrown(c, C, t, t0, scale = 1, alpha = 1) {
-      const up = s => ease.outBack(inv(t0 + s.d, t0 + s.d + .09, t), 1.7);
-      const dn = s => ease.inQ(inv(t0 + .32 + s.d, t0 + .72 + s.d, t));
-      const gOf = s => up(s) * (1 - dn(s)), thOf = s => dn(s);
-      const o = crownOutline(C, gOf, thOf, false); if (o.pts.length < 5) return null;
-      const outer = smoothPath(o.pts, o.sharp), oi = crownOutline(C, gOf, thOf, true), inner = oi.pts.length > 4 ? smoothPath(oi.pts, oi.sharp) : null;
-      const top = C.gy - Math.max(...C.sp.map(s => s.h)) * scale;
-      c.save(); c.globalAlpha *= alpha;
-      c.fillStyle = grad(c, 0, C.gy + 6, 0, top, [[0, PZ.dark, 1], [.45, PZ.mid, 1], [1, PZ.body, 1]]); c.fill(outer);
-      if (inner) { c.fillStyle = grad(c, 0, C.gy, 0, top, [[0, PZ.body, 0], [.25, PZ.body, .8], [.7, PZ.light, .95], [1, PZ.pale, 1]]); c.fill(inner); }
-      // speckles inside the spikes (the dotted texture of the sketches), darker green, soft
-      c.fillStyle = rgba(PZ.dark, .45);
-      for (const s of C.sp) {
-        const g = gOf(s); if (g < .3) continue;
-        for (const d of s.dots) { const x = lerp(s.x, s.x + s.lean * g, d.f) + d.o * s.w * .5, y = C.gy - s.h * g * d.f; c.beginPath(); c.arc(x, y, d.s * 1.4 * (1 - .5 * thOf(s)), 0, TAU); c.fill(); }
-      }
-      c.restore();
-      return outer;
-    }
-    function crownDrops(r, C, n, t0) {
-      return arr(n, () => { const s = C.sp[r.i(0, C.sp.length - 1)], an = -Math.PI / 2 + (s.x - C.cx) / C.span * .9 + r.r(-.35, .35), v = r.r(220, 420);
-        return { t0: t0 + .05 + r.r(0, .06), x: s.x + s.lean * .6, y: C.gy - s.h * r.r(.5, .9), vx: Math.cos(an) * v, vy: Math.sin(an) * v, r: r.r(3, 5.5), gy: C.gy + r.r(-6, 18) }; });
-    }
     function drawDrops(c, list, t, G = 1100) {
       for (const p of list) {
         const a = t - p.t0; if (a < 0) continue;
@@ -3124,135 +3071,7 @@
         drop(c, x, y, p.vx, vy, p.r, 1);
       }
     }
-    function puddle(c, x, y, R, seed, g, a, k2 = 1) {
-      if (g <= 0 || a <= 0) return null;
-      const outer = smoothPath(blobPts(x, y, R * g, R * g * K * k2, seed, .18, 16)), inner = smoothPath(blobPts(x - R * .05 * g, y - 3 * g, R * .64 * g, R * .64 * g * K * k2, seed + 3, .2, 12));
-      c.fillStyle = grad(c, 0, y - R * K, 0, y + R * K, [[0, PZ.mid, .8 * a], [1, PZ.dark, .85 * a]]); c.fill(outer);
-      c.fillStyle = grad(c, 0, y - R * K * .6, 0, y + R * K * .6, [[0, PZ.light, .55 * a], [1, PZ.body, .45 * a]]); c.fill(inner);
-      return outer;
-    }
-
-    /* ---- 1. Độc: nổ gai ---- */
-    {
-      const hit = .3, dur = 1.6;
-      ELEMENTS.push({
-        id: 'poison_spikes', name: 'Độc nổ gai', title: 'Gai độc bùng lên từ vũng (theo phác thảo)', dur, hit, pal, accent: PZ.body,
-        shape: 'Theo hai phác thảo nổ gai: một hàng gai nhọn bật lên từ vũng độc, cao nhất ở giữa, thấp và ngả dần ra hai bên; chân gai nối nhau bằng đường cong mềm, chỉ đầu gai nhọn sắc; vài gai có ngạnh phụ một bên; hàng gai thấp hơn ở phía trước. Trong gai có chấm đốm tối như phác thảo. Giọt độc hình giọt lệ bắn ra từ đầu gai rồi rơi xuống vũng.',
-        colour: 'Một họ xanh độc, không tím, không viền tối: gai ngoài chuyển mượt từ xanh đậm #1f7034 ở chân lên xanh lá #76da4e ở ngọn, gai trong nhỏ hơn từ #76da4e lên xanh chanh và trắng xanh #eeffc8; quầng xanh #7dff52 là chính hình gai làm nhòe. Vũng xanh rêu trong mờ, lòng sáng hơn.',
-        timing: 'Báo trước 0,3 s (vũng loang ra, sủi nhẹ). Gai bật lên từ giữa ra hai bên trong 0,09 s có vượt quá, đứng 0,2 s, rồi thon lại và thụt xuống trong 0,4 s. Giọt bắn ra ngay sau khi gai bật, rơi theo trọng lực; vũng tan ở cuối.',
-        shake: t => 3 * decay(t, hit, .16),
-        build(seed) {
-          const r = rng(seed + 77), back = makeCrown(r, P.x, P.y, 64, 124, 7, false), front = makeCrown(r, P.x + 4, P.y + 8, 50, 112, 5, true);
-          return { back, front, drops: crownDrops(r, back, 10, hit), pseed: r.r(0, 50) };
-        },
-        layers: [
-          { id: 'pool', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [0, dur],
-            desc: 'Vũng độc hình loang mép mềm (không viền), lan ra trước khi gai bật, lòng sáng hơn, tan ở cuối.',
-            draw(c, t, S) { puddle(c, P.x, P.y + 4, 92, S.pseed, ease.outC(inv(0, hit + .1, t)) * (1 + .12 * inv(hit, hit + .4, t)), 1 - inv(dur - .45, dur, t)); } },
-          { id: 'crown', name: 'Gai sau', role: 'Thân', blend: 'normal', t: [hit, hit + .9],
-            desc: 'Hàng gai chính: 9 gai, giữa cao ngả dần ra ngoài, chân cong mềm, đầu nhọn, vài ngạnh phụ; hai tông chồng nhau (gai ngoài đậm, gai trong sáng) và chấm đốm tối. Bật từ giữa ra ngoài, đứng, rồi thon và thụt xuống.',
-            draw(c, t, S) { S._crown = drawCrown(c, S.back, t, hit); } },
-          { id: 'front', name: 'Gai trước', role: 'Phụ', blend: 'normal', t: [hit, hit + .9],
-            desc: 'Hàng gai thấp ở phía trước (6 gai, bằng một nửa), bật trễ hơn một chút, che chân hàng sau.',
-            draw(c, t, S) { drawCrown(c, S.front, t, hit + .03, .5); } },
-          { id: 'glow', name: 'Quầng độc', role: 'Quầng sáng', blend: 'add', t: [hit, hit + .9],
-            desc: 'Chính hàng gai làm nhòe (xanh chanh gần), cộng sáng, tắt dần khi gai thụt xuống.',
-            draw(c, t, S) { const o = S._crown; if (!o) return; soft(c, o, PZ.glow, .38 * (1 - inv(hit + .45, hit + .9, t)), 14); } },
-          { id: 'drops', name: 'Giọt độc', role: 'Hạt', blend: 'normal', t: [hit, dur],
-            desc: 'Giọt hình giọt lệ (đầu tròn, đuôi theo hướng bay) bắn ra từ các đầu gai, rơi theo trọng lực và loang thành vệt nhỏ khi chạm vũng.',
-            draw(c, t, S) { drawDrops(c, S.drops, t); } },
-        ],
-      });
-    }
-
-    /* ---- 2. Độc: vũng sủi đầu lâu ---- */
-    {
-      const hit = .35, dur = 2.8;
-      ELEMENTS.push({
-        id: 'poison_pool', name: 'Vũng độc sủi', title: 'Vũng độc sủi bọt, đầu lâu trồi lên (theo phác thảo)', dur, hit, pal, accent: PZ.light,
-        shape: 'Theo phác thảo vũng độc: vũng loang mép mềm có vài vũng con quanh mép, bọt tròn trong mờ phình lên rồi vỡ thành giọt và gợn tròn; một đầu lâu trồi lên từ giữa vũng rồi chìm lại; hai làn khói độc hình lưỡi lửa uốn chữ S bốc lên từ vũng; vài đầu lâu nhỏ mờ bay lên rồi tan; bào tử sáng lơ lửng.',
-        colour: 'Một họ xanh độc, không tím, không viền tối: vũng xanh rêu trong mờ chuyển mượt, lòng sáng hơn; bọt xanh lá trong mờ có chấm sáng trắng xanh; đầu lâu trắng xanh ở đỉnh chuyển xuống xanh lá, hốc mắt xanh rêu đậm; khói độc xanh lá nhạt dần lên ngọn; quầng xanh chanh là chính hình làm nhòe.',
-        timing: 'Vũng loang trong 0,4 s có vượt quá. Đầu lâu giữa trồi lên trong 0,5 s, nhấp nhô, chìm lại ở cuối. Bọt phình 0,3 đến 0,6 s lệch nhịp rồi vỡ. Khói độc mọc lên 0,5 s, lắc theo nhiễu, rồi đứt và tan. Đầu lâu nhỏ bay lên 0,9 s, lắc ngang, tan dần.',
-        shake: () => 0,
-        build(seed) {
-          const r = rng(seed + 313);
-          return {
-            pseed: r.r(0, 50),
-            subs: arr(4, i => { const a = i / 4 * TAU + r.r(-.4, .4); return { a, R: r.r(80, 96), r: r.r(9, 16), seed: r.r(0, 50) }; }),
-            bubbles: arr(13, () => { const [x, y] = gp(r.r(0, TAU), r.r(8, 62)); return { x, y: y + 2, t0: hit + r.r(.1, 2), grow: r.r(.3, .6), s: r() < .15 ? r.r(10, 14) : r.r(3.5, 8), drops: arr(4, () => ({ a: r.r(Math.PI * 1.1, Math.PI * 1.9), v: r.r(50, 100) })) }; }),
-            wisps: arr(2, i => ({ x: P.x + (i ? 26 : -30) + r.r(-6, 6), t0: hit + .15 + i * .5 + r.r(0, .2), life: r.r(1.3, 1.7), h: r.r(110, 150), w: r.r(14, 20), ph: r.r(0, 9), side: i ? 1 : -1 })),
-            ghosts: arr(4, i => ({ x: P.x + r.r(-55, 55), t0: hit + .35 + i * .42 + r.r(0, .15), life: r.r(.9, 1.2), s: r.r(6, 10), up: r.r(70, 110), ph: r.r(0, 9) })),
-            motes: arr(16, () => ({ x: P.x + r.r(-80, 80), y: P.y - r.r(0, 30), t0: hit + r.r(0, 1.8), life: r.r(.8, 1.4), s: r.r(1.2, 2.6), ph: r.r(0, 9) })),
-          };
-        },
-        layers: [
-          { id: 'pool', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [0, dur],
-            desc: 'Vũng loang mép mềm, hai tông chồng nhau (ngoài xanh rêu, lòng sáng hơn), không viền; bốn vũng con quanh mép.',
-            draw(c, t, S) {
-              const g = ease.outBack(inv(0, hit + .05, t), 1.3), a = 1 - inv(dur - .45, dur, t);
-              S._pool = puddle(c, P.x, P.y + 2, 84, S.pseed, g, a);
-              for (const s of S.subs) { const [x, y] = gp(s.a, s.R * g); puddle(c, x, y + 2, s.r, s.seed, ease.outC(inv(hit - .1, hit + .3, t)), a); }
-            } },
-          { id: 'ripples', name: 'Gợn tròn', role: 'Phụ', blend: 'normal', back: true, t: [hit, dur],
-            desc: 'Gợn tròn mảnh màu xanh chanh lan ra từ chỗ bọt vỡ, mờ dần.',
-            draw(c, t, S) {
-              for (const b of S.bubbles) { const a = t - b.t0 - b.grow; if (a < 0 || a > .6) continue; const u = a / .6; ring(c, b.x, b.y, b.s * (1 + 3 * ease.outC(u)), 1.4, rgba(PZ.light, .55 * (1 - u))); }
-            } },
-          { id: 'glow', name: 'Lân quang', role: 'Quầng sáng', blend: 'add', t: [0, dur],
-            desc: 'Vũng làm nhòe thành ánh xanh âm ỉ, nhịp đập theo nhiễu.',
-            draw(c, t, S) { if (S._pool) soft(c, S._pool, PZ.glow, .32 * (.75 + .3 * n2(t * 2, 3)) * (1 - inv(dur - .5, dur, t)), 26); } },
-          { id: 'skull', name: 'Đầu lâu trồi', role: 'Thân', blend: 'normal', t: [hit, dur - .2],
-            desc: 'Đầu lâu to trồi lên từ giữa vũng (phần dưới mặt vũng bị che), nhấp nhô theo nhiễu, cuối cùng chìm lại.',
-            draw(c, t, S) {
-              const up = ease.outBack(inv(hit + .05, hit + .55, t), 1.4) * (1 - ease.inQ(inv(dur - .75, dur - .25, t)));
-              if (up <= 0) return;
-              const s = 15, y = P.y + 12 - up * 30 + 2.5 * n2(t * 1.8, 7);
-              c.save(); c.beginPath(); c.rect(0, 0, W, P.y - 1); c.clip();
-              skull(c, P.x - 36, y, s, 1, -.12 + .08 * n2(t * 1.2, 2), .55); c.restore();
-            } },
-          { id: 'bubbles', name: 'Bọt sủi', role: 'Phụ', blend: 'normal', t: [hit, dur],
-            desc: 'Bọt tròn trong mờ (không viền) phình lên lệch nhịp, có chấm sáng; vài bọt to. Vỡ thành 4 giọt nhỏ bắn lên rồi rơi.',
-            draw(c, t, S) {
-              for (const b of S.bubbles) {
-                const a = t - b.t0; if (a < 0) continue;
-                if (a < b.grow) {
-                  const rr = b.s * ease.outQ(a / b.grow), p = new Path2D(); p.ellipse(b.x, b.y - rr * .8, rr, rr * .92, 0, 0, TAU);
-                  c.fillStyle = grad(c, 0, b.y - rr * 1.8, 0, b.y, [[0, PZ.light, .5], [1, PZ.mid, .6]]); c.fill(p);
-                  c.fillStyle = rgba(PZ.pale, .85); c.beginPath(); c.ellipse(b.x - rr * .35, b.y - rr * 1.2, rr * .26, rr * .18, -.5, 0, TAU); c.fill();
-                } else {
-                  const d = a - b.grow; if (d > .4) continue;
-                  for (const q of b.drops) drop(c, b.x + Math.cos(q.a) * q.v * d, b.y - b.s + Math.sin(q.a) * q.v * d + 450 * d * d, Math.cos(q.a) * q.v, Math.sin(q.a) * q.v + 900 * d, 1.6, 1 - d / .4);
-                }
-              }
-            } },
-          { id: 'wisps', name: 'Khói độc', role: 'Khói', blend: 'normal', t: [hit, dur],
-            desc: 'Hai làn khói hình lưỡi lửa uốn chữ S: chân dày bám vũng, ngọn nhọn, lắc theo nhiễu; mọc lên rồi đứt chân, trôi lên và tan. Xanh lá ở chân nhạt dần lên ngọn.',
-            draw(c, t, S) {
-              for (const w of S.wisps) {
-                const a = t - w.t0; if (a < 0 || a > w.life) continue;
-                const u = a / w.life, grow = ease.outC(Math.min(1, a / .5)), lift = ease.inQ(inv(.55, 1, u)) * 60, fade = 1 - inv(.6, 1, u);
-                const n = 16, cl = arr(n, i => { const v = i / (n - 1), y = P.y - 4 - lift - v * w.h * grow; return [w.x + w.side * 8 * v + Math.sin(v * 5 + t * 3 + w.ph) * 12 * v + 10 * n2(v * 2 + t, w.ph), y]; });
-                const base = 1 - inv(.5, .8, u);   // the foot thins and breaks off
-                const ws = cl.map((_, i) => { const v = i / (n - 1); return w.w * Math.sin(Math.PI * Math.min(1, (v + .08 * base) / 1.08) ** .8) * (v < .15 ? lerp(base, 1, v / .15) : 1) * (1 - v * .4) + .3; });
-                const p = ribbonPath(cl, ws), y0 = cl[0][1], y1 = cl[n - 1][1];
-                soft(c, p, PZ.glow, .35 * fade, 12);
-                c.fillStyle = grad(c, 0, y0, 0, y1, [[0, PZ.mid, .8 * fade], [.55, PZ.body, .6 * fade], [1, PZ.light, 0]]); c.fill(p);
-              }
-            } },
-          { id: 'ghosts', name: 'Đầu lâu bay', role: 'Tan biến', blend: 'normal', t: [hit, dur],
-            desc: 'Đầu lâu nhỏ mờ bay lên từ vũng, lắc ngang, to dần một chút rồi tan.',
-            draw(c, t, S) {
-              for (const g of S.ghosts) { const a = t - g.t0; if (a < 0 || a > g.life) continue; const u = a / g.life;
-                skull(c, g.x + 8 * Math.sin(u * 5 + g.ph), P.y - 18 - g.up * ease.outC(u), g.s * (.6 + .5 * u), .85 * Math.min(1, u / .15) * (1 - u) ** .8, .2 * Math.sin(u * 4 + g.ph), .5); }
-            } },
-          { id: 'motes', name: 'Bào tử', role: 'Hạt', blend: 'add', t: [hit, dur],
-            desc: 'Chấm sáng xanh chanh trôi lên lơ lửng, nhấp nháy theo nhiễu.',
-            draw(c, t, S) { for (const m of S.motes) { const a = t - m.t0; if (a < 0 || a > m.life) continue; const u = a / m.life; glow(c, m.x + 6 * Math.sin(a * 3 + m.ph), m.y - 50 * u, m.s * 3, col(pal, .85), .7 * Math.sin(Math.PI * u) * clamp(.6 + .5 * n2(t * 3, m.ph), 0, 1)); } } },
-        ],
-      });
-    }
-
-    /* ---- 3. Độc: đầu lâu bay ---- */
+    /* ---- Độc: đầu lâu bay ---- */
     {
       const dur = 1.7, t0 = .05, fl = .6, hit = t0 + fl, A = [30, 250], B = [P.x - 6, P.y - 42], LAG = .016, NT = 14;
       const path = u => { const x = lerp(A[0], B[0], u), y = lerp(A[1], B[1], u) - Math.sin(Math.PI * u) * 28; return [x, y]; };
@@ -3275,9 +3094,17 @@
           };
         },
         layers: [
-          { id: 'pool', name: 'Vũng nhỏ', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
-            desc: 'Vũng độc nhỏ dưới chân mục tiêu nơi giọt rơi xuống, tan dần.',
-            draw(c, t, S) { puddle(c, P.x + 4, P.y + 3, 46, S.pseed, ease.outC(inv(hit + .12, hit + .4, t)), 1 - inv(dur - .4, dur, t)); } },
+          { id: 'pool', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
+            desc: 'Vũng độc to như vũng của thẻ "Độc": trường nhiễu quanh chân mục tiêu, mép loang theo nhiễu và trôi chậm, lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Loang ra có vượt quá ngay khi trúng, co lại một phần tư rồi tan ở cuối.',
+            draw(c, t) {
+              const g = ease.outBack(inv(hit, hit + .4, t), 1.2) * (1 - .25 * inv(hit + .6, dur, t)), a = 1 - inv(dur - .35, dur, t);
+              if (g <= 0) return;
+              const Gd = field(P.x - 150, P.y - 50, P.x + 150, P.y + 55, 2, (x, y) => {
+                const dx = (x - P.x) / (110 * g), dy = (y - P.y - 4) / (110 * g * K * 1.05), d = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+                return (1 - d + .3 * fbm(Math.cos(th) * 1.6 + t * .15, Math.sin(th) * 1.6 + d * 1.2, 2)) * 1.3 * a;
+              });
+              paint(c, Gd, LPOOL2);
+            } },
           { id: 'smoke', name: 'Khói đuôi', role: 'Khói', blend: 'normal', back: true, t: [t0, dur],
             desc: 'Dải khói xanh đen mềm kéo dài sau đầu lâu: chính đường bay làm nhòe, nở to và trôi lên chậm rồi tan.',
             draw(c, t, S) {
