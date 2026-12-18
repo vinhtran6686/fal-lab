@@ -1991,97 +1991,223 @@
         },
       ],
     });
-    /* ---- Earth 2 (review of 2026-12-18): solid slabs that keep their shape and rise steadily out of the
-       ground (no overshoot, no change of shape), a cluster like a small mountain, each slab a different rock;
-       shading with hard, solid gradients: a lit face and a shadow face split by a ridge, a cel step inside each
-       gradient, dark ground contact, a thin light rim on the lit edges ---- */
+    /* ---- Earth 2 (reviews of 2026-12-18): solid rocks that keep their shape and rise steadily out of the
+       ground (no overshoot, no change of shape), a cluster like a small mountain, each rock a different kind.
+       Second review: the rocks follow a flat vector rock sheet: no dark outline; a light top face, a mid front
+       face, a dark side face, each a hard stepped gradient; rounded corners; thin light veins and chipped
+       light edges on the lit faces, dark grooves on the shadow face. Cracks follow a reference of tapered
+       angular grooves with a lit wall, a dark wall and an orange glow deep inside near the centre.
+       The first Earth card is gone; its gold seam, shadow, flash, glints and settling cloud are dropped ---- */
     {
       const E0 = ELEMENTS.find(e => e.id === 'earth');
-      const RISE = .5, EL = { lit0: '#f2cb92', lit1: '#d79f62', lit2: '#bd8246', lit3: '#6d4425', sh0: '#93603a', sh1: '#6c4229', sh2: '#2c1a0e',
-        top: '#f8dcae', line: '#26170c', rim: '#fde7bf', strata: '#5a3920' };
-      // one slab of a given kind: spire (tall, pointed), wedge (top slanted up to one corner), block (broad, nearly flat top)
-      // or boulder (rounded, chunky); outline from the bottom left round to the bottom right, the peak point splits the
-      // lit face (left) from the shadow face (right, cut by a ridge down to rb), a top facet under the peak
-      const KIND = {
-        spire: r => ({ out: [[-1, 0], [-1.02, -r.r(.4, .6)], [-.9, -r.r(.6, .78)], [r.r(-.5, -.3), -r.r(.82, .93)], [r.r(-.25, .2), -1], [r.r(.3, .45), -r.r(.82, .92)], [.85, -r.r(.4, .7)], [1.03, -r.r(.2, .4)], [1, 0]], pk: 4, top: [3, 4, 5] }),
-        wedge: r => ({ out: [[-1, 0], [-1.03, -r.r(.3, .42)], [-.55, -r.r(.55, .66)], [.1, -r.r(.78, .86)], [r.r(.55, .7), -1], [.98, -r.r(.85, .93)], [1.02, -r.r(.35, .5)], [1, 0]], pk: 4, top: [3, 4, 5] }),
-        block: r => ({ out: [[-1, 0], [-1.04, -r.r(.62, .72)], [-.78, -r.r(.88, .95)], [-.1, -1], [r.r(.45, .6), -r.r(.94, .99)], [.97, -r.r(.78, .86)], [1.02, -r.r(.3, .45)], [1, 0]], pk: 4, top: [2, 3, 4] }),
-        boulder: r => ({ out: [[-1, 0], [-1.06, -r.r(.32, .42)], [-.82, -r.r(.72, .8)], [-.38, -r.r(.94, 1)], [r.r(.05, .2), -1], [.66, -r.r(.84, .92)], [1.02, -r.r(.42, .55)], [1, 0]], pk: 4, top: [3, 4, 5] }),
+      const RISE = .5;
+      const RC = {   // rock colours, light from the upper left
+        top0: '#eec894', top1: '#dba970', fr0: '#c58a52', fr1: '#ab7243', fr2: '#8f5a33', sd0: '#74472a', sd1: '#5e3920', sd2: '#452814',
+        vein: '#f7e2bb', groove: '#4a2c18', foot: '#2e1b0e',
       };
-      function slabShape(r, w, h, kind, flip) {
-        const k = KIND[kind](r);
-        let out = k.out.map(([x, y], i) => [(x + (i && i < k.out.length - 1 ? r.r(-.04, .04) : 0)) * w, y * h]);
-        let pi = k.pk, ti = k.top;
-        if (flip) {   // mirror the outline but keep the light from the upper left: re-order so it still runs left to right
-          out = out.map(([x, y]) => [-x, y]).reverse(); pi = out.length - 1 - pi; ti = ti.map(i => out.length - 1 - i).reverse();
+      // rock kinds in unit coords (x across -1..1 times w, y up 0..-1 times h): the outline, the top face and
+      // the side (shadow) face; the front face is what is left. Picked from the reference sheet: the tall
+      // column with a flat top, the pointed rock, the broad flat block with a step, the round boulder
+      const KIND = {
+        column: { out: [[-.88, 0], [-.98, -.72], [-.84, -.96], [-.2, -1], [.56, -.96], [.86, -.8], [.95, 0]],
+          top: [[-.98, -.72], [-.84, -.96], [-.2, -1], [.56, -.96], [.86, -.8], [.3, -.72], [-.45, -.7]],
+          side: [[.3, -.72], [.86, -.8], [.95, 0], [.38, 0]] },
+        spire: { out: [[-1, 0], [-.86, -.42], [-.4, -.9], [-.08, -1], [.3, -.86], [.82, -.36], [1, 0]],
+          top: [[-.4, -.9], [-.08, -1], [.3, -.86], [.04, -.76], [-.22, -.8]],
+          side: [[.04, -.76], [.3, -.86], [.82, -.36], [1, 0], [.05, 0], [.14, -.4]] },
+        block: { out: [[-1, 0], [-1.02, -.66], [-.86, -.94], [.18, -1], [.62, -.97], [.97, -.8], [1, 0]],
+          top: [[-1.02, -.66], [-.86, -.94], [.18, -1], [.62, -.97], [.97, -.8], [.7, -.6], [-.1, -.6], [-.2, -.66], [-.75, -.62]],
+          side: [[.7, -.6], [.97, -.8], [1, 0], [.72, 0]] },
+        boulder: { out: [[-1, 0], [-1.02, -.44], [-.76, -.84], [-.22, -1], [.44, -.95], [.88, -.62], [1, 0]],
+          top: [[-1.02, -.44], [-.76, -.84], [-.22, -1], [.44, -.95], [.5, -.72], [-.18, -.62], [-.78, -.42]],
+          side: [[.5, -.72], [.44, -.95], [.88, -.62], [1, 0], [.48, 0], [.56, -.4]] },
+      };
+      // a closed path through the points with rounded corners (quadratic through each corner)
+      function round(c, pts, k = .35) {
+        const n = pts.length, mid = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+        c.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a = pts[(i + n - 1) % n], b = pts[i], d = pts[(i + 1) % n], p0 = mid(b, a, k / 2), p1 = mid(b, d, k / 2);
+          if (i) c.lineTo(p0[0], p0[1]); else c.moveTo(p0[0], p0[1]);
+          c.quadraticCurveTo(b[0], b[1], p1[0], p1[1]);
         }
-        const pk = out[pi], rb = [Math.min(pk[0] + r.r(.2, .4) * w, w * .85), 0];
-        const top = ti.map(i => out[i]).concat([[(pk[0] + rb[0]) / 2 + r.r(-.05, .05) * w, pk[1] + h * r.r(.14, .22)]]);
-        const strata = arr(r.i(2, 3), () => { const y = -h * r.r(.2, .6), q = r.r(-.08, .08); return arr(5, i => [(-1 + i / 2) * w, y + (i - 2) * q * w + r.r(-2, 2)]); });
-        const cracks = arr(r.i(1, 3), () => { const x0 = r.r(-.7, .5) * w, y0 = -r.r(.25, .7) * h; return arr(4, q => [x0 + q * r.r(-.12, .2) * w, y0 + q * r.r(.06, .13) * h]); });
-        return { out, rb, pk, pi, top, strata, cracks };
+        c.closePath();
       }
-      function gradFace(c, pts, y0, y1, stops) {
-        const g = c.createLinearGradient(0, y0, 0, y1);
-        for (const [u, col] of stops) g.addColorStop(u, col);
-        c.fillStyle = g; poly(c, pts); c.fill();
+      // a tapered stroke (pointed at both ends, widest at u0) filled as one polygon
+      function taper(c, pts, w, u0 = .4) {
+        const L = [], R = [], n = pts.length;
+        for (let i = 0; i < n; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+          const u = i / (n - 1), ww = w * (u < u0 ? u / u0 : (1 - u) / (1 - u0)) ** .7 / 2;
+          L.push([pts[i][0] - ty / l * ww, pts[i][1] + tx / l * ww]); R.push([pts[i][0] + ty / l * ww, pts[i][1] - tx / l * ww]);
+        }
+        poly(c, L.concat(R.reverse()));
       }
-      function drawSlab(c, sl, t) {
+      function rockShape(r, w, h, kind, flip) {
+        const K0 = KIND[kind], j = (x, y) => [(x + r.r(-.04, .04)) * w * (flip ? -1 : 1), (y + (y ? r.r(-.03, .03) : 0)) * h];
+        const out = K0.out.map(([x, y]) => j(x, y)), top = K0.top.map(([x, y]) => j(x, y)), side = K0.side.map(([x, y]) => j(x, y));
+        if (flip) {   // a mirrored rock keeps the light from the upper left: its shadow face moves back to the right
+          side.length = 0;
+          const tb = Math.max(...top.map(p => p[1]));
+          side.push([w * .45, tb], [w * .95, -h * .55], [w * 1.02, 0], [w * .5, 0]);
+        }
+        // light veins down the front from the top edge, dark grooves on the side face, light chips on the rim
+        const tb = Math.max(...top.map(p => p[1]));
+        const veins = arr(r.i(2, 3), () => { let x = r.r(-.75, .2) * w, y = tb - 2; return arr(5, k => { const p = [x, y]; x += r.r(-.12, .12) * w; y += r.r(.08, .16) * h; return p; }); });
+        const sx = Math.min(...side.map(p => p[0])), sX = Math.max(...side.map(p => p[0]));
+        const grooves = arr(r.i(1, 2), () => { let x = sx + r.r(.3, .7) * (sX - sx), y = tb + 4; return arr(4, k => { const p = [x, y]; x += r.r(-.05, .08) * w; y += r.r(.12, .2) * h; return p; }); });
+        const chips = arr(r.i(2, 3), () => { const u = r.r(.1, .8), i = Math.floor(u * (top.length - 1)), a = top[i], b = top[i + 1], v = r.r(.2, .8);
+          const x = a[0] + (b[0] - a[0]) * v, y = a[1] + (b[1] - a[1]) * v; return [[x - r.r(4, 9), y + r.r(1, 3)], [x, y + r.r(2, 4)], [x + r.r(4, 9), y + r.r(0, 2)]]; });
+        return { out, top, side, veins, grooves, chips, tb };
+      }
+      function vgrad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); for (const [u, col] of stops) g.addColorStop(u, col); return g; }
+      function drawRock(c, sl, t) {
         const u = inv(sl.t0, sl.t0 + RISE * sl.slow, t); if (u <= 0) return;
-        const rise = ease.outC ? ease.outC(u) : 1 - (1 - u) ** 3, sink = ease.inQ(inv(TS, TS + .55, t));
+        const rise = ease.outC(u), sink = ease.inQ(inv(TS, TS + .55, t));
         const off = sl.h * (1 - rise) + sl.h * 1.05 * sink; if (off >= sl.h) return;
-        const bx = P.x + sl.dx, by = P.y + sl.dy, { out, rb, pk, top } = sl.sh, w = sl.w, h = sl.h;
+        const bx = P.x + sl.dx, by = P.y + sl.dy, h = sl.h, R = sl.sh, rr = Math.min(sl.w, h) * .28;
         c.save(); c.beginPath(); c.rect(-20, -20, W + 40, by + 3 + 20); c.clip();
-        c.translate(bx + Math.sin(t * 70 + sl.seed) * 1.2 * (1 - rise), by + off); c.rotate(sl.tilt); c.lineJoin = 'round';
-        // lit face (the whole outline), then the shadow side cut by the ridge, then the top facet
-        gradFace(c, out, -h, 0, [[0, EL.lit0], [.3, EL.lit1], [.31, EL.lit2], [1, EL.lit3]]);
-        c.save(); poly(c, out); c.clip();
-        gradFace(c, [pk, rb, [w * 2, 0], [w * 2, -h * 1.2], [pk[0], -h * 1.2]], -h, 0, [[0, EL.sh0], [.45, EL.sh1], [.46, '#5a3621'], [1, EL.sh2]]);
-        gradFace(c, top, pk[1], pk[1] + h * .25, [[0, EL.top], [1, EL.lit1]]);
-        for (const s of sl.sh.strata) { c.strokeStyle = rgba(EL.strata, .45); c.lineWidth = 1.6; polyline(c, s); c.stroke(); }
-        const g = c.createLinearGradient(0, 0, 0, -h * .4); g.addColorStop(0, rgba(EL.sh2, .7)); g.addColorStop(1, rgba(EL.sh2, 0));
-        c.fillStyle = g; c.fillRect(-w * 2, -h * .4, w * 4, h * .4 + 4);
-        c.restore();
-        // edges: rim light on the upper left edges, dark outline, ridge and cracks
-        c.strokeStyle = rgba(EL.rim, .85); c.lineWidth = 1.6; polyline(c, out.slice(1, sl.sh.pi + 1).map(([x, y]) => [x + 1.6, y + 1.6])); c.stroke();
-        c.strokeStyle = EL.line; c.lineWidth = 2.6; poly(c, out); c.stroke();
-        c.lineWidth = 1.5; polyline(c, [pk, rb]); c.stroke(); polyline(c, top.slice(-2).concat([top[0]])); c.stroke();
-        c.lineWidth = 1.2; for (const k of sl.sh.cracks) { polyline(c, k); c.stroke(); }
-        c.strokeStyle = rgba(EL.rim, .4); c.lineWidth = 1; for (const k of sl.sh.cracks) { polyline(c, k.map(([x, y]) => [x + 1.2, y + 1])); c.stroke(); }
-        c.restore();
-        // heaved soil at the foot while it comes up
+        c.translate(bx + Math.sin(t * 70 + sl.seed) * 1.2 * (1 - rise), by + off); c.rotate(sl.tilt);
+        // silhouette as the front face: a hard stepped gradient, no outline
+        c.fillStyle = vgrad(c, R.tb, 0, [[0, RC.fr0], [.42, RC.fr1], [.43, RC.fr2], [1, RC.fr2]]);
+        round(c, R.out, .5); c.fill();
+        c.save(); round(c, R.out, .5); c.clip();
+        c.fillStyle = vgrad(c, -h * .7, 0, [[0, RC.sd0], [.5, RC.sd1], [.51, RC.sd2], [1, RC.sd2]]); round(c, R.side, .4); c.fill();
+        c.fillStyle = vgrad(c, -h, R.tb, [[0, RC.top0], [.6, RC.top0], [.61, RC.top1], [1, RC.top1]]); round(c, R.top, .45); c.fill();
+        // light veins and chipped light rim on the lit faces; dark grooves on the shadow face
+        c.fillStyle = rgba(RC.vein, .5); for (const v of R.veins) { taper(c, v, Math.max(2, sl.w * .07), .25); c.fill(); }
+        c.fillStyle = rgba(RC.vein, .9); for (const k of R.chips) { taper(c, k, 3, .5); c.fill(); }
+        c.fillStyle = rgba(RC.groove, .55); for (const v of R.grooves) { taper(c, v, Math.max(2, sl.w * .08), .3); c.fill(); }
+        // the bottom darkens into the ground (contact), soft
+        const g = c.createLinearGradient(0, 0, 0, -h * .3); g.addColorStop(0, rgba(RC.foot, .6)); g.addColorStop(1, rgba(RC.foot, 0));
+        c.fillStyle = g; c.fillRect(-sl.w * 2, -h * .3, sl.w * 4, h * .3 + 4);
+        c.restore(); c.restore();
+        // heaved soil at the foot while it comes up: two flat tones, no outline
         const m = (1 - sink) * Math.min(1, u * 3);
-        if (m > .02) { c.fillStyle = ramp(pal, .2, .95); lumpy(c, bx, by + 3, w * 1.18 * m, sl.seed, .22, 24, .24); c.fill(); c.fillStyle = ramp(pal, .45, .9); lumpy(c, bx - 3, by + 1, w * .9 * m, sl.seed + 2, .25, 20, .2); c.fill(); }
+        if (m > .02) { c.fillStyle = RC.sd1; lumpy(c, bx, by + 3, sl.w * 1.02 * m, sl.seed, .3, 24, .2); c.fill(); c.fillStyle = RC.fr2; lumpy(c, bx - 3, by + 1, sl.w * .84 * m, sl.seed + 2, .25, 20, .18); c.fill(); }
       }
+      // a small rock (debris, pebble) in the same style: base, a lit facet, a dark facet, a light chip, no outline
+      function smallRock(c, pts, s) {
+        const n = pts.length, h = Math.floor(n / 2);
+        c.fillStyle = RC.fr1; round(c, pts, .5); c.fill();
+        c.save(); round(c, pts, .5); c.clip();
+        c.fillStyle = RC.sd1; poly(c, [[0, 0]].concat(pts.slice(1, h + 1))); c.fill();
+        c.fillStyle = RC.top0; poly(c, [[0, 0]].concat(pts.slice(h + 1), [pts[0]])); c.fill();
+        c.restore();
+      }
+      // cracks: tapered angular grooves (wide at the centre, pointed at the ends), branching; a lit far wall,
+      // a dark near wall, a thin light lip on the near edge and an orange glow deep inside near the centre
+      function crackPoly(pts, W0, q, d0) {
+        const n = pts.length, L = [], R = [];
+        for (let i = 0; i < n; i++) {
+          const s = i / (n - 1); if (s > q + 1e-6 && i) break;
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1;
+          const w = W0 * (1 - s) ** .85 * clamp((q - s) / .2 + .05, 0, 1) / 2;
+          L.push([pts[i][0] + ty / l * w, pts[i][1] - tx / l * w]); R.push([pts[i][0] - ty / l * w, pts[i][1] + tx / l * w]);
+        }
+        return { L, R };
+      }
+      const CR = { dark: '#24140a', wall: '#6b4227', lip: '#d8b07f', hot: '#ffe08a', glow: '#ff9a2e', ember: '#c2481a' };
+      ELEMENTS.splice(ELEMENTS.indexOf(E0), 1);
       ELEMENTS.push(Object.assign({}, E0, {
         id: 'earth2', name: 'Đất 2', title: 'Núi đá trồi (bản 2)',
-        shape: 'Chín tảng đá bốn dáng: nhọn (cao, đỉnh lệch), vát (đỉnh xiên lên một góc), khối (rộng, đỉnh gần phẳng) và tảng tròn (mập), mép mẻ, xếp thành một cụm như ngọn núi nhỏ: tảng giữa cao nhất ở sau, hai bên thấp dần ra ngoài và ra trước. Mỗi tảng là một hình cố định từ đầu tới cuối: chỉ trồi thẳng lên khỏi mặt đất, chậm dần, không vượt quá rồi bật lại, không đổi dáng; đến cuối thì lún xuống, cũng giữ nguyên hình.',
-        colour: 'Chuyển màu cứng và chắc, không trong suốt: mặt sáng (trái sườn) từ vàng đất #f2cb92 xuống nâu #6d4425, có một bậc gắt ở 30 % như tô cel; mặt tối (phải sườn) từ #93603a xuống gần đen #2c1a0e, bậc ở 45 %; mặt đỉnh sáng nhất; chân tảng tối dần (bám đất); viền nâu đen, mép trái trên có viền sáng mảnh; vài vân lớp và vết nứt.',
-        timing: 'Báo trước như bản 1 (rung, nứt, khe vàng); tảng giữa trồi trước, các tảng ngoài trễ dần, mỗi tảng trồi trong 0,4 đến 0,6 s, chậm dần đều; giữ, rồi lún xuống cùng lúc với bản 1.',
+        shape: 'Chín khối đá theo bộ đá vector mẫu, bốn dáng: trụ (cao, đỉnh bằng), đá nhọn, khối dẹt rộng có bậc và đá tròn, góc bo tròn, xếp thành một cụm như ngọn núi nhỏ: trụ cao nhất ở giữa và ở sau, đá nhọn hai bên, khối và đá tròn thấp ở trước. Mỗi khối là một hình cố định từ đầu tới cuối, chỉ trồi thẳng lên, chậm dần, không vượt, không đổi dáng; cuối cùng lún xuống, cũng giữ nguyên hình. Đất nứt thành các rãnh hình nêm gãy góc, to ở giữa và nhọn ở đầu, có nhánh.',
+        colour: 'Không có viền đen. Mỗi khối ba mặt, mỗi mặt một dải chuyển màu cứng có một bậc gắt: mặt đỉnh sáng nhất (#f1d3a0 xuống #e2b984), mặt trước nâu vàng (#d29e66, #bd8752, #a06d42), mặt bên tối (#8a5a37 xuống #55331d). Vân sáng mảnh và mẻ sáng ở mép mặt đỉnh, rãnh tối trên mặt bên; chân khối tối dần vào đất. Vết nứt: thành xa sáng nâu, thành gần tối, môi sáng mảnh ở mép gần, trong lòng rãnh gần tâm phát sáng cam (#ffe08a, #ff9a2e).',
+        timing: 'Báo trước 0,6 s: đất rung, sỏi nảy, vết nứt lan ra từ tâm, lòng rãnh sáng cam dần. Khối giữa trồi trước, các khối ngoài trễ dần, mỗi khối trồi trong 0,4 đến 0,6 s, chậm dần đều; ánh cam tắt trong 0,6 s sau khi trồi; giữ, rồi lún xuống.',
         build(seed) {
           const S = E0.build(seed), r = rng(seed + 77);
-          // a small mountain: the tall spire in the middle and at the back, wedges leaning out on both sides,
-          // a broad block and boulders in front, small boulders at the ends
           const spec = [
-            { dx: 0, dy: -14, h: 168, w: 38, kind: 'spire' }, { dx: -48, dy: -6, h: 124, w: 34, kind: 'wedge', flip: 1 },
-            { dx: 50, dy: -8, h: 112, w: 33, kind: 'wedge' }, { dx: -92, dy: 4, h: 76, w: 32, kind: 'block' },
-            { dx: 94, dy: 6, h: 90, w: 24, kind: 'spire' }, { dx: -18, dy: 10, h: 60, w: 34, kind: 'block' },
-            { dx: 30, dy: 12, h: 50, w: 28, kind: 'boulder' }, { dx: -132, dy: 14, h: 38, w: 26, kind: 'boulder' },
-            { dx: 134, dy: 16, h: 42, w: 22, kind: 'wedge' },
+            { dx: 0, dy: -14, h: 170, w: 34, kind: 'column' }, { dx: -46, dy: -6, h: 122, w: 32, kind: 'spire' },
+            { dx: 48, dy: -8, h: 112, w: 31, kind: 'spire', flip: 1 }, { dx: -90, dy: 4, h: 66, w: 34, kind: 'block' },
+            { dx: 92, dy: 6, h: 92, w: 24, kind: 'column' }, { dx: -18, dy: 10, h: 54, w: 36, kind: 'block' },
+            { dx: 30, dy: 12, h: 52, w: 30, kind: 'boulder' }, { dx: -130, dy: 14, h: 40, w: 28, kind: 'boulder' },
+            { dx: 132, dy: 16, h: 44, w: 24, kind: 'boulder' },
           ];
-          const slabs = spec.map(p => Object.assign(p, {
-            tilt: p.dx * .0016 + r.r(-.05, .05), t0: hit + Math.abs(p.dx) / 700 + r.r(0, .03), slow: r.r(.8, 1.2), seed: r.r(0, 90),
-            sh: slabShape(rng(r.i(1, 1e6)), p.w, p.h, p.kind, p.flip),
+          const rocks = spec.map(p => Object.assign(p, {
+            tilt: p.dx * .0012 + r.r(-.04, .04), t0: hit + Math.abs(p.dx) / 700 + r.r(0, .03), slow: r.r(.8, 1.2), seed: r.r(0, 90),
+            sh: rockShape(rng(r.i(1, 1e6)), p.w, p.h, p.kind, p.flip),
           }));
-          slabs.sort((a, b) => a.dy - b.dy);
-          S.slabs = slabs; S.pillars = spec.slice(0, 5);
+          rocks.sort((a, b) => a.dy - b.dy);
+          // cracks: 8 main grooves of 3 to 4 straight segments with sharp bends, plus side branches
+          const cracks = [];
+          for (let i = 0; i < 8; i++) {
+            const a = i / 8 * TAU + r.r(-.3, .3), L = r.r(95, 150), nseg = r.i(3, 4), main = [gp(a, 6)];
+            let aa = a, d = 6;
+            for (let j = 0; j < nseg; j++) { aa += r.r(-.35, .35); d += L / nseg * r.r(.8, 1.2); main.push(gp(aa, d)); }
+            cracks.push({ pts: main, w: r.r(9, 13), d0: 0 });
+            for (let b = 0; b < r.i(1, 2); b++) {
+              const j0 = r.i(1, nseg - 1), p0 = main[j0], ba = aa + r.s() * r.r(.5, .9), bl = r.r(30, 55);
+              const dir = [Math.cos(ba), Math.sin(ba) * K], m1 = [p0[0] + dir[0] * bl * .55, p0[1] + dir[1] * bl * .55];
+              const b2 = ba + r.r(-.3, .3), end = [m1[0] + Math.cos(b2) * bl * .5, m1[1] + Math.sin(b2) * bl * .5 * K];
+              cracks.push({ pts: [p0, m1, end], w: r.r(4, 6) * (1 - j0 / (nseg + 1)), d0: j0 / nseg });
+            }
+          }
+          S.slabs = rocks; S.pillars = spec.slice(0, 5); S.cracks = cracks;
           return S;
         },
-        layers: E0.layers.map(L => L.id !== 'pillars' ? L : Object.assign({}, L, {
-          name: 'Tảng đá', t: [hit, dur - .2],
-          desc: 'Thân chính: chín tảng đá hình cố định, bốn dáng (nhọn, vát, khối, tròn), trồi thẳng lên khỏi mặt đất (cắt ở mặt đất), chậm dần trong 0,4 đến 0,6 s, không vượt, không đổi dáng; rung nhẹ lúc mới trồi. Mỗi tảng: mặt sáng tô dải chuyển màu vàng đất xuống nâu có một bậc gắt, mặt tối sau sườn từ nâu xuống gần đen, mặt đỉnh sáng nhất, chân tối dần, viền đậm, viền sáng mảnh ở mép trên trái, vân lớp và vết nứt; chân tảng đội đất lên thành gò.',
-          draw(c, t, S) { for (const sl of S.slabs) drawSlab(c, sl, t); },
-        })),
+        layers: E0.layers.filter(L => !['seam', 'shadow', 'flash', 'glints', 'cloud'].includes(L.id)).map(L => {
+          if (L.id === 'pillars') return Object.assign({}, L, {
+            name: 'Khối đá', t: [hit, dur - .2],
+            desc: 'Thân chính: chín khối đá hình cố định, bốn dáng (trụ, nhọn, khối dẹt, tròn), góc bo tròn, không viền đen; trồi thẳng lên khỏi mặt đất (cắt ở mặt đất), chậm dần trong 0,4 đến 0,6 s, không vượt, không đổi dáng; rung nhẹ lúc mới trồi. Mỗi khối: mặt đỉnh sáng, mặt trước nâu vàng, mặt bên tối, mỗi mặt chuyển màu cứng có một bậc; vân sáng và mẻ sáng ở mép đỉnh, rãnh tối trên mặt bên, chân tối dần; chân khối đội đất lên thành gò hai tông.',
+            draw(c, t, S) { for (const sl of S.slabs) drawRock(c, sl, t); },
+          });
+          if (L.id === 'cracks') return Object.assign({}, L, {
+            desc: 'Rãnh nứt hình nêm: to ở tâm, nhọn ở đầu, gãy góc thẳng, có nhánh; lan ra từ tâm nhanh dần. Lòng rãnh tối, thành xa sáng nâu (như mặt hắt sáng), môi sáng mảnh ở mép gần; gần tâm lòng rãnh phát sáng cam vàng rồi nhạt dần ra ngoài, tắt trong 0,6 s sau khi đá trồi.',
+            draw(c, t, S) {
+              const p = ease.inQ(inv(.05, hit, t)), a = 1 - inv(dur - .4, dur, t);
+              const hot = (.35 + .65 * ease.inQ(inv(.1, hit, t))) * (1 - inv(hit, hit + .6, t));
+              c.save(); c.globalAlpha = a;
+              for (const cr of S.cracks) {
+                const q = clamp((p - cr.d0) / (1 - cr.d0), 0, 1); if (q <= 0) continue;
+                const { L: Lp, R: Rp } = crackPoly(cr.pts, cr.w, q, cr.d0); if (Lp.length < 2) continue;
+                const mid = Lp.map((pt, i) => [(pt[0] + Rp[i][0]) / 2, (pt[1] + Rp[i][1]) / 2]);
+                const sy = Lp.reduce((m, pt, i) => m + pt[1] - Rp[i][1], 0), far = sy < 0 ? Lp : Rp, near = far === Lp ? Rp : Lp;
+                c.fillStyle = CR.dark; poly(c, Lp.concat(Rp.slice().reverse())); c.fill();
+                c.fillStyle = CR.wall; poly(c, far.concat(far.map((pt, i) => [pt[0] + (mid[i][0] - pt[0]) * .55, pt[1] + (mid[i][1] - pt[1]) * .55]).reverse())); c.fill();
+                if (hot > .01) {
+                  c.save(); poly(c, Lp.concat(Rp.slice().reverse())); c.clip();
+                  const g = c.createRadialGradient(P.x, P.y, 0, P.x, P.y, 60);
+                  g.addColorStop(0, rgba(CR.hot, hot)); g.addColorStop(.2, rgba(CR.glow, hot)); g.addColorStop(.55, rgba(CR.ember, hot * .45)); g.addColorStop(1, rgba(CR.ember, 0));
+                  c.fillStyle = g; c.fillRect(P.x - 200, P.y - 100, 400, 200); c.restore();
+                }
+                c.strokeStyle = rgba(CR.lip, .55); c.lineWidth = 1; polyline(c, near); c.stroke();
+              }
+              if (hot > .01) glow(c, P.x, P.y, 34, a2 => rgba(CR.glow, a2), .35 * hot);
+              c.restore();
+            },
+          });
+          if (L.id === 'pebbles') return Object.assign({}, L, {
+            draw(c, t, S) {
+              const u = inv(.1, hit, t);
+              for (const q of S.pebbles) {
+                const [x, y] = gp(q.a, q.R), hop = Math.max(0, n2(t * 14 + q.ph, q.ph)) * 10 * u, s = q.s;
+                c.save(); c.translate(x, y - hop - s * .5); smallRock(c, arr(6, i => [Math.cos(i / 6 * TAU + q.ph) * s, Math.sin(i / 6 * TAU + q.ph) * s * .8]), s); c.restore();
+              }
+            },
+          });
+          if (L.id === 'debris') return Object.assign({}, L, {
+            desc: 'Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), cùng kiểu với khối đá: góc bo, ba tông (nền nâu, mặt sáng, mặt tối), không viền đen; xoay, rơi nặng, nảy một lần rồi nằm lại; thêm sạn nhỏ.',
+            draw(c, t, S) {
+              for (const list of [S.debris, S.crumble]) for (const q0 of list) {
+                const a0 = age(t, q0); if (a0 < 0) continue;
+                const fade = 1 - inv(.9, 1.3, a0); if (fade <= 0) continue;
+                const q = advect(q0, a0, { g: GR, floor: q0.floor, bounce: .22 }), ground = q.y >= q0.floor - .5;
+                c.save(); c.translate(q.x, q.y - q0.s * .4); c.rotate(q0.rot + q0.spin * Math.min(a0, .5 + (ground ? 0 : a0))); c.globalAlpha = fade;
+                smallRock(c, q0.k.map((k, i) => [Math.cos(i / q0.k.length * TAU) * q0.s * k, Math.sin(i / q0.k.length * TAU) * q0.s * k]), q0.s);
+                c.restore();
+              }
+              c.fillStyle = RC.sd1;
+              for (const q0 of S.gravel) {
+                const a0 = age(t, q0); if (a0 < 0) continue;
+                const fade = 1 - inv(.6, 1, a0); if (fade <= 0) continue;
+                const q = advect(q0, a0, { g: GR, drag: .4, floor: q0.floor, bounce: .15 });
+                c.globalAlpha = fade; c.beginPath(); c.arc(q.x, q.y, q0.s, 0, TAU); c.fill();
+              }
+              c.globalAlpha = 1;
+            },
+          });
+          return L;
+        }),
       }));
     }
   }

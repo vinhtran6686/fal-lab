@@ -18,6 +18,8 @@ Vòng 8 (2026-12-18): bản 2 của đòn bắn nước theo góp ý: đạn th�
 
 Vòng 9 (2026-12-18): hai hiệu ứng mới. "Mưa nước xối", "Mưa nước nhẹ" và "Mưa nước theo dải": chiêu dồn nhiều hạt nước rơi nhanh xuống một vùng tròn hoặc một dải, hạt chạm đất vỡ thành vương miện nước nhỏ tô mềm như nước té của cầu lớn, cường độ là số hạt mỗi giây (§5 của `element-vfx-lab-water-shot-rebuild.md`). "Đất 2": chín tảng đá bốn dáng (nhọn, vát, khối, tảng tròn) xếp thành ngọn núi nhỏ, mỗi tảng giữ nguyên hình và trồi đều lên, tô bằng chuyển màu cứng có bậc (mục 2.11). Thẻ "Đất" cũ giữ để so.
 
+Vòng 10 (2026-12-18): thẻ "Đất" cũ bị xoá, chỉ còn "Đất 2". Đất 2 bỏ năm lớp (khe sáng vàng, bóng đè, chớp đục, ánh khoáng, bụi lắng); các khối đá vẽ lại theo một bộ đá vector mẫu (không viền đen, ba mặt tô cứng, góc bo, vân sáng); vết nứt vẽ lại thành rãnh hình nêm có thành sáng, thành tối và ánh cam ở tâm (mục 2.11).
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
@@ -154,14 +156,15 @@ Trong phòng thử, viền ngoài của lửa đỏ và quầng sét vẽ bằng
 2. Đạn và vòng bắn: vẽ bằng code (đầu hình liềm, thân, các dải đuôi đan chéo, quầng), vì ở ảnh gốc đạn chỉ cao khoảng 25 px và cần dùng lại. Một đòn là `shot(A, B, t0, fl, s, h, seed)`: điểm bắn, điểm trúng, lúc bắn, thời gian bay, cỡ, độ cao vòng cung, hạt giống; nước té lấy `hit` của đòn.
 3. Bản 2 (vòng 8): dải thẳng nhọn không giống nước. Một khối nước bị ném đi thì phần nước phía sau bị quán tính kéo lại: vẽ đạn là một trường metaball, đầu tròn hơi dẹt, đuôi là chuỗi khối tròn đặt ở đúng chỗ đầu đã đi qua cách đây vài phần trăm giây (nên tự uốn theo đường bay), lắc qua lại và một nhánh nhỏ tách ra, cuối đuôi rớt giọt rơi theo trọng lực. Khối nước tô bằng dải chuyển màu liền và lõi sáng nhòe, không chia tông cứng (tông cứng làm nước trông nặng). Nước té 2 vẫn dùng hình dựng lại nhưng mỗi mảng có viền đậm, dải sáng ở mép trên trái và chơi chậm hơn, để từng mảnh đọc được riêng.
 
-### 2.11 Đất 2: tảng đá giữ dáng, chuyển màu cứng (vòng 9)
+### 2.11 Đất 2: khối đá giữ dáng, tô cứng, không viền (vòng 9 và 10)
 
-Góp ý: đất phải trồi lên thành từng tảng, mỗi tảng là một khối duy nhất từ đầu tới cuối, chỉ đi lên chứ không đổi dáng; màu dùng chuyển màu nhưng cứng và chắc hơn nước và lửa; các tảng khác dáng nhau để cả cụm như một ngọn núi.
+Góp ý: đất phải trồi lên thành từng khối, mỗi khối là một hình duy nhất từ đầu tới cuối, chỉ đi lên chứ không đổi dáng; màu dùng chuyển màu nhưng cứng và chắc hơn nước và lửa; các khối khác dáng nhau để cả cụm như một ngọn núi. Vòng 10: vẽ đá theo một bộ đá vector mẫu, không có nét đen đậm ở viền (xấu); vết nứt theo một ảnh rãnh nứt phát sáng.
 
-1. Mỗi tảng là một hình cố định (`slabShape`), chọn một trong bốn dáng: `spire` (cao, đỉnh nhọn lệch), `wedge` (đỉnh vát lên một góc, có thể lật), `block` (rộng, đỉnh gần phẳng), `boulder` (tròn, mập). Điểm đỉnh chia mặt sáng (trái) và mặt tối (phải, cắt bởi một sống đá xuống chân).
-2. Trồi lên: cả hình tịnh tiến lên khỏi mặt đất (cắt ở mặt đất), chậm dần (`ease.outC`) trong 0,4 đến 0,6 s, không vượt rồi bật lại; cuối hiệu ứng lún xuống, cũng giữ nguyên hình. Tảng giữa trồi trước, tảng ngoài trễ dần.
-3. Màu cứng và chắc: không trong suốt; mỗi mặt là một dải chuyển màu dọc có một bậc gắt bên trong (mặt sáng ở 30 %, mặt tối ở 45 %) như tô cel; mặt đỉnh sáng nhất; chân tảng tối dần để bám đất; viền nâu đen 2,6 px, viền sáng mảnh ở mép trên trái, vân lớp và vết nứt có viền sáng.
-4. Núi: tảng nhọn cao nhất ở giữa và ở sau, hai tảng vát ngả ra hai bên, khối và tảng tròn ở trước, tảng tròn nhỏ ở hai đầu; vẽ từ sau ra trước.
+1. Mỗi khối là một hình cố định (`rockShape`), một trong bốn dáng lấy từ bộ đá mẫu: `column` (trụ cao, đỉnh bằng), `spire` (đá nhọn), `block` (khối dẹt rộng có bậc), `boulder` (đá tròn); có thể lật. Mỗi dáng có ba mặt: mặt đỉnh, mặt trước và mặt bên (bóng, ở bên phải vì sáng từ trên trái). Góc bo tròn (đường cong qua từng góc).
+2. Trồi lên: cả hình tịnh tiến lên khỏi mặt đất (cắt ở mặt đất), chậm dần (`ease.outC`) trong 0,4 đến 0,6 s, không vượt rồi bật lại; cuối hiệu ứng lún xuống, cũng giữ nguyên hình. Khối giữa trồi trước, khối ngoài trễ dần.
+3. Không viền: hình đọc ra nhờ ba mặt khác độ sáng. Mỗi mặt là một dải chuyển màu dọc có một bậc gắt (mặt đỉnh sáng nhất, mặt trước nâu, mặt bên tối). Chi tiết theo bộ đá mẫu: vân sáng mảnh chạy từ mép đỉnh xuống, mẻ sáng ở mép đỉnh, rãnh tối trên mặt bên, chân tối dần vào đất. Đá văng và sỏi vẽ cùng kiểu: nền, một mặt sáng, một mặt tối, không viền.
+4. Núi: trụ cao nhất ở giữa và ở sau, đá nhọn hai bên, khối dẹt và đá tròn thấp ở trước, đá tròn nhỏ ở hai đầu; vẽ từ sau ra trước.
+5. Vết nứt: mỗi rãnh là một hình nêm gãy góc thẳng, to ở tâm, nhọn ở đầu, có nhánh. Lòng rãnh tối, thành xa (quay về phía người xem) sáng nâu, môi sáng mảnh ở mép gần; gần tâm lòng rãnh phát sáng vàng cam rồi nhạt ra ngoài (dải chuyển màu tròn cắt trong rãnh), tắt sau khi đá trồi.
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -529,49 +532,22 @@ Dài 1,60 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#0b0820` `
 | Điện dư | Tan biến | cộng màu | 0,80 đến 1,60 | Tia nhỏ nháy lách tách quanh mục tiêu, thưa dần: dư âm của cú đánh. |
 | Khói khét | Khói | thường | 0,60 đến 1,60 | Vài cụm khói xám nhỏ bốc lên từ vết cháy. |
 
-### Đất: Trụ đá trồi
-
-Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#1a120b` `#3b2a1b` `#5e4430` `#86643f` `#b18c5c` `#dcc191` `#f4e6c2`, màu nhấn `#c9a066`.
-
-- **Hình:** Khối to, nặng, góc cạnh nhưng không phẳng lì: mép mỗi trụ bị mẻ theo nhiễu, mặt đá có vân lớp (strata), đốm sần và vết nứt; chân trụ đội đất lên thành gò đất vỡ. Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to) và nảy một lần trên đất.
-- **Màu:** Nâu đất độ bão hoà thấp, ba mặt sáng tối rõ, phủ thêm lớp vân đá; chân trụ tối hơn (khuất sáng, bám đất). Một màu nhấn: ánh vàng khoáng trong khe nứt. Bụi là trường nhiễu màu cát, chỗ đặc sáng hơn.
-- **Nhịp:** Báo trước 0,6 s dài nhất bộ (đất rung, nứt lan có nhánh, sỏi nảy lệch nhịp, khe sáng vàng dần), trụ trồi lên 0,16 s từ giữa ra ngoài, rung mạnh, đá văng nảy rồi nằm lại, bụi lan sát đất phanh dần, trụ lún xuống và bụi lắng chậm.
-
-| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
-|---|---|---|---|---|
-| Bóng đè (sau mục tiêu) | Vết đất | thường | 0,60 đến 2,40 | Bóng tối dưới cụm trụ, mép tơi theo nhiễu: vật nặng phải có bóng để ngồi lên mặt đất. |
-| Nứt đất (sau mục tiêu) | Báo trước | thường | 0,05 đến 2,40 | Vết nứt chính đi lệch hướng ngẫu nhiên, có nhánh phụ, nét to nhỏ theo nhiễu và một mép sáng (thành vết nứt hắt sáng); lan ra nhanh dần. |
-| Khe sáng vàng (sau mục tiêu) | Báo trước | cộng màu | 0,10 đến 1,20 | Ánh vàng khoáng chạy trong khe nứt, chập chờn theo nhiễu, sáng nhất ngay trước khi trồi: màu nhấn duy nhất của đất. |
-| Bụi tung (sau mục tiêu) | Phụ | thường | 0,60 đến 2,00 | Bụi là trường mật độ: các cụm bụi lan ngang sát đất, phanh nhanh (lực cản), dẹt theo chiều ngang, bị nhiễu ăn mòn mép; chỗ đặc sáng hơn. |
-| Sỏi nảy | Báo trước | thường | 0,10 đến 0,60 | Sỏi cỡ lệch nảy lên xuống, mỗi viên một nhịp theo nhiễu, mạnh dần: rung lắc hiện ra bằng vật thể. |
-| Trụ đá | Thân | thường | 0,60 đến 2,20 | Thân chính: trụ đá ba mặt, mép mẻ theo nhiễu; mặt đá phủ vân lớp, đốm sần, vết nứt nhỏ; chân tối dần (khuất sáng, bám đất). Trồi lên nhanh có vượt nhẹ, đội đất ở chân thành gò vỡ, cuối cùng lún xuống. |
-| Chớp đục | Chớp | cộng màu | 0,60 đến 0,70 | Chớp ấm, đục và nhỏ: đất không phát sáng, cú va chạm dựa vào rung và bụi, không dựa vào ánh sáng. |
-| Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
-| Đá văng | Hạt | thường | 0,60 đến 2,40 | Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), mép mẻ, xoay, rơi nặng, nảy một lần rồi trượt và nằm lại; thêm sạn nhỏ li ti bay xa hơn. |
-| Ánh khoáng | Tia lửa | cộng màu | 0,60 đến 1,70 | Vài đốm vàng loé trên đỉnh trụ: giữ màu nhấn vàng sau khi khe nứt tắt. |
-| Bụi lắng | Tan biến | thường | 0,75 đến 2,40 | Đám bụi lớn (trường mật độ) bốc chậm, nở ra, mép bị nhiễu cuộn ăn mòn rồi tan: kết thúc kéo dài, nặng nề. |
-
 ### Đất 2: Núi đá trồi (bản 2)
 
 Dài 2,40 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#1a120b` `#3b2a1b` `#5e4430` `#86643f` `#b18c5c` `#dcc191` `#f4e6c2`, màu nhấn `#c9a066`.
 
-- **Hình:** Chín tảng đá bốn dáng: nhọn (cao, đỉnh lệch), vát (đỉnh xiên lên một góc), khối (rộng, đỉnh gần phẳng) và tảng tròn (mập), mép mẻ, xếp thành một cụm như ngọn núi nhỏ: tảng giữa cao nhất ở sau, hai bên thấp dần ra ngoài và ra trước. Mỗi tảng là một hình cố định từ đầu tới cuối: chỉ trồi thẳng lên khỏi mặt đất, chậm dần, không vượt quá rồi bật lại, không đổi dáng; đến cuối thì lún xuống, cũng giữ nguyên hình.
-- **Màu:** Chuyển màu cứng và chắc, không trong suốt: mặt sáng (trái sườn) từ vàng đất #f2cb92 xuống nâu #6d4425, có một bậc gắt ở 30 % như tô cel; mặt tối (phải sườn) từ #93603a xuống gần đen #2c1a0e, bậc ở 45 %; mặt đỉnh sáng nhất; chân tảng tối dần (bám đất); viền nâu đen, mép trái trên có viền sáng mảnh; vài vân lớp và vết nứt.
-- **Nhịp:** Báo trước như bản 1 (rung, nứt, khe vàng); tảng giữa trồi trước, các tảng ngoài trễ dần, mỗi tảng trồi trong 0,4 đến 0,6 s, chậm dần đều; giữ, rồi lún xuống cùng lúc với bản 1.
+- **Hình:** Chín khối đá theo bộ đá vector mẫu, bốn dáng: trụ (cao, đỉnh bằng), đá nhọn, khối dẹt rộng có bậc và đá tròn, góc bo tròn, xếp thành một cụm như ngọn núi nhỏ: trụ cao nhất ở giữa và ở sau, đá nhọn hai bên, khối và đá tròn thấp ở trước. Mỗi khối là một hình cố định từ đầu tới cuối, chỉ trồi thẳng lên, chậm dần, không vượt, không đổi dáng; cuối cùng lún xuống, cũng giữ nguyên hình. Đất nứt thành các rãnh hình nêm gãy góc, to ở giữa và nhọn ở đầu, có nhánh.
+- **Màu:** Không có viền đen. Mỗi khối ba mặt, mỗi mặt một dải chuyển màu cứng có một bậc gắt: mặt đỉnh sáng nhất (#f1d3a0 xuống #e2b984), mặt trước nâu vàng (#d29e66, #bd8752, #a06d42), mặt bên tối (#8a5a37 xuống #55331d). Vân sáng mảnh và mẻ sáng ở mép mặt đỉnh, rãnh tối trên mặt bên; chân khối tối dần vào đất. Vết nứt: thành xa sáng nâu, thành gần tối, môi sáng mảnh ở mép gần, trong lòng rãnh gần tâm phát sáng cam (#ffe08a, #ff9a2e).
+- **Nhịp:** Báo trước 0,6 s: đất rung, sỏi nảy, vết nứt lan ra từ tâm, lòng rãnh sáng cam dần. Khối giữa trồi trước, các khối ngoài trễ dần, mỗi khối trồi trong 0,4 đến 0,6 s, chậm dần đều; ánh cam tắt trong 0,6 s sau khi trồi; giữ, rồi lún xuống.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Bóng đè (sau mục tiêu) | Vết đất | thường | 0,60 đến 2,40 | Bóng tối dưới cụm trụ, mép tơi theo nhiễu: vật nặng phải có bóng để ngồi lên mặt đất. |
-| Nứt đất (sau mục tiêu) | Báo trước | thường | 0,05 đến 2,40 | Vết nứt chính đi lệch hướng ngẫu nhiên, có nhánh phụ, nét to nhỏ theo nhiễu và một mép sáng (thành vết nứt hắt sáng); lan ra nhanh dần. |
-| Khe sáng vàng (sau mục tiêu) | Báo trước | cộng màu | 0,10 đến 1,20 | Ánh vàng khoáng chạy trong khe nứt, chập chờn theo nhiễu, sáng nhất ngay trước khi trồi: màu nhấn duy nhất của đất. |
+| Nứt đất (sau mục tiêu) | Báo trước | thường | 0,05 đến 2,40 | Rãnh nứt hình nêm: to ở tâm, nhọn ở đầu, gãy góc thẳng, có nhánh; lan ra từ tâm nhanh dần. Lòng rãnh tối, thành xa sáng nâu (như mặt hắt sáng), môi sáng mảnh ở mép gần; gần tâm lòng rãnh phát sáng cam vàng rồi nhạt dần ra ngoài, tắt trong 0,6 s sau khi đá trồi. |
 | Bụi tung (sau mục tiêu) | Phụ | thường | 0,60 đến 2,00 | Bụi là trường mật độ: các cụm bụi lan ngang sát đất, phanh nhanh (lực cản), dẹt theo chiều ngang, bị nhiễu ăn mòn mép; chỗ đặc sáng hơn. |
 | Sỏi nảy | Báo trước | thường | 0,10 đến 0,60 | Sỏi cỡ lệch nảy lên xuống, mỗi viên một nhịp theo nhiễu, mạnh dần: rung lắc hiện ra bằng vật thể. |
-| Tảng đá | Thân | thường | 0,60 đến 2,20 | Thân chính: chín tảng đá hình cố định, bốn dáng (nhọn, vát, khối, tròn), trồi thẳng lên khỏi mặt đất (cắt ở mặt đất), chậm dần trong 0,4 đến 0,6 s, không vượt, không đổi dáng; rung nhẹ lúc mới trồi. Mỗi tảng: mặt sáng tô dải chuyển màu vàng đất xuống nâu có một bậc gắt, mặt tối sau sườn từ nâu xuống gần đen, mặt đỉnh sáng nhất, chân tối dần, viền đậm, viền sáng mảnh ở mép trên trái, vân lớp và vết nứt; chân tảng đội đất lên thành gò. |
-| Chớp đục | Chớp | cộng màu | 0,60 đến 0,70 | Chớp ấm, đục và nhỏ: đất không phát sáng, cú va chạm dựa vào rung và bụi, không dựa vào ánh sáng. |
+| Khối đá | Thân | thường | 0,60 đến 2,20 | Thân chính: chín khối đá hình cố định, bốn dáng (trụ, nhọn, khối dẹt, tròn), góc bo tròn, không viền đen; trồi thẳng lên khỏi mặt đất (cắt ở mặt đất), chậm dần trong 0,4 đến 0,6 s, không vượt, không đổi dáng; rung nhẹ lúc mới trồi. Mỗi khối: mặt đỉnh sáng, mặt trước nâu vàng, mặt bên tối, mỗi mặt chuyển màu cứng có một bậc; vân sáng và mẻ sáng ở mép đỉnh, rãnh tối trên mặt bên, chân tối dần; chân khối đội đất lên thành gò hai tông. |
 | Sóng đất | Méo | méo | 0,60 đến 1,15 | Mặt đất gợn lên theo vòng lan ra, độ cao sóng thay đổi theo nhiễu dọc mặt đất. |
-| Đá văng | Hạt | thường | 0,60 đến 2,40 | Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), mép mẻ, xoay, rơi nặng, nảy một lần rồi trượt và nằm lại; thêm sạn nhỏ li ti bay xa hơn. |
-| Ánh khoáng | Tia lửa | cộng màu | 0,60 đến 1,70 | Vài đốm vàng loé trên đỉnh trụ: giữ màu nhấn vàng sau khi khe nứt tắt. |
-| Bụi lắng | Tan biến | thường | 0,75 đến 2,40 | Đám bụi lớn (trường mật độ) bốc chậm, nở ra, mép bị nhiễu cuộn ăn mòn rồi tan: kết thúc kéo dài, nặng nề. |
+| Đá văng | Hạt | thường | 0,60 đến 2,40 | Đá văng cỡ lệch (nhiều mảnh nhỏ, ít mảnh to), cùng kiểu với khối đá: góc bo, ba tông (nền nâu, mặt sáng, mặt tối), không viền đen; xoay, rơi nặng, nảy một lần rồi nằm lại; thêm sạn nhỏ. |
 
 ### Gió: Lốc xoáy
 
