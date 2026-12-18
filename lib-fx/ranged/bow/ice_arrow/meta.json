@@ -1,0 +1,106 @@
+{
+ "id": "ranged/bow/ice_arrow",
+ "name": "Tên băng",
+ "desc": "a cold arrow that bursts into a few crystals",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "arrow",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "light",
+  "ice",
+  "space:travel",
+  "weight:light"
+ ],
+ "fps": 30.0,
+ "frames": 34,
+ "frame_size_2x": [
+  460,
+  268
+ ],
+ "anchor_2x": [
+  84.0,
+  160.0
+ ],
+ "target_2x": [
+  344.0,
+  160.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "ice",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "muzzle",
+   "kind": "star",
+   "role": "accent",
+   "z": "front",
+   "start": -0.3,
+   "end": -0.167
+  },
+  {
+   "id": "bolt",
+   "kind": "bolt",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.1
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.25
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.416
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.8
+  },
+  {
+   "id": "crystals",
+   "kind": "crystals",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.433
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/ice_arrow_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 13 of 34 frames carry under 2 % of the peak"
+  ],
+  "frames": 34,
+  "peak_frame": 12,
+  "peak_size_1x": [
+   46,
+   72
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/bow/bow.py: EFFECTS['ice_arrow']"
+}

@@ -1,0 +1,89 @@
+{
+ "id": "impact/crit/frost",
+ "name": "Băng nứt",
+ "desc": "the same crack in ice colours with fewer, longer arms",
+ "status": "draft",
+ "tags": [
+  "impact",
+  "crit",
+  "one-shot",
+  "anchor:contact",
+  "medium",
+  "ice",
+  "space:point",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 25,
+ "frame_size_2x": [
+  336,
+  330
+ ],
+ "anchor_2x": [
+  166.0,
+  168.0
+ ],
+ "target_2x": [
+  306.0,
+  168.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "ice",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.313
+  },
+  {
+   "id": "fracture",
+   "kind": "fracture",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.73
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.783
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/frost_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 8 of 25 frames carry under 2 % of the peak"
+  ],
+  "frames": 25,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   108,
+   92
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/impact/crit/crit.py: EFFECTS['frost']"
+}

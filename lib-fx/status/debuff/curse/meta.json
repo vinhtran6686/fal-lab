@@ -1,0 +1,90 @@
+{
+ "id": "status/debuff/curse",
+ "name": "Nguyền rủa",
+ "desc": "dark arrow-heads sink down onto the character and violet motes sink with them",
+ "status": "draft",
+ "tags": [
+  "status",
+  "debuff",
+  "anchor:target",
+  "medium",
+  "curse",
+  "space:point",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 30,
+ "frame_size_2x": [
+  266,
+  298
+ ],
+ "anchor_2x": [
+  140.0,
+  200.0
+ ],
+ "target_2x": [
+  280.0,
+  200.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "shadow",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "id": "chevrons",
+   "kind": "chevrons",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.75
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.95
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/curse_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "cut: frame 23 still holds 18 % of the peak, frame 24 is empty",
+   "linger: the last 7 of 30 frames carry under 2 % of the peak",
+   "flicker: the weight reverses 5 times by more than 12 % of the peak"
+  ],
+  "frames": 30,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   72,
+   80
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/debuff/debuff.py: EFFECTS['curse']"
+}

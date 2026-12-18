@@ -1,0 +1,90 @@
+{
+ "id": "force/charge/dark",
+ "name": "Tụ bóng tối",
+ "desc": "a slower, bigger gathering in shadow colours",
+ "status": "draft",
+ "tags": [
+  "force",
+  "charge",
+  "one-shot",
+  "anchor:caster",
+  "heavy",
+  "dark",
+  "space:point",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 36,
+ "frame_size_2x": [
+  508,
+  518
+ ],
+ "anchor_2x": [
+  254.0,
+  260.0
+ ],
+ "target_2x": [
+  394.0,
+  260.0
+ ],
+ "hit_frame": 16,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "shadow",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "converge",
+   "kind": "converge",
+   "role": "primary",
+   "z": "front",
+   "start": -0.5,
+   "end": 0.3
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.153
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.666
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/dark_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 12 of 36 frames carry under 2 % of the peak",
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+  ],
+  "frames": 36,
+  "peak_frame": 7,
+  "peak_size_1x": [
+   176,
+   179
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/charge/charge.py: EFFECTS['dark']"
+}

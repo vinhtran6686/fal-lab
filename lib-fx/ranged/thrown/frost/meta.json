@@ -1,0 +1,99 @@
+{
+ "id": "ranged/thrown/frost",
+ "name": "Phi tiêu băng",
+ "desc": "four small ice stars",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "thrown",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "light",
+  "ice",
+  "space:travel",
+  "weight:light"
+ ],
+ "fps": 30.0,
+ "frames": 27,
+ "frame_size_2x": [
+  476,
+  304
+ ],
+ "anchor_2x": [
+  84.0,
+  178.0
+ ],
+ "target_2x": [
+  344.0,
+  178.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "ice",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "groundshadow",
+   "kind": "groundshadow",
+   "role": "accent",
+   "z": "back",
+   "start": -0.3,
+   "end": 0.12
+  },
+  {
+   "id": "spinner",
+   "kind": "spinner",
+   "role": "primary",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.12
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.313
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.566
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/frost_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 8 of 27 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
+  ],
+  "frames": 27,
+  "peak_frame": 11,
+  "peak_size_1x": [
+   52,
+   62
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/thrown/thrown.py: EFFECTS['frost']"
+}

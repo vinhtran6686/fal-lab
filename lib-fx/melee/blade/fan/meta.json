@@ -1,0 +1,113 @@
+{
+ "id": "melee/blade/fan",
+ "name": "Chém quạt ba",
+ "desc": "three short cuts fan out ahead one after another",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "blade",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "fan",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 22,
+ "frame_size_2x": [
+  362,
+  218
+ ],
+ "anchor_2x": [
+  160.0,
+  118.0
+ ],
+ "target_2x": [
+  300.0,
+  118.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "steel",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.26
+  },
+  {
+   "id": "groundslash",
+   "kind": "groundslash",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.45
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.183
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.633
+  },
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.05,
+   "end": 0.7
+  },
+  {
+   "id": "cut2",
+   "kind": "groundslash",
+   "role": "primary",
+   "z": "front",
+   "start": 0.07,
+   "end": 0.52
+  },
+  {
+   "id": "cut3",
+   "kind": "groundslash",
+   "role": "primary",
+   "z": "front",
+   "start": 0.14,
+   "end": 0.59
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/fan_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 6 of 22 frames carry under 2 % of the peak"
+  ],
+  "frames": 22,
+  "peak_frame": 3,
+  "peak_size_1x": [
+   108,
+   34
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/blade/blade.py: EFFECTS['fan']"
+}

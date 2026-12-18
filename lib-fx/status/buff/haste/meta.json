@@ -1,0 +1,89 @@
+{
+ "id": "status/buff/haste",
+ "name": "Tăng tốc",
+ "desc": "thin speed lines rise round the character in a loose cage and a spinning seal lies on the floor",
+ "status": "draft",
+ "tags": [
+  "status",
+  "buff",
+  "anchor:target",
+  "topdown",
+  "medium",
+  "speed",
+  "space:point",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 33,
+ "frame_size_2x": [
+  252,
+  278
+ ],
+ "anchor_2x": [
+  126.0,
+  174.0
+ ],
+ "target_2x": [
+  266.0,
+  174.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "wind",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "runecircle",
+   "kind": "runecircle",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.7
+  },
+  {
+   "id": "lines",
+   "kind": "lines",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.7
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 1.05
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/haste_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 13 of 33 frames carry under 2 % of the peak"
+  ],
+  "frames": 33,
+  "peak_frame": 8,
+  "peak_size_1x": [
+   53,
+   75
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/buff/buff.py: EFFECTS['haste']"
+}

@@ -40,6 +40,8 @@ docs/
 │   │   └── motion-proxy-guide.md                          bộ xương 3D proxy: chuyển động đúng vật lý cho skill, tiêu chí đo, so với tham chiếu, chữ → chuyển động (HY-Motion)
 │   ├── ref_atlas/                                         scripts/ref_atlas/
 │   │   └── ref-atlas-split-and-animations.md              tách atlas tham khảo (png + lua) thành frame, gif và animation có tên
+│   ├── workers_ai/                                        scripts/workers_ai/
+│   │   └── workers-ai-guide.md                            model Cloudflare Workers AI (flux-2-klein-4b) qua gen_image.py: khóa, giới hạn, giá theo neuron
 │   ├── hub/                                               scripts/hub/
 │   │   └── hub-cost-control.md                            duyệt chi phí fal.ai khi Claude chạy trong Asset Hub: charge.py trong script trả phí, cost_gate.py ước giá lệnh
 │   ├── sprite_prep/                                       scripts/sprite_prep/

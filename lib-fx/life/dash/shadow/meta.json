@@ -1,0 +1,98 @@
+{
+ "id": "life/dash/shadow",
+ "name": "Lướt bóng",
+ "desc": "the same flat cartoon dust in dark violet greys",
+ "status": "draft",
+ "tags": [
+  "life",
+  "dash",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "medium",
+  "dark",
+  "space:span",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 34,
+ "frame_size_2x": [
+  524,
+  86
+ ],
+ "anchor_2x": [
+  88.0,
+  76.0
+ ],
+ "target_2x": [
+  348.0,
+  76.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "shadow",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "dust_start",
+   "kind": "rf_dust",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.58
+  },
+  {
+   "id": "step1",
+   "kind": "rf_dust",
+   "role": "secondary",
+   "z": "front",
+   "start": 0.04,
+   "end": 0.48
+  },
+  {
+   "id": "step2",
+   "kind": "rf_dust",
+   "role": "secondary",
+   "z": "front",
+   "start": 0.07,
+   "end": 0.51
+  },
+  {
+   "id": "dust_stop",
+   "kind": "rf_dust",
+   "role": "primary",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.83
+  },
+  {
+   "id": "haze",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.13,
+   "end": 1.08
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/shadow_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "empty0: the first frame is empty"
+  ],
+  "frames": 34,
+  "peak_frame": 10,
+  "peak_size_1x": [
+   232,
+   30
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/dash/dash.py: EFFECTS['shadow']"
+}

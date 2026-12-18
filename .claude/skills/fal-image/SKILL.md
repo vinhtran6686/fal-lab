@@ -136,6 +136,9 @@ flags or the words of the request; never guess a missing one. Ask only what is m
   Every other asset uses the magenta background too, except opaque maps.
 - `--ref` sends a local image as visual reference (edit endpoint): every view uses `--ref <approved master>`.
 - Only use `--quality medium` or `high` after the user asks.
+- `--model flux-2-klein-4b` (Cloudflare Workers AI, free daily allowance) only when the user asks for it:
+  no `--transparent` (magenta background + `--png`), `--seed N`, `--ref` up to 4 images shrunk under 512x512;
+  `docs/scripts/workers_ai/workers-ai-guide.md`.
 - Long prompt: write it to a file and pass `--prompt-file <file>` (a shell-quoted `$(cat file)` once sent the literal text and wasted two images). After the first image of a command, open its `.json` sidecar and check the first 60 characters of `prompt`; the script also prints them on stderr.
 - Style bans (`format.md` §1) are defaults: when the user asks for something they forbid, allow it for that asset and note it in `brief.md`.
 - stdout lists saved image paths; stderr has a `cost:` line. Independent stills can run in parallel.

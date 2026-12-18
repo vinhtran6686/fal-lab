@@ -1,0 +1,89 @@
+{
+ "id": "impact/crit/shatter",
+ "name": "Vỡ kính",
+ "desc": "a white core blooms and cracks race out from it with side branches and ring cracks; the plates between them pop off and fall as shards",
+ "status": "draft",
+ "tags": [
+  "impact",
+  "crit",
+  "one-shot",
+  "anchor:contact",
+  "heavy",
+  "glass",
+  "space:point",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 25,
+ "frame_size_2x": [
+  330,
+  324
+ ],
+ "anchor_2x": [
+  160.0,
+  152.0
+ ],
+ "target_2x": [
+  300.0,
+  152.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "holy",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.313
+  },
+  {
+   "id": "fracture",
+   "kind": "fracture",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.73
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.783
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/shatter_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 6 of 25 frames carry under 2 % of the peak"
+  ],
+  "frames": 25,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   108,
+   100
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/impact/crit/crit.py: EFFECTS['shatter']"
+}

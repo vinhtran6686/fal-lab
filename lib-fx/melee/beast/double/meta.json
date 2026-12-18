@@ -1,0 +1,81 @@
+{
+ "id": "melee/beast/double",
+ "name": "Vuốt chéo",
+ "desc": "two marks crossing into an X",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "beast",
+  "one-shot",
+  "anchor:contact",
+  "medium",
+  "cross",
+  "space:aim",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 22,
+ "frame_size_2x": [
+  252,
+  268
+ ],
+ "anchor_2x": [
+  110.0,
+  136.0
+ ],
+ "target_2x": [
+  250.0,
+  136.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "poison",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "claw",
+   "kind": "claw",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.55
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.683
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/double_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 9 of 22 frames carry under 2 % of the peak"
+  ],
+  "frames": 22,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   58,
+   64
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/beast/beast.py: EFFECTS['double']"
+}

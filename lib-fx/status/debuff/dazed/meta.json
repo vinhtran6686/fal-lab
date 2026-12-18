@@ -1,0 +1,77 @@
+{
+ "id": "status/debuff/dazed",
+ "name": "Quay cuồng",
+ "desc": "two slow green wisps circling the head",
+ "status": "draft",
+ "tags": [
+  "status",
+  "debuff",
+  "anchor:target",
+  "light",
+  "space:point",
+  "weight:light"
+ ],
+ "fps": 30.0,
+ "frames": 33,
+ "frame_size_2x": [
+  216,
+  186
+ ],
+ "anchor_2x": [
+  108.0,
+  160.0
+ ],
+ "target_2x": [
+  248.0,
+  160.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "poison",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "orbiters",
+   "kind": "orbiters",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.97
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 1.05
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/dazed_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 33,
+  "peak_frame": 2,
+  "peak_size_1x": [
+   40,
+   25
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/debuff/debuff.py: EFFECTS['dazed']"
+}

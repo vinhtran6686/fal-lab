@@ -1,0 +1,89 @@
+{
+ "id": "status/debuff/slow",
+ "name": "Làm chậm",
+ "desc": "a cold seal turns slowly on the floor, heavy arrow-heads sink onto the character and frost motes hang in the air",
+ "status": "draft",
+ "tags": [
+  "status",
+  "debuff",
+  "anchor:target",
+  "topdown",
+  "medium",
+  "slow",
+  "space:point",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 36,
+ "frame_size_2x": [
+  252,
+  304
+ ],
+ "anchor_2x": [
+  126.0,
+  200.0
+ ],
+ "target_2x": [
+  266.0,
+  200.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "ice",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "runecircle",
+   "kind": "runecircle",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 1.0
+  },
+  {
+   "id": "chevrons",
+   "kind": "chevrons",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 1.0
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 1.15
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/slow_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "cut: frame 30 still holds 13 % of the peak, frame 31 is empty"
+  ],
+  "frames": 36,
+  "peak_frame": 6,
+  "peak_size_1x": [
+   58,
+   76
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/debuff/debuff.py: EFFECTS['slow']"
+}

@@ -1,0 +1,98 @@
+{
+ "id": "magic/holy/aoe/judgement",
+ "name": "Phán xét",
+ "desc": "the light arrives as a bolt: a gold forked strike and a white flash on the ground inside the column",
+ "status": "draft",
+ "tags": [
+  "magic",
+  "holy",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "heavy",
+  "strike",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 31,
+ "frame_size_2x": [
+  380,
+  432
+ ],
+ "anchor_2x": [
+  186.0,
+  320.0
+ ],
+ "target_2x": [
+  326.0,
+  320.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "sun",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.57
+  },
+  {
+   "id": "flames",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.85
+  },
+  {
+   "id": "lightning",
+   "kind": "lightning",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.43
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.333
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.0
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/judgement_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 7 of 31 frames carry under 2 % of the peak"
+  ],
+  "frames": 31,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   108,
+   150
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/magic/holy/aoe/aoe.py: EFFECTS['judgement']"
+}

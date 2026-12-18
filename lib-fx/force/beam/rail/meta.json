@@ -1,0 +1,91 @@
+{
+ "id": "force/beam/rail",
+ "name": "Súng ray",
+ "desc": "a white orb flares at the muzzle, ONE straight white ray of light with a pale violet rim and a violet glow shoots to the target in two frames, three thin blue lightning bolts crawl round it and cross it, redrawn every two frames; the target bursts into a white blob with a crisp violet rim, long thin spikes with dots on their ends, swirl arcs, grey puffs and grey rock chunks thrown out; violet sparks fall; the beam retracts from the muzzle",
+ "status": "draft",
+ "tags": [
+  "force",
+  "beam",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "rail",
+  "ref-2026-12-17",
+  "refstyle",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 29,
+ "frame_size_2x": [
+  492,
+  278
+ ],
+ "anchor_2x": [
+  64.0,
+  142.0
+ ],
+ "target_2x": [
+  384.0,
+  142.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "arcane",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "beam",
+   "kind": "rf_ray",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.566
+  },
+  {
+   "id": "hit",
+   "kind": "rf_hit",
+   "role": "core",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.613
+  },
+  {
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.766
+  },
+  {
+   "id": "smoke",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.92
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/rail_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 29,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   201,
+   86
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/beam/beam.py: EFFECTS['rail']"
+}

@@ -1,0 +1,97 @@
+{
+ "id": "life/levelup/nova",
+ "name": "Thăng cấp bùng",
+ "desc": "a bigger seal and wider rings",
+ "status": "draft",
+ "tags": [
+  "life",
+  "levelup",
+  "one-shot",
+  "anchor:feet",
+  "heavy",
+  "burst",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 39,
+ "frame_size_2x": [
+  368,
+  348
+ ],
+ "anchor_2x": [
+  184.0,
+  228.0
+ ],
+ "target_2x": [
+  324.0,
+  228.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "holy",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "runecircle",
+   "kind": "runecircle",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.65
+  },
+  {
+   "id": "risering",
+   "kind": "risering",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.95
+  },
+  {
+   "id": "chevrons",
+   "kind": "chevrons",
+   "role": "core",
+   "z": "front",
+   "start": 0.15,
+   "end": 0.85
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.25
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/nova_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 14 of 39 frames carry under 2 % of the peak"
+  ],
+  "frames": 39,
+  "peak_frame": 12,
+  "peak_size_1x": [
+   112,
+   91
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/levelup/levelup.py: EFFECTS['nova']"
+}

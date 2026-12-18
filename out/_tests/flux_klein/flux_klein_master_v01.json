@@ -1,0 +1,15 @@
+{
+  "prompt": "Game character master sprite, strict SIDE VIEW in pure profile facing right, one character only, full body, centered with margins: a chunky armored forest warden hero, about 3 heads tall, thick mauve-brown outline, flat vector shapes, one dominant green hue in four values with a warm brown family and one gold accent, glowing amber eyes, holding a wooden-handled leaf-blade axe in the front hand, medium detail, clean smooth shapes. Background: flat solid pure magenta (#FF00FF), no shadow, no ground, no text.",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "provider": "cloudflare-workers-ai",
+  "size": "1024x1024",
+  "seed": 1480890430,
+  "refs": [],
+  "transparent": false,
+  "seconds": 2.9,
+  "neurons": 104.2,
+  "free_neurons_per_day": 10000,
+  "cost_usd": 0.00115,
+  "cost_note": "paid rate; 0 inside the free daily neurons",
+  "cost_is_estimate": true
+}

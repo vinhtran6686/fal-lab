@@ -1,0 +1,101 @@
+{
+ "id": "ranged/siege/mortar_flow",
+ "name": "Cối độc (vệt liền)",
+ "desc": "the mortar with ONE unbroken smoke ribbon that fades along the flight; the same landing",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "siege",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "medium",
+  "gas",
+  "flow",
+  "space:travel",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 40,
+ "frame_size_2x": [
+  550,
+  402
+ ],
+ "anchor_2x": [
+  26.0,
+  214.0
+ ],
+ "target_2x": [
+  406.0,
+  214.0
+ ],
+ "hit_frame": 12,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "poison",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "muzzle",
+   "kind": "rf_muzzle",
+   "role": "flash",
+   "z": "front",
+   "start": -0.35,
+   "end": -0.05
+  },
+  {
+   "id": "trail",
+   "kind": "rf_trail",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.35,
+   "end": 0.5
+  },
+  {
+   "id": "bolt",
+   "kind": "rf_shell",
+   "role": "core",
+   "z": "front",
+   "start": -0.35,
+   "end": 0.07
+  },
+  {
+   "id": "blast",
+   "kind": "rf_explode",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.86
+  },
+  {
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.933
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/mortar_flow_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "empty0: the first frame is empty",
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+  ],
+  "frames": 40,
+  "peak_frame": 13,
+  "peak_size_1x": [
+   193,
+   125
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/siege/siege.py: EFFECTS['mortar_flow']"
+}

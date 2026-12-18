@@ -1,0 +1,90 @@
+{
+ "id": "melee/unarmed/kick",
+ "name": "Đá quét",
+ "desc": "a kick that sweeps: long speed lines behind and a flat pointed flash",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "unarmed",
+  "one-shot",
+  "anchor:contact",
+  "medium",
+  "sweep",
+  "space:aim",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 16,
+ "frame_size_2x": [
+  314,
+  302
+ ],
+ "anchor_2x": [
+  160.0,
+  152.0
+ ],
+ "target_2x": [
+  300.0,
+  152.0
+ ],
+ "hit_frame": 2,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "wind",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.313
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.383
+  },
+  {
+   "id": "streaks",
+   "kind": "streaks",
+   "role": "accent",
+   "z": "front",
+   "start": -0.033,
+   "end": 0.163
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.466
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/kick_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 5 of 16 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
+  ],
+  "frames": 16,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   75,
+   74
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/unarmed/unarmed.py: EFFECTS['kick']"
+}
