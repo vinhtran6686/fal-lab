@@ -296,7 +296,7 @@ Vòng 25: user xin bỏ ba tia té ra sau của Gió B. Gió B bản 8 chỉ cò
 
 ### 2.19 Hiệu ứng trạng thái bám trên thân (vòng 26)
 
-Hiệu ứng ở lại trên mục tiêu sau khi trúng (debuff theo nguyên tố). Trong game thủ thành nó hiện trên nhiều quân cùng lúc, nên ba yêu cầu riêng: lặp liền không giật, đọc được ở cỡ 55 đến 60 px, nhẹ (không dùng trường nhiễu `field` / `paint`). Code ở khối `STATUS` cuối `vfx_elements.js`; mỗi thẻ có `loop: true` và `hit: 0`.
+Hiệu ứng ở lại trên mục tiêu sau khi trúng (debuff theo nguyên tố). Công thức đã duyệt và bài học: `element-vfx-lab-status-recipe.md`. Trong game thủ thành nó hiện trên nhiều quân cùng lúc, nên ba yêu cầu riêng: lặp liền không giật, đọc được ở cỡ 55 đến 60 px, nhẹ (không dùng trường nhiễu `field` / `paint`). Code ở khối `STATUS` cuối `vfx_elements.js`; mỗi thẻ có `loop: true` và `hit: 0`.
 
 1. **Lặp liền.** Mọi phần chuyển động là một trong hai thứ: (a) "khe" lặp một lần mỗi vòng (`slots(n, T, life, seed)`: n sự kiện mỗi vòng, tuổi tính theo `t` chia lấy dư cho `T`, sống quá một vòng thì vẽ thêm bản của vòng trước), hoặc (b) nhiễu đi vòng tròn (`pn(t, T, seed, f)`: `n2` lấy trên một đường tròn, `f` vòng mỗi chu kỳ). Mảnh gió dựng lại dùng `per` của `drawPiece` / `piecePath` cho cùng việc. Khung cuối và khung đầu trùng nhau (đã đo bằng hiệu điểm ảnh).
 2. **Phần trước và sau thân.** Như Gió E: thứ ở sau người (lưỡi lửa sau lưng, mảnh băng sau, nửa xa của vòng, tia điện sau lưng) vẽ ở lớp `back`, thứ trước người nhỏ và thấp để không che mặt.
