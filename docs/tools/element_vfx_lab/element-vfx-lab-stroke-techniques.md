@@ -42,6 +42,8 @@ Hai quy tắc chung cho cả hai cách: **không viền tối** (tách tông b�
 
 ## 3. Quy tắc chuyển động của nét
 
+0. Gọn trước, nhiều sau: nhiều lớp là lớp của cùng một vật (tông lồng nhau, bóng mờ, khói của nó). Nhiều vật khác nhau xuất hiện cùng lúc thì rối (bài học của Gió B bản 5).
+
 1. Báo trước, va chạm, tan biến (guide §2.1). Nét tan nguyên khối (sét, lưỡi gió), không vỡ vụn trừ khi vật liệu vỡ thật (băng, đá).
 2. Lớn hơn thì thêm mảnh, không phóng to một mảnh (bài học của nước té). Mảnh phụ chậm 0,03 đến 0,12 s so với mảnh chính.
 3. Nghĩ vật lý trước: khí bị đẩy ôm mép trước, chất lỏng chảy và loang sát đất, đá không đổi hình, khói và lá bị cuốn theo dòng.
@@ -55,10 +57,10 @@ Các thẻ "Gió A" đến "Gió H" trong phòng thử, khối `WIND` trong `vfx
 | Thẻ | Mượn từ | Nét dùng |
 |---|---|---|
 | Gió A: xoáy chém | Lửa tái tạo 2 (cách 1) | Hình xoáy chém dựng lại từ `ref/vfx/swirl-slash` (`rebuild_wind_swirl.py`), quầng nhòe, mảnh phụ lật ngược, sợi gió cuộn vào, móc xoáy lúc tan |
-| Gió B: lưỡi gió bay | Ảnh tham khảo (cách 1), Gió E, nước té | Mảnh luồng dựng lại có ba bóng mờ, tông chảy lệch, vòng khí đứng lúc bắn và lúc trúng, khói bong ra theo quán tính; trúng thì xuyên qua và té tung bảy luồng nhỏ ra sau người theo hình rẻ quạt, khói bị đẩy ra sau |
+| Gió B: lưỡi gió bay | Ảnh tham khảo (cách 1), nước té | Mảnh luồng dựng lại có hai bóng mờ, tông chảy lệch nhẹ; trúng thì xuyên qua và tách ba dòng mềm xòe ra sau người; vài cụm khói nhạt |
 | Gió C: lốc xoáy 2 | Sét quấn quanh người, làn khí của cầu nước | Dải thon trên các vòng elip quanh trục lắc, nửa gần trước người và nửa xa sau người, lá bị cuốn, bụi chân |
 | Gió D: gió quét | Ảnh tham khảo (cách 1), Gió E | Ba mảnh luồng ép dẹt sát đất có bóng mờ, hai luồng trên bị người làm lệch lên; mỗi luồng chạm người thì có vòng dẹt ôm thân và bùng nhỏ phía sau; bụi khói và lá bị hất |
 | Gió E: vòng gió trói | Ảnh tham khảo (cách 1) | Hai mảnh vòng dựng lại ép dẹt quanh người (cắt nửa vòng trước và sau), siết vào rồi bung, mảnh bùng dưới đất trồi lên; user khen rất đẹp |
 | Gió F: gió bốc | Ảnh tham khảo (cách 1), Gió E | Vòng siết dưới chân, mảnh lửa dưới đất bùng sau người, năm vòng gió leo dọc thân, khói xoắn ốc chia trước sau |
 | Gió G: dư chấn gió | Ảnh tham khảo (cách 1), Gió E | Vòng ôm ngực bị ép xuống, mảnh luồng lao xuống có bóng mờ, sóng vòng dẹt lan trên đất, mảnh bùng dưới đất, hai bùng ngang trượt ra hai bên, khói cuộn ra; ba nhịp yếu dần |
-| Gió H: vạn khí quy tông | Ảnh tham khảo (cách 1), Gió E, Gió B | Nhóm sợi gió nhỏ xoáy vào từng điểm tụ, kết thành cụm khí (vòng nhỏ quay quanh lõi sáng), phóng nối nhau theo đường cong có bóng mờ, mỗi lần trúng có vòng khí đứng và luồng té ra sau, cụm cuối bùng và nở vòng dẹt quanh người |
+| Gió H: vạn khí quy tông | Ảnh tham khảo (cách 1), Gió E, Gió B | Năm nhóm ba sợi gió nhỏ xoáy vào từng điểm tụ, kết thành cụm khí (vòng nhỏ quay quanh lõi sáng), phóng nối nhau theo đường cong có bóng mờ, mỗi lần trúng một dòng nhỏ xuyên ra sau, cụm cuối nở vòng dẹt quanh người |

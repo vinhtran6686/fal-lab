@@ -285,6 +285,8 @@ Vòng 21: user khen Gió E rất đẹp (hai vòng dựng lại ép dẹt ôm qu
 
 Vòng 22: user thấy gần như ổn hết, chỉ Gió B chưa linh hoạt: khi trúng phải té gió ra phía sau mục tiêu. Bản 5 của B: luồng xuyên qua người, dẹt lại, rồi bảy luồng nhỏ (cùng mảnh dựng lại, có bóng mờ) té tung ra sau theo hình rẻ quạt, mỗi luồng vọt nhanh rồi chậm, dài ra, mỏng đi, hơi cong, như nước té khi gặp vật cản; mảnh bùng ngang mờ đi để không che luồng té. User cũng xin thêm Gió H "vạn khí quy tông": bảy nhóm gió nhỏ (mảnh luồng thu nhỏ) lần lượt xoáy vào bảy điểm xếp rẻ quạt quanh người ra chiêu, kết thành cụm khí (vòng nhỏ quay quanh lõi sáng), rồi phóng nối nhau theo đường cong bậc hai cắm vào người, mỗi lần trúng có vòng khí đứng và ba luồng té ra sau, cụm cuối bùng dưới chân và nở vòng dẹt quanh người như Gió E.
 
+Vòng 23: user thấy bản 5 của B và bản đầu của H rối quá, xin đơn giản và mềm mại hơn. Bài học: nhiều lớp phải là lớp của cùng một vật (tông, bóng mờ, khói của nó), không phải nhiều vật khác nhau cùng lúc. Gió B bản 6 chỉ còn luồng bay với hai bóng mờ, xuyên qua người rồi tách thành ba dòng mềm xòe ra sau, vài cụm khói nhạt; bỏ vòng khí lúc bắn và lúc trúng, bùng ngang, khói vòng qua người. Gió H còn năm cụm, mỗi cụm ba sợi gió, mỗi lần trúng một dòng nhỏ xuyên ra sau, bỏ vòng khí từng lần trúng và bùng cuối, giữ vòng dẹt quanh người ở cụm cuối.
+
 ## 3. Cấu hình lớp của từng nguyên tố
 
 Bảng dưới lấy từ `vfx_elements.js` (lớp sau mục tiêu đứng đầu, rồi các lớp trước mục tiêu theo thứ tự vẽ). "Sống" là khoảng thời gian lớp được vẽ, tính từ đầu hiệu ứng.
@@ -795,24 +797,20 @@ Dài 1,50 s, va chạm lúc 0,30 s. Dải màu (tối đến sáng): `#1f5f56` `
 | Xoáy nhỏ ngược | Thân | thường | 0,42 đến 1,02 | Cùng hình xoáy, lật ngang, nhỏ 0,3 lần, chậm 0,12 s và hơi lệch lên: thêm một mảnh cắt chiều ngược. |
 | Móc xoáy tan | Tan biến | thường | 0,70 đến 1,50 | Năm móc xoáy (đường thẳng cuộn tròn ở đầu) sinh trên vòng xoáy, trôi ra ngoài và lên, mọc dài rồi rút đuôi lại và tan. |
 
-### Gió B: lưỡi gió bay: Luồng gió bay tới mềm và chảy, xuyên qua và té tung ra sau mục tiêu (bản 5)
+### Gió B: lưỡi gió bay: Luồng gió bay tới, xuyên qua và tách ba dòng mềm ra sau mục tiêu (bản 6)
 
-Dài 1,90 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+Dài 1,70 s, va chạm lúc 0,50 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
 
-- **Hình:** Mảnh "luồng có khói" dựng lại từ ảnh tham khảo, bay tới với ba bóng mờ nhạt dần theo sau (cảm giác mềm và nhanh), dài ra khi tăng tốc và co lại khi chậm; bốn tông năng lượng trượt lệch nhau và gợn chạy dọc thân từ đầu ra đuôi như dòng chảy. Lúc bắn để lại một vòng khí đứng nở ra; dọc đường khói tròn bong ra từ đầu luồng, trôi theo quán tính, bốc lên và nở. Trúng thì luồng xuyên qua người, dẹt lại và tách ra: bảy luồng nhỏ (cùng mảnh dựng lại, có bóng mờ) té tung ra phía sau người theo hình rẻ quạt, mỗi luồng vọt nhanh rồi chậm lại, dài ra, mỏng đi, hơi uốn cong, như nước té khi gặp vật cản; mảnh "bùng ngang" mờ hơn bung ra phía sau, hai vòng khí đứng ôm quanh thân nở ra (nửa sau vẽ sau người), khói bị đẩy vòng qua người ra phía sau.
-- **Màu:** Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; khói xám xanh #58646a, #85929a; quầng là chính hình làm nhòe. Không viền tối.
-- **Nhịp:** Vòng khí lúc bắn nở trong 0,45 s; luồng bay 0,42 s, dài nhất ở giữa đường; trúng ở 0,5 s: luồng xuyên qua và tách trong 0,2 s, bảy luồng té ra sau trong 0,6 s (lệch nhịp tới 0,06 s), bùng ngang trong 0,14 s, hai vòng khí cách nhau 0,07 s nở trong 0,5 s, năng lượng tắt sau khoảng 0,6 s, khói tan sau khoảng 1,1 s.
+- **Hình:** Gọn và mềm: mảnh "luồng có khói" dựng lại từ ảnh tham khảo bay tới với hai bóng mờ nhạt theo sau, tông trượt lệch nhẹ và gợn chạy chậm dọc thân. Trúng thì luồng đi xuyên qua người, dẹt lại và tách thành ba dòng gió mềm (cùng mảnh, nhỏ hơn) xòe nhẹ ra phía sau người: một dòng chếch lên, một dòng thẳng, một dòng chếch xuống, mỗi dòng trôi ra rồi chậm dần, dài ra, mỏng đi và nhạt. Vài cụm khói nhẹ rơi lại dọc đường và sau người.
+- **Màu:** Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; khói xám xanh #58646a, #85929a nhạt; quầng là chính hình làm nhòe. Không viền tối.
+- **Nhịp:** Bay 0,42 s; trúng ở 0,5 s: luồng xuyên qua và dẹt lại trong khoảng 0,15 s, ba dòng tách ra trôi 0,8 s, nhanh rồi chậm, nhạt dần từ 0,3 s; khói tan sau cùng.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Khói bong ra (sau mục tiêu) | Tan biến | thường | 0,00 đến 1,90 | Chín cụm khói tròn hai tông bong ra từ đầu luồng suốt đường bay, trôi tiếp theo quán tính rồi phanh lại, bốc lên, nở và nhạt; một phần ba vẽ trước người. |
-| Khói vòng qua người (sau) (sau mục tiêu) | Va chạm | thường | 0,50 đến 1,90 | Khói bị luồng đẩy vòng qua thân, phần đi sau lưng. |
-| Vòng khí trúng (sau) (sau mục tiêu) | Va chạm | thường | 0,50 đến 1,15 | Nửa sau của hai vòng khí đứng ôm quanh thân lúc trúng. |
-| Khói luồng | Thân | thường | 0,00 đến 1,90 | Khói hai tông của các mảnh (vòng lúc bắn, luồng và bóng mờ, luồng té, bùng ngang, nửa trước vòng khí trúng), vẽ dưới năng lượng. |
-| Quầng | Quầng sáng | cộng sáng | 0,00 đến 1,90 | Lớp năng lượng ngoài cùng của các mảnh làm nhòe hai tầng. |
-| Năng lượng gió | Lõi | thường | 0,00 đến 1,90 | Bốn tông lồng nhau của các mảnh; tông sáng nằm lệch lên trước tông tối và gợn của chúng chạy dọc thân từ đầu ra đuôi, nên luồng trông như đang chảy. Ba bóng mờ chậm 0,03 s mỗi bóng, nhạt dần và to dần. Trúng thì luồng tách thành bảy luồng nhỏ té tung ra sau người theo hình rẻ quạt. |
-| Khói bong ra (trước) | Tan biến | thường | 0,00 đến 1,90 | Phần khói bong ra vẽ trước người. |
-| Khói vòng qua người (trước) | Va chạm | thường | 0,50 đến 1,90 | Khói bị luồng đẩy vòng qua thân, phần đi phía trước, nở ra và tan. |
+| Khói nhẹ (sau mục tiêu) | Tan biến | thường | 0,00 đến 1,70 | Năm cụm khói nhạt rơi lại dọc đường bay và ba cụm trôi ra sau người lúc trúng, nở chậm rồi tan. |
+| Khói luồng | Thân | thường | 0,00 đến 1,70 | Khói hai tông của luồng và ba dòng tách, vẽ dưới năng lượng. |
+| Quầng | Quầng sáng | cộng sáng | 0,00 đến 1,70 | Lớp năng lượng ngoài cùng làm nhòe hai tầng. |
+| Năng lượng gió | Lõi | thường | 0,00 đến 1,70 | Luồng bay với hai bóng mờ, rồi ba dòng gió mềm tách ra sau người, xòe nhẹ, chậm dần và nhạt. |
 
 ### Gió C: lốc xoáy 2: Lốc xoáy bằng các dải gió quấn vòng
 
@@ -906,19 +904,19 @@ Dài 2,40 s, va chạm lúc 0,30 s. Dải màu (tối đến sáng): `#1f5f56` `
 
 ### Gió H: vạn khí quy tông: Gồng khí tụ nhiều cụm gió rồi phóng hàng loạt vào mục tiêu (hiệu ứng mới)
 
-Dài 2,70 s, va chạm lúc 1,35 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+Dài 2,50 s, va chạm lúc 1,27 s. Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
 
-- **Hình:** Người ra chiêu đứng bên trái (ngoài khung thẻ): một vòng gió dẹt sáng lên dưới chân lúc gồng khí. Bảy nhóm gió nhỏ lần lượt bay xoáy vào bảy điểm xếp thành hình rẻ quạt phía trên và trước người ra chiêu, mỗi nhóm bốn sợi gió nhỏ (mảnh "luồng" dựng lại thu nhỏ) cuộn vào rồi kết thành một cụm khí: một vòng gió nhỏ quay tròn quanh lõi khí sáng, lơ lửng và dập dềnh. Đủ bảy cụm thì lần lượt phóng đi theo đường cong, mỗi cụm thành một luồng gió có bóng mờ, cắm vào người ở các độ cao khác nhau; mỗi lần trúng có một vòng khí đứng nở ra và ba luồng nhỏ té tung ra sau người. Cụm cuối trúng thì bùng dưới chân và một vòng gió dẹt nở quanh người như Gió E.
+- **Hình:** Người ra chiêu đứng bên trái (ngoài khung thẻ): một vòng gió dẹt sáng lên dưới chân lúc gồng khí. Năm nhóm gió nhỏ lần lượt bay xoáy vào năm điểm xếp thành hình rẻ quạt phía trên và trước người ra chiêu, mỗi nhóm ba sợi gió nhỏ (mảnh "luồng" dựng lại thu nhỏ) cuộn vào rồi kết thành một cụm khí: một vòng gió nhỏ quay tròn quanh lõi khí sáng, lơ lửng và dập dềnh. Đủ năm cụm thì lần lượt phóng đi theo đường cong mềm, mỗi cụm thành một luồng gió có bóng mờ, cắm vào người từ đầu xuống bụng; mỗi lần trúng chỉ một dòng gió nhỏ đi xuyên ra sau người rồi nhạt. Cụm cuối trúng thì một vòng gió dẹt nở quanh người như Gió E. Bản này đã làm gọn cho bớt rối.
 - **Màu:** Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; lõi cụm khí trắng xanh nhòe ra #9ee8d2; khói xám xanh #58646a, #85929a; quầng là chính hình làm nhòe. Không viền tối.
-- **Nhịp:** Gồng khí từ 0 s; bảy nhóm tụ lại cách nhau 0,1 s, mỗi nhóm cuộn vào trong 0,36 s; cụm đầu phóng ở 1,05 s, các cụm sau cách nhau 0,085 s, mỗi cụm bay 0,3 s nhanh dần; cụm đầu trúng ở 1,35 s, cụm cuối ở khoảng 1,86 s rồi bùng và tan tới 2,7 s.
+- **Nhịp:** Gồng khí từ 0 s; năm nhóm tụ lại cách nhau 0,12 s, mỗi nhóm cuộn vào trong 0,4 s; cụm đầu phóng ở 0,95 s, các cụm sau cách nhau 0,11 s, mỗi cụm bay 0,32 s nhanh dần; cụm đầu trúng ở 1,27 s, cụm cuối ở khoảng 1,71 s rồi vòng gió nở và tan tới 2,5 s.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Vòng cuối (sau) (sau mục tiêu) | Va chạm | thường | 1,05 đến 2,70 | Nửa sau của vòng gió dẹt nở quanh người khi cụm cuối trúng. |
-| Khói | Thân | thường | 0,00 đến 2,70 | Khói hai tông của vòng gồng khí, các cụm, các luồng phóng, vòng trúng và bùng cuối. |
-| Quầng | Quầng sáng | cộng sáng | 0,00 đến 2,70 | Lớp năng lượng ngoài cùng của mọi mảnh làm nhòe hai tầng. |
-| Gió tụ và phóng | Lõi | thường | 0,00 đến 2,70 | Vòng gồng khí dưới chân người ra chiêu; bốn sợi gió nhỏ xoáy vào mỗi điểm tụ; vòng gió nhỏ quay quanh mỗi cụm; mỗi cụm phóng thành luồng có bóng mờ theo đường cong, nhanh dần, cắm vào người; mỗi lần trúng có vòng khí đứng nở và ba luồng nhỏ té ra sau người; cụm cuối bùng dưới chân và nở vòng gió dẹt quanh người. |
-| Lõi cụm khí | Lõi | thường | 0,00 đến 2,70 | Lõi khí sáng trắng xanh ở giữa mỗi cụm, nở ra khi cụm kết lại, đập nhẹ khi chờ, đi theo cụm lúc phóng. |
+| Vòng cuối (sau) (sau mục tiêu) | Va chạm | thường | 0,95 đến 2,50 | Nửa sau của vòng gió dẹt nở quanh người khi cụm cuối trúng. |
+| Khói | Thân | thường | 0,00 đến 2,50 | Khói hai tông của vòng gồng khí, các cụm và các luồng phóng. |
+| Quầng | Quầng sáng | cộng sáng | 0,00 đến 2,50 | Lớp năng lượng ngoài cùng của mọi mảnh làm nhòe hai tầng. |
+| Gió tụ và phóng | Lõi | thường | 0,00 đến 2,50 | Vòng gồng khí dưới chân người ra chiêu; ba sợi gió nhỏ xoáy vào mỗi điểm tụ; vòng gió nhỏ quay quanh mỗi cụm; mỗi cụm phóng thành luồng có bóng mờ theo đường cong, nhanh dần, cắm vào người; mỗi lần trúng một dòng gió nhỏ xuyên ra sau người; cụm cuối nở vòng gió dẹt quanh người. |
+| Lõi cụm khí | Lõi | thường | 0,00 đến 2,50 | Lõi khí sáng trắng xanh ở giữa mỗi cụm, nở ra khi cụm kết lại, đập nhẹ khi chờ, đi theo cụm lúc phóng. |
 
 ### Ánh sáng: Cột sáng thánh
 
