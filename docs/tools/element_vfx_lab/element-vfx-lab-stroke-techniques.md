@@ -37,7 +37,8 @@ Hai quy tắc chung cho cả hai cách: **không viền tối** (tách tông b�
 | Té ra sau vật cản | Đòn đánh trúng trông có lực | Luồng xuyên qua rồi tách thành nhiều luồng nhỏ xòe hình rẻ quạt phía sau mục tiêu, mỗi luồng vọt nhanh rồi chậm, dài ra, mỏng đi (như nước té) | Gió H (Gió B bản 5 đến 7, đã bỏ) |
 | Tông chảy lệch | Mảnh dựng lại trông như dòng chảy, không như ảnh dán | Tông sáng lệch lên trước tông dưới, mỗi tông lắc theo hạt nhiễu riêng, gợn chạy dọc thân (`flow`, `lead` của `drawPiece`) | Gió B, D, F, G |
 | Khói phản ứng theo lực | Tương tác với mục tiêu | Khói bong ra mang quán tính, bị đẩy vòng qua người (chia trước sau), cuộn ra hai bên khi gió bạt | Gió B, F, G |
-
+| Lặp liền | Hiệu ứng trạng thái chạy mãi trên thân | Mỗi phần là một khe lặp một lần mỗi vòng (tuổi = thời gian chia lấy dư cho độ dài vòng) hoặc nhiễu lấy trên một đường tròn, nên khung cuối nối đúng khung đầu | `slots`, `pn` (STATUS), `per` của `drawPiece` |
+| Tô trong hình mục tiêu | Thân bị cháy hắt sáng, đóng sương, nhiễm độc, ướt | Màu hoặc vệt sáng cắt theo hình mục tiêu (trong game là mặt nạ alpha của sprite), đậm dần từ chân lên | `bodyPath`, `clipBody` (STATUS) |
 | Đổi màu theo bảng | Dùng lại hình đã duyệt cho nguyên tố khác | Giữ nguyên hình và nhịp, chỉ truyền bảng màu khác | Bóng tối 2 (từ lửa), Băng (từ đá) |
 
 ## 3. Quy tắc chuyển động của nét

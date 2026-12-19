@@ -2753,10 +2753,13 @@
     };
     // the layer as a path in the piece's own px, each point pushed by a smooth noise field that drifts with time
     // flow > 0 makes the warp pattern run back along the piece (toward local -x), so ripples travel down its body
-    function piecePath(name, l, t, amp, seed = 0, flow = 0) {
+    // per > 0: the warp drifts round a circle in noise space instead of along a line, so it repeats every per
+    // seconds (looping status effects); flow is ignored then
+    function piecePath(name, l, t, amp, seed = 0, flow = 0, per = 0) {
       const subs = parsePiece(name, l); if (!subs) return null;
-      const p = new Path2D(), k = .028;
-      const f = (x, y) => amp ? [x + amp * n2(x * k + seed + t * flow, y * k + t * 1.7), y + amp * n2(x * k + 31 + seed + t * flow, y * k - t * 1.7)] : [x, y];
+      const p = new Path2D(), k = .028, ca = per ? .9 * Math.cos(TAU * t / per) : 0, sa = per ? .9 * Math.sin(TAU * t / per) : 0;
+      const f = (x, y) => !amp ? [x, y] : per ? [x + amp * n2(x * k + seed + ca, y * k + sa), y + amp * n2(x * k + 31 + seed - sa, y * k + ca)]
+        : [x + amp * n2(x * k + seed + t * flow, y * k + t * 1.7), y + amp * n2(x * k + 31 + seed + t * flow, y * k - t * 1.7)];
       for (const s of subs) {
         let q = f(s[0], s[1]); p.moveTo(q[0], q[1]);
         for (let i = 2; i + 5 < s.length; i += 6) { const a = f(s[i], s[i + 1]), b = f(s[i + 2], s[i + 3]), e = f(s[i + 4], s[i + 5]); p.bezierCurveTo(a[0], a[1], b[0], b[1], e[0], e[1]); }
@@ -2773,15 +2776,15 @@
       if (o.clip) o.clip(c);
       if (part === 'smoke' && o.smoke > .01) {
         c.globalAlpha = Math.min(1, o.smoke);
-        for (const l of ['s0', 's1']) { const p = piecePath(name, l, t * .6, (o.amp || 0) * 1.4, (o.seed || 0) + 5, (o.flow || 0) * .5); if (p) { c.fillStyle = RCOL[l]; c.fill(p); } }
+        for (const l of ['s0', 's1']) { const p = piecePath(name, l, o.per ? t : t * .6, (o.amp || 0) * 1.4, (o.seed || 0) + 5, (o.flow || 0) * .5, o.per); if (p) { c.fillStyle = RCOL[l]; c.fill(p); } }
       } else if (part === 'energy' && o.energy > .01) {
         c.globalAlpha = Math.min(1, o.energy);
         ['e0', 'e1', 'e2', 'e3'].forEach((l, i) => {
-          const ds = o.flow ? i * .7 : 0, p = piecePath(name, l, t, o.amp || 0, (o.seed || 0) + ds, o.flow || 0); if (!p) return;
+          const ds = o.flow || o.per ? i * .7 : 0, p = piecePath(name, l, t, o.amp || 0, (o.seed || 0) + ds, o.flow || 0, o.per); if (!p) return;
           c.save(); if (o.lead) c.translate(o.lead * i, 0); c.fillStyle = RCOL[l]; c.fill(p); c.restore();
         });
       } else if (part === 'glow' && o.energy > .01) {
-        const p = piecePath(name, 'e0', t, o.amp || 0, o.seed || 0, o.flow || 0); if (p) { soft(c, p, WD.glow, .55 * o.energy, 10); soft(c, p, WD.far, .4 * o.energy, 30); }
+        const p = piecePath(name, 'e0', t, o.amp || 0, o.seed || 0, o.flow || 0, o.per); if (p) { soft(c, p, WD.glow, .55 * o.energy, 10); soft(c, p, WD.far, .4 * o.energy, 30); }
       }
       c.restore();
     }
@@ -2795,6 +2798,8 @@
       c.fillStyle = rgba(RCOL.s0, a); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
       c.fillStyle = rgba(RCOL.s1, a); c.beginPath(); c.arc(x - r * .18, y - r * .22, r * .72, 0, TAU); c.fill();
     }
+    // the approved wind drawing kit, shared with the looping status effects (STATUS block at the end of this file)
+    G.VFX_KIT = Object.assign(G.VFX_KIT || {}, { soft, smoothPath, ribbonPath, grad, ringAt, band, leaf, drawPiece, ringHalf, halfClip, puff2, WD, RCOL });
 
     /* ---- B. Lưỡi gió bay (bản 8): kept simple and soft: the rebuilt streak flies in with two faint after-images,
        two flattened rings wrap the target where it hits (like D and F), the streak goes through and fades ---- */
@@ -3366,6 +3371,504 @@
         },
       ],
     });
+  }
+
+  /* ============================ STATUS (looping, on the body) ============================ */
+  // Element status effects that stay on a unit after a hit (2026-12-19): burning, frozen, poisoned, shocked, wet and
+  // wind-bound. Built from the approved recipes (fire tones of "Lửa tái tạo 2", ice faces of "Băng 2", poison blobs of
+  // "Độc", the white-core bolts of "Sét 2", water tones of the water ball, the rebuilt rings of "Gió E"). Each card is
+  // a seamless loop of `dur` seconds (loop: true): every moving part is either a slot that repeats once per loop or a
+  // noise taken round a circle (pn), so the last frame runs into the first. They stay light (no noise grids) because
+  // a tower defense map shows them on many units at once; parts that tint the body are clipped to the target
+  // dummy here and would use the unit sprite's mask in the game.
+  {
+    const KIT = G.VFX_KIT || {};
+    const OFF = 6000;
+    const mod = (a, b) => ((a % b) + b) % b;
+    // periodic noise: n2 taken round a circle, f whole turns per loop of T seconds
+    const pn = (t, T, s, f = 1, r = .8) => n2(s * 3.17 + r * Math.cos(TAU * f * t / T), s * 1.71 + r * Math.sin(TAU * f * t / T));
+    // the house glow (as in WIND): the path drawn far off the canvas, only its blurred shadow lands here
+    function soft(c, path, colr, a, blur) {
+      if (a <= .002 || !path) return;
+      const m = c.getTransform(), sc = Math.hypot(m.a, m.b) || 1;
+      c.save(); c.translate(-OFF / sc, 0); c.fillStyle = '#000';
+      c.shadowColor = rgba(colr, Math.min(1, a)); c.shadowBlur = blur * sc; c.shadowOffsetX = OFF * m.a / sc; c.shadowOffsetY = OFF * m.b / sc;
+      c.fill(path); c.restore();
+    }
+    // slots: n events per loop, each with fixed random params; each(t) calls fn(age, slot) for every live copy
+    function slots(n, T, life, seed, mk) {
+      const r = rng(seed), S = arr(n, k => Object.assign({ o: (k + r.r(-.35, .35)) / n * T, k }, mk ? mk(r, k) : {}));
+      S.each = (t, fn) => { for (const s of S) for (let a = mod(t - s.o, T); a < (s.life || life); a += T) fn(a, s, a / (s.life || life)); };
+      return S;
+    }
+    // the target dummy's outline (vfx_engine.js dummy), used to tint the body; in the game: the sprite's alpha
+    const BODY = { x0: 218.5, x1: 261.5, top: 276.5, bot: 349.5, hx: 240, hy: 264, hr: 18.5 };
+    function bodyPath() { const p = new Path2D(); p.roundRect(BODY.x0, BODY.top, BODY.x1 - BODY.x0, BODY.bot - BODY.top, 15); p.moveTo(BODY.hx + BODY.hr, BODY.hy); p.arc(BODY.hx, BODY.hy, BODY.hr, 0, TAU); return p; }
+    const BP = bodyPath();
+    const clipBody = c => c.clip(BP, 'nonzero');
+    // point on the body outline at height y on side sd (-1 left, 1 right)
+    const edge = (y, sd) => [BODY.hx + sd * (y < BODY.top + 4 ? Math.sqrt(Math.max(0, BODY.hr * BODY.hr - (y - BODY.hy) ** 2)) : (BODY.x1 - BODY.x0) / 2), y];
+    const card = o => Object.assign({ hit: 0, loop: true, build() { return {}; } }, o);
+    const LOOPT = T => 'Lặp liền ' + T.toFixed(1).replace('.', ',') + ' s (khung cuối nối vào khung đầu, không giật).';
+
+    /* ---- 1. Cháy: small fire tongues on the body, nested like the approved fire (red-orange band holding orange
+       holding cream), blurred glow, tips that pinch off and rise, embers and a thin smoke ---- */
+    {
+      const T = 1.6;
+      const F = { rim: '#f0561c', mid: '#ffad3a', core: '#fff1c6', hot: '#ff5a14', far: '#b8300c', s0: '#664a58', s1: '#86666f', ember: '#ffd27a' };
+      function tonguePath(x, y, w, h, bx, p = new Path2D()) {
+        p.moveTo(x - w, y);
+        p.bezierCurveTo(x - w * 1.15, y - h * .45, x + bx * .4 - w * .5, y - h * .7, x + bx, y - h);
+        p.bezierCurveTo(x + bx * .4 + w * .55, y - h * .68, x + w * 1.15, y - h * .4, x + w, y);
+        p.bezierCurveTo(x + w * .6, y + w * .5, x - w * .6, y + w * .5, x - w, y); p.closePath(); return p;
+      }
+      // emitters on the body: [x, y, half width, height, back]
+      const EM = [[226, 292, 11, 46, 1], [254, 290, 11.5, 52, 1], [240, 264, 10, 42, 1], [233, 278, 8, 36, 1], [248, 278, 8, 34, 1], [217, 320, 8, 34, 1], [263, 316, 8, 38, 1],
+        [221, 344, 7, 20, 0], [259, 343, 7, 22, 0], [219.5, 302, 5, 16, 0], [260.5, 298, 5, 15, 0], [241, 348, 6, 13, 0]];
+      const licks = EM.map((e, i) => slots(2, T, .46, 40 + i * 7, r => ({ dx: r.r(-3, 3) })));
+      const embers = slots(9, T, .95, 77, r => ({ x: r.r(222, 258), y: r.r(282, 338), vx: r.r(-14, 14), vy: r.r(-95, -60), s: r.r(1.1, 2.1), ph: r.r(0, TAU) }));
+      const smoke = slots(4, T, 1.5, 91, r => ({ x: r.r(232, 248), vx: r.r(-8, 8), r0: r.r(6, 9) }));
+      const shapeOf = (t, i) => {
+        const [x, y, w, h] = EM[i], s = i * 5.3;
+        const hh = h * (.8 + .28 * pn(t, T, s, 2)), bx = 3 * Math.sin(TAU * t / T) + 4 * pn(t, T, s + 9, 1) + 2.5 * pn(t, T, s + 4, 3), ww = w * (1 + .12 * pn(t, T, s + 2, 3));
+        return { x, y, w: ww, h: hh, bx, s };
+      };
+      // one emitter as three nested tones (each inner tone sits lower and leans on its own noise, so they slide)
+      const tones = (t, i) => {
+        const o = shapeOf(t, i), m = 1.6 * pn(t, T, o.s + 13, 2);
+        const out = [[F.rim, tonguePath(o.x, o.y, o.w, o.h, o.bx)], [F.mid, tonguePath(o.x, o.y + .5, o.w * .68, o.h * .68, o.bx * .75 + m)], [F.core, tonguePath(o.x, o.y + 1, o.w * .38, o.h * .38, o.bx * .5 + m * .6)]];
+        licks[i].each(t, (a, s, u) => {
+          const k = ease.outQ(u), sz = 1 - u, lx = o.x + o.bx * .9 + s.dx, ly = o.y - o.h * (.72 + .5 * k);
+          if (sz < .08) return;
+          out.push([F.rim, tonguePath(lx, ly, o.w * .42 * sz, o.w * 1.5 * sz + 2, s.dx * .4)]);
+          if (sz > .3) out.push([F.mid, tonguePath(lx, ly + .4, o.w * .24 * sz, o.w * .9 * sz, s.dx * .3)]);
+        });
+        return out;
+      };
+      const fire = back => (c, t) => {
+        const all = [];
+        EM.forEach((e, i) => { if (!!e[4] === back) all.push(tones(t, i)); });
+        const g = new Path2D(); for (const tn of all) for (const [cl, p] of tn) if (cl === F.rim) g.addPath(p);
+        c.save(); c.globalCompositeOperation = 'lighter'; soft(c, g, F.hot, .55, 9); soft(c, g, F.far, .4, 24); c.restore();
+        for (const cl of [F.rim, F.mid, F.core]) { c.fillStyle = cl; for (const tn of all) for (const [k, p] of tn) if (k === cl) c.fill(p); }
+      };
+      ELEMENTS.push(card({
+        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa bám trên thân, lặp liền', dur: T,
+        pal: ['#4a0c06', '#b8300c', '#f0561c', '#ff8a2a', '#ffad3a', '#fff1c6', '#fff8e2'], accent: '#ff8a2a',
+        shape: 'Mười hai lưỡi lửa bám trên thân: bảy lưỡi sau lưng (hai vai, sau đầu, hai bên cổ, hai bên sườn) cao vượt đầu, năm lưỡi nhỏ trước người ở viền hai tay, hai chân và giữa chân, để mặt và ngực vẫn rõ. Mỗi lưỡi là ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), tông trong thấp hơn và nghiêng theo nhiễu riêng nên trượt lệch nhau; đỉnh lưỡi đứt thành giọt lửa nhỏ bay lên, teo lại. Tàn lửa bay lên, khói mỏng bốc lên trên ngọn lửa.',
+        colour: 'Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính lưỡi lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím #664a58, #86666f nhạt. Không viền tối.',
+        timing: LOOPT(T) + ' Mỗi lưỡi phập phồng hai nhịp mỗi vòng, đứt ngọn hai lần mỗi vòng (lệch nhau giữa các lưỡi); tàn lửa sống 0,95 s, khói 1,5 s.',
+        layers: [
+          { id: 'smoke', name: 'Khói mỏng', role: 'Khói', blend: 'normal', back: true, t: [0, T],
+            desc: 'Bốn cụm khói nhỏ hai tông bốc lên trên ngọn lửa sau đầu, nở ra và nhạt dần, lệch nhịp nhau.',
+            draw(c, t) {
+              smoke.each(t, (a, s, u) => {
+                const x = s.x + s.vx * a + 6 * Math.sin(a * 3 + s.k), y = 232 - 40 * a, r = s.r0 + 12 * u, al = .26 * smooth(0, .25, u) * (1 - u);
+                for (const [cl, k, dx, dy] of [[F.s0, 1, 0, 0], [F.s1, .7, -r * .18, -r * .22]]) {
+                  const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r * k); g.addColorStop(0, rgba(cl, al)); g.addColorStop(.7, rgba(cl, al * .8)); g.addColorStop(1, rgba(cl, 0));
+                  c.fillStyle = g; c.beginPath(); c.arc(x + dx, y + dy, r * k, 0, TAU); c.fill();
+                }
+              });
+            } },
+          { id: 'fireB', name: 'Lửa (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
+            desc: 'Bảy lưỡi lửa sau lưng (vai, sau đầu, cổ, sườn) cao vượt đầu, ba tông lồng nhau, quầng nhòe hai tầng; ngọn đứt thành giọt lửa bay lên.',
+            draw: fire(true) },
+          { id: 'heat', name: 'Ánh lửa hắt', role: 'Quầng sáng', blend: 'add', t: [0, T],
+            desc: 'Ánh cam hắt lên thân mục tiêu từ dưới lên, chập chờn theo lửa (chỉ trong hình mục tiêu).',
+            draw(c, t) {
+              const k = .8 + .2 * pn(t, T, 3, 4);
+              c.save(); clipBody(c);
+              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - 10); g.addColorStop(0, rgba(F.hot, .26 * k)); g.addColorStop(.6, rgba(F.hot, .1 * k)); g.addColorStop(1, rgba(F.hot, .03 * k));
+              c.fillStyle = g; c.fillRect(BODY.x0, BODY.hy - BODY.hr, BODY.x1 - BODY.x0, BODY.bot - BODY.hy + BODY.hr); c.restore();
+            } },
+          { id: 'fireF', name: 'Lửa (trước)', role: 'Thân', blend: 'normal', t: [0, T],
+            desc: 'Năm lưỡi lửa nhỏ trước người ở viền hai tay, hai chân và giữa chân, thấp để mặt và ngực vẫn rõ.',
+            draw: fire(false) },
+          { id: 'embers', name: 'Tàn lửa', role: 'Tia lửa', blend: 'add', t: [0, T],
+            desc: 'Chín đốm tàn lửa vàng bay lên từ thân, lắc ngang, nhỏ dần rồi tắt.',
+            draw(c, t) {
+              embers.each(t, (a, s, u) => {
+                const x = s.x + s.vx * a + 4 * Math.sin(a * 9 + s.ph), y = s.y + s.vy * a + 18 * a * a, r = s.s * (1 - .6 * u), al = smooth(0, .1, u) * (1 - u);
+                glow(c, x, y, r * 4, a2 => rgba(F.hot, a2), .5 * al); c.fillStyle = rgba(F.ember, al); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+              });
+            } },
+        ],
+      }));
+    }
+
+    /* ---- 2. Đóng băng: the target locked in a crust of ice shards (Băng 2 faces: hard tones, see-through 80 %),
+       frost on the body, a light glint that sweeps across the ice, twinkles, cold mist creeping out at the feet ---- */
+    {
+      const T = 2.4;
+      const IC = { top: '#f6fdff', lit: '#d8f3ff', front: '#7cc8f0', side: '#3d86c8', deep: '#24508f', glow: '#8fdcff', mist: '#d8f3ff', frost: '#cdeeff' };
+      // shards: [base x, base y, lean (rad, + right), length, width, back]
+      const SH = [[228, 349, -.32, 50, 17, 1], [241, 350, .04, 62, 19, 1], [255, 349, .36, 48, 16, 1], [218, 347, -.75, 30, 13, 1], [263, 347, .8, 28, 12, 1],
+        [213, 353, -.72, 30, 13, 0], [229, 356, -.22, 38, 15, 0], [247, 357, .18, 34, 14, 0], [265, 353, .62, 28, 12, 0], [239, 359, -.02, 22, 11, 0],
+        [224, 283, -.9, 15, 7, 1], [257, 284, .85, 17, 7, 0], [219, 316, -1.25, 13, 6, 0], [262, 312, 1.2, 12, 6, 1]];
+      const shard = ([x, y, ang, len, w0]) => {
+        const w = w0 * 1.3;
+        const ux = Math.sin(ang), uy = -Math.cos(ang), px = -uy, py = ux;
+        const P2 = (a, b) => [x + ux * a + px * b, y + uy * a + py * b];
+        const bl = P2(0, -w / 2), br = P2(0, w / 2), sl = P2(len * .72, -w * .44), sr = P2(len * .72, w * .44), tip = P2(len, 0), ax = P2(len * .66, w * .05), ab = P2(0, w * .08);
+        const path = new Path2D(); [bl, sl, tip, sr, br].forEach((q, i) => i ? path.lineTo(q[0], q[1]) : path.moveTo(q[0], q[1])); path.closePath();
+        const lit = new Path2D(); [bl, sl, tip, ax, ab].forEach((q, i) => i ? lit.lineTo(q[0], q[1]) : lit.moveTo(q[0], q[1])); lit.closePath();
+        const cap = new Path2D(); [sl, tip, P2(len * .8, w * .1), P2(len * .7, -w * .1)].forEach((q, i) => i ? cap.lineTo(q[0], q[1]) : cap.moveTo(q[0], q[1])); cap.closePath();
+        return { path, lit, cap, tip, x, y, ux, uy, px, py, len, w };
+      };
+      const SHP = SH.map(shard);
+      const twinkle = slots(6, T, .5, 33, r => ({ i: r.i(0, SH.length - 1), f: r.r(.6, .95) }));
+      const mist = slots(6, T, 2.2, 54, (r, k) => ({ a: (k + r.r(-.2, .2)) / 6 * TAU, r0: r.r(7, 11), sp: r.r(10, 16) }));
+      const drawIce = back => (c, t) => {
+        const list = SHP.filter((s, i) => !!SH[i][5] === back);
+        const g = new Path2D(); for (const s of list) g.addPath(s.path);
+        c.save(); c.globalCompositeOperation = 'lighter'; soft(c, g, IC.glow, .3, 10); c.restore();
+        c.save(); c.globalAlpha = .8;
+        for (const s of list) {
+          c.fillStyle = grad2(c, s, IC.side, IC.deep); c.fill(s.path);
+          c.fillStyle = grad2(c, s, IC.lit, IC.front); c.fill(s.lit);
+          c.fillStyle = IC.top; c.fill(s.cap);
+        }
+        c.restore();
+        // a light band that sweeps up each shard once a loop (each shard on its own phase), only inside the ice
+        c.save(); c.globalCompositeOperation = 'lighter';
+        list.forEach((s, j) => {
+          const u = mod(t / T + j * .23, 1); if (u > .45) return;
+          const k = u / .45, a = Math.sin(Math.PI * k) * .5;
+          c.save(); c.clip(s.path);
+          const cx = s.x + s.ux * s.len * (k * 1.2 - .1), cy = s.y + s.uy * s.len * (k * 1.2 - .1);
+          const gr = c.createLinearGradient(cx - s.ux * 6, cy - s.uy * 6, cx + s.ux * 6, cy + s.uy * 6);
+          gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, rgba('#ffffff', a)); gr.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = gr; c.fill(s.path); c.restore();
+        });
+        c.restore();
+      };
+      const grad2 = (c, s, a, b) => { const g = c.createLinearGradient(s.x + s.ux * s.len, s.y + s.uy * s.len, s.x, s.y); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+      ELEMENTS.push(card({
+        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu bị khối băng khoá chân, lặp liền', dur: T,
+        pal: ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
+        shape: 'Một vỏ băng gồm các mảnh băng nhọn mọc từ chân lên tới hông (năm mảnh sau người, năm mảnh trước người thấp hơn), thêm vài mảnh nhỏ ở vai và hông. Mỗi mảnh là lăng trụ nhọn tô cứng như "Băng 2": mặt sáng bên trái, mặt tối bên phải, chóp trắng; trong suốt 80 % nên thấy mờ người phía sau. Thân phủ sương giá xanh nhạt, trắng dần về phía chân. Đứng yên, chỉ có ánh sáng quét chéo qua từng mảnh, đốm lấp lánh ở chóp và hơi lạnh bò ra sát đất.',
+        colour: 'Mặt sáng #d8f3ff xuống #7cc8f0, mặt tối #3d86c8 xuống #24508f, chóp #f6fdff; quầng xanh nhạt #8fdcff là chính các mảnh làm nhòe; sương trên thân #cdeeff. Không viền tối.',
+        timing: LOOPT(T) + ' Mỗi mảnh có một vệt sáng quét từ chân lên chóp trong khoảng 1 s mỗi vòng, lệch nhau; sáu đốm lấp lánh mỗi vòng; hơi lạnh sống 2,2 s.',
+        layers: [
+          { id: 'mist', name: 'Hơi lạnh', role: 'Khói', blend: 'normal', back: true, t: [0, T],
+            desc: 'Sáu làn hơi lạnh trắng xanh dẹt bò ra từ chân sát đất, nở rộng và nhạt dần (khí lạnh chìm xuống).',
+            draw(c, t) {
+              mist.each(t, (a, s, u) => {
+                const d = 14 + s.sp * a, x = P.x + Math.cos(s.a) * d, y = P.y + 3 + Math.sin(s.a) * d * K, r = s.r0 + 16 * u, al = .3 * smooth(0, .2, u) * (1 - u);
+                const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(IC.mist, al)); g.addColorStop(.6, rgba(IC.mist, al * .7)); g.addColorStop(1, rgba(IC.mist, 0));
+                c.fillStyle = g; c.save(); c.translate(x, y); c.scale(1, .38); c.translate(-x, -y); c.beginPath(); c.arc(x, y, r, 0, TAU); c.restore(); c.fill();
+              });
+            } },
+          { id: 'iceB', name: 'Băng (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
+            desc: 'Các mảnh băng sau người, vẽ trước khi vẽ mục tiêu nên mục tiêu đứng trong băng.',
+            draw: drawIce(true) },
+          { id: 'frost', name: 'Sương giá trên thân', role: 'Phụ', blend: 'normal', t: [0, T],
+            desc: 'Lớp sương xanh trắng phủ lên thân, đậm dần về phía chân, thở nhẹ (chỉ trong hình mục tiêu).',
+            draw(c, t) {
+              const k = .9 + .1 * pn(t, T, 8, 1);
+              c.save(); clipBody(c);
+              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - BODY.hr); g.addColorStop(0, rgba('#e9f9ff', .82 * k)); g.addColorStop(.45, rgba(IC.frost, .62 * k)); g.addColorStop(1, rgba('#aee4fb', .5 * k));
+              c.fillStyle = g; c.fill(BP); c.restore();
+            } },
+          { id: 'iceF', name: 'Băng (trước)', role: 'Thân', blend: 'normal', t: [0, T],
+            desc: 'Các mảnh băng trước người, thấp hơn mảnh sau (tới đùi), nên mặt và ngực vẫn rõ.',
+            draw: drawIce(false) },
+          { id: 'twinkle', name: 'Lấp lánh', role: 'Tia lửa', blend: 'add', t: [0, T],
+            desc: 'Sáu đốm sao bốn cánh trắng lóe lên ở gần chóp các mảnh, mỗi đốm 0,5 s.',
+            draw(c, t) {
+              twinkle.each(t, (a, s, u) => {
+                const p = SHP[s.i], x = p.x + p.ux * p.len * s.f, y = p.y + p.uy * p.len * s.f, k = Math.sin(Math.PI * u);
+                glow(c, x, y, 9 * k, a2 => rgba(IC.glow, a2), .6 * k); c.fillStyle = rgba('#ffffff', k); star(c, x, y, 6 * k, .16);
+              });
+            } },
+        ],
+      }));
+    }
+
+    /* ---- 3. Nhiễm độc: poison blobs of the approved "Độc" (round, two tones and a pale spot, no outline): bubbles
+       rising off the body that pop, drips falling into a small puddle at the feet, faint toxic fumes, a sick tint ---- */
+    {
+      const T = 2;
+      const PZ = { deep: '#0f3d24', dark: '#1f7034', mid: '#3aae46', body: '#76da4e', light: '#b8f46a', pale: '#eeffc8', glow: '#7dff52' };
+      const bubbles = slots(13, T, 1.05, 12, r => ({ y: r.r(284, 342), sd: r.s(), r0: skew(r, 2.8, 6, 1.6), vx: r.r(2, 10), in: r() < .35 ? r.r(4, 14) : 0, back: r() < .35 }));
+      const drips = slots(4, T, 1.1, 21);
+      drips.forEach((d, i) => Object.assign(d, { x: [222.5, 257.5, 233, 247][i], y: [328, 324, 347, 347][i] }));
+      const fumes = slots(6, T, 1.8, 29, r => ({ x: r.r(222, 258), y: r.r(262, 300), vx: r.r(-10, 10), r0: r.r(8, 12) }));
+      const pops = slots(5, T, .5, 44, r => ({ x: r.r(-18, 18), y: r.r(-3, 3) }));
+      function blob(c, x, y, r, a) {
+        if (a <= .01 || r < .5) return;
+        c.fillStyle = rgba(PZ.mid, a); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+        c.fillStyle = rgba(PZ.body, a); c.beginPath(); c.arc(x - r * .12, y - r * .14, r * .78, 0, TAU); c.fill();
+        c.fillStyle = rgba(PZ.light, a); c.beginPath(); c.arc(x - r * .24, y - r * .26, r * .5, 0, TAU); c.fill();
+        c.fillStyle = rgba(PZ.pale, a); c.beginPath(); c.arc(x - r * .34, y - r * .36, r * .28, 0, TAU); c.fill();
+      }
+      const bubbleLayer = back => (c, t) => bubbles.each(t, (a, s, u) => {
+        if (s.back !== back) return;
+        const [ex, ey] = edge(s.y, s.sd), x = ex - s.sd * s.in + s.sd * (2 + s.vx * a), y = ey - 30 * ease.outQ(u), pop = smooth(.88, 1, u);
+        const r = s.r0 * (.5 + .7 * smooth(0, .4, u)) * (1 + .6 * pop);
+        if (pop > .05) { c.strokeStyle = rgba(PZ.light, .9 * (1 - pop)); c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); return; }
+        blob(c, x, y, r, back ? .8 : 1);
+      });
+      const pool = (t, j) => wobbleLoop(P.x + 2, P.y + 5, [44, 35, 24][j], 3 + j, Math.cos(TAU * t / T) * .3, .16, 48, K * .9);
+      const fill = (c, pts, colr) => { c.fillStyle = colr; poly(c, pts); c.fill(); };
+      ELEMENTS.push(card({
+        id: 'st_poison', name: 'Nhiễm độc (trạng thái)', title: 'Bọt độc sủi trên thân, giọt độc rơi thành vũng, lặp liền', dur: T,
+        pal: ['#0f3d24', '#1f7034', '#3aae46', '#76da4e', '#b8f46a', '#eeffc8', '#ffffff'], accent: '#9be24a',
+        shape: 'Bọt độc tròn nhiều cỡ (ba tông như "Độc": xanh lá giữa, xanh tươi, xanh chanh, chấm sáng nhạt, không viền) mọc ra từ hai bên thân và trên thân, nổi lên, phồng to rồi vỡ thành vòng mảnh. Bốn giọt độc nhỏ từ tay và chân phồng ra, kéo dài rồi rơi xuống vũng độc nhỏ dưới chân (ba tông lồng nhau, mép uốn chậm, bọt vỡ trên mặt vũng). Làn khí độc mờ bốc lên quanh vai. Thân ngả màu xanh bệnh, đậm dần từ chân lên.',
+        colour: 'Một màu xanh độc: #3aae46, #76da4e, #b8f46a, chấm #eeffc8; vũng #1f7034 chứa #3aae46 chứa #76da4e; quầng xanh #7dff52 nhẹ dưới vũng; khí độc xanh lá nhạt. Không tím, không viền tối.',
+        timing: LOOPT(T) + ' Mười ba bọt mỗi vòng (mỗi bọt sống 1 s, vỡ trong 0,1 s cuối), bốn giọt rơi (phồng 0,5 s, rơi 0,3 s), năm bọt vỡ trên vũng, khí độc sống 1,8 s.',
+        layers: [
+          { id: 'glow', name: 'Lân quang', role: 'Quầng sáng', blend: 'add', back: true, t: [0, T],
+            desc: 'Quầng xanh mềm dưới vũng, thở nhẹ theo vòng.',
+            draw(c, t) { const k = .85 + .15 * Math.cos(TAU * t / T); const g = new Path2D(); const p = pool(t, 0); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); soft(c, g, PZ.glow, .35 * k, 14); } },
+          { id: 'pool', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [0, T],
+            desc: 'Vũng độc nhỏ dưới chân: ba tông lồng nhau, mép uốn chậm, tông sáng lệch lên trên.',
+            draw(c, t) { fill(c, pool(t, 0), rgba(PZ.dark, .85)); fill(c, pool(t, 1).map(q => [q[0] - 1, q[1] - 1]), rgba(PZ.mid, .9)); fill(c, pool(t, 2).map(q => [q[0] - 3, q[1] - 2]), rgba(PZ.body, .85)); } },
+          { id: 'fumesB', name: 'Khí độc (sau)', role: 'Khói', blend: 'normal', back: true, t: [0, T],
+            desc: 'Năm làn khí độc mờ bốc lên quanh vai và đầu, nở ra, nhạt dần.',
+            draw(c, t) {
+              fumes.each(t, (a, s, u) => {
+                const x = s.x + s.vx * a + 5 * Math.sin(a * 2.2 + s.k), y = s.y - 28 * a, r = s.r0 + 14 * u, al = .34 * smooth(0, .2, u) * (1 - u);
+                for (const [cl, k, d] of [[PZ.mid, 1, 0], [PZ.light, .62, -.25]]) {
+                  const g = c.createRadialGradient(x + r * d, y + r * d, 0, x + r * d, y + r * d, r * k); g.addColorStop(0, rgba(cl, al * k)); g.addColorStop(.6, rgba(cl, al * k * .7)); g.addColorStop(1, rgba(cl, 0));
+                  c.fillStyle = g; c.beginPath(); c.arc(x + r * d, y + r * d, r * k, 0, TAU); c.fill();
+                }
+              });
+            } },
+          { id: 'bubblesB', name: 'Bọt (sau)', role: 'Hạt', blend: 'normal', back: true, t: [0, T],
+            desc: 'Bọt độc mọc từ sau lưng, nhạt hơn bọt trước.',
+            draw: bubbleLayer(true) },
+          { id: 'tint', name: 'Thân nhiễm độc', role: 'Phụ', blend: 'normal', t: [0, T],
+            desc: 'Thân ngả xanh độc, đậm từ chân lên, thở theo vòng (chỉ trong hình mục tiêu).',
+            draw(c, t) {
+              const k = .85 + .15 * Math.cos(TAU * t / T + 1);
+              c.save(); clipBody(c);
+              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - BODY.hr); g.addColorStop(0, rgba(PZ.mid, .55 * k)); g.addColorStop(.55, rgba(PZ.body, .28 * k)); g.addColorStop(1, rgba(PZ.body, .12 * k));
+              c.fillStyle = g; c.fill(BP); c.restore();
+            } },
+          { id: 'drips', name: 'Giọt độc', role: 'Hạt', blend: 'normal', t: [0, T],
+            desc: 'Bốn giọt độc phồng ra ở tay và chân, kéo dài, rơi xuống vũng; chạm vũng thì nảy một vòng nhỏ.',
+            draw(c, t) {
+              drips.each(t, (a, s) => {
+                const grow = smooth(0, .5, a), fall = Math.max(0, a - .5), gy = P.y + 4 + (s.x - P.x) * .02, y = s.y + 2 + 3 * grow + .5 * 700 * fall * fall;
+                if (y < gy) { const r = 1.6 + 1.8 * grow; c.save(); c.translate(s.x, y); c.scale(1, 1 + .5 * grow + (fall > 0 ? .4 : 0)); blob(c, 0, 0, r, 1); c.restore(); }
+                else { const k = clamp((a - .5 - Math.sqrt(2 * (gy - s.y - 5) / 700)) / .3, 0, 1); c.strokeStyle = rgba(PZ.light, .8 * (1 - k)); c.lineWidth = 1.2; ellipse(c, s.x, gy, 3 + 9 * k, (3 + 9 * k) * K); c.stroke(); }
+              });
+            } },
+          { id: 'pops', name: 'Bọt vỡ trên vũng', role: 'Tan biến', blend: 'normal', t: [0, T],
+            desc: 'Năm bọt nhỏ phồng lên trên mặt vũng rồi vỡ.',
+            draw(c, t) {
+              pops.each(t, (a, s, u) => {
+                const x = P.x + s.x * 1.4, y = P.y + 5 + s.y, r = 1.8 + 3.4 * smooth(0, .7, u);
+                if (u < .8) blob(c, x, y - r * .6, r, 1); else { const k = (u - .8) / .2; c.strokeStyle = rgba(PZ.light, 1 - k); c.lineWidth = 1; ellipse(c, x, y, r + 4 * k, (r + 4 * k) * .5); c.stroke(); }
+              });
+            } },
+          { id: 'bubblesF', name: 'Bọt (trước)', role: 'Hạt', blend: 'normal', t: [0, T],
+            desc: 'Bọt độc mọc từ hai bên thân, nổi lên, phồng to rồi vỡ thành vòng mảnh.',
+            draw: bubbleLayer(false) },
+        ],
+      }));
+    }
+
+    /* ---- 4. Tê điện: short bolts of "Sét 2" (big white core, thin blue rim, two-tier blur) crawl over the body at
+       odd times, a few sparks fly off where they touch, three sparks circle over the head (stunned) ---- */
+    {
+      const T = 1.2;
+      const LC = { rim: '#5fc4ff', core: '#f2fcff', near: '#7fd8ff', far: '#2a6cff', tint: '#6fb8ff' };
+      // arc events: [start, length, from y, from side, to y, to side, back]
+      const EV = [[.0, .15, 290, -1, 332, 1, 0], [.12, .13, 262, 1, 312, -1, 1], [.26, .16, 318, -1, 292, 1, 0], [.4, .12, 342, 1, 300, 1, 1],
+        [.5, .15, 284, -1, 344, -1, 0], [.64, .13, 305, 1, 338, -1, 1], [.76, .16, 270, -1, 306, 1, 0], [.9, .12, 296, 1, 344, 1, 0], [1.03, .14, 330, -1, 280, 1, 1]];
+      const sparks = EV.map((e, i) => arr(3, j => { const r = rng(300 + i * 11 + j); return { vx: r.r(-80, 80), vy: r.r(-110, -40), end: j % 2 }; }));
+      const live = (t, e) => { const a = mod(t - e[0], T); return a < e[1] ? a : -1; };
+      // a jagged arc between two body points, bowing out in front of (or behind) the body
+      function arcPts(e, flick) {
+        const r = rng(1000 + Math.round(e[0] * 100) * 3 + flick), A = edge(e[2], e[3]), B = edge(e[4], e[5]);
+        const same = e[3] === e[5], bow = same ? e[3] * 18 : 0, my = (A[1] + B[1]) / 2 + (same ? 0 : 6);
+        const M = [same ? A[0] + bow : (A[0] + B[0]) / 2 + r.r(-6, 6), my];
+        const a = bolt(r, A[0], A[1], M[0], M[1], 7, 3), b = bolt(r, M[0], M[1], B[0], B[1], 7, 3);
+        return a.concat(b.slice(1));
+      }
+      function arcPath(pts, w0) {
+        const n = pts.length, L = [], R = [];
+        for (let i = 0; i < n; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+          const s = i / (n - 1), w = w0 * (.35 + .65 * Math.sin(Math.PI * s)) / 2;
+          L.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); R.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]);
+        }
+        const p = new Path2D(); L.concat(R.reverse()).forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p;
+      }
+      const arcs = back => (c, t) => {
+        EV.forEach((e, i) => {
+          if (!!e[6] !== back) return; const a = live(t, e); if (a < 0) return;
+          const flick = a > e[1] * .5 ? 1 : 0, pts = arcPts(e, flick), k = back ? .7 : 1, fade = 1 - smooth(e[1] * .7, e[1], a);
+          const outer = arcPath(pts, (back ? 5.5 : 8)), inner = arcPath(pts, (back ? 3 : 4.8));
+          c.save(); c.globalCompositeOperation = 'lighter'; soft(c, outer, LC.near, .9 * k * fade, 7); soft(c, outer, LC.far, .55 * k * fade, 20); c.restore();
+          c.globalAlpha = fade; c.fillStyle = LC.rim; c.fill(outer); c.fillStyle = LC.core; c.fill(inner); c.globalAlpha = 1;
+          // a short branch off the middle
+          const m = pts[Math.floor(pts.length * .45)], r = rng(77 + i + flick), br = bolt(r, m[0], m[1], m[0] + r.r(-14, 14), m[1] + r.r(6, 16), 4, 2);
+          c.globalAlpha = fade; c.fillStyle = LC.rim; c.fill(arcPath(br, 2.6)); c.fillStyle = LC.core; c.fill(arcPath(br, 1.2)); c.globalAlpha = 1;
+        });
+      };
+      const on = t => { let m = 0; for (const e of EV) { const a = live(t, e); if (a >= 0) m = Math.max(m, 1 - a / e[1]); } return m; };
+      // stun: three sparks orbiting a flat ring above the head; near half (sin > 0) in front, far half behind
+      const orbit = front => (c, t) => {
+        for (let j = 0; j < 3; j++) {
+          for (let g = 0; g < 4; g++) {
+            const ang = TAU * (t / T + j / 3) - g * .12, near = Math.sin(ang) > 0; if (near !== front) continue;
+            const x = P.x + Math.cos(ang) * 23, y = 232 + Math.sin(ang) * 7, s = (g ? 2 - g * .35 : 6.5) * (front ? 1 : .75), al = (g ? .5 - g * .1 : 1) * (front ? 1 : .6);
+            if (!g) { glow(c, x, y, 14, a2 => rgba(LC.near, a2), .8 * al); c.fillStyle = rgba(LC.rim, al); star(c, x, y, s * 1.3, .22); c.fillStyle = rgba(LC.core, al); star(c, x, y, s, .2); }
+            else { c.fillStyle = rgba(LC.rim, al); c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); }
+          }
+        }
+      };
+      ELEMENTS.push(card({
+        id: 'st_shock', name: 'Tê điện (trạng thái)', title: 'Tia điện bò trên thân, sao điện quay trên đầu (choáng), lặp liền', dur: T,
+        pal: ['#0b1640', '#1d47d6', '#2f7dff', '#5fc4ff', '#a8e6ff', '#e4f8ff', '#ffffff'], accent: '#7fd8ff',
+        shape: 'Chín tia điện ngắn nhảy giữa hai điểm trên viền thân vào những lúc lệch nhịp, nối nhau nên lúc nào cũng có một tia (sáu tia vòng trước người, ba tia sau lưng mờ hơn), mỗi tia gấp khúc như "Sét 2": dày ở giữa, nhọn hai đầu, lõi trắng to và viền xanh mảnh, đổi hình một lần giữa chừng như chớp, có một nhánh nhỏ. Lúc có tia, thân loé xanh và quầng điện quanh viền thân sáng lên. Tia lửa nhỏ văng ra ở hai đầu tia rồi rơi. Trên đầu, ba sao điện quay trên một vòng dẹt (nửa xa vẽ sau đầu) kéo theo vệt chấm: dấu hiệu bị choáng.',
+        colour: 'Lõi #f2fcff, viền #5fc4ff, quầng hai tầng xanh lơ #7fd8ff gần và xanh lam #2a6cff xa (chính tia làm nhòe); thân loé #6fb8ff. Không viền tối, không làm tối nền.',
+        timing: LOOPT(T) + ' Chín tia mỗi vòng, mỗi tia sống 0,12 đến 0,16 s và đổi hình ở giữa; sao quay một vòng mỗi 1,2 s; tia lửa sống 0,3 s.',
+        layers: [
+          { id: 'orbitB', name: 'Sao choáng (sau)', role: 'Phụ', blend: 'normal', back: true, t: [0, T], desc: 'Nửa xa vòng sao trên đầu, nhỏ và nhạt, vẽ sau đầu.', draw: orbit(false) },
+          { id: 'arcsB', name: 'Tia điện (sau)', role: 'Lõi', blend: 'normal', back: true, t: [0, T], desc: 'Ba tia điện sau lưng, mảnh và nhạt hơn, ló ra hai bên thân.', draw: arcs(true) },
+          { id: 'aura', name: 'Quầng điện', role: 'Quầng sáng', blend: 'add', back: true, t: [0, T],
+            desc: 'Quầng xanh mềm quanh viền thân, sáng lên khi có tia (chính hình mục tiêu làm nhòe), để còn đọc được ở cỡ game.',
+            draw(c, t) { const k = .35 + .65 * on(t); soft(c, BP, LC.near, .45 * k, 8); soft(c, BP, LC.far, .3 * k, 22); } },
+          { id: 'flash', name: 'Thân loé điện', role: 'Chớp', blend: 'add', t: [0, T],
+            desc: 'Thân loé xanh nhạt mỗi khi có tia, tắt theo tia (chỉ trong hình mục tiêu).',
+            draw(c, t) { const k = on(t); if (k <= 0) return; c.save(); clipBody(c); c.fillStyle = rgba(LC.tint, .24 * k); c.fill(BP); c.restore(); } },
+          { id: 'arcsF', name: 'Tia điện (trước)', role: 'Lõi', blend: 'normal', t: [0, T], desc: 'Sáu tia điện vòng qua trước người, lõi trắng to, viền xanh mảnh, quầng nhòe hai tầng, một nhánh nhỏ.', draw: arcs(false) },
+          { id: 'sparks', name: 'Tia lửa điện', role: 'Tia lửa', blend: 'add', t: [0, T],
+            desc: 'Ba tia lửa nhỏ văng ra từ hai đầu mỗi tia điện, rơi theo trọng lực, tắt trong 0,3 s.',
+            draw(c, t) {
+              EV.forEach((e, i) => {
+                const a = mod(t - e[0], T); if (a > .3) return;
+                for (const s of sparks[i]) {
+                  const o = s.end ? edge(e[4], e[5]) : edge(e[2], e[3]), x = o[0] + s.vx * a, y = o[1] + s.vy * a + 260 * a * a, vx = s.vx, vy = s.vy + 520 * a, l = Math.hypot(vx, vy) || 1, al = 1 - a / .3;
+                  c.strokeStyle = rgba(LC.core, al); c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x - vx / l * 5, y - vy / l * 5); c.stroke();
+                }
+              });
+            } },
+          { id: 'orbitF', name: 'Sao choáng (trước)', role: 'Phụ', blend: 'normal', t: [0, T], desc: 'Ba sao điện bốn cánh quay quanh vòng dẹt trên đầu, kéo vệt chấm xanh.', draw: orbit(true) },
+        ],
+      }));
+    }
+
+    /* ---- 5. Ướt: water of the approved water ball (translucent blues, pale rim, white spot): drops slide down
+       the body, drip off the hands and feet into a thin puddle with ripples, a wet sheen runs down the body ---- */
+    {
+      const T = 2;
+      const WS = { deep: '#2470d2', mid: '#4ab2f2', top: '#b4efff', white: '#ffffff', dark: '#134a98' };
+      const slide = slots(7, T, 1.5, 15, r => ({ y0: r.r(262, 300), sd: r.s(), inset: r.r(3, 13), s: r.r(2.6, 3.6) }));
+      const DP = [[219.5, 322], [260.5, 318], [229, 349], [251, 349]];
+      const drips = slots(4, T, 1.4, 27, r => ({}));
+      drips.forEach((d, i) => Object.assign(d, { x: DP[i][0], y: DP[i][1], gy: P.y + 3 + (i < 2 ? 4 : 1) }));
+      function drop(c, x, y, s, st, a = 1) {
+        // a teardrop with its point up (water pulled down), mid blue with a pale side and a white spot
+        c.save(); c.translate(x, y); c.scale(1, st);
+        const p = new Path2D(); p.moveTo(0, -s * 2.2); p.bezierCurveTo(s * .5, -s * 1.1, s, -s * .4, s, s * .1); p.arc(0, s * .1, s, 0, Math.PI); p.bezierCurveTo(-s, -s * .4, -s * .5, -s * 1.1, 0, -s * 2.2); p.closePath();
+        c.fillStyle = rgba(WS.mid, .9 * a); c.fill(p);
+        c.fillStyle = rgba(WS.top, .9 * a); c.beginPath(); c.arc(-s * .28, -s * .2, s * .5, 0, TAU); c.fill();
+        c.fillStyle = rgba(WS.white, a); c.beginPath(); c.arc(-s * .35, -s * .35, s * .22, 0, TAU); c.fill();
+        c.restore();
+      }
+      const puddle = (t, j) => wobbleLoop(P.x + 1, P.y + 4, [38, 30][j], 11 + j, Math.cos(TAU * t / T) * .25, .08, 40, K * .85);
+      const ripples = (c, t) => drips.each(t, (a, s) => {
+        const tf = .55 + Math.sqrt(2 * (s.gy - s.y) / 900), k = (a - tf) / .5; if (k < 0 || k > 1) return;
+        c.strokeStyle = rgba(WS.top, .75 * (1 - k)); c.lineWidth = 1.2; ellipse(c, s.x, s.gy, 2 + 11 * k, (2 + 11 * k) * K); c.stroke();
+        if (k < .5) for (let j = 0; j < 3; j++) { const q = k / .5, ang = -Math.PI / 2 + (j - 1) * .7, x = s.x + Math.cos(ang) * 6 * q, y = s.gy - 9 * q + 14 * q * q; c.fillStyle = rgba(WS.top, 1 - q); c.beginPath(); c.arc(x, y, 1.2, 0, TAU); c.fill(); }
+      });
+      ELEMENTS.push(card({
+        id: 'st_wet', name: 'Ướt (trạng thái)', title: 'Nước chảy trên thân, nhỏ giọt thành vũng, lặp liền', dur: T,
+        pal: ['#0b2a5c', '#134a98', '#2470d2', '#4ab2f2', '#b4efff', '#e8fdff', '#ffffff'], accent: '#4ab2f2',
+        shape: 'Bảy giọt nước trượt xuống dọc thân (từ đầu, vai và ngực) (giọt hình hạt lệ đầu nhọn chỉ lên, tông xanh giữa, mặt sáng và chấm trắng như quả cầu nước), chậm rồi nhanh dần. Bốn giọt phồng ra ở hai tay và hai chân, rơi xuống vũng nước mỏng dưới chân, té ba hạt nhỏ và loang một vòng gợn. Thân sẫm và bóng hơn như bị ướt: một vệt sáng chạy dọc thân từ trên xuống.',
+        colour: 'Giọt #4ab2f2, mặt sáng #b4efff, chấm trắng; vũng trong suốt #2470d2 chứa #4ab2f2 với mép sáng #b4efff; thân phủ xanh sẫm trong suốt và vệt bóng trắng. Không viền tối.',
+        timing: LOOPT(T) + ' Bảy giọt trượt (mỗi giọt 1,5 s), bốn giọt nhỏ xuống (phồng 0,55 s rồi rơi), mỗi giọt chạm vũng loang vòng gợn 0,5 s; vệt bóng chạy hết thân một lần mỗi vòng.',
+        layers: [
+          { id: 'puddle', name: 'Vũng nước', role: 'Vết đất', blend: 'normal', back: true, t: [0, T],
+            desc: 'Vũng nước mỏng dưới chân: hai tông xanh trong suốt lồng nhau, mép sau sáng, mép uốn chậm.',
+            draw(c, t) {
+              c.fillStyle = rgba(WS.deep, .4); poly(c, puddle(t, 0)); c.fill();
+              c.fillStyle = rgba(WS.mid, .5); poly(c, puddle(t, 1).map(q => [q[0] - 2, q[1] - 1])); c.fill();
+              c.fillStyle = rgba(WS.top, .35); poly(c, puddle(t, 1).map(q => [P.x - 6 + (q[0] - P.x) * .45, P.y + 1 + (q[1] - P.y - 4) * .4])); c.fill();
+              const rim = puddle(t, 0).filter(q => q[1] < P.y + 2); if (rim.length > 2) { c.strokeStyle = rgba(WS.top, .6); c.lineWidth = 1.4; polyline(c, rim); c.stroke(); }
+            } },
+          { id: 'ripplesB', name: 'Gợn nước', role: 'Va chạm', blend: 'normal', back: true, t: [0, T],
+            desc: 'Mỗi giọt chạm vũng: ba hạt nhỏ té lên và một vòng gợn loang ra.',
+            draw: ripples },
+          { id: 'wet', name: 'Thân ướt', role: 'Phụ', blend: 'normal', t: [0, T],
+            desc: 'Thân phủ một lớp xanh sẫm trong suốt và một vệt bóng trắng chạy từ đầu xuống chân mỗi vòng (chỉ trong hình mục tiêu).',
+            draw(c, t) {
+              c.save(); clipBody(c);
+              c.fillStyle = rgba(WS.dark, .28); c.fill(BP);
+              const y = lerp(BODY.hy - 30, BODY.bot + 20, mod(t / T, 1)), g = c.createLinearGradient(0, y - 14, 0, y + 14);
+              g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(225,248,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+              c.fillStyle = g; c.fill(BP);
+              c.fillStyle = 'rgba(232,253,255,.35)'; c.beginPath(); c.roundRect(BODY.x0 + 5, BODY.top + 6, 4, BODY.bot - BODY.top - 18, 2); c.fill();
+              c.restore();
+            } },
+          { id: 'slide', name: 'Giọt trượt', role: 'Thân', blend: 'normal', t: [0, T],
+            desc: 'Bảy giọt nước trượt dọc thân, chậm rồi nhanh dần, kéo dài khi nhanh, mờ đi ở chân.',
+            draw(c, t) {
+              slide.each(t, (a, s, u) => {
+                const y = s.y0 + 60 * u * u, [ex] = edge(y, s.sd), x = ex - s.sd * s.inset + 1.5 * Math.sin(a * 5 + s.k), al = smooth(0, .1, u) * (1 - smooth(.85, 1, u));
+                drop(c, x, y, s.s, 1 + .5 * u, al);
+              });
+            } },
+          { id: 'drips', name: 'Giọt nhỏ xuống', role: 'Hạt', blend: 'normal', t: [0, T],
+            desc: 'Bốn giọt phồng ra ở hai tay và hai chân, kéo dài rồi rơi xuống vũng.',
+            draw(c, t) {
+              drips.each(t, (a, s) => {
+                const grow = smooth(0, .55, a), f = Math.max(0, a - .55), y = s.y + 1.5 * grow + .5 * 900 * f * f;
+                if (y < s.gy) drop(c, s.x, y + 2, 1.8 + 1.6 * grow, 1 + .3 * grow + (f > 0 ? .5 : 0));
+              });
+            } },
+        ],
+      }));
+    }
+
+    /* ---- 6. Trói gió: the two rebuilt rings of the approved "Gió E" held tight round knees and chest (near half in
+       front, far half behind), breathing a little; thin spinning bands of "Gió C" ride the rings; two leaves circle ---- */
+    if (KIT.drawPiece) {
+      const T = 2, { drawPiece, ringHalf, ringAt, band, leaf } = KIT;
+      const RINGS = [['ringL', P.y - 24, .7, 2, 0], ['ringR', P.y - 74, .62, 6, Math.PI]];
+      const ringO = (t, [, y, s0, seed, ph]) => {
+        const b = 1 + .05 * Math.sin(TAU * 2 * t / T + ph), s = s0 * b;
+        return { x: P.x + 1.5 * Math.sin(TAU * t / T + ph), y, sx: s, sy: s * .42, rot: .05 * Math.sin(TAU * t / T + ph + 1), amp: 2.5, seed, per: T, energy: .95, smoke: .55 };
+      };
+      const rings = (front, part) => (c, t) => { for (const R of RINGS) ringHalf(c, R[0], t, ringO(t, R), part, front); };
+      const spin = front => (c, t) => {
+        for (const [, y, s0, , ph] of RINGS) for (let j = 0; j < 3; j++) {
+          const a0 = -TAU * (t / T) * 2 + j * TAU / 3 + ph, pts = ringAt(P.x, y, Math.PI / 2, 52 * s0 / .7, .34, a0, 1.1, 18);
+          band(c, pts, 3.2, .85, front);
+        }
+      };
+      const leaves = front => (c, t) => {
+        for (let j = 0; j < 2; j++) {
+          const ang = -TAU * t / T + j * Math.PI, near = Math.cos(ang) > 0; if (near !== front) continue;
+          const R = RINGS[j], x = P.x - Math.sin(ang) * 40, y = R[1] + Math.cos(ang) * 40 * .34 - 4;
+          leaf(c, x, y, 4.5, ang * 2 + j, front ? 1 : .7);
+        }
+      };
+      ELEMENTS.push(card({
+        id: 'st_windbind', name: 'Trói gió (trạng thái)', title: 'Hai vòng gió của Gió E siết giữ quanh người, lặp liền', dur: T,
+        pal: KIT.WD ? ['#1f5f56', '#2a8a7a', '#4fc0a8', '#7fdcc4', '#9ee8d2', '#d8fff2', '#ffffff'] : [], accent: '#4fc0a8',
+        shape: 'Hai vòng năng lượng có khói dựng lại từ ảnh (đúng hai vòng của "Gió E") ép dẹt quanh người ở ngang gối và ngang ngực, nửa xa vẽ sau người, nửa gần vẽ trước người, giữ chặt (không bung): thở nhẹ, lắc nhẹ, mép uốn động theo nhiễu đi vòng tròn nên lặp liền. Trên mỗi vòng có ba dải gió mảnh của "Gió C" chạy vòng quanh để thấy vòng đang quay. Hai chiếc lá bị cuốn bay vòng theo.',
+        colour: 'Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; khói xám xanh #58646a, #85929a; dải quay xanh ngọc với lõi trắng xanh; quầng là chính vòng làm nhòe. Không viền tối.',
+        timing: LOOPT(T) + ' Vòng thở hai nhịp mỗi vòng, lắc một nhịp (hai vòng lệch nửa nhịp); dải gió quay hai vòng mỗi 2 s; lá bay một vòng mỗi 2 s.',
+        layers: [
+          { id: 'smokeB', name: 'Khói (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T], desc: 'Khói nửa xa của hai vòng.', draw: rings(false, 'smoke') },
+          { id: 'glowB', name: 'Quầng (sau)', role: 'Quầng sáng', blend: 'add', back: true, t: [0, T], desc: 'Nửa xa của hai vòng làm nhòe.', draw: rings(false, 'glow') },
+          { id: 'ringB', name: 'Vòng (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T], desc: 'Nửa xa của hai vòng, vẽ sau người.', draw: rings(false, 'energy') },
+          { id: 'spinB', name: 'Dải quay (sau)', role: 'Chuyển động', blend: 'normal', back: true, t: [0, T], desc: 'Phần xa của các dải gió mảnh chạy vòng (tối hơn).', draw: spin(false) },
+          { id: 'leafB', name: 'Lá (sau)', role: 'Hạt', blend: 'normal', back: true, t: [0, T], desc: 'Lá đi qua phía sau người.', draw: leaves(false) },
+          { id: 'smokeF', name: 'Khói (trước)', role: 'Thân', blend: 'normal', t: [0, T], desc: 'Khói nửa gần của hai vòng.', draw: rings(true, 'smoke') },
+          { id: 'glowF', name: 'Quầng (trước)', role: 'Quầng sáng', blend: 'add', t: [0, T], desc: 'Nửa gần của hai vòng làm nhòe.', draw: rings(true, 'glow') },
+          { id: 'ringF', name: 'Vòng (trước)', role: 'Thân', blend: 'normal', t: [0, T], desc: 'Nửa gần của hai vòng (ngang gối, ngang ngực), giữ chặt, thở và lắc nhẹ.', draw: rings(true, 'energy') },
+          { id: 'spinF', name: 'Dải quay (trước)', role: 'Chuyển động', blend: 'normal', t: [0, T], desc: 'Phần gần của ba dải gió mảnh trên mỗi vòng, chạy vòng quanh người.', draw: spin(true) },
+          { id: 'leafF', name: 'Lá (trước)', role: 'Hạt', blend: 'normal', t: [0, T], desc: 'Lá đi qua phía trước người.', draw: leaves(true) },
+        ],
+      }));
+    }
   }
 
   G.VFX_ELEMENTS = ELEMENTS;

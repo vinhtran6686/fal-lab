@@ -34,10 +34,13 @@ Vòng 16 (2026-12-18): "Dải độc" làm lại thành vũng dài nằm sát đ
 
 Vòng 17 (2026-12-18): "Bóng tối 2" được duyệt. Xoá bốn thẻ cũ bị chê: "Lửa" (cột lửa bùng), "Nước" (cột nước phun), "Gió" (lốc xoáy), "Bóng tối" (hố bóng tối); các mục nghiên cứu cũ về chúng ở mục 2 giữ làm lịch sử. Các thẻ còn lại là bộ hiệu ứng cơ sở để làm skill: danh sách, công thức và ảnh tham khảo ở `element-vfx-lab-base-effects.md`; công thức sét ở `element-vfx-lab-lightning-recipe.md`. Hai ảnh gốc của lửa và đòn bắn nước giờ lưu trong git ở `ref/vfx/fire-smoke-burst/` và `ref/vfx/water-shot/`.
 
+Vòng 26 (2026-12-19): thêm nhóm hiệu ứng trạng thái bám trên thân, lặp liền: cháy, đóng băng, nhiễm độc, tê điện, ướt, trói gió (mục 2.19), và nút "Nhiều quân" để xem một hiệu ứng trên bảy quân nhỏ lệch nhịp như trên bản đồ thủ thành.
+
 ## 1. Chạy
 
 - Mở thẳng `tools/element_vfx_lab/index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục đó rồi mở `http://127.0.0.1:8000/`.
 - Trang có: thẻ chọn nguyên tố, khung xem 480 x 480 (đơn vị logic), nút Phát / Dừng, Phát lại, Lặp, tốc độ 1x / 0,5x / 0,25x, thanh kéo thời gian, thanh ba nhịp (báo trước, va chạm, tan biến), nền tối / sáng / cỏ, mục tiêu (hình nhân xám), rung màn hình, cỡ game (mục tiêu cao khoảng 60 px, đúng cỡ nhân vật trong game).
+- Nút "Nhiều quân": cùng hiệu ứng trên bảy mục tiêu nhỏ (cao khoảng 55 px), mỗi quân ở một điểm khác nhau của vòng lặp, không rung màn hình: xem hiệu ứng trạng thái đọc được thế nào khi nhiều quân cùng mang. Thẻ có `loop: true` (nhóm trạng thái) lặp liền không nghỉ và thanh nhịp chỉ có một khúc "Lặp liền".
 - Danh sách lớp: bật tắt từng lớp, nút "Riêng" để xem một lớp đứng một mình, thanh thời gian của lớp (vạch mờ là lúc va chạm), một câu nói lớp làm việc gì.
 
 ## 2. Nguyên tắc đã nghiên cứu
@@ -290,6 +293,24 @@ Vòng 23: user thấy bản 5 của B và bản đầu của H rối quá, xin �
 Vòng 24: user hỏi sao B và H không học D, F để tương tác với mục tiêu. Bài học: mỗi lần trúng người nên có một vật ôm lấy thân (vòng dẹt cắt nửa trước, nửa sau), không chỉ có gió đi xuyên qua. Gió B bản 7 thêm hai vòng dẹt nối nhau ôm thân lúc trúng, nở ra rồi tan trong khoảng 0,6 s, trước khi ba dòng té ra sau. Gió H thêm vòng dẹt nhỏ ôm thân ở chỗ trúng của mỗi cụm (sống 0,36 s, nhạt), vòng lớn ở cụm cuối giữ nguyên.
 
 Vòng 25: user xin bỏ ba tia té ra sau của Gió B. Gió B bản 8 chỉ còn luồng bay có bóng mờ, hai vòng dẹt ôm thân lúc trúng, luồng xuyên qua rồi tan, vài cụm khói; dài 1,35 s.
+
+### 2.19 Hiệu ứng trạng thái bám trên thân (vòng 26)
+
+Hiệu ứng ở lại trên mục tiêu sau khi trúng (debuff theo nguyên tố). Trong game thủ thành nó hiện trên nhiều quân cùng lúc, nên ba yêu cầu riêng: lặp liền không giật, đọc được ở cỡ 55 đến 60 px, nhẹ (không dùng trường nhiễu `field` / `paint`). Code ở khối `STATUS` cuối `vfx_elements.js`; mỗi thẻ có `loop: true` và `hit: 0`.
+
+1. **Lặp liền.** Mọi phần chuyển động là một trong hai thứ: (a) "khe" lặp một lần mỗi vòng (`slots(n, T, life, seed)`: n sự kiện mỗi vòng, tuổi tính theo `t` chia lấy dư cho `T`, sống quá một vòng thì vẽ thêm bản của vòng trước), hoặc (b) nhiễu đi vòng tròn (`pn(t, T, seed, f)`: `n2` lấy trên một đường tròn, `f` vòng mỗi chu kỳ). Mảnh gió dựng lại dùng `per` của `drawPiece` / `piecePath` cho cùng việc. Khung cuối và khung đầu trùng nhau (đã đo bằng hiệu điểm ảnh).
+2. **Phần trước và sau thân.** Như Gió E: thứ ở sau người (lưỡi lửa sau lưng, mảnh băng sau, nửa xa của vòng, tia điện sau lưng) vẽ ở lớp `back`, thứ trước người nhỏ và thấp để không che mặt.
+3. **Tô trong hình mục tiêu.** Ánh lửa hắt, sương giá, màu nhiễm độc, thân loé điện, thân ướt được cắt theo đúng hình nhân thử (`bodyPath`); trong game dùng mặt nạ alpha của sprite.
+4. **Mượn công thức đã duyệt, không vẽ mới:** lưỡi lửa ba tông lồng nhau và quầng nhòe của "Lửa tái tạo 2"; mặt băng tô cứng, trong suốt 80 % của "Băng 2"; bọt ba tông và vũng của "Độc"; tia lõi trắng viền xanh, quầng hai tầng của "Sét 2"; giọt hạt lệ, mặt sáng và chấm trắng của quả cầu nước; hai vòng dựng lại của "Gió E" cộng dải quay của "Gió C".
+
+| Thẻ | Vòng | Thứ đọc được ở cỡ game |
+|---|---|---|
+| Cháy (trạng thái) | 1,6 s | Lửa sau lưng vượt đầu, ánh cam trên thân |
+| Đóng băng (trạng thái) | 2,4 s | Vỏ mảnh băng tới hông, thân trắng xanh |
+| Nhiễm độc (trạng thái) | 2 s | Thân xanh, vũng độc dưới chân, bọt nổi |
+| Tê điện (trạng thái) | 1,2 s | Tia điện liên tục, quầng xanh, sao quay trên đầu |
+| Ướt (trạng thái) | 2 s | Thân sẫm bóng, giọt trượt, vũng nước |
+| Trói gió (trạng thái) | 2 s | Hai vòng gió ôm gối và ngực |
 
 ## 3. Cấu hình lớp của từng nguyên tố
 
@@ -944,17 +965,123 @@ Dài 2,20 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#5a3a08` `
 | Sóng thánh | Phụ | cộng màu | 0,60 đến 1,40 | Hai vòng mảnh, sạch lan trên mặt đất cách nhau 0,1 s. |
 | Hạt sáng | Hạt | cộng màu | 0,60 đến 2,20 | Sao nhỏ bốn cánh bay lên chậm và nhấp nháy: kết thúc êm, nhẹ. |
 
+### Cháy (trạng thái): Lửa bám trên thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#4a0c06` `#b8300c` `#f0561c` `#ff8a2a` `#ffad3a` `#fff1c6` `#fff8e2`, màu nhấn `#ff8a2a`.
+
+- **Hình:** Mười hai lưỡi lửa bám trên thân: bảy lưỡi sau lưng (hai vai, sau đầu, hai bên cổ, hai bên sườn) cao vượt đầu, năm lưỡi nhỏ trước người ở viền hai tay, hai chân và giữa chân, để mặt và ngực vẫn rõ. Mỗi lưỡi là ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), tông trong thấp hơn và nghiêng theo nhiễu riêng nên trượt lệch nhau; đỉnh lưỡi đứt thành giọt lửa nhỏ bay lên, teo lại. Tàn lửa bay lên, khói mỏng bốc lên trên ngọn lửa.
+- **Màu:** Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính lưỡi lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím #664a58, #86666f nhạt. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Mỗi lưỡi phập phồng hai nhịp mỗi vòng, đứt ngọn hai lần mỗi vòng (lệch nhau giữa các lưỡi); tàn lửa sống 0,95 s, khói 1,5 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Khói mỏng (sau mục tiêu) | Khói | thường | 0,00 đến 1,60 | Bốn cụm khói nhỏ hai tông bốc lên trên ngọn lửa sau đầu, nở ra và nhạt dần, lệch nhịp nhau. |
+| Lửa (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 1,60 | Bảy lưỡi lửa sau lưng (vai, sau đầu, cổ, sườn) cao vượt đầu, ba tông lồng nhau, quầng nhòe hai tầng; ngọn đứt thành giọt lửa bay lên. |
+| Ánh lửa hắt | Quầng sáng | cộng màu | 0,00 đến 1,60 | Ánh cam hắt lên thân mục tiêu từ dưới lên, chập chờn theo lửa (chỉ trong hình mục tiêu). |
+| Lửa (trước) | Thân | thường | 0,00 đến 1,60 | Năm lưỡi lửa nhỏ trước người ở viền hai tay, hai chân và giữa chân, thấp để mặt và ngực vẫn rõ. |
+| Tàn lửa | Tia lửa | cộng màu | 0,00 đến 1,60 | Chín đốm tàn lửa vàng bay lên từ thân, lắc ngang, nhỏ dần rồi tắt. |
+
+### Đóng băng (trạng thái): Mục tiêu bị khối băng khoá chân, lặp liền
+
+Dài 2,40 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
+
+- **Hình:** Một vỏ băng gồm các mảnh băng nhọn mọc từ chân lên tới hông (năm mảnh sau người, năm mảnh trước người thấp hơn), thêm vài mảnh nhỏ ở vai và hông. Mỗi mảnh là lăng trụ nhọn tô cứng như "Băng 2": mặt sáng bên trái, mặt tối bên phải, chóp trắng; trong suốt 80 % nên thấy mờ người phía sau. Thân phủ sương giá xanh nhạt, trắng dần về phía chân. Đứng yên, chỉ có ánh sáng quét chéo qua từng mảnh, đốm lấp lánh ở chóp và hơi lạnh bò ra sát đất.
+- **Màu:** Mặt sáng #d8f3ff xuống #7cc8f0, mặt tối #3d86c8 xuống #24508f, chóp #f6fdff; quầng xanh nhạt #8fdcff là chính các mảnh làm nhòe; sương trên thân #cdeeff. Không viền tối.
+- **Nhịp:** Lặp liền 2,4 s (khung cuối nối vào khung đầu, không giật). Mỗi mảnh có một vệt sáng quét từ chân lên chóp trong khoảng 1 s mỗi vòng, lệch nhau; sáu đốm lấp lánh mỗi vòng; hơi lạnh sống 2,2 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Hơi lạnh (sau mục tiêu) | Khói | thường | 0,00 đến 2,40 | Sáu làn hơi lạnh trắng xanh dẹt bò ra từ chân sát đất, nở rộng và nhạt dần (khí lạnh chìm xuống). |
+| Băng (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,40 | Các mảnh băng sau người, vẽ trước khi vẽ mục tiêu nên mục tiêu đứng trong băng. |
+| Sương giá trên thân | Phụ | thường | 0,00 đến 2,40 | Lớp sương xanh trắng phủ lên thân, đậm dần về phía chân, thở nhẹ (chỉ trong hình mục tiêu). |
+| Băng (trước) | Thân | thường | 0,00 đến 2,40 | Các mảnh băng trước người, thấp hơn mảnh sau (tới đùi), nên mặt và ngực vẫn rõ. |
+| Lấp lánh | Tia lửa | cộng màu | 0,00 đến 2,40 | Sáu đốm sao bốn cánh trắng lóe lên ở gần chóp các mảnh, mỗi đốm 0,5 s. |
+
+### Nhiễm độc (trạng thái): Bọt độc sủi trên thân, giọt độc rơi thành vũng, lặp liền
+
+Dài 2,00 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#9be24a`.
+
+- **Hình:** Bọt độc tròn nhiều cỡ (ba tông như "Độc": xanh lá giữa, xanh tươi, xanh chanh, chấm sáng nhạt, không viền) mọc ra từ hai bên thân và trên thân, nổi lên, phồng to rồi vỡ thành vòng mảnh. Bốn giọt độc nhỏ từ tay và chân phồng ra, kéo dài rồi rơi xuống vũng độc nhỏ dưới chân (ba tông lồng nhau, mép uốn chậm, bọt vỡ trên mặt vũng). Làn khí độc mờ bốc lên quanh vai. Thân ngả màu xanh bệnh, đậm dần từ chân lên.
+- **Màu:** Một màu xanh độc: #3aae46, #76da4e, #b8f46a, chấm #eeffc8; vũng #1f7034 chứa #3aae46 chứa #76da4e; quầng xanh #7dff52 nhẹ dưới vũng; khí độc xanh lá nhạt. Không tím, không viền tối.
+- **Nhịp:** Lặp liền 2,0 s (khung cuối nối vào khung đầu, không giật). Mười ba bọt mỗi vòng (mỗi bọt sống 1 s, vỡ trong 0,1 s cuối), bốn giọt rơi (phồng 0,5 s, rơi 0,3 s), năm bọt vỡ trên vũng, khí độc sống 1,8 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Lân quang (sau mục tiêu) | Quầng sáng | cộng màu | 0,00 đến 2,00 | Quầng xanh mềm dưới vũng, thở nhẹ theo vòng. |
+| Vũng độc (sau mục tiêu) | Vết đất | thường | 0,00 đến 2,00 | Vũng độc nhỏ dưới chân: ba tông lồng nhau, mép uốn chậm, tông sáng lệch lên trên. |
+| Khí độc (sau) (sau mục tiêu) | Khói | thường | 0,00 đến 2,00 | Năm làn khí độc mờ bốc lên quanh vai và đầu, nở ra, nhạt dần. |
+| Bọt (sau) (sau mục tiêu) | Hạt | thường | 0,00 đến 2,00 | Bọt độc mọc từ sau lưng, nhạt hơn bọt trước. |
+| Thân nhiễm độc | Phụ | thường | 0,00 đến 2,00 | Thân ngả xanh độc, đậm từ chân lên, thở theo vòng (chỉ trong hình mục tiêu). |
+| Giọt độc | Hạt | thường | 0,00 đến 2,00 | Bốn giọt độc phồng ra ở tay và chân, kéo dài, rơi xuống vũng; chạm vũng thì nảy một vòng nhỏ. |
+| Bọt vỡ trên vũng | Tan biến | thường | 0,00 đến 2,00 | Năm bọt nhỏ phồng lên trên mặt vũng rồi vỡ. |
+| Bọt (trước) | Hạt | thường | 0,00 đến 2,00 | Bọt độc mọc từ hai bên thân, nổi lên, phồng to rồi vỡ thành vòng mảnh. |
+
+### Tê điện (trạng thái): Tia điện bò trên thân, sao điện quay trên đầu (choáng), lặp liền
+
+Dài 1,20 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0b1640` `#1d47d6` `#2f7dff` `#5fc4ff` `#a8e6ff` `#e4f8ff` `#ffffff`, màu nhấn `#7fd8ff`.
+
+- **Hình:** Chín tia điện ngắn nhảy giữa hai điểm trên viền thân vào những lúc lệch nhịp, nối nhau nên lúc nào cũng có một tia (sáu tia vòng trước người, ba tia sau lưng mờ hơn), mỗi tia gấp khúc như "Sét 2": dày ở giữa, nhọn hai đầu, lõi trắng to và viền xanh mảnh, đổi hình một lần giữa chừng như chớp, có một nhánh nhỏ. Lúc có tia, thân loé xanh và quầng điện quanh viền thân sáng lên. Tia lửa nhỏ văng ra ở hai đầu tia rồi rơi. Trên đầu, ba sao điện quay trên một vòng dẹt (nửa xa vẽ sau đầu) kéo theo vệt chấm: dấu hiệu bị choáng.
+- **Màu:** Lõi #f2fcff, viền #5fc4ff, quầng hai tầng xanh lơ #7fd8ff gần và xanh lam #2a6cff xa (chính tia làm nhòe); thân loé #6fb8ff. Không viền tối, không làm tối nền.
+- **Nhịp:** Lặp liền 1,2 s (khung cuối nối vào khung đầu, không giật). Chín tia mỗi vòng, mỗi tia sống 0,12 đến 0,16 s và đổi hình ở giữa; sao quay một vòng mỗi 1,2 s; tia lửa sống 0,3 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Sao choáng (sau) (sau mục tiêu) | Phụ | thường | 0,00 đến 1,20 | Nửa xa vòng sao trên đầu, nhỏ và nhạt, vẽ sau đầu. |
+| Tia điện (sau) (sau mục tiêu) | Lõi | thường | 0,00 đến 1,20 | Ba tia điện sau lưng, mảnh và nhạt hơn, ló ra hai bên thân. |
+| Quầng điện (sau mục tiêu) | Quầng sáng | cộng màu | 0,00 đến 1,20 | Quầng xanh mềm quanh viền thân, sáng lên khi có tia (chính hình mục tiêu làm nhòe), để còn đọc được ở cỡ game. |
+| Thân loé điện | Chớp | cộng màu | 0,00 đến 1,20 | Thân loé xanh nhạt mỗi khi có tia, tắt theo tia (chỉ trong hình mục tiêu). |
+| Tia điện (trước) | Lõi | thường | 0,00 đến 1,20 | Sáu tia điện vòng qua trước người, lõi trắng to, viền xanh mảnh, quầng nhòe hai tầng, một nhánh nhỏ. |
+| Tia lửa điện | Tia lửa | cộng màu | 0,00 đến 1,20 | Ba tia lửa nhỏ văng ra từ hai đầu mỗi tia điện, rơi theo trọng lực, tắt trong 0,3 s. |
+| Sao choáng (trước) | Phụ | thường | 0,00 đến 1,20 | Ba sao điện bốn cánh quay quanh vòng dẹt trên đầu, kéo vệt chấm xanh. |
+
+### Ướt (trạng thái): Nước chảy trên thân, nhỏ giọt thành vũng, lặp liền
+
+Dài 2,00 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0b2a5c` `#134a98` `#2470d2` `#4ab2f2` `#b4efff` `#e8fdff` `#ffffff`, màu nhấn `#4ab2f2`.
+
+- **Hình:** Bảy giọt nước trượt xuống dọc thân (từ đầu, vai và ngực) (giọt hình hạt lệ đầu nhọn chỉ lên, tông xanh giữa, mặt sáng và chấm trắng như quả cầu nước), chậm rồi nhanh dần. Bốn giọt phồng ra ở hai tay và hai chân, rơi xuống vũng nước mỏng dưới chân, té ba hạt nhỏ và loang một vòng gợn. Thân sẫm và bóng hơn như bị ướt: một vệt sáng chạy dọc thân từ trên xuống.
+- **Màu:** Giọt #4ab2f2, mặt sáng #b4efff, chấm trắng; vũng trong suốt #2470d2 chứa #4ab2f2 với mép sáng #b4efff; thân phủ xanh sẫm trong suốt và vệt bóng trắng. Không viền tối.
+- **Nhịp:** Lặp liền 2,0 s (khung cuối nối vào khung đầu, không giật). Bảy giọt trượt (mỗi giọt 1,5 s), bốn giọt nhỏ xuống (phồng 0,55 s rồi rơi), mỗi giọt chạm vũng loang vòng gợn 0,5 s; vệt bóng chạy hết thân một lần mỗi vòng.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vũng nước (sau mục tiêu) | Vết đất | thường | 0,00 đến 2,00 | Vũng nước mỏng dưới chân: hai tông xanh trong suốt lồng nhau, mép sau sáng, mép uốn chậm. |
+| Gợn nước (sau mục tiêu) | Va chạm | thường | 0,00 đến 2,00 | Mỗi giọt chạm vũng: ba hạt nhỏ té lên và một vòng gợn loang ra. |
+| Thân ướt | Phụ | thường | 0,00 đến 2,00 | Thân phủ một lớp xanh sẫm trong suốt và một vệt bóng trắng chạy từ đầu xuống chân mỗi vòng (chỉ trong hình mục tiêu). |
+| Giọt trượt | Thân | thường | 0,00 đến 2,00 | Bảy giọt nước trượt dọc thân, chậm rồi nhanh dần, kéo dài khi nhanh, mờ đi ở chân. |
+| Giọt nhỏ xuống | Hạt | thường | 0,00 đến 2,00 | Bốn giọt phồng ra ở hai tay và hai chân, kéo dài rồi rơi xuống vũng. |
+
+### Trói gió (trạng thái): Hai vòng gió của Gió E siết giữ quanh người, lặp liền
+
+Dài 2,00 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+
+- **Hình:** Hai vòng năng lượng có khói dựng lại từ ảnh (đúng hai vòng của "Gió E") ép dẹt quanh người ở ngang gối và ngang ngực, nửa xa vẽ sau người, nửa gần vẽ trước người, giữ chặt (không bung): thở nhẹ, lắc nhẹ, mép uốn động theo nhiễu đi vòng tròn nên lặp liền. Trên mỗi vòng có ba dải gió mảnh của "Gió C" chạy vòng quanh để thấy vòng đang quay. Hai chiếc lá bị cuốn bay vòng theo.
+- **Màu:** Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; khói xám xanh #58646a, #85929a; dải quay xanh ngọc với lõi trắng xanh; quầng là chính vòng làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 2,0 s (khung cuối nối vào khung đầu, không giật). Vòng thở hai nhịp mỗi vòng, lắc một nhịp (hai vòng lệch nửa nhịp); dải gió quay hai vòng mỗi 2 s; lá bay một vòng mỗi 2 s.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Khói (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,00 | Khói nửa xa của hai vòng. |
+| Quầng (sau) (sau mục tiêu) | Quầng sáng | cộng màu | 0,00 đến 2,00 | Nửa xa của hai vòng làm nhòe. |
+| Vòng (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,00 | Nửa xa của hai vòng, vẽ sau người. |
+| Dải quay (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 2,00 | Phần xa của các dải gió mảnh chạy vòng (tối hơn). |
+| Lá (sau) (sau mục tiêu) | Hạt | thường | 0,00 đến 2,00 | Lá đi qua phía sau người. |
+| Khói (trước) | Thân | thường | 0,00 đến 2,00 | Khói nửa gần của hai vòng. |
+| Quầng (trước) | Quầng sáng | cộng màu | 0,00 đến 2,00 | Nửa gần của hai vòng làm nhòe. |
+| Vòng (trước) | Thân | thường | 0,00 đến 2,00 | Nửa gần của hai vòng (ngang gối, ngang ngực), giữ chặt, thở và lắc nhẹ. |
+| Dải quay (trước) | Chuyển động | thường | 0,00 đến 2,00 | Phần gần của ba dải gió mảnh trên mỗi vòng, chạy vòng quanh người. |
+| Lá (trước) | Hạt | thường | 0,00 đến 2,00 | Lá đi qua phía trước người. |
+
 ## 4. Code
 
 | File | Nội dung |
 |---|---|
 | `tools/element_vfx_lab/vfx_engine.js` | `window.VFX`: khung 480 x 480, điểm chân `P`, hàm ease, `rng(seed)` (mulberry32), `noise`, `ramp` (lấy màu theo vị trí trong dải), hình (`glow`, `puff`, `ring`, `taper`, `tongue`, `bolt`, `star`), hạt bắn theo công thức có lực cản và trọng lực (`ball`, `ballVel`) để kéo thời gian tới lui đúng y hệt, méo (`distortRows`, `distortCols`), ba nền, hình nhân, `render`, `shake`. Bộ công cụ hữu cơ (vòng 2): nhiễu gradient `n2`, `fbm` (các bậc xoay để không lộ lưới), `ridge` (nhiễu sống lưng cho gân, sợi, vết nứt), `curl` và `advect` (hạt theo dòng xoáy, trọng lực, lực cản, nền nảy), `field` (trường giá trị trên lưới thưa), `metaballs` (khối cộng mật độ, kéo giãn theo vận tốc, bẹt), `lut` và `paint` (bảng màu theo mật độ, vẽ trường lên khung), `sampleGrid`, `memo` (một trường dùng cho nhiều lớp trong cùng khung), `ribbon` (dải có bề rộng theo nhiễu và đứt quãng), `wobbleLoop` (vòng méo), `lumpy` (hình kín mép lổn nhổn), `texture` (vân vẽ một lần rồi dùng lại), `skew` (cỡ lệch). Bộ vector (vòng 3): `contours` (đường đồng mức bằng marching squares), `chaikin` (cắt góc cho mép mượt), `vshape` (trường thành `Path2D` phẳng, dịch được, bỏ mẩu quá nhỏ, `relax` làm mượt thêm các đỉnh trước khi cắt góc), `vstack` (chồng tông phẳng, mỗi tông cắt trong hình bóng), `vlight` (đổ bóng kiểu cel: dải viền sáng, dải tối, dải sáng trong, bằng cách dịch hình bóng theo hướng sáng) |
-| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và mười thẻ đòn bắn nước (bản 1, bản 2 và cầu lớn), ba thẻ mưa nước, "Sét 2", "Đất 2" và "Đất 3", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` |
+| `tools/element_vfx_lab/vfx_elements.js` | `window.VFX_ELEMENTS`: chín nguyên tố, bốn thẻ lửa và sét dựng lại từ ảnh tham khảo và mười thẻ đòn bắn nước (bản 1, bản 2 và cầu lớn), ba thẻ mưa nước, "Sét 2", "Đất 2" và "Đất 3", mỗi cái `{ id, name, title, dur, hit, pal, accent, shape, colour, timing, shake(t), build(seed), layers }` (thêm `loop: true` cho thẻ lặp liền). Khối `WIND` đưa bộ vẽ gió ra `window.VFX_KIT` (`soft`, `drawPiece`, `ringHalf`, `ringAt`, `band`, `leaf` ...); khối `STATUS` ở cuối file dùng nó cho sáu thẻ trạng thái (mục 2.19) |
 | `tools/element_vfx_lab/vfx_burst_data.js` | `window.VFX_BURST`: hiệu ứng dựng lại (mục 2.8), tạo bằng `export_burst.py`, không sửa tay |
 | `tools/element_vfx_lab/export_burst.py` | đổi SVG của `vectorfx.py rebuild smoke-burst` sang `vfx_burst_data.js` |
 | `tools/element_vfx_lab/rebuild_burst2.py`, `vfx_burst2_data.js` | bản 2: tách sét, lớp lồng nhau, làm mượt theo thời gian (mục 2.9); dữ liệu tạo bằng script, không sửa tay |
 | `tools/element_vfx_lab/rebuild_water_shot.py`, `vfx_water_shot_data.js` | nước té dựng lại từ ảnh đòn bắn nước (mục 2.10); dữ liệu tạo bằng script, không sửa tay |
-| `tools/element_vfx_lab/index.html` | trang xem: thẻ, khung, điều khiển, danh sách lớp, ghi chú |
+| `tools/element_vfx_lab/index.html` | trang xem: thẻ, khung, điều khiển, danh sách lớp, ghi chú; thẻ `loop: true` lặp không nghỉ; nút "Nhiều quân" vẽ hiệu ứng trên bảy quân nhỏ lệch nhịp (`render` với `noBg`) |
 
 Mọi thứ tất định: `build(seed)` gieo sẵn mọi số ngẫu nhiên (vị trí hạt, góc, độ dài) một lần, `draw(c, t, S)` chỉ là hàm của thời gian. Nhờ vậy kéo thanh thời gian về sau hay về trước đều cho đúng khung đó.
 

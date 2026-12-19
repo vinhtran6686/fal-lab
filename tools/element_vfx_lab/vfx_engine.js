@@ -529,7 +529,7 @@
   function render(c, E, t, opt) {
     c.save();
     c.globalCompositeOperation = 'source-over';
-    BG[opt.bg || 'dark'](c);
+    if (!opt.noBg) BG[opt.bg || 'dark'](c);
     const on = opt.on || {};
     const S = E._state;
     const pass = back => {

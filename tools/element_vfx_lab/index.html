@@ -80,7 +80,7 @@
 <body>
 <header>
   <h1>Phòng thử VFX nguyên tố</h1>
-  <p class="sub">Chín hiệu ứng vẽ bằng code, mỗi hiệu ứng là một chồng lớp. Bật tắt từng lớp, xem riêng một lớp, kéo dòng thời gian để thấy báo trước, va chạm và tan biến.</p>
+  <p class="sub">Hiệu ứng nguyên tố và hiệu ứng trạng thái vẽ bằng code, mỗi hiệu ứng là một chồng lớp. Bật tắt từng lớp, xem riêng một lớp, kéo dòng thời gian để thấy báo trước, va chạm và tan biến.</p>
 </header>
 <main>
   <div class="tabs" id="tabs" role="tablist"></div>
@@ -100,6 +100,7 @@
         <button class="btn on" id="dummy" aria-pressed="true">Mục tiêu</button>
         <button class="btn on" id="shake" aria-pressed="true">Rung màn hình</button>
         <button class="btn" id="game" aria-pressed="false">Cỡ game</button>
+        <button class="btn" id="crowd" aria-pressed="false">Nhiều quân</button>
       </div>
     </section>
     <section class="card notes" id="notes"></section>
@@ -131,7 +132,7 @@
   const cv = $('stage'), ctx = cv.getContext('2d');
   const off = document.createElement('canvas'), octx = off.getContext('2d');
   const GAP = .6, GAME = 274; // game size: the target is about 60 px tall
-  const st = { el: 0, t: 0, playing: true, loop: true, speed: 1, bg: 'dark', dummy: true, game: false, solo: null, on: {}, wait: 0 };
+  const st = { el: 0, t: 0, playing: true, loop: true, speed: 1, bg: 'dark', dummy: true, game: false, crowd: false, solo: null, on: {}, wait: 0 };
   let E = null, rows = [];
 
   function seg(host, items, val, set) {
@@ -153,6 +154,7 @@
   toggle('loop', 'loop');
   toggle('dummy', 'dummy');
   toggle('game', 'game');
+  toggle('crowd', 'crowd');
   $('shake').onclick = () => {
     st.on.__shake = st.on.__shake === false ? true : false;
     const on = st.on.__shake !== false;
@@ -191,7 +193,9 @@
     const hitEnd = Math.min(E.dur, E.hit + .15);
     const ph = $('phases');
     ph.innerHTML = '';
-    for (const [cls, a, b, label] of [['ph-a', 0, E.hit, 'Báo trước'], ['ph-i', E.hit, hitEnd, 'Va chạm'], ['ph-d', hitEnd, E.dur, 'Tan biến']]) {
+    // a looping status effect has no anticipation or impact: one bar, and the loop restarts with no pause
+    const PH = E.loop ? [['ph-i', 0, E.dur, 'Lặp liền (trạng thái bám trên thân)']] : [['ph-a', 0, E.hit, 'Báo trước'], ['ph-i', E.hit, hitEnd, 'Va chạm'], ['ph-d', hitEnd, E.dur, 'Tan biến']];
+    for (const [cls, a, b, label] of PH) {
       const d = document.createElement('div');
       d.className = cls; d.style.width = ((b - a) / E.dur * 100) + '%'; d.textContent = label; d.title = label + ' ' + fmt(a) + ' đến ' + fmt(b) + ' s';
       ph.appendChild(d);
@@ -246,6 +250,19 @@
     if (off.width !== g) { off.width = g; off.height = g; }
     return dpr;
   }
+  // many units at once, as on a tower defense map: the same effect on seven small targets, each on its own
+  // point of the loop (one-shot effects play together), no screen shake
+  const CROWD = [[110, 250, .52, .0], [240, 236, .5, .37], [370, 250, .52, .71], [175, 330, .56, .19], [305, 330, .56, .53], [110, 420, .6, .86], [370, 420, .6, .28]];
+  function drawCrowd(c, t) {
+    const s = c.canvas.width / V.W;
+    c.setTransform(s, 0, 0, s, 0, 0); V.BG[st.bg](c);
+    for (const [x, y, k, ph] of CROWD) {
+      c.setTransform(s, 0, 0, s, 0, 0); c.translate(x - V.P.x * k, y - V.P.y * k); c.scale(k, k);
+      const tt = E.loop ? (t + ph * E.dur) % E.dur : t;
+      V.render(c, E, tt, { bg: st.bg, dummy: st.dummy, on: st.on, solo: st.solo, noBg: true });
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+  }
   function draw(c, t) {
     const s = c.canvas.width / V.W;
     const opt = { bg: st.bg, dummy: st.dummy, on: st.on, solo: st.solo };
@@ -261,10 +278,11 @@
   function frame() {
     size();
     // a still frame is drawn once: noise fields are costly, so a paused view must not redraw every tick
-    const key = [st.el, st.t, st.bg, st.dummy, st.game, st.solo, JSON.stringify(st.on), cv.width].join('|');
+    const key = [st.el, st.t, st.bg, st.dummy, st.game, st.crowd, st.solo, JSON.stringify(st.on), cv.width].join('|');
     if (key === lastKey) return;
     lastKey = key;
-    if (st.game) {
+    if (st.crowd) drawCrowd(ctx, Math.min(st.t, E.dur));
+    else if (st.game) {
       draw(octx, st.t);
       ctx.setTransform(cv.width / V.W, 0, 0, cv.width / V.W, 0, 0); V.BG[st.bg](ctx);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -273,9 +291,9 @@
       ctx.drawImage(off, ox, oy);
       ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.strokeRect(ox + .5, oy + .5, off.width - 1, off.height - 1);
     } else draw(ctx, st.t);
-    $('tc').textContent = fmt(st.t) + ' s / ' + fmt(E.dur) + ' s' + (st.game ? '  (cỡ game, mục tiêu cao khoảng 60 px)' : '');
+    $('tc').textContent = fmt(Math.min(st.t, E.dur)) + ' s / ' + fmt(E.dur) + ' s' + (st.crowd ? '  (nhiều quân, mỗi quân cao khoảng 55 px, lệch nhịp nhau)' : st.game ? '  (cỡ game, mục tiêu cao khoảng 60 px)' : '');
     $('scrub').value = st.t;
-    const p = (st.t / E.dur * 100) + '%';
+    const p = (Math.min(st.t, E.dur) / E.dur * 100) + '%';
     $('phases').querySelector('.playhead').style.left = p;
     for (const R of rows) R.ph.style.left = p;
   }
@@ -283,7 +301,8 @@
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (st.playing) {
-      if (st.t >= E.dur) {
+      if (E.loop && st.loop) st.t = (st.t + dt * st.speed) % E.dur;
+      else if (st.t >= E.dur) {
         if (st.loop) { st.wait += dt; if (st.wait >= GAP) { st.t = 0; st.wait = 0; } }
         else { st.playing = false; $('play').textContent = 'Phát'; }
       } else st.t = Math.min(E.dur, st.t + dt * st.speed);
