@@ -1116,6 +1116,7 @@
       c.fillStyle = LC.core; for (const s of list) { poly(c, shapeCore(s)); c.fill(); }
     }
     const glowShapes = (c, list, k) => { if (list.length && k > 0) softPoly(c, list.map(shapeOuter), GLOW(k)); };
+    G.VFX_KIT = Object.assign(G.VFX_KIT || {}, { bolt2: { dense, rag, softPoly, fillShapes, glowShapes, LC } });
 
     // ---- bolt shape (fourth pass, after three shape references in ref/vfx/lightning/shape-ref-*.png): curved sweeps
     // mixed with sharp kinks, flat thick stretches that pinch where they twist, notches and spikes on the edges, side
@@ -3842,8 +3843,10 @@
        half of the ring (lower on screen) is drawn in front of the target, the far half behind it, dimmer, as with the
        rings of "Gió E". One turn per loop. ---- */
     {
-      const T = 1.6, CY = P.y - 42, RX = 37, RY = 11, SPAN = 1.6, N = 3;
-      const pt = a => [P.x + RX * Math.cos(a), CY + RY * Math.sin(a) - 3 * Math.sin(a * 2 + .5)];
+      // geometry of a ring (defaults: the waist ring of the first six cards); o.cy = height above the feet, o.T = one turn
+      const T = 1.6, SPAN = 1.6;
+      const geo = o => ({ T: o.T || T, cy: P.y - (o.cy == null ? 42 : o.cy), rx: o.rx || 37, ry: o.ry || 11, n: o.n || 3, span: o.span || SPAN, bob: o.bob == null ? 3 : o.bob });
+      const pt = (g, a) => [P.x + g.rx * Math.cos(a), g.cy + g.ry * Math.sin(a) - g.bob * Math.sin(a * 2 + .5)];
       function tailPath(pts, ws) {
         const n = pts.length, L = [], R = [];
         for (let i = 0; i < n; i++) {
@@ -3853,39 +3856,42 @@
         const p = new Path2D(); L.concat(R.reverse()).forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p;
       }
       // head angle of item j at time t (screen y grows downward, so sin(a) > 0 is the near side)
-      const head = (t, j) => TAU * t / T + j * TAU / N;
+      const head = (g, t, j) => TAU * t / g.T + j * TAU / g.n;
       const near = a => Math.sin(a) > 0;
       // the tail of one item: points from the tail end to the head, split where it crosses to the other side
-      function tails(t, front, W) {
+      function tails(g, t, front, W) {
         const out = [];
-        for (let j = 0; j < N; j++) {
-          const h = head(t, j), M = 26; let cur = [];
+        for (let j = 0; j < g.n; j++) {
+          const h = head(g, t, j), M = 26; let cur = [];
           const flush = () => { if (cur.length > 2) out.push(cur); cur = []; };
           for (let k = 0; k <= M; k++) {
-            const s = k / M, a = h - SPAN * (1 - s);
-            if (near(a) === front) cur.push({ p: pt(a), w: W * s ** 1.3 + .3 }); else flush();
+            const s = k / M, a = h - g.span * (1 - s);
+            if (near(a) === front) cur.push({ p: pt(g, a), w: W * s ** 1.3 + .3 }); else flush();
           }
           flush();
         }
         return out;
       }
+      // o.mark(c, t, front): an extra drawing (a sign over the head, a tint on the body) on the near or far pass
       const orbitCard = o => {
+        const g = geo(o), sz = o.size || 1;
         const drawSide = front => (c, t) => {
-          const k = front ? 1 : .55, segs = tails(t, front, (o.w || 6) * 1.35);
-          const g = new Path2D(); const outer = [], inner = [];
-          for (const sg of segs) { const pts = sg.map(q => q.p), ws = sg.map(q => q.w); const p1 = tailPath(pts, ws); g.addPath(p1); outer.push(p1); inner.push(tailPath(pts, ws.map(w => w * .42))); }
-          c.save(); c.globalCompositeOperation = 'lighter'; soft(c, g, o.glow, .45 * k, 8); c.restore();
+          if (o.mark) { c.save(); o.mark(c, t, front); c.restore(); }
+          const k = front ? 1 : .55, segs = tails(g, t, front, (o.w || 6) * 1.35);
+          const gp = new Path2D(); const outer = [], inner = [];
+          for (const sg of segs) { const pts = sg.map(q => q.p), ws = sg.map(q => q.w); const p1 = tailPath(pts, ws); gp.addPath(p1); outer.push(p1); inner.push(tailPath(pts, ws.map(w => w * .42))); }
+          c.save(); c.globalCompositeOperation = 'lighter'; soft(c, gp, o.glow, .45 * k, 8); c.restore();
           c.globalAlpha = k; c.fillStyle = o.outer; for (const p of outer) c.fill(p); c.fillStyle = o.inner; for (const p of inner) c.fill(p); c.globalAlpha = 1;
-          for (let j = 0; j < N; j++) { const a = head(t, j); if (near(a) !== front) continue; const [x, y] = pt(a); o.item(c, x, y, front ? 1.25 : .95, k, a, t, j); }
+          for (let j = 0; j < g.n; j++) { const a = head(g, t, j); if (near(a) !== front) continue; const [x, y] = pt(g, a); o.item(c, x, y, (front ? 1.25 : .95) * sz, k, a, t, j); }
         };
         ELEMENTS.push(card({
-          id: o.id, name: o.name, title: o.title, dur: T, pal: o.pal, accent: o.accent,
-          shape: 'Dạng vòng quay, đơn giản: ' + o.shape + ' Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.',
+          id: o.id, name: o.name, title: o.title, dur: g.T, pal: o.pal, accent: o.accent,
+          shape: 'Dạng vòng quay, đơn giản: ' + o.shape + (o.ringDesc || ' Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.'),
           colour: o.colour + ' Quầng là chính đuôi làm nhòe. Không viền tối.',
-          timing: LOOPT(T) + ' Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.',
+          timing: LOOPT(g.T) + (o.timingDesc || ' Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.'),
           layers: [
-            { id: 'ringB', name: 'Vòng (sau)', role: 'Chuyển động', blend: 'normal', back: true, t: [0, T], desc: 'Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn.', draw: drawSide(false) },
-            { id: 'ringF', name: 'Vòng (trước)', role: 'Chuyển động', blend: 'normal', t: [0, T], desc: 'Phần đuôi và vật đang đi qua phía trước người: ' + o.itemDesc, draw: drawSide(true) },
+            { id: 'ringB', name: 'Vòng (sau)', role: 'Chuyển động', blend: 'normal', back: true, t: [0, g.T], desc: 'Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn.' + (o.markB || ''), draw: drawSide(false) },
+            { id: 'ringF', name: 'Vòng (trước)', role: 'Chuyển động', blend: 'normal', t: [0, g.T], desc: 'Phần đuôi và vật đang đi qua phía trước người: ' + o.itemDesc + (o.markF || ''), draw: drawSide(true) },
           ],
         }));
       };
@@ -3941,6 +3947,110 @@
         shape: 'ba dải gió xanh ngọc lõi trắng (như dải của "Gió C") quay vòng, mỗi dải kéo theo một chiếc lá nhỏ.', colour: 'Dải #4fc0a8 lõi #effff9; lá hai tông #5f9a3a, #9fd45a.',
         itemDesc: 'chiếc lá nhỏ hai tông ở đầu mỗi dải, lật theo vòng.',
         item(c, x, y, s, k, a) { if (KIT.leaf) KIT.leaf(c, x, y, 4.5 * s, a * 2, k); } });
+
+      /* ---- 8. Trạng thái cho đánh lan (2026-12-19): choáng (đất), chậm (nước, băng), suy yếu (bóng tối, ánh sáng),
+         built on the same ring: stun is a small fast ring over the head, slow is a slow ring at the feet with the
+         element on the ground, weakened is the waist ring plus a cracked shield over the head (takes more damage) ---- */
+      const star5 = (x, y, r, rot = 0, inr = .46) => { const p = new Path2D(); for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * inr : r, X = x + Math.cos(a) * rr, Y = y + Math.sin(a) * rr; i ? p.lineTo(X, Y) : p.moveTo(X, Y); } p.closePath(); return p; };
+      // cracked shield over the head: two halves split by a zigzag crack and pushed apart, light half left, dark half
+      // right, no outline; it bobs and the halves breathe apart a little
+      const SH = [[-8, -8], [-4, -10], [0, -10.6], [4, -10], [8, -8], [8, -1], [6.5, 4], [3.5, 7.5], [0, 10.5], [-3.5, 7.5], [-6.5, 4], [-8, -1]];
+      const CRACK = [[1, -11.5], [-1.6, -4], [2.2, .5], [-.8, 5.5], [.3, 11.5]];
+      function brokenShield(c, x, y, s, C, t) {
+        const shield = new Path2D(); SH.forEach((q, i) => i ? shield.lineTo(q[0], q[1]) : shield.moveTo(q[0], q[1])); shield.closePath();
+        const half = sd => { const p = new Path2D(); CRACK.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.lineTo(20 * sd, 12); p.lineTo(20 * sd, -12); p.closePath(); return p; };
+        const gap = 1.1 + .5 * Math.sin(t * TAU / T * 2);
+        c.save(); c.translate(x, y + 1.2 * Math.sin(t * TAU / T)); c.scale(s, s);
+        const all = new Path2D(); all.addPath(shield); soft(c, all, C.glow, .55, 7);
+        for (const [sd, fill, rot] of [[-1, C.light, -.08], [1, C.dark, .08]]) {
+          c.save(); c.translate(sd * gap, 0); c.rotate(rot); c.clip(half(sd)); c.fillStyle = fill; c.fill(shield);
+          c.fillStyle = C.shine; c.beginPath(); c.moveTo(-6.5, -7.2); c.lineTo(-3.5, -8.8); c.lineTo(-5, 2); c.closePath(); if (sd < 0) c.fill();
+          c.restore();
+        }
+        c.restore();
+      }
+      // a tint on the body, from the feet up to `top` px over them (fades out upward)
+      function bodyTint(c, col, a, top = 110) {
+        if (a <= .01) return;
+        c.save(); clipBody(c); const g = c.createLinearGradient(0, P.y, 0, P.y - top);
+        g.addColorStop(0, rgba(col, a)); g.addColorStop(.7, rgba(col, a * .8)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(P.x - 40, P.y - top - 5, 80, top + 10); c.restore();
+      }
+      const flat = (c, cx, cy, rx, ry, col, a) => { c.fillStyle = rgba(col, a); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.fill(); };
+      orbitCard({ id: 'st_stun_ring', name: 'Choáng (vòng quay)', title: 'Ba ngôi sao vàng quay trên đầu, lặp liền', T: 1.2, cy: 112, rx: 18, ry: 5, bob: 1, w: 4, size: .9,
+        pal: ['#3a2410', '#7a5420', '#c9a066', '#e8b84a', '#ffd36a', '#fff1c0', '#ffffff'], accent: '#ffd36a',
+        outer: '#f2b13a', inner: '#fff4c8', glow: '#ffd24a',
+        shape: 'ba ngôi sao năm cánh vàng (vàng của khe sáng "Đất") quay vòng ngay trên đầu, đuôi vàng lõi kem.',
+        ringDesc: ' Vòng nhỏ dẹt ngay trên đỉnh đầu, quay nhanh hơn vòng eo cho cảm giác chóng mặt; nửa gần vẽ trước đầu, nửa xa sau đầu, nhạt hơn.',
+        colour: 'Đuôi #f2b13a lõi #fff4c8; sao vàng #f7b733 chứa kem #fff1b8.',
+        timingDesc: ' Ba sao cách đều, một vòng mỗi 1,2 s, mỗi sao tự xoay.',
+        itemDesc: 'ngôi sao năm cánh hai tông, tự xoay.',
+        item(c, x, y, s, k, a, t, j) {
+          const r = 5.4 * s, rot = TAU * t / 1.2 + j * 2; c.save(); c.globalAlpha = k;
+          const p = star5(x, y, r, rot); soft(c, p, '#ffd24a', .55, 6);
+          c.fillStyle = '#f7b733'; c.fill(p); c.fillStyle = '#fff1b8'; c.fill(star5(x - r * .06, y - r * .1, r * .52, rot)); c.restore();
+        } });
+      orbitCard({ id: 'st_slow_water', name: 'Chậm do nước (vòng quay)', title: 'Vòng nước quay chậm dưới chân, chân ướt, lặp liền', T: 3.2, cy: 2, rx: 30, ry: 9, bob: 0, w: 6,
+        pal: ['#0b2a5c', '#134a98', '#2470d2', '#4ab2f2', '#b4efff', '#e8fdff', '#ffffff'], accent: '#4ab2f2',
+        outer: '#2c8fe0', inner: '#b4efff', glow: '#4cc8ff',
+        shape: 'vũng nước mỏng dưới chân, ba giọt nước (như quả cầu nước) bò chậm quanh chân, phần dưới thân ướt sẫm xanh.',
+        ringDesc: ' Vòng dẹt sát đất quanh bàn chân, quay chậm gấp đôi vòng eo để đọc ra là "nặng chân"; nửa gần trước chân, nửa xa sau chân.',
+        colour: 'Vũng #2470d2 và #4ab2f2 rất nhạt; đuôi #2c8fe0 lõi #b4efff; giọt #4ab2f2, mặt sáng #b4efff, chấm trắng; chân ngả xanh #4ab2f2 nhạt dần lên trên.',
+        timingDesc: ' Một vòng mỗi 3,2 s (chậm), vũng thở nhẹ.',
+        itemDesc: 'giọt nước tròn hai tông với chấm trắng.', markB: ' Vũng nước mỏng dưới chân.', markF: ' Phần dưới thân ướt xanh.',
+        mark(c, t, front) {
+          if (!front) { const b = 1 + .04 * Math.sin(TAU * t / 3.2 * 2); flat(c, P.x, P.y + 1, 33 * b, 10 * b, '#2470d2', .3); flat(c, P.x - 3, P.y, 22 * b, 6 * b, '#4ab2f2', .22); }
+          else bodyTint(c, '#4ab2f2', .32, 45);
+        },
+        item(c, x, y, s, k) {
+          const r = 4.4 * s; c.save(); c.globalAlpha = k * .95;
+          const p = new Path2D(); p.arc(x, y - r * .6, r, 0, TAU); soft(c, p, '#4cc8ff', .45, 6);
+          dot(c, x, y - r * .6, r, '#4ab2f2'); dot(c, x - r * .28, y - r * .8, r * .5, '#b4efff'); dot(c, x - r * .35, y - r * .95, r * .22, '#ffffff'); c.restore();
+        } });
+      orbitCard({ id: 'st_slow_ice', name: 'Chậm do băng (vòng quay)', title: 'Vòng băng quay chậm dưới chân, chân đóng sương, lặp liền', T: 3.2, cy: 2, rx: 30, ry: 9, bob: 0, w: 6,
+        pal: ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
+        outer: '#7cc8f0', inner: '#f6fdff', glow: '#8fdcff',
+        shape: 'mảng sương băng mỏng dưới chân, ba mảnh băng hình thoi (như "Đóng băng (vòng quay)") bò chậm quanh chân, chân phủ sương xanh băng.',
+        ringDesc: ' Vòng dẹt sát đất quanh bàn chân, quay chậm gấp đôi vòng eo; nửa gần trước chân, nửa xa sau chân.',
+        colour: 'Mảng sương #aee4fb và #d8f3ff nhạt; đuôi #7cc8f0 lõi #f6fdff; mảnh băng mặt sáng #d8f3ff, mặt tối #3d86c8; chân phủ #aee4fb nhạt dần lên trên.',
+        timingDesc: ' Một vòng mỗi 3,2 s (chậm).',
+        itemDesc: 'mảnh băng hình thoi hai mặt.', markB: ' Mảng sương băng dưới chân.', markF: ' Sương băng phủ chân.',
+        mark(c, t, front) {
+          if (!front) { flat(c, P.x, P.y + 1, 34, 10.5, '#aee4fb', .3); flat(c, P.x - 4, P.y, 22, 6, '#f6fdff', .22); }
+          else bodyTint(c, '#bfeaff', .45, 50);
+        },
+        item(c, x, y, s, k, a) {
+          c.save(); c.globalAlpha = k * .9; c.translate(x, y - 4 * s); c.rotate(.25 * Math.cos(a)); c.scale(s * .8, s * .8);
+          const L = new Path2D(); L.moveTo(0, -11); L.lineTo(-5, -1); L.lineTo(0, 7); L.closePath(); const R = new Path2D(); R.moveTo(0, -11); R.lineTo(5, -1); R.lineTo(0, 7); R.closePath();
+          const all = new Path2D(); all.addPath(L); all.addPath(R); soft(c, all, '#8fdcff', .5, 7);
+          c.fillStyle = '#d8f3ff'; c.fill(L); c.fillStyle = '#3d86c8'; c.fill(R); c.restore();
+        } });
+      const DK = { light: '#8f4ae8', dark: '#4b1a8a', shine: '#ecdcff', glow: '#a060ff' };
+      orbitCard({ id: 'st_weak_dark', name: 'Suy yếu bóng tối (vòng quay)', title: 'Ba ngọn lửa tối chúc xuống quay quanh eo, khiên vỡ trên đầu, lặp liền',
+        pal: ['#1c1128', '#3a2650', '#4b1a8a', '#6a2cc0', '#8f4ae8', '#c79cff', '#ecdcff'], accent: '#8f4ae8',
+        outer: '#6a2cc0', inner: '#c79cff', glow: '#8f4ae8',
+        shape: 'ba ngọn lửa tím nhỏ chúc ngọn xuống (màu "Bóng tối 2", đi xuống = yếu đi) bay vòng quanh eo; trên đầu là khiên vỡ đôi (dấu hiệu "chịu thêm sát thương"); thân sẫm tím.',
+        colour: 'Đuôi #6a2cc0 lõi #c79cff; lửa #4b1a8a chứa #8f4ae8 chứa #ecdcff; khiên nửa sáng #8f4ae8, nửa tối #4b1a8a, vệt sáng #ecdcff; thân phủ #2a1040.',
+        itemDesc: 'ngọn lửa tím ba tông chúc ngọn xuống.', markF: ' Khiên vỡ trên đầu và thân sẫm tím.',
+        mark(c, t, front) { if (front) { bodyTint(c, '#2a1040', .38, 115); brokenShield(c, P.x, P.y - 126, 1, DK, t); } },
+        item(c, x, y, s, k, a, t, j) {
+          const f = 1 + .15 * pn(t, T, j * 5 + 2, 3); c.save(); c.globalAlpha = k; c.translate(x, y); c.scale(1, -1);
+          soft(c, tongueP(0, 3, 5 * s, 12 * s * f, 0), '#a060ff', .55, 7);
+          c.fillStyle = '#4b1a8a'; c.fill(tongueP(0, 3, 5 * s, 12 * s * f, 0)); c.fillStyle = '#8f4ae8'; c.fill(tongueP(0, 3.5, 3.4 * s, 8 * s * f, 0)); c.fillStyle = '#ecdcff'; c.fill(tongueP(0, 4, 1.9 * s, 4.2 * s * f, 0)); c.restore();
+        } });
+      const LT = { light: '#ffe485', dark: '#e0a024', shine: '#fffbe8', glow: '#ffd24a' };
+      orbitCard({ id: 'st_weak_light', name: 'Suy yếu ánh sáng (vòng quay)', title: 'Ba mảnh sáng vàng quay quanh eo, khiên vỡ trên đầu, lặp liền',
+        pal: ['#5a3a08', '#a8680f', '#e0a024', '#f7c84a', '#ffe485', '#fff6cc', '#ffffff'], accent: '#f7c84a',
+        outer: '#f2b632', inner: '#fff8dc', glow: '#ffe08a',
+        shape: 'ba mảnh sáng hình thoi vàng kim (màu "Ánh sáng") bay vòng quanh eo; trên đầu là khiên vỡ đôi màu vàng (bị lộ điểm yếu, chịu thêm sát thương); thân hắt ánh vàng.',
+        colour: 'Đuôi #f2b632 lõi #fff8dc; mảnh sáng #f7c84a, mặt sáng #fff6cc; khiên nửa sáng #ffe485, nửa tối #e0a024, vệt sáng #fffbe8; thân phủ vàng nhạt #ffe7a0.',
+        itemDesc: 'mảnh sáng hình thoi hai tông, chớp nhẹ.', markF: ' Khiên vỡ vàng trên đầu và ánh vàng trên thân.',
+        mark(c, t, front) { if (front) { bodyTint(c, '#ffe7a0', .3, 115); brokenShield(c, P.x, P.y - 126, 1, LT, t); } },
+        item(c, x, y, s, k, a, t, j) {
+          const f = .9 + .2 * Math.abs(Math.sin(t * 9 + j * 2)); c.save(); c.globalAlpha = k; c.translate(x, y); c.scale(s * f, s * f);
+          const L = new Path2D(); L.moveTo(0, -7); L.lineTo(-4, 0); L.lineTo(0, 7); L.closePath(); const R = new Path2D(); R.moveTo(0, -7); R.lineTo(4, 0); R.lineTo(0, 7); R.closePath();
+          const all = new Path2D(); all.addPath(L); all.addPath(R); soft(c, all, '#ffe08a', .7, 7);
+          c.fillStyle = '#fff6cc'; c.fill(L); c.fillStyle = '#f7c84a'; c.fill(R); c.restore();
+        } });
     }
 
   }

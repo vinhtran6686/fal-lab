@@ -539,12 +539,13 @@
         if (t < L.t[0] - 1e-6 || t > L.t[1] + 1e-6) continue;
         c.save();
         c.globalCompositeOperation = L.blend === 'add' ? 'lighter' : 'source-over';
-        L.draw(c, t, S, E);
+        L.draw(c, t, S, E, opt);
         c.restore();
       }
     };
     pass(true);
-    if (opt.dummy) dummy(c);
+    // a group card (E.multi) draws its own dummies in depth order, so the single target is left out
+    if (opt.dummy && !E.multi) dummy(c);
     pass(false);
     c.restore();
   }

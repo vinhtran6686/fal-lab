@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Phòng thử VFX nguyên tố</title>
-<meta name="claude:search" content="VFX nguyên tố: lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối; xem từng lớp, bật tắt lớp, dòng thời gian báo trước, va chạm, tan biến">
+<meta name="claude:search" content="VFX nguyên tố: lửa, nước, băng, sét, đất, gió, độc, ánh sáng, bóng tối; hiệu ứng trạng thái và đánh lan trên một nhóm hình nộm; xem từng lớp, bật tắt lớp, dòng thời gian báo trước, va chạm, tan biến">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
@@ -125,6 +125,7 @@
 <script src="vfx_wind_swirl_data.js"></script>
 <script src="vfx_wind_refs_data.js"></script>
 <script src="vfx_elements.js"></script>
+<script src="vfx_spread.js"></script>
 <script>
 {
   const V = window.VFX, ELS = window.VFX_ELEMENTS;
@@ -281,7 +282,8 @@
     const key = [st.el, st.t, st.bg, st.dummy, st.game, st.crowd, st.solo, JSON.stringify(st.on), cv.width].join('|');
     if (key === lastKey) return;
     lastKey = key;
-    if (st.crowd) drawCrowd(ctx, Math.min(st.t, E.dur));
+    // a group card already shows many dummies: "Nhiều quân" plays it as is
+    if (st.crowd && !E.multi) drawCrowd(ctx, Math.min(st.t, E.dur));
     else if (st.game) {
       draw(octx, st.t);
       ctx.setTransform(cv.width / V.W, 0, 0, cv.width / V.W, 0, 0); V.BG[st.bg](ctx);
@@ -291,7 +293,7 @@
       ctx.drawImage(off, ox, oy);
       ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.strokeRect(ox + .5, oy + .5, off.width - 1, off.height - 1);
     } else draw(ctx, st.t);
-    $('tc').textContent = fmt(Math.min(st.t, E.dur)) + ' s / ' + fmt(E.dur) + ' s' + (st.crowd ? '  (nhiều quân, mỗi quân cao khoảng 55 px, lệch nhịp nhau)' : st.game ? '  (cỡ game, mục tiêu cao khoảng 60 px)' : '');
+    $('tc').textContent = fmt(Math.min(st.t, E.dur)) + ' s / ' + fmt(E.dur) + ' s' + (st.crowd && !E.multi ? '  (nhiều quân, mỗi quân cao khoảng 55 px, lệch nhịp nhau)' : st.game ? '  (cỡ game, mục tiêu cao khoảng 60 px)' : '');
     $('scrub').value = st.t;
     const p = (Math.min(st.t, E.dur) / E.dur * 100) + '%';
     $('phases').querySelector('.playhead').style.left = p;
