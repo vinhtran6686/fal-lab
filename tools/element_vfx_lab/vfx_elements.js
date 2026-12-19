@@ -1956,6 +1956,8 @@
         KIND.crystal = { out: [[-.78, 0], [-.88, -.66], [-.14, -1], [.62, -.72], [.84, 0]],
           top: [[-.88, -.66], [-.14, -1], [-.02, -.7], [-.5, -.6]],
           side: [[-.02, -.7], [-.14, -1], [.62, -.72], [.84, 0], [.26, 0], [.2, -.62]], sharp: 1 };
+        // the approved rock kit and ice colours, shared with the frozen status (STATUS block at the end of this file)
+        G.VFX_KIT = Object.assign(G.VFX_KIT || {}, { rock: { KIND, rockShape, round, taper, vgrad, ICE_RC } });
         const theme = (src, extra, descs, sharpMap) => {
           const out = Object.assign({}, src, extra);
           if (sharpMap) out.build = seed => {
@@ -3421,13 +3423,13 @@
       // where flames start on the body: [x, y, spread x, back]; back roots hug the outline, front roots sit low
       const ROOT = [[215, 334, 3, 1], [265, 330, 3, 1], [215, 304, 3, 1], [265, 300, 3, 1], [224, 280, 6, 1], [256, 280, 6, 1], [240, 252, 10, 1],
         [221, 346, 4, 0], [259, 345, 4, 0], [240, 351, 6, 0]];
-      const blobsOf = back => slots(back ? 44 : 16, T, .55, back ? 5 : 9, r => {
+      const blobsOf = back => slots(back ? 26 : 8, T, .55, back ? 5 : 9, r => {
         const idx = back ? [0, 1, 2, 3, 4, 5, 4, 5, 6, 6, 6][r.i(0, 10)] : r.i(7, 9), R = ROOT[idx], top = idx >= 4 && idx <= 6;
-        return { x: R[0] + r.r(-R[2], R[2]), y: R[1] + r.r(-3, 3), vx: (R[0] - P.x) * r.r(.2, .6) + r.r(-8, 8), vy: -r.r(75, 120) * (back ? 1 : .6) * (top ? 1.25 : 1), r0: r.r(9, 13) * (back ? 1 : .7), w: r.r(0, TAU), life: r.r(.38, .55) * (top ? 1.2 : 1) };
+        return { x: R[0] + r.r(-R[2], R[2]), y: R[1] + r.r(-3, 3), vx: (R[0] - P.x) * r.r(.2, .6) + r.r(-8, 8), vy: -r.r(65, 100) * (back ? 1 : .6) * (top ? 1.2 : 1), r0: r.r(8, 11) * (back ? 1 : .7), w: r.r(0, TAU), life: r.r(.38, .55) * (top ? 1.2 : 1) };
       });
       const BLOBS = { true: blobsOf(true), false: blobsOf(false) };
       // fixed roots that keep the fire attached to the body, flickering on periodic noise
-      const baseBlobs = (t, back) => ROOT.filter(R => !!R[3] === back).map((R, i) => ({ x: R[0], y: R[1] - 2, r: (back ? 12 : 8) * (.9 + .15 * pn(t, T, i + (back ? 0 : 20), 2)) }));
+      const baseBlobs = (t, back) => ROOT.filter(R => !!R[3] === back).map((R, i) => ({ x: R[0], y: R[1] - 2, r: (back ? 10 : 6.5) * (.9 + .15 * pn(t, T, i + (back ? 0 : 20), 2)) }));
       const fieldOf = (t, back) => memo(BLOBS[back], 'f' + back, t, () => {
         const bl = baseBlobs(t, back);
         BLOBS[back].each(t, (a, s, u) => {
@@ -3442,14 +3444,13 @@
         c.save(); c.globalCompositeOperation = 'lighter'; soft(c, outer, F.hot, back ? .55 : .45, 9); soft(c, outer, F.far, back ? .45 : .3, 26); c.restore();
         vstack(c, G2, [{ lv: LV[0], fill: F.rim, minA: 6 }, { lv: LV[1], fill: F.mid, dy: 2, minA: 4 }, { lv: LV[2], fill: F.core, dy: 3.5, minA: 3 }]);
       };
-      const embers = slots(9, T, .95, 77, r => ({ x: r.r(222, 258), y: r.r(262, 330), vx: r.r(-16, 16), vy: r.r(-100, -65), s: r.r(1.1, 2), ph: r.r(0, TAU) }));
       const smoke = slots(4, T, 1.5, 91, r => ({ x: r.r(232, 248), vx: r.r(-8, 8), r0: r.r(7, 10) }));
       ELEMENTS.push(card({
-        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa liền khối bám quanh thân, lặp liền (bản 2)', dur: T,
+        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa liền khối bám quanh thân, lặp liền (bản 3, ít lửa hơn)', dur: T,
         pal: ['#4a0c06', '#b8300c', '#f0561c', '#ff8a2a', '#ffad3a', '#fff1c6', '#fff8e2'], accent: '#ff8a2a',
-        shape: 'Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Phần lớn lửa nằm sau người và vượt lên khỏi đầu; phía trước chỉ có lửa thấp ở chân. Tàn lửa bay lên, khói mỏng trên ngọn.',
+        shape: 'Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Bản 3 ít lửa hơn: ít cụm, cụm nhỏ hơn, bốc thấp hơn, không có tàn lửa. Phần lớn lửa nằm sau người, nhô lên khỏi đầu một chút; phía trước chỉ có lửa thấp ở chân. Khói mỏng trên ngọn.',
         colour: 'Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính khối lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím nhạt. Không viền tối.',
-        timing: LOOPT(T) + ' Ba mươi cụm lửa sau lưng và mười hai cụm trước mỗi vòng, mỗi cụm sống 0,45 đến 0,7 s; gốc lửa phập phồng hai nhịp mỗi vòng; tàn lửa sống 0,95 s, khói 1,5 s.',
+        timing: LOOPT(T) + ' Hai mươi sáu cụm lửa sau lưng và tám cụm trước mỗi vòng, mỗi cụm sống 0,38 đến 0,66 s; gốc lửa phập phồng hai nhịp mỗi vòng; khói sống 1,5 s.',
         layers: [
           { id: 'smoke', name: 'Khói mỏng', role: 'Khói', blend: 'normal', back: true, t: [0, T],
             desc: 'Bốn cụm khói nhỏ hai tông bốc lên trên ngọn lửa sau đầu, nở ra và nhạt dần, lệch nhịp nhau.',
@@ -3476,92 +3477,77 @@
           { id: 'fireF', name: 'Lửa (trước)', role: 'Thân', blend: 'normal', t: [0, T],
             desc: 'Lửa thấp trước người ở hai chân và giữa chân, cùng cách vẽ, để mặt và ngực vẫn rõ.',
             draw: fire(false) },
-          { id: 'embers', name: 'Tàn lửa', role: 'Tia lửa', blend: 'add', t: [0, T],
-            desc: 'Chín đốm tàn lửa vàng bay lên từ ngọn lửa, lắc ngang, nhỏ dần rồi tắt.',
-            draw(c, t) {
-              embers.each(t, (a, s, u) => {
-                const x = s.x + s.vx * a + 4 * Math.sin(a * 9 + s.ph), y = s.y + s.vy * a + 18 * a * a, r = s.s * (1 - .6 * u), al = smooth(0, .1, u) * (1 - u);
-                glow(c, x, y, r * 4, a2 => rgba(F.hot, a2), .5 * al); c.fillStyle = rgba(F.ember, al); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-              });
-            } },
         ],
       }));
     }
 
-    /* ---- 2. Đóng băng (bản 2, đơn giản): the target stands inside one see-through block of ice. Flat hard-toned
-       faces like the ice of "Băng 2" (front face, side face, top faces), no dark outline; the body shows through.
-       Only light moves: a shine sweeps across the block once a loop, a star glints on a corner, cold mist creeps ---- */
-    {
-      const T = 2.4;
-      const IC = { top: '#f6fdff', lit: '#d8f3ff', front: '#7cc8f0', side: '#3d86c8', deep: '#24508f', glow: '#8fdcff', mist: '#d8f3ff', frost: '#cdeeff' };
-      const D = [9, -8];   // depth of the block (toward the back right)
-      const A = [210, 356], B = [210, 247], C = [219, 237], Dp = [261, 237], E = [270, 247], Fp = [270, 356];
-      const add = (p, k = 1) => [p[0] + D[0] * k, p[1] + D[1] * k];
-      const path = pts => { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p; };
-      const FRONT = path([A, B, C, Dp, E, Fp]), SIDE = path([E, add(E), add(Fp), Fp]), TOP = path([C, add(C), add(Dp), Dp]), CH = path([Dp, add(Dp), add(E), E]);
-      const BACK = path([A, B, C, add(C), add(Dp), add(E), add(Fp), Fp]);
-      const lin = (c, y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+    /* ---- 2. Đóng băng (bản 3): one stone of the approved rock sheet (ref/vfx/earth-rocks/rock-sheet.png), the tall
+       prism with a pointed top that "Băng 4" and "Băng 5" already use as "crystal", drawn exactly like the ice of
+       those cards (hard stepped faces, white shine bands, light veins and chips, no outline) but large enough to hold
+       the target, and much fainter so the target reads clearly inside. Only light moves ---- */
+    if (KIT.rock) {
+      const T = 2.4, { KIND, rockShape, round, taper: rtaper, vgrad, ICE_RC: RC } = KIT.rock;
+      const IC = { glow: '#8fdcff', mist: '#d8f3ff', frost: '#cdeeff' };
+      const KND = 'crystal', w = 36, h = 132, BX = P.x + 1, BY = P.y + 5, A = .4;
+      const R = rockShape(rng(4242), w, h, KND, 0);
+      const outPath = () => { const p = new Path2D(); const c = { beginPath() {}, moveTo: (x, y) => p.moveTo(x, y), lineTo: (x, y) => p.lineTo(x, y), quadraticCurveTo: (a, b, x, y) => p.quadraticCurveTo(a, b, x, y), closePath: () => p.closePath() }; round(c, R.out, .12); return p; };
+      const OUT = outPath(), OUTW = new Path2D(); OUTW.addPath(OUT, new DOMMatrix([1, 0, 0, 1, BX, BY]));
       const mist = slots(4, T, 2.2, 54, (r, k) => ({ a: (k + r.r(-.2, .2)) / 4 * TAU + .4, r0: r.r(8, 12), sp: r.r(10, 16) }));
       ELEMENTS.push(card({
-        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu đứng trong một khối băng trong suốt, lặp liền (bản 2, đơn giản)', dur: T,
-        pal: ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
-        shape: 'Một khối băng hình hộp vát góc trên bọc trọn mục tiêu, nhìn chéo ba phần tư: mặt trước lớn, mặt bên phải hẹp và tối hơn, mặt trên và mặt vát sáng. Mặt tô cứng như băng của "Băng 2", không viền tối, trong suốt nên thấy rõ người bên trong (thân phủ sương nhạt). Hai vệt sáng chéo cố định trên mặt trước. Chỉ có ánh sáng chuyển động: một dải sáng quét chéo qua khối mỗi vòng, một ngôi sao lóe ở góc trên, hơi lạnh bò ra sát chân.',
-        colour: 'Mặt trước xanh băng nhạt #aee4fb xuống #7cc8f0 trong suốt, mặt bên #3d86c8 xuống #24508f, mặt trên #f6fdff, mặt vát #d8f3ff; mép trên viền sáng trắng; quầng #8fdcff là chính khối băng làm nhòe. Không viền tối.',
-        timing: LOOPT(T) + ' Dải sáng quét qua khối trong 0,9 s đầu vòng, sao lóe ở góc trên trong 0,4 s giữa vòng; hơi lạnh sống 2,2 s.',
+        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu nằm trong một viên băng (viên đá lăng trụ của bộ đá mẫu), lặp liền (bản 3)', dur: T,
+        pal: ['#0f2238', '#27548f', '#4a8fcb', '#82caf1', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
+        shape: 'Một viên băng duy nhất bọc mục tiêu, lấy từ bộ đá mẫu (ref/vfx/earth-rocks/rock-sheet.png): viên lăng trụ cao đỉnh nhọn mà "Băng 4" và "Băng 5" đã dùng, vẽ y như băng của hai thẻ đó (mặt trước, mặt đỉnh sáng bên trái, mặt tối bên phải, tô cứng có bậc, dải sáng chéo, vân sáng, mẻ sáng ở mép, không viền tối), nhưng to đủ chứa người và nhạt hẳn (khoảng 40 %) để người bên trong vẫn rõ. Chỉ có ánh sáng chuyển động: dải sáng quét qua viên băng, sao lóe ở đỉnh, hơi lạnh nhạt bò ra ở chân.',
+        colour: 'Màu băng của "Băng 2" đến "Băng 5": mặt trước #aee4fb xuống #56a3db, mặt đỉnh #f6fdff và #d8f3ff, mặt tối #4a8fcb xuống #27548f, vân và mẻ trắng; vẽ nhạt khoảng 40 %; quầng #9fe6ff là chính viên băng làm nhòe. Không viền tối.',
+        timing: LOOPT(T) + ' Dải sáng quét qua trong 0,9 s đầu vòng, sao lóe ở đỉnh trong 0,4 s giữa vòng; hơi lạnh sống 2,2 s.',
         layers: [
           { id: 'mist', name: 'Hơi lạnh', role: 'Khói', blend: 'normal', back: true, t: [0, T],
-            desc: 'Bốn làn hơi lạnh trắng xanh dẹt bò ra từ chân khối băng sát đất, nở rộng và nhạt dần.',
+            desc: 'Bốn làn hơi lạnh rất nhạt bò ra từ chân viên băng sát đất.',
             draw(c, t) {
               mist.each(t, (a, s, u) => {
-                const d = 30 + s.sp * a, x = P.x + 4 + Math.cos(s.a) * d, y = P.y + 4 + Math.sin(s.a) * d * K, r = s.r0 + 16 * u, al = .16 * smooth(0, .2, u) * (1 - u);
+                const d = 34 + s.sp * a, x = P.x + Math.cos(s.a) * d, y = P.y + 4 + Math.sin(s.a) * d * K, r = s.r0 + 16 * u, al = .1 * smooth(0, .2, u) * (1 - u);
                 const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(IC.mist, al)); g.addColorStop(.6, rgba(IC.mist, al * .7)); g.addColorStop(1, rgba(IC.mist, 0));
                 c.fillStyle = g; c.save(); c.translate(x, y); c.scale(1, .38); c.translate(-x, -y); c.beginPath(); c.arc(x, y, r, 0, TAU); c.restore(); c.fill();
               });
             } },
-          { id: 'inside', name: 'Lòng khối (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
-            desc: 'Phần khối băng sau lưng mục tiêu: xanh băng trong suốt, vẽ trước mục tiêu nên người đứng trong băng.',
-            draw(c) { c.fillStyle = lin(c, 230, 356, rgba(IC.front, .34), rgba(IC.side, .42)); c.fill(BACK); } },
+          { id: 'inside', name: 'Lòng viên băng (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
+            desc: 'Phần viên băng sau lưng mục tiêu: một lớp xanh băng rất nhạt, vẽ trước mục tiêu nên người đứng trong băng.',
+            draw(c) { c.save(); c.translate(BX, BY); c.fillStyle = vgrad(c, -h, 0, [[0, rgba(RC.fr0, .22)], [1, rgba(RC.fr2, .3)]]); c.fill(OUT); c.restore(); } },
           { id: 'frost', name: 'Sương trên thân', role: 'Phụ', blend: 'normal', t: [0, T],
-            desc: 'Lớp sương xanh trắng nhạt trên thân, đậm hơn ở chân (chỉ trong hình mục tiêu).',
-            draw(c) {
-              c.save(); clipBody(c);
-              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - BODY.hr); g.addColorStop(0, rgba('#e9f9ff', .55)); g.addColorStop(1, rgba(IC.frost, .3));
-              c.fillStyle = g; c.fill(BP); c.restore();
-            } },
+            desc: 'Lớp sương xanh trắng nhạt trên thân (chỉ trong hình mục tiêu).',
+            draw(c) { c.save(); clipBody(c); c.fillStyle = rgba(IC.frost, .3); c.fill(BP); c.restore(); } },
           { id: 'glow', name: 'Quầng băng', role: 'Quầng sáng', blend: 'add', t: [0, T],
-            desc: 'Khối băng làm nhòe thành quầng xanh nhạt quanh mép.',
-            draw(c) { soft(c, BACK, IC.glow, .3, 10); } },
-          { id: 'block', name: 'Khối băng', role: 'Thân', blend: 'normal', t: [0, T],
-            desc: 'Mặt trước (trong suốt, nhạt dần lên trên), mặt bên tối, mặt trên và mặt vát sáng, mép trên viền sáng, hai vệt sáng chéo trên mặt trước.',
+            desc: 'Viên băng làm nhòe thành quầng xanh nhạt quanh mép.',
+            draw(c) { soft(c, OUTW, RC.halo, .22, 10); } },
+          { id: 'ice', name: 'Viên băng', role: 'Thân', blend: 'normal', t: [0, T],
+            desc: 'Viên băng lăng trụ đỉnh nhọn của bộ đá mẫu vẽ như "Băng 4": mặt trước bậc, mặt đỉnh sáng, mặt tối bên phải, hai dải sáng chéo, vân và mẻ sáng; nhạt khoảng 40 %.',
             draw(c) {
-              c.fillStyle = lin(c, 237, 356, rgba(IC.lit, .34), rgba(IC.front, .46)); c.fill(FRONT);
-              c.fillStyle = lin(c, 239, 356, rgba(IC.side, .72), rgba(IC.deep, .72)); c.fill(SIDE);
-              c.fillStyle = rgba(IC.top, .85); c.fill(TOP);
-              c.fillStyle = rgba(IC.lit, .8); c.fill(CH);
-              c.save(); c.clip(FRONT);
-              c.fillStyle = 'rgba(255,255,255,.28)'; c.fill(path([[210, 296], [210, 280], [252, 237], [266, 237]]));
-              c.fillStyle = 'rgba(255,255,255,.18)'; c.fill(path([[210, 318], [210, 310], [261, 259], [270, 259], [270, 262]]));
-              c.restore();
-              c.strokeStyle = 'rgba(246,253,255,.9)'; c.lineWidth = 1.6; c.lineJoin = 'round';
-              c.beginPath(); c.moveTo(B[0], B[1]); c.lineTo(C[0], C[1]); c.lineTo(Dp[0], Dp[1]); c.lineTo(E[0], E[1]); c.lineTo(Fp[0], Fp[1]); c.stroke();
-              c.strokeStyle = 'rgba(216,243,255,.55)'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+              c.save(); c.translate(BX, BY); c.globalAlpha *= A;
+              c.fillStyle = vgrad(c, R.tb, 0, [[0, RC.fr0], [.42, RC.fr1], [.43, RC.fr2], [1, RC.fr2]]); c.fill(OUT);
+              c.save(); c.clip(OUT);
+              c.fillStyle = vgrad(c, -h * .7, 0, [[0, RC.sd0], [.5, RC.sd1], [.51, RC.sd2], [1, RC.sd2]]); round(c, R.side, .12); c.fill();
+              c.fillStyle = vgrad(c, -h, R.tb, [[0, RC.top0], [.6, RC.top0], [.61, RC.top1], [1, RC.top1]]); round(c, R.top, .12); c.fill();
+              c.fillStyle = rgba('#ffffff', .32); poly(c, [[-w * .62, R.tb + 2], [-w * .34, R.tb + 2], [w * .12, -h * .08], [-w * .16, -h * .08]]); c.fill();
+              c.fillStyle = rgba('#ffffff', .18); poly(c, [[-w * .22, R.tb + 6], [-w * .12, R.tb + 6], [w * .3, -h * .2], [w * .2, -h * .2]]); c.fill();
+              c.fillStyle = rgba(RC.vein, .5); for (const v of R.veins) { rtaper(c, v, Math.max(2, w * .07), .25); c.fill(); }
+              c.fillStyle = rgba(RC.vein, .9); for (const k of R.chips) { rtaper(c, k, 3, .5); c.fill(); }
+              c.restore(); c.restore();
             } },
           { id: 'shine', name: 'Dải sáng quét', role: 'Quầng sáng', blend: 'add', t: [0, T],
-            desc: 'Một dải sáng trắng chéo quét qua khối băng từ trái dưới lên phải trên một lần mỗi vòng.',
+            desc: 'Một dải sáng trắng chéo quét qua viên băng một lần mỗi vòng.',
             draw(c, t) {
               const u = mod(t, T) / .9; if (u > 1) return;
               const k = Math.sin(Math.PI * u), x = lerp(150, 330, u);
-              c.save(); c.clip(BACK);
-              const g = c.createLinearGradient(x - 14, 330, x + 14, 260);
-              g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, rgba('#ffffff', .26 * k)); g.addColorStop(1, 'rgba(255,255,255,0)');
-              c.fillStyle = g; c.fill(BACK); c.restore();
+              c.save(); c.clip(OUTW);
+              const g = c.createLinearGradient(x - 14, 330, x + 14, 250);
+              g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, rgba('#ffffff', .22 * k)); g.addColorStop(1, 'rgba(255,255,255,0)');
+              c.fillStyle = g; c.fill(OUTW); c.restore();
             } },
           { id: 'star', name: 'Sao lóe', role: 'Tia lửa', blend: 'add', t: [0, T],
-            desc: 'Một ngôi sao bốn cánh lóe ở góc trên của khối giữa vòng.',
+            desc: 'Một ngôi sao bốn cánh lóe ở đỉnh viên băng giữa vòng.',
             draw(c, t) {
               const u = (mod(t, T) - 1.2) / .4; if (u < 0 || u > 1) return;
-              const k = Math.sin(Math.PI * u), [x, y] = Dp;
-              glow(c, x, y, 14 * k, a2 => rgba(IC.glow, a2), .7 * k); c.fillStyle = rgba('#ffffff', k); star(c, x, y, 9 * k, .15);
+              const k = Math.sin(Math.PI * u), tip = R.out.reduce((m, q) => q[1] < m[1] ? q : m), x = BX + tip[0], y = BY + tip[1];
+              glow(c, x, y, 14 * k, a2 => rgba(IC.glow, a2), .6 * k); c.fillStyle = rgba('#ffffff', k); star(c, x, y, 8 * k, .15);
             } },
         ],
       }));
