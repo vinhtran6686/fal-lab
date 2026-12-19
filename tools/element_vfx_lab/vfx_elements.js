@@ -894,7 +894,7 @@
          soft shading of the big splash, a few flung drops and a ripple ring. Intensity = drops per second,
          a parameter of the card (rain(...).rate); the rate swells in, holds, then eases off ---- */
       function rain(o) {
-        const r = rng(o.seed), V = o.speed || 1700, LEAN = o.lean ?? .1, Y0 = -70;
+        const r = rng(o.seed), V = o.speed || 1100, LEAN = o.lean ?? .1, Y0 = o.cloudY ?? 118;   // review fix: drops start under a cloud, not at the frame edge
         const env = t => smooth(o.t0, o.t0 + .25, t) * (1 - smooth(o.t1 - .3, o.t1, t));
         const drops = [];
         for (let t = o.t0; t < o.t1; t += 1 / o.rate) {
@@ -904,8 +904,12 @@
             const c0 = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, ti);
             gx = c0 + r.r(-o.band, o.band); gy = P.y + r.r(-o.depth, o.depth);
           } else { const a = r.r(0, TAU), q = Math.sqrt(r.r(0, 1)); gx = P.x + Math.cos(a) * q * o.rx; gy = P.y + Math.sin(a) * q * o.ry; }
-          const s = r.r(.65, 1.15) * (o.size || 1), ft = (gy - Y0) / V;
-          drops.push({ ts: ti, th: ti + ft, gx, gy, s, len: r.r(80, 150) * s, w: r.r(2.4, 3.6) * s, k: r.i(4, 6), ph: r.r(0, TAU), fly: arr(r.i(2, 3), () => ({ vx: r.r(-120, 120), vy: -r.r(140, 250), r: r.r(1.1, 1.9) })) });
+          const s = r.r(.65, 1.15) * (o.size || 1);
+          // review fix: drops over the unit land on its head or shoulders instead of passing through it
+          let body = 0; const bx = Math.abs(gx - P.x);
+          if (gy < P.y + 8 && bx < 21) { body = 1; gy = bx < 12 ? P.y - 101 + bx * bx * .1 : P.y - 74; }
+          const ft = (gy - Y0) / V;
+          drops.push({ ts: ti, th: ti + ft, gx, gy, s: body ? s * .65 : s, body, len: r.r(45, 80) * s, w: r.r(2.4, 3.6) * s, k: r.i(4, 6), ph: r.r(0, TAU), fly: arr(r.i(2, 3), () => ({ vx: r.r(-120, 120), vy: -r.r(140, 250), r: r.r(1.1, 1.9) })) });
         }
         const LIFE = .34, G = 950;
         // the falling streak: a long thin tapered body, clear at the top, light blue toward the head, with a
@@ -914,13 +918,16 @@
           if (t < d.ts || t >= d.th) return;
           const yh = d.gy - (d.th - t) * V, xh = d.gx - (d.th - t) * V * LEAN, L = d.len, w = d.w;
           const ux = -LEAN, uy = -1, n = Math.hypot(ux, uy), ax = ux / n, ay = uy / n, tx = xh + ax * L, ty = yh + ay * L;
+          // review fix: a drop in two nested tones (deeper body, light inner core offset to the lit side, round
+          // light head) instead of one thin line with a white stroke
           const g = c.createLinearGradient(tx, ty, xh, yh);
-          g.addColorStop(0, rgba(SS.top, 0)); g.addColorStop(.55, rgba(SS.mid, .4)); g.addColorStop(.9, rgba(SS.mid, .78)); g.addColorStop(1, rgba(SS.light, .95));
-          const px = -ay * w / 2, py = ax * w / 2;
-          c.fillStyle = g; c.beginPath(); c.moveTo(tx, ty); c.lineTo(xh + px, yh + py); c.lineTo(xh - px, yh - py); c.closePath(); c.fill();
-          c.fillStyle = rgba(SS.light, .95); ellipse(c, xh, yh, w / 2, w / 2); c.fill();
-          c.strokeStyle = rgba(SS.white, .55); c.lineWidth = Math.max(.6, w * .28);
-          c.beginPath(); c.moveTo(xh + ax * L * .35, yh + ay * L * .35); c.lineTo(xh + ax * w * .6, yh + ay * w * .6); c.stroke();
+          g.addColorStop(0, rgba(SS.low, 0)); g.addColorStop(.5, rgba(SS.low, .35)); g.addColorStop(1, rgba(SS.mid, .85));
+          const px = -ay * w * .6, py = ax * w * .6;
+          c.fillStyle = g; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(xh + px * 1.1 + ax * w, yh + py * 1.1 + ay * w, xh + px, yh + py); c.arc(xh, yh, w * .6, Math.atan2(py, px), Math.atan2(py, px) + Math.PI); c.quadraticCurveTo(xh - px * 1.1 + ax * w, yh - py * 1.1 + ay * w, tx, ty); c.closePath(); c.fill();
+          const k2 = .55, g2 = c.createLinearGradient(xh + ax * L * k2, yh + ay * L * k2, xh, yh);
+          g2.addColorStop(0, rgba(SS.top, 0)); g2.addColorStop(1, rgba(SS.top, .9));
+          const cx2 = xh - px * .3, cy2 = yh - py * .3;
+          c.fillStyle = g2; c.beginPath(); c.moveTo(cx2 + ax * L * k2, cy2 + ay * L * k2); c.lineTo(cx2 + px * .45, cy2 + py * .45); c.arc(cx2, cy2, w * .27, Math.atan2(py, px), Math.atan2(py, px) + Math.PI); c.closePath(); c.fill();
         }
         // the impact: a crown of k water tongues on a little ring that widens, rising then sinking; the tongues at
         // the back are drawn first. Soft shading as the big splash: a vertical clear gradient, a denser edge,
@@ -929,7 +936,7 @@
           const a = t - d.th; if (a < 0 || a > LIFE) return;
           const u = a / LIFE, s = d.s, rr = (3 + 17 * ease.outC(u)) * s, H = 19 * s * Math.sin(Math.PI * Math.min(1, u / .8)) ** .8;
           const f = 1 - smooth(.6, 1, u);
-          if (back) {   // ring on the ground and the back half of the crown
+          if (back && !d.body) {   // ring on the ground and the back half of the crown
             c.strokeStyle = rgba(SS.light, .35 * f * (1 - u)); c.lineWidth = 1.1 * s; ellipse(c, d.gx, d.gy, rr * 1.4, rr * .4); c.stroke();
           }
           for (let i = 0; i < d.k; i++) {
@@ -945,16 +952,52 @@
             c.fillStyle = rgba(SS.white, .8 * f); ellipse(c, tipx - br * .3, tipy - br * .35, br * .35, br * .35); c.fill();
           }
           if (!back) {
-            if (u < .12) { const gl = c.createRadialGradient(d.gx, d.gy - 3, 0, d.gx, d.gy - 3, 12 * s); gl.addColorStop(0, rgba(SS.white, .7 * (1 - u / .12))); gl.addColorStop(1, rgba(SS.white, 0)); c.fillStyle = gl; ellipse(c, d.gx, d.gy - 3, 12 * s, 8 * s); c.fill(); }
+            if (u < .12) { const gl = c.createRadialGradient(d.gx, d.gy - 3, 0, d.gx, d.gy - 3, 12 * s); gl.addColorStop(0, rgba(SS.white, .3 * (1 - u / .12))); gl.addColorStop(1, rgba(SS.white, 0)); c.fillStyle = gl; ellipse(c, d.gx, d.gy - 3, 12 * s, 8 * s); c.fill(); }
             // flung drops: thrown from the rim, falling back under gravity, soft and clear like the big splash's
             for (const q of d.fly) {
               const b = a - .03; if (b < 0) continue;
-              const px = d.gx + q.vx * s * b, py = d.gy - 4 * s + q.vy * s * b + .5 * G * b * b; if (py > d.gy + 3) continue;
+              const px = d.gx + q.vx * s * b, py = d.gy - 4 * s + q.vy * s * b + .5 * G * b * b; if (py > (d.body ? P.y + 2 : d.gy + 3)) continue;
               const vx = q.vx * s, vy = q.vy * s + G * b, rad = q.r * s, an = Math.atan2(vy, vx), ff = 1 - smooth(.7, 1, u);
               drop(c, px, py, rad, an, rad + Math.min(rad * 3, Math.hypot(vx, vy) * .02)); c.fillStyle = rgba(SS.mid, .62 * ff); c.fill();
               c.fillStyle = rgba(SS.white, .8 * ff); ellipse(c, px - rad * .3, py - rad * .3, rad * .32, rad * .32); c.fill();
             }
           }
+        }
+
+        /* ---- review fix (2026-12-19): the rain falls from a cloud. Round puffs on a metaball field, cut in four
+           nested tones like the approved smoke (deep slate, mid, light, a pale top), each tone shifted up a little
+           so the cloud is lit from above; no outline, a soft blurred edge; the puffs breathe and drift, the cloud
+           gathers before the first drop and thins after the last ---- */
+        const CL = { deep: '#3e4c6b', mid: '#566b8f', light: '#8199bd', top: '#b9cae0' };
+        const cr = rng(o.seed + 900), PUFF = arr(o.area === 'strip' ? 9 : 11, i => ({ u: i / ((o.area === 'strip' ? 9 : 11) - 1), dy: cr.r(-14, 8), r: cr.r(18, 30), ph: cr.r(0, TAU), sp: cr.r(.8, 1.6) }));
+        const cloudAt = t => {
+          const shift = (P.y - Y0) * LEAN;
+          if (o.area === 'strip') { const c0 = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t); return [c0 - shift - o.band - 25, c0 - shift + o.band + 25]; }
+          return [P.x - shift - o.rx - 10, P.x - shift + o.rx + 10];
+        };
+        function cloud(c, t) {
+          const a = smooth(o.t0 - .35, o.t0 + .05, t) * (1 - smooth(o.t1, o.t1 + .45, t)); if (a <= .01) return;
+          const [xa, xb] = cloudAt(t), grow = .55 + .45 * a;
+          const blobs = PUFF.map((q, i) => {
+            const mid = 1 - Math.abs(q.u - .5) * 1.1, x = lerp(xa, xb, q.u) + 4 * Math.sin(t * q.sp + q.ph);
+            return { x, y: Y0 - 12 + q.dy * mid - 26 * mid * mid + 2 * Math.sin(t * 1.7 + q.ph), r: q.r * (.6 + .65 * mid) * grow * (1 + .05 * Math.sin(t * 2.3 + q.ph)) };
+          });
+          // flat underside: a row of low wide blobs
+          for (let k = 0; k < 6; k++) blobs.push({ x: lerp(xa + 15, xb - 15, k / 5), y: Y0 - 2, r: 16 * grow, st: 1.6, vx: 1, vy: 0 });
+          const Gc = metaballs(xa - 50, Y0 - 90, xb + 50, Y0 + 30, 2.5, blobs, 2.4);
+          const sil = vshape(Gc, .7, { smooth: 2 });
+          // soft edge: the silhouette blurred (the outer haze of the approved smoke)
+          c.save(); c.globalAlpha *= a; const m = c.getTransform();
+          c.shadowColor = rgba(CL.mid, .55); c.shadowBlur = 10 * Math.hypot(m.a, m.b); c.shadowOffsetX = 6000 * m.a; c.translate(-6000, 0);
+          c.fillStyle = '#000'; c.fill(sil, 'evenodd'); c.restore();
+          c.save(); c.globalAlpha *= .94 * a;
+          vstack(c, Gc, [
+            { lv: .7, fill: CL.deep },
+            { lv: .9, fill: CL.mid, dy: -9 },
+            { lv: 1.35, fill: CL.light, dy: -15 },
+            { lv: 2.3, fill: CL.top, dy: -24 },
+          ]);
+          c.restore();
         }
         const zone = o.area === 'strip' ? null : { rx: o.rx, ry: o.ry };
         const level = t => { let n = 0; for (const d of drops) if (d.th < t && d.th > t - .4) n++; return n; };
@@ -966,7 +1009,11 @@
               const pre = smooth(o.t0 - .3, o.t0, t) * (1 - smooth(o.t0, o.t0 + .3, t)) * .5;
               const wet = smooth(o.t0 + .1, o.t0 + .6, t) * (1 - smooth(o.t1 + .2, o.t1 + .8, t));
               const shape = (k) => { if (zone) ellipse(c, P.x, P.y, zone.rx * k, zone.ry * k); else { const cx = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t); ellipse(c, (o.x0 + cx) / 2, P.y, (cx - o.x0) / 2 + o.band * k, o.depth * 1.6 * k); } };
-              if (wet > .01) { c.fillStyle = rgba(SS.low, .22 * wet); shape(1.05); c.fill(); c.fillStyle = rgba(SS.mid, .14 * wet); shape(.7); c.fill(); }
+              if (wet > .01 && zone) {   // review fix: a puddle in the approved "Ướt" style, growing with the rain
+                const L0 = wobbleLoop(P.x, P.y + 2, zone.rx * (.55 + .45 * wet), o.seed, t * .5, .07, 56, zone.ry / zone.rx), L1 = wobbleLoop(P.x - 4, P.y + 1, zone.rx * (.38 + .34 * wet), o.seed + 3, t * .5, .08, 56, zone.ry / zone.rx);
+                c.fillStyle = rgba(SS.low, .4 * wet); poly(c, L0); c.fill(); c.fillStyle = rgba(SS.mid, .42 * wet); poly(c, L1); c.fill();
+                const rim = L0.filter(q => q[1] < P.y); if (rim.length > 2) { c.strokeStyle = rgba(SS.top, .5 * wet); c.lineWidth = 1.4; polyline(c, rim); c.stroke(); }
+              } else if (wet > .01) { c.fillStyle = rgba(SS.low, .3 * wet); shape(1.05); c.fill(); c.fillStyle = rgba(SS.mid, .25 * wet); shape(.7); c.fill(); }
               if (pre > .01) { c.strokeStyle = rgba(SS.light, pre); c.lineWidth = 2; shape(1); c.stroke(); }
             } },
           { id: 'crown_b', name: 'Té nước (sau)', role: 'Va chạm', blend: 'normal', back: true, t: [o.t0, o.t1 + .5],
@@ -983,6 +1030,9 @@
           { id: 'streaks', name: 'Hạt mưa', role: 'Thân', blend: 'normal', t: [o.t0, o.t1],
             desc: 'Thân chính: mỗi hạt là một vệt nước dài mảnh rơi rất nhanh (khoảng ' + V + ' px/s, nghiêng nhẹ), đuôi trong suốt ở trên, đầu xanh sáng tròn ở dưới, lõi trắng mảnh gần đầu. Số hạt mỗi giây là cường độ (' + o.rate + ' hạt/s ở đỉnh), dâng lên trong 0,25 s đầu và thưa dần 0,3 s cuối.',
             draw(c, t) { for (const d of drops) streak(c, d, t); } },
+          { id: 'cloud', name: 'Mây mưa', role: 'Báo trước', blend: 'normal', t: [o.t0 - .35, o.t1 + .5],
+            desc: 'Sửa sau rà soát: mây mưa phía trên vùng mưa, hạt rơi ra từ đáy mây. Các cụm tròn dính nhau (metaball), cắt bốn tông lồng nhau như khói đã duyệt (xám xanh đậm, giữa, sáng, đỉnh nhạt), mỗi tông nhích lên để mây sáng từ trên; không viền, mép nhòe mềm. Mây tụ lại 0,35 s trước giọt đầu, cụm phồng xẹp và trôi nhẹ, mỏng đi rồi tan sau giọt cuối. Mưa theo dải: mây chạy theo dải.',
+            draw: cloud },
           { id: 'crown', name: 'Té nước', role: 'Va chạm', blend: 'normal', t: [o.t0, o.t1 + .5],
             desc: 'Mỗi hạt chạm đất vỡ thành một vương miện nước nhỏ: 4 đến 6 lưỡi nước mọc lên quanh một vòng đang nở, ngả ra ngoài, đỉnh có hạt trắng, rồi lún xuống (0,34 s); tô mềm như té nước của quả cầu lớn (dải chuyển màu dọc trong suốt, mép đậm nhẹ). Thêm 2 đến 3 giọt văng lên rồi rơi lại theo trọng lực, và một chớp trắng nhỏ lúc chạm.',
             draw(c, t) { for (const d of drops) crown(c, d, t, false); } },
