@@ -1,0 +1,96 @@
+{
+ "id": "melee/blunt/hammer",
+ "name": "Búa nện nhẹ",
+ "desc": "a smaller hammer blow: fewer cracks, less dust",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "blunt",
+  "one-shot",
+  "anchor:ground",
+  "medium",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 29,
+ "frame_size_2x": [
+  446,
+  244
+ ],
+ "anchor_2x": [
+  218.0,
+  120.0
+ ],
+ "target_2x": [
+  358.0,
+  120.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "sun",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "fracture",
+   "kind": "fracture",
+   "role": "primary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.83
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.333
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.766
+  },
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.933
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/hammer_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 8 of 29 frames carry under 2 % of the peak"
+  ],
+  "frames": 29,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   145,
+   50
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/blunt/blunt.py: EFFECTS['hammer']"
+}

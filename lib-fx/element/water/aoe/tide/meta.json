@@ -1,0 +1,88 @@
+{
+ "id": "element/water/aoe/tide",
+ "name": "Sóng triều",
+ "desc": "a wide cold wave rises: five broad tongues across the floor, a double ring, a thick mist behind",
+ "status": "draft",
+ "tags": [
+  "element",
+  "water",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "heavy",
+  "wide",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 27,
+ "frame_size_2x": [
+  480,
+  300
+ ],
+ "anchor_2x": [
+  234.0,
+  186.0
+ ],
+ "target_2x": [
+  374.0,
+  186.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "frost",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.35
+  },
+  {
+   "id": "flames",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.666
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.616
+  },
+  {
+   "id": "smoke",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.066,
+   "end": 0.846
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/tide_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 27,
+  "peak_frame": 5,
+  "peak_size_1x": [
+   177,
+   85
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/element/water/aoe/aoe.py: EFFECTS['tide']"
+}

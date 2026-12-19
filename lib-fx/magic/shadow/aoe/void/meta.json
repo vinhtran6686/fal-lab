@@ -1,0 +1,88 @@
+{
+ "id": "magic/shadow/aoe/void",
+ "name": "Hố hư không",
+ "desc": "a dark horned cloud wells up over a flat black ring, pale violet tongues lick up out of it and wisps drift off; it tears and is eaten from the inside out",
+ "status": "draft",
+ "tags": [
+  "magic",
+  "shadow",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "heavy",
+  "dark",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 32,
+ "frame_size_2x": [
+  416,
+  352
+ ],
+ "anchor_2x": [
+  210.0,
+  228.0
+ ],
+ "target_2x": [
+  350.0,
+  228.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "shadow",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.57
+  },
+  {
+   "id": "smoke",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.0,
+   "end": 1.01
+  },
+  {
+   "id": "flames",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.733
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 0.95
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/void_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 32,
+  "peak_frame": 7,
+  "peak_size_1x": [
+   134,
+   127
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/magic/shadow/aoe/aoe.py: EFFECTS['void']"
+}

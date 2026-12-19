@@ -1,0 +1,94 @@
+{
+ "id": "melee/polearm/lance",
+ "name": "Đâm thương",
+ "desc": "round 3 (the user found round 2 ugly): the thrust is ONE straight white ray of light, even and thin, with a pale blue rim and glow and a point at the tip, shot out in two frames; two thin blue lightning bolts crawl round it; the tip bursts into a small white star with a few long thin spikes and two grey chips; a small grey puff stays behind the tip; a few sparks fall",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "polearm",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "thrust",
+  "ref-2026-12-17",
+  "refstyle",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 23,
+ "frame_size_2x": [
+  422,
+  254
+ ],
+ "anchor_2x": [
+  48.0,
+  128.0
+ ],
+ "target_2x": [
+  288.0,
+  128.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "steel",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "lance",
+   "kind": "rf_ray",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.366
+  },
+  {
+   "id": "star",
+   "kind": "rf_hit",
+   "role": "core",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.423
+  },
+  {
+   "id": "puff",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.066,
+   "end": 0.716
+  },
+  {
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.616
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/lance_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 5 of 23 frames carry under 2 % of the peak",
+   "empty0: the first frame is empty"
+  ],
+  "frames": 23,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   163,
+   74
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/polearm/polearm.py: EFFECTS['lance']"
+}

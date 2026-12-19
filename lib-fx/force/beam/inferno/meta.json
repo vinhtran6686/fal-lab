@@ -1,0 +1,107 @@
+{
+ "id": "force/beam/inferno",
+ "name": "Tia lửa dày",
+ "desc": "four fat strands in fire colours: a flamethrower line that scorches the floor",
+ "status": "draft",
+ "tags": [
+  "force",
+  "beam",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "thick",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 43,
+ "frame_size_2x": [
+  612,
+  304
+ ],
+ "anchor_2x": [
+  138.0,
+  132.0
+ ],
+ "target_2x": [
+  438.0,
+  132.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "converge",
+   "kind": "converge",
+   "role": "core",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.2
+  },
+  {
+   "id": "scorch",
+   "kind": "lines",
+   "role": "ground",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.9
+  },
+  {
+   "id": "braid",
+   "kind": "braid",
+   "role": "primary",
+   "z": "front",
+   "start": -0.1,
+   "end": 0.75
+  },
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.45
+  },
+  {
+   "id": "impact",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.666
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 1.083
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/inferno_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 13 of 43 frames carry under 2 % of the peak"
+  ],
+  "frames": 43,
+  "peak_frame": 16,
+  "peak_size_1x": [
+   209,
+   61
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/beam/beam.py: EFFECTS['inferno']"
+}

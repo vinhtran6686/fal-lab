@@ -1,0 +1,101 @@
+{
+ "id": "ranged/siege/shell",
+ "name": "Đạn pháo cầu vồng",
+ "desc": "redrawn with the reference formula (explosive-thrower and explosion sheets): a jagged flat flame (orange, yellow, cream hole) in a fan of grey smoke at the muzzle, a red-and-yellow canister on a high arc leaving ONE long flat grey smoke ribbon with a darker underside, lumpy along its top and torn into tufts that lean back; the landing is a white fireball with a yellow band, an orange rim and white swirls over a dark brown lobed smoke mass, sharp spikes, fire drops thrown out with dark dot trails; the ribbon breaks up and drifts",
+ "status": "draft",
+ "tags": [
+  "ranged",
+  "siege",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "lob",
+  "ref-2026-12-17",
+  "refstyle",
+  "space:travel",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 40,
+ "frame_size_2x": [
+  508,
+  414
+ ],
+ "anchor_2x": [
+  28.0,
+  212.0
+ ],
+ "target_2x": [
+  408.0,
+  212.0
+ ],
+ "hit_frame": 12,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "muzzle",
+   "kind": "rf_muzzle",
+   "role": "flash",
+   "z": "front",
+   "start": -0.35,
+   "end": -0.05
+  },
+  {
+   "id": "trail",
+   "kind": "rf_trail",
+   "role": "smoke",
+   "z": "back",
+   "start": -0.33,
+   "end": 0.65
+  },
+  {
+   "id": "bolt",
+   "kind": "rf_shell",
+   "role": "core",
+   "z": "front",
+   "start": -0.35,
+   "end": 0.07
+  },
+  {
+   "id": "blast",
+   "kind": "rf_explode",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.86
+  },
+  {
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.933
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/shell_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "empty0: the first frame is empty"
+  ],
+  "frames": 40,
+  "peak_frame": 20,
+  "peak_size_1x": [
+   231,
+   145
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/ranged/siege/siege.py: EFFECTS['shell']"
+}

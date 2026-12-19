@@ -1,0 +1,78 @@
+{
+ "id": "status/debuff/stun",
+ "name": "Choáng",
+ "desc": "four stars circle above the head on a tilted ellipse, near ones big and bright, far ones small and dark; a small flash at the start",
+ "status": "draft",
+ "tags": [
+  "status",
+  "debuff",
+  "anchor:target",
+  "medium",
+  "stun",
+  "space:point",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 33,
+ "frame_size_2x": [
+  246,
+  192
+ ],
+ "anchor_2x": [
+  122.0,
+  160.0
+ ],
+ "target_2x": [
+  262.0,
+  160.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "sun",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "orbiters",
+   "kind": "orbiters",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.97
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.1,
+   "end": 1.05
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/stun_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 33,
+  "peak_frame": 2,
+  "peak_size_1x": [
+   49,
+   28
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/status/debuff/debuff.py: EFFECTS['stun']"
+}

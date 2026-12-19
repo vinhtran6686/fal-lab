@@ -1,0 +1,90 @@
+{
+ "id": "element/water/aoe/geyser",
+ "name": "Cột nước",
+ "desc": "a jet of water shoots up out of the ground in a few curved tongues, a flat ring spreads on the floor and heavy droplets fall back; the jet is eaten from its edges and a pale mist rises last",
+ "status": "draft",
+ "tags": [
+  "element",
+  "water",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "medium",
+  "vertical",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 27,
+ "frame_size_2x": [
+  396,
+  342
+ ],
+ "anchor_2x": [
+  206.0,
+  234.0
+ ],
+ "target_2x": [
+  346.0,
+  234.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "water",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.35
+  },
+  {
+   "id": "flames",
+   "kind": "flames",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.666
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.616
+  },
+  {
+   "id": "smoke",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.066,
+   "end": 0.846
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/geyser_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 6 of 27 frames carry under 2 % of the peak"
+  ],
+  "frames": 27,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   122,
+   111
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/element/water/aoe/aoe.py: EFFECTS['geyser']"
+}

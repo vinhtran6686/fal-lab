@@ -1,0 +1,89 @@
+{
+ "id": "life/death/ash",
+ "name": "Hoá tro",
+ "desc": "the same lift in ember colours, more motes, rising from the feet",
+ "status": "draft",
+ "tags": [
+  "life",
+  "death",
+  "one-shot",
+  "anchor:feet",
+  "medium",
+  "fire",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 36,
+ "frame_size_2x": [
+  282,
+  400
+ ],
+ "anchor_2x": [
+  138.0,
+  304.0
+ ],
+ "target_2x": [
+  278.0,
+  304.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.42
+  },
+  {
+   "id": "motes",
+   "kind": "motes",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.95
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.15
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/ash_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 17 of 36 frames carry under 2 % of the peak"
+  ],
+  "frames": 36,
+  "peak_frame": 6,
+  "peak_size_1x": [
+   78,
+   78
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/death/death.py: EFFECTS['ash']"
+}

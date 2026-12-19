@@ -1,0 +1,95 @@
+{
+ "id": "melee/blunt/smash",
+ "name": "Nện nứt đất",
+ "desc": "cracks tear across the ground from the point of impact on a flat plane, a dust cloud rolls out low, chunks fly and land",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "blunt",
+  "one-shot",
+  "anchor:ground",
+  "heavy",
+  "crack",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 29,
+ "frame_size_2x": [
+  450,
+  266
+ ],
+ "anchor_2x": [
+  222.0,
+  134.0
+ ],
+ "target_2x": [
+  362.0,
+  134.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "earth",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "fracture",
+   "kind": "fracture",
+   "role": "primary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.83
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.333
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.766
+  },
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.933
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/smash_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 29,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   175,
+   66
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/blunt/blunt.py: EFFECTS['smash']"
+}

@@ -1,0 +1,100 @@
+{
+ "id": "force/beam/arc",
+ "name": "Tia điện bện",
+ "desc": "two thin fast strands: a crackling cable",
+ "status": "draft",
+ "tags": [
+  "force",
+  "beam",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "medium",
+  "thin",
+  "space:span",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 43,
+ "frame_size_2x": [
+  556,
+  312
+ ],
+ "anchor_2x": [
+  130.0,
+  134.0
+ ],
+ "target_2x": [
+  430.0,
+  134.0
+ ],
+ "hit_frame": 10,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "lightning",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "converge",
+   "kind": "converge",
+   "role": "core",
+   "z": "front",
+   "start": -0.3,
+   "end": 0.2
+  },
+  {
+   "id": "scorch",
+   "kind": "lines",
+   "role": "ground",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.9
+  },
+  {
+   "id": "braid",
+   "kind": "braid",
+   "role": "primary",
+   "z": "front",
+   "start": -0.1,
+   "end": 0.75
+  },
+  {
+   "id": "impact",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.666
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 1.083
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/arc_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 13 of 43 frames carry under 2 % of the peak",
+   "flicker: the weight reverses 3 times by more than 12 % of the peak"
+  ],
+  "frames": 43,
+  "peak_frame": 12,
+  "peak_size_1x": [
+   187,
+   50
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/beam/beam.py: EFFECTS['arc']"
+}

@@ -1,0 +1,90 @@
+{
+ "id": "force/beam/rail_ember",
+ "name": "Súng ray lửa",
+ "desc": "a fire rail shot (sheet row 3): a slightly wider thin ray with a pink glow, two long orange bolts with long straight runs, a hit with fewer, longer spikes",
+ "status": "draft",
+ "tags": [
+  "force",
+  "beam",
+  "one-shot",
+  "anchor:caster",
+  "target:b",
+  "topdown",
+  "heavy",
+  "rail",
+  "fire",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 29,
+ "frame_size_2x": [
+  490,
+  240
+ ],
+ "anchor_2x": [
+  64.0,
+  136.0
+ ],
+ "target_2x": [
+  384.0,
+  136.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "beam",
+   "kind": "rf_ray",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.566
+  },
+  {
+   "id": "hit",
+   "kind": "rf_hit",
+   "role": "core",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.613
+  },
+  {
+   "id": "sparks",
+   "kind": "rf_sparks",
+   "role": "particles",
+   "z": "front",
+   "start": 0.066,
+   "end": 0.766
+  },
+  {
+   "id": "smoke",
+   "kind": "rf_dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.1,
+   "end": 0.92
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/rail_ember_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 29,
+  "peak_frame": 6,
+  "peak_size_1x": [
+   200,
+   67
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/force/beam/beam.py: EFFECTS['rail_ember']"
+}

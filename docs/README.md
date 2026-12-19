@@ -40,6 +40,8 @@ docs/
 │   │   └── motion-proxy-guide.md                          bộ xương 3D proxy: chuyển động đúng vật lý cho skill, tiêu chí đo, so với tham chiếu, chữ → chuyển động (HY-Motion)
 │   ├── ref_atlas/                                         scripts/ref_atlas/
 │   │   └── ref-atlas-split-and-animations.md              tách atlas tham khảo (png + lua) thành frame, gif và animation có tên
+│   ├── workers_ai/                                        scripts/workers_ai/
+│   │   └── workers-ai-guide.md                            model Cloudflare Workers AI (flux-2-klein-4b) qua gen_image.py: khóa, giới hạn, giá theo neuron
 │   ├── hub/                                               scripts/hub/
 │   │   └── hub-cost-control.md                            duyệt chi phí fal.ai khi Claude chạy trong Asset Hub: charge.py trong script trả phí, cost_gate.py ước giá lệnh
 │   ├── sprite_prep/                                       scripts/sprite_prep/
@@ -65,8 +67,20 @@ docs/
 │   │   └── asset-hub-guide.md                             tools/asset_hub/: xem mọi nhân vật (cần có / đã có / còn thiếu), ma trận, VFX, Frame Tuner, phiên Claude ngay trong Hub (mod tools/asset_hub/mod/)
 │   ├── pose3d/
 │   │   └── pose3d-guide.md                                tools/pose3d/: chỉnh tư thế 3D bằng tay, kiểm tra vật lý, lưu tư thế để vẽ bằng fal-image
-│   └── launcher/
-│       └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
+│   ├── launcher/
+│   │   └── launcher-guide.md                              tools/launcher/: npm start -> menu mở Asset Hub (có tab Frame Tuner), Rig Studio
+│   └── element_vfx_lab/
+│       ├── element-vfx-lab-guide.md                       tools/element_vfx_lab/: VFX nguyên tố vẽ bằng Canvas, nghiên cứu lớp, màu, nhịp, bảng lớp từng nguyên tố, lửa, sét và đòn bắn nước dựng lại từ ảnh tham khảo
+│       ├── element-vfx-lab-base-effects.md                 bộ hiệu ứng nguyên tố cơ sở đã duyệt để làm skill: thẻ nào, công thức nào, ảnh tham khảo nào, cách dùng lại
+│       ├── element-vfx-lab-lightning-recipe.md             công thức sét đã duyệt: Sét tái tạo (đi kèm lửa) và Sét 2 (tia từ trời xuống, vẽ như sét của lửa)
+│       ├── element-vfx-lab-earth-recipe.md                 công thức đất đã duyệt: Đất 2 (núi đá trồi) và Đất 3 (đường dư chấn), dáng đá, màu không viền, vết nứt hình nêm
+│       ├── element-vfx-lab-poison-recipe.md                công thức độc đã duyệt: "Độc" (bùn độc nổ bọt) và "Đầu lâu độc" (cộng "Dải độc"), một họ xanh không viền, bùn dính metaball, đầu lâu và lưỡi lửa độc
+│       ├── element-vfx-lab-ice-recipe.md                   công thức băng đã duyệt: Băng 2 đến 5 là Đất 2 và 3 đổi sang bảng màu băng trong suốt lúc vẽ, ba dáng khối nhọn
+│       ├── element-vfx-lab-status-recipe.md                công thức hiệu ứng trạng thái đã duyệt: bộ bám trên thân (cháy, đóng băng, độc, điện, ướt, trói gió) và bộ vòng quay, lặp liền, đọc được khi nhiều quân
+│       ├── element-vfx-lab-spread-recipe.md                công thức đánh lan trên nhóm hình nộm đã duyệt: mười thẻ theo nguyên tố, năm trạng thái mới (choáng, chậm, suy yếu)
+│       ├── element-vfx-lab-stroke-techniques.md          các cách vẽ nét hiệu ứng đã duyệt gom một chỗ (hai cách gốc, bảng nét, quy tắc chuyển động) và các kiểu gió thử ghép từ chúng (Gió A đến H)
+│       ├── element-vfx-lab-fire-rebuild-lessons.md        điểm user khen và lỗi đã sửa khi dựng lại lửa từ ảnh tham khảo, quy tắc để sau gộp vào lib-fx
+│       └── element-vfx-lab-water-shot-rebuild.md          đòn bắn nước: nước té dựng lại từ ảnh tham khảo, đạn vẽ bằng code dùng lại được (bản cơ bản), bản 2 quả cầu nước bằng metaball và nước té rõ mảng
 ```
 
 ## Docs nằm cạnh code (không chuyển vào docs/)
@@ -79,4 +93,5 @@ docs/
 | `lib-fx/_core/` | `README.md` (bản đồ công thức vs kết quả), `formulas/vector/README.md`, `formulas/rules/` (luật + số đo) |
 | `tools/studio/README.md` | lệnh chạy Studio (trỏ tới `docs/tools/studio/`) |
 | `tools/asset_hub/README.md`, `tools/launcher/README.md` | lệnh chạy Asset Hub và launcher (trỏ tới `docs/tools/asset_hub/`, `docs/tools/launcher/`) |
+| `tools/element_vfx_lab/README.md` | cách mở phòng thử VFX nguyên tố (trỏ tới `docs/tools/element_vfx_lab/`) |
 | `CLAUDE.md` | quy tắc làm việc và chỉ dẫn ngắn cho từng công cụ |

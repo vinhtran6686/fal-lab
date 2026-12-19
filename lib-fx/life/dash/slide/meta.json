@@ -1,0 +1,98 @@
+{
+ "id": "life/dash/slide",
+ "name": "Lướt nước",
+ "desc": "a dash through shallow water (footstep and fall-splash water rows): a water crown kicked at the start, small splashes on the steps and a big crown of curved blades with thrown drops at the stop",
+ "status": "draft",
+ "tags": [
+  "life",
+  "dash",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "heavy",
+  "water",
+  "space:span",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 26,
+ "frame_size_2x": [
+  418,
+  94
+ ],
+ "anchor_2x": [
+  66.0,
+  72.0
+ ],
+ "target_2x": [
+  326.0,
+  72.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "ice",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "splash_go",
+   "kind": "rf_splash",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.53
+  },
+  {
+   "id": "step1",
+   "kind": "rf_splash",
+   "role": "secondary",
+   "z": "front",
+   "start": 0.04,
+   "end": 0.43
+  },
+  {
+   "id": "step2",
+   "kind": "rf_splash",
+   "role": "secondary",
+   "z": "front",
+   "start": 0.07,
+   "end": 0.46
+  },
+  {
+   "id": "splash_stop",
+   "kind": "rf_splash",
+   "role": "primary",
+   "z": "front",
+   "start": 0.1,
+   "end": 0.7
+  },
+  {
+   "id": "rebound",
+   "kind": "rf_splash",
+   "role": "smoke",
+   "z": "front",
+   "start": 0.2,
+   "end": 0.83
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/slide_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "empty0: the first frame is empty"
+  ],
+  "frames": 26,
+  "peak_frame": 7,
+  "peak_size_1x": [
+   200,
+   31
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/dash/dash.py: EFFECTS['slide']"
+}

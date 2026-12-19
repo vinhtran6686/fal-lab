@@ -480,3 +480,4 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-17 02:04:23,out/bosses/grave_vampire/source/design/master_v02.png,gpt-image-2,low,1024x1024,False,20.0,0.0144,True
 2026-12-17 02:42:54,out/bosses/grave_vampire/source/design/pose_walk_side_v01.png,gpt-image-2,low,1024x1024,False,19.7,0.0143,True
 2026-12-17 02:45:58,out\bosses\grave_vampire\.work\qwen_walk\qwen_layered.json,fal-ai/qwen-image-layered,-,-,True,105.0,0.05,False
+2026-12-18 10:42:04,out/_tests/flux_klein/flux_klein_master_v01.png,flux-2-klein-4b,-,1024x1024,False,2.9,0.00115,True

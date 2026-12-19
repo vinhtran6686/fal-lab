@@ -1,0 +1,106 @@
+{
+ "id": "element/wind/aoe/gust",
+ "name": "Cuồng phong",
+ "desc": "speed lines burst out in every direction over a wide flat double ring, dust is blown flat along the ground and light scraps are swept away",
+ "status": "draft",
+ "tags": [
+  "element",
+  "wind",
+  "aoe",
+  "one-shot",
+  "anchor:ground",
+  "medium",
+  "ring",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 23,
+ "frame_size_2x": [
+  472,
+  302
+ ],
+ "anchor_2x": [
+  218.0,
+  176.0
+ ],
+ "target_2x": [
+  358.0,
+  176.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "wind",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.38
+  },
+  {
+   "id": "ring2",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.066,
+   "end": 0.466
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.25
+  },
+  {
+   "id": "streaks",
+   "kind": "streaks",
+   "role": "accent",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "id": "dust",
+   "kind": "dust",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.033,
+   "end": 0.733
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.616
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/gust_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 6 of 23 frames carry under 2 % of the peak"
+  ],
+  "frames": 23,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   196,
+   71
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/element/wind/aoe/aoe.py: EFFECTS['gust']"
+}

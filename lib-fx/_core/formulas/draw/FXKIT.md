@@ -119,6 +119,25 @@ vẽ hình vào `Ink` theo tông → **mòn** theo phần diện tích còn lạ
 | `dust` | `layers/smoke.py` | bụi đất: các múi tròn chênh cỡ, đuôi nhọn chạy dọc đất, ba tông, mở từ giữa | smoke | `0.033, 0.1, 0.1, 0.55` |
 | `scraps` | `layers/scraps.py` | mảnh cong (dấu phẩy) văng ra, có lực cản và trọng lực | particles | `0.033, 0.033, 0, 0.5` |
 | `embers` | `layers/scraps.py` | tàn nhỏ bay lên lần lượt | particles | `0.1, 0.05, 0.3, 0.45` |
+| `lightning` | `layers/lightning.py` | tia sét gấp khúc đánh xuống điểm neo: nét thon (midpoint displacement), lõi trắng, vài nhánh phụ; nhấp nháy đổi dáng mỗi 2 khung khi giữ, rồi mòn từ trên xuống (`height`, `width`, `forks`, `spread`, `drift`) | primary | `0, 0.066, 0.1, 0.4` |
+| `railbeam` | `layers/blast.py` | phát rail gun a → b: lõi trắng dày, viền màu mỏng, mũi giáo ở b, 2-4 đường điện gấp khúc ôm thân và vòng ra trước nòng (vẽ lại mỗi 2 khung), quả cầu ở a; tàn từ phía nòng (`width`, `edge`, `strands`, `amp`, `loop`, `orb`, `tip`) | primary | `0, 0.066, 0.2, 0.3` |
+| `sparkhit` | `layers/blast.py` | va chạm rail / laser: khối trắng, cung xoáy, gai rất dài mảnh có chấm, tia điện, mảnh đá xám văng trên sàn (`r`, `spikes`, `length`, `chunks`, `arcs`, `swirl`, `throw`) | core | `0, 0.066, 0.066, 0.35` |
+| `muzzleflash` | `layers/blast.py` | chớp nòng: sao lửa răng cưa hướng a → b, lỗ trắng méo, gạch bay trước (`length`, `width`, `points`, `dashes`) | flash | `0, 0.033, 0.033, 0.13` |
+| `smoketrail` | `layers/blast.py` | dải khói xám dọc cả đường bay (cùng `bend` với đạn): mảnh ở đầu đạn, phồng phía sau, mép trên gồ ghề, dải tối dưới, bốc lên và rách (`width`, `rough`, `rise`, `tone`) | smoke | đời của đường bay + release dài |
+| `fireball` | `layers/blast.py` | vụ nổ: lõi trắng vàng có đường xoáy trên khối khói nâu, tia nhọn, cục lửa văng có đuôi (`r`, `blobs`, `rays`, `smoke`, `throw`) | primary / core | `0, 0.08, 0.06, 0.45` |
+| `celdust` | `layers/blast.py` | bụi cel: khối xám tối sau, múi kem trước, móc cuộn, bóng tròn bật lên; `groups` cụm, `depth` > 0 = vòng quanh điểm rơi nhìn từ trên (`reach`, `height`, `puffs`, `tone`) | smoke | `0.033, 0.1, 0.08, 0.5` |
+| `plasma` | `layers/blast.py` | đạn laser a → b: đầu trứng trắng viền màu, đuôi rách thành giọt và gạch (`r`, `tail`, `spray`, `bend`) | primary | `-0.25, 0.25, 0, 0.08` |
+| `rf_beam` | `layers/refstyle.py` | **công thức ảnh tham khảo** ([rules/vfx/reference-formula.md](../rules/vfx/reference-formula.md)): tia rail a → b, thân trắng mảnh ở nòng, mũi giáo ở b, ống quầng nhạt, 2-4 sợi màu mảnh quấn quanh (`style` wave / blade / loop), cầu trắng ở a; co từ nòng (`width`, `rim`, `halo`, `orb`, `strands`, `amp`, `sparks`) | primary | `0, 0.066, 0.2, 0.3` |
+| `rf_ray` | `layers/refstyle.py` | **vòng 3**: laser = MỘT tia sáng thẳng tuyệt đối, bề rộng đều, nhọn ở b, thân trắng viền mảnh quầng màu; sét gãy khúc chạy QUANH tia (đoạn ngẫu nhiên, vẽ lại mỗi 2 khung, có nhánh) chỉ để thêm uy lực; co từ nòng (`width`, `rim`, `halo`, `orb`, `bolts`, `amp`, `step`, `forks`, `loop`, `tip`) | primary | `0, 0.066, 0.2, 0.3` |
+| `rf_hit` | `layers/refstyle.py` | va chạm rail / laser: khối trắng viền mảnh, gai dài có chấm, cung xoáy, cụm khói xám phẳng, đá hai tông văng thành vòng (`style`, `r`, `spikes`, `length`, `rocks`, `spread`) | core | `0, 0.05, 0.08, 0.45` |
+| `rf_bolt` | `layers/refstyle.py` | đạn laser: đầu trứng trắng có quầng màu, đuôi vạch / tia nước / chấm; `style="ray"` (vòng 3) = vệt sáng thẳng dài, đầu to nhất, 2 sét mảnh quanh (`style`, `r`, `length`, `rim`, `head`) | primary | `-0.25, 0.25, 0, 0.07` |
+| `rf_sparks` | `layers/refstyle.py` | tia lửa hàn: nét mảnh đầu tròn, bay cong rồi rơi (`n`, `speed`, `spread`, màu) | particles | `0, 0.05, 0.1, 0.4` |
+| `rf_explode` | `layers/refstyle.py` | vụ nổ: lõi trắng, dải vàng, viền cam, xoáy trắng, gai, giọt lửa văng có chấm khói, khối khói nâu nhiều múi (`r`, `smoke`, màu) | primary | `0, 0.06, 0.1, 0.7` |
+| `rf_muzzle` | `layers/refstyle.py` | chớp nòng lửa phẳng răng cưa cam / vàng / lỗ kem; `smoke` > 0 thêm quạt khói xám (`length`, `width`, `spikes`) | flash | `0, 0.04, 0.06, 0.2` |
+| `rf_trail` | `layers/refstyle.py` | dải khói xám phẳng theo cả cung bay, gồ ghề, mép dưới tối, sợi nhọn ngả về sau; `fade="cut"` cắt khúc từ phía nòng; `fade="flow"` (vòng 3) liền một dải, mờ dần theo chiều bay (đuôi mờ trước, `flow` = độ dài đoạn mờ), `tufts` < 1 bớt sợi cho vật nặng (`bend`, `width`, `teeth`, `lean`, `tone`, `under`, `fade`, `flow`, `tufts`) | smoke | đời của đường bay + release dài |
+| `rf_shell` | `layers/refstyle.py` | đạn ném bay a → b: hộp đỏ vàng xoay hoặc tảng đá hai tông (`style`, `bend`, `r`) | core | `-0.35, 0.35, 0, 0.05` |
+| `rf_dust` | `layers/refstyle.py` | bụi hoạt hình phẳng: vòm xám sau, múi kem trước, móc cuộn, đáy phẳng, cục rời; `groups` cụm (`reach`, `height`, `tone` light / dark / warm, `front`, `curls`, `puffs`) | smoke | `0, 0.1, 0.08, 0.55` |
+| `rf_splash` | `layers/refstyle.py` | nước: vương miện lưỡi dày nhọn xòe ra, lõi tối, giọt bầu dục (`reach`, `height`, `tongues`, `drops`) | primary | `0, 0.1, 0.05, 0.45` |
 
 ## 6. Dùng cho nhân vật
 

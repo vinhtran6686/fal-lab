@@ -1,0 +1,95 @@
+{
+ "id": "explosion/smoke/plume",
+ "name": "Cột khói",
+ "desc": "a dark column of horned smoke boils up, a lighter cap swells on top and the whole thing tears into pieces",
+ "status": "draft",
+ "tags": [
+  "explosion",
+  "smoke",
+  "one-shot",
+  "anchor:ground",
+  "medium",
+  "vertical",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 40,
+ "frame_size_2x": [
+  348,
+  340
+ ],
+ "anchor_2x": [
+  168.0,
+  234.0
+ ],
+ "target_2x": [
+  308.0,
+  234.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "fire",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.32
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "core",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.25
+  },
+  {
+   "id": "scraps",
+   "kind": "scraps",
+   "role": "particles",
+   "z": "front",
+   "start": 0.033,
+   "end": 0.666
+  },
+  {
+   "id": "smoke",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "back",
+   "start": 0.0,
+   "end": 1.28
+  },
+  {
+   "id": "cap",
+   "kind": "smoke",
+   "role": "smoke",
+   "z": "front",
+   "start": 0.1,
+   "end": 1.23
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/plume_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [],
+  "frames": 40,
+  "peak_frame": 15,
+  "peak_size_1x": [
+   158,
+   122
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/explosion/smoke/smoke.py: EFFECTS['plume']"
+}

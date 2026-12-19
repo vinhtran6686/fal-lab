@@ -1,0 +1,97 @@
+{
+ "id": "life/levelup/ascend",
+ "name": "Thăng cấp",
+ "desc": "a seal opens on the floor, rings climb the body one after another, arrow-heads follow and golden motes drift up",
+ "status": "draft",
+ "tags": [
+  "life",
+  "levelup",
+  "one-shot",
+  "anchor:feet",
+  "heavy",
+  "rings",
+  "space:ground",
+  "weight:heavy"
+ ],
+ "fps": 30.0,
+ "frames": 39,
+ "frame_size_2x": [
+  288,
+  332
+ ],
+ "anchor_2x": [
+  144.0,
+  222.0
+ ],
+ "target_2x": [
+  284.0,
+  222.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "sun",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "runecircle",
+   "kind": "runecircle",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.65
+  },
+  {
+   "id": "risering",
+   "kind": "risering",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.95
+  },
+  {
+   "id": "chevrons",
+   "kind": "chevrons",
+   "role": "core",
+   "z": "front",
+   "start": 0.15,
+   "end": 0.85
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.133
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.15,
+   "end": 1.25
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/ascend_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 14 of 39 frames carry under 2 % of the peak"
+  ],
+  "frames": 39,
+  "peak_frame": 11,
+  "peak_size_1x": [
+   76,
+   83
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/life/levelup/levelup.py: EFFECTS['ascend']"
+}

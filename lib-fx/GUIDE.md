@@ -38,7 +38,7 @@ force/shock/
 
 | Thư mục | Tên | Chứa gì | Ví dụ | Hiện có |
 |---|---|---|---|---|
-| `melee/unarmed/` | Tay không | đấm, đá, chưởng tay (phần vệt và va chạm của đòn thân thể), húc vai, vật | vệt đấm thẳng, vệt đá quét, tia trúng nắm đấm | - |
+| `melee/unarmed/` | Tay không | đấm, đá, chưởng tay (phần vệt và va chạm của đòn thân thể), húc vai, vật | vệt đấm thẳng, vệt đá quét, tia trúng nắm đấm | (fxkit) Đấm thẳng, Chưởng, Đá quét (draft) |
 | `melee/blade/` | Kiếm, dao | vệt chém, đâm, chém xoay, chuỗi combo của vũ khí có lưỡi | vệt chém lưỡi liềm, chém chữ X, đâm nhanh, chém xoáy | Xoáy chém lửa (draft), Xoáy chém băng (draft) (công thức: lib-fx/_core/formulas/draw/recipes/RECIPE-swirl.md) |
 | `melee/blade_aura/` | Ánh sáng trên lưỡi | năng lượng phủ lên chính lưỡi vũ khí (không phải vệt chém rời lưỡi): tụ lực trước đòn, giữ sáng suốt và sau đòn | tụ lực lưỡi đao (xanh, lửa) | Tụ lực lưỡi đao xanh (approved), Tụ lực lưỡi đao lửa (approved) |
 | `melee/blunt/` | Búa, chùy | đòn nặng: đập, nện xuống đất, vụt ngang | vệt búa nặng, đập đất nứt | - |
@@ -52,7 +52,7 @@ Vũ khí bắn hoặc ném không dùng phép: đầu nòng, vật bay, vệt ba
 
 | Thư mục | Tên | Chứa gì | Ví dụ | Hiện có |
 |---|---|---|---|---|
-| `ranged/bow/` | Cung, nỏ | vệt tên bay, kéo cung tụ lực, mưa tên, tên xuyên | vệt tên, tia lúc buông dây, mưa tên | - |
+| `ranged/bow/` | Cung, nỏ | vệt tên bay, kéo cung tụ lực, mưa tên, tên xuyên | vệt tên, tia lúc buông dây, mưa tên | (fxkit) Mũi tên, Tên lửa, Tên băng (draft) |
 | `ranged/thrown/` | Vật ném | dao, rìu, đá, bom ném tay: vệt xoay khi bay | vệt dao xoay, vòng rìu bay | - |
 | `ranged/siege/` | Công thành | pháo, máy bắn đá, bom (tháp pháo): lửa đầu nòng, quỹ đạo, khói bắn | lửa đầu nòng pháo, vệt đạn cong | - |
 | `ranged/bolt/` | Đạn bay | (fxkit) vật bắn bay từ nguồn tới mục tiêu rồi nổ ở đó: chớp đầu nòng, đầu đạn và đuôi, va chạm | đạn năng lượng, cầu lửa, mũi băng | Đạn năng lượng, Cầu lửa, Mũi băng (draft) |
@@ -84,13 +84,13 @@ Mỗi thư mục con chia tiếp theo chức năng:
 | Thư mục | Tên | Chứa gì | Ví dụ | Hiện có |
 |---|---|---|---|---|
 | `element/fire/` | Lửa | lửa, than hồng, khói nóng | quả cầu lửa, cột lửa, bị đốt | `aoe/` (fxkit): Lửa phun, Cột lửa, Lửa lan (draft) |
-| `element/water/` | Nước | sóng, tóe nước, bong bóng, xoáy nước | tóe nước, cột nước, xoáy | - |
-| `element/ice/` | Băng | tinh thể, sương lạnh, mảnh băng | gai băng, đóng băng, mưa đá | - |
-| `element/lightning/` | Sét | tia sét gấp khúc, điện nhảy, chớp | sét đánh, sét chuyền, giật điện | - |
-| `element/earth/` | Đất, đá | đá trồi, nứt đất, bụi đá | gai đá, động đất, tảng đá | - |
-| `element/wind/` | Gió | lốc, lưỡi gió, luồng khí | lốc xoáy, lưỡi gió, đẩy lùi | - |
-| `element/nature/` | Thực vật | lá, dây leo, hoa, rễ | dây trói, mưa lá, hoa hồi máu | - |
-| `element/poison/` | Độc, axit | khói độc, bọt axit, giọt độc | mây độc, tóe axit, nhiễm độc | - |
+| `element/water/` | Nước | sóng, tóe nước, bong bóng, xoáy nước | tóe nước, cột nước, xoáy | `aoe/` (fxkit): Cột nước, Tóe nước, Sóng triều (draft) |
+| `element/ice/` | Băng | tinh thể, sương lạnh, mảnh băng | gai băng, đóng băng, mưa đá | `aoe/` (fxkit): Băng trồi, Băng nổ vòng, Mưa mảnh băng (draft) |
+| `element/lightning/` | Sét | tia sét gấp khúc, điện nhảy, chớp | sét đánh, sét chuyền, giật điện | `aoe/` (fxkit, kind `lightning`): Sét đánh, Bão sét (draft) |
+| `element/earth/` | Đất, đá | đá trồi, nứt đất, bụi đá | gai đá, động đất, tảng đá | `aoe/` (fxkit): Gai đá, Tường đá, Đá trồi (draft) |
+| `element/wind/` | Gió | lốc, lưỡi gió, luồng khí | lốc xoáy, lưỡi gió, đẩy lùi | `aoe/` (fxkit): Cuồng phong, Đẩy lùi (draft) |
+| `element/nature/` | Thực vật | lá, dây leo, hoa, rễ | dây trói, mưa lá, hoa hồi máu | `aoe/` (fxkit): Gai dây leo, Hoa nở (draft) |
+| `element/poison/` | Độc, axit | khói độc, bọt axit, giọt độc | mây độc, tóe axit, nhiễm độc | `aoe/` (fxkit): Mây độc, Tóe axit (draft) |
 
 ## `magic/`: Trường phái phép
 
@@ -109,10 +109,10 @@ Mỗi thư mục con chia tiếp theo chức năng:
 
 | Thư mục | Tên | Chứa gì | Ví dụ | Hiện có |
 |---|---|---|---|---|
-| `magic/holy/` | Thánh, ánh sáng | ánh sáng trời, hào quang, lông vũ, chữ thập | cột sáng phán xét, hồi máu, khiên thánh | - |
-| `magic/shadow/` | Bóng tối | khói đen, tay bóng tối, mắt, hư không | lỗ đen, trói bóng, nguyền | - |
+| `magic/holy/` | Thánh, ánh sáng | ánh sáng trời, hào quang, lông vũ, chữ thập | cột sáng phán xét, hồi máu, khiên thánh | `aoe/` (fxkit): Cột sáng, Phán xét (draft) |
+| `magic/shadow/` | Bóng tối | khói đen, tay bóng tối, mắt, hư không | lỗ đen, trói bóng, nguyền | `aoe/` (fxkit): Hố hư không, Tay bóng tối (draft) |
 | `magic/arcane/` | Ma thuật | rune, vòng phép, tinh thể tím, dịch chuyển | vòng phép, tên ma thuật, cổng | `aoe/` (fxkit): Pha lê bùng, Gai băng (draft) |
-| `magic/blood/` | Huyết thuật | máu, hút máu, gai máu | hút máu, gai máu | - |
+| `magic/blood/` | Huyết thuật | máu, hút máu, gai máu | hút máu, gai máu | `aoe/` (fxkit): Gai máu, Hút máu (draft) |
 | `magic/spirit/` | Linh hồn | hồn lửa (ma trơi) rời khỏi thân, bay, nhập và đốt mục tiêu; lửa hồn dưới đất; bóng ma bám mục tiêu | xuất hồn kích | Xuất hồn kích (rework; phần linh hồn nhỏ đạt: lib-fx/_core/formulas/draw/recipes/RECIPE-soul-spirits.md) |
 
 ## `explosion/`: Vụ nổ
@@ -122,8 +122,8 @@ Nổ dùng chung cho mọi nhóm (bom, pháo, phép, quái chết). Thêm màu b
 | Thư mục | Tên | Chứa gì | Ví dụ | Hiện có |
 |---|---|---|---|---|
 | `explosion/blast/` | Nổ | quả cầu nổ, vòng sóng nổ, chớp nổ; to nhỏ theo cấp | nổ nhỏ, nổ lớn, nổ năng lượng | (fxkit) Nổ, Nổ nhỏ (draft) |
-| `explosion/smoke/` | Khói, bụi | khói bốc sau nổ, bụi cuộn, khói tan | cột khói, bụi cuộn | - |
-| `explosion/debris/` | Mảnh văng | đá vụn, mảnh gỗ, mảnh kim loại văng ra | đá văng, mảnh vỡ | - |
+| `explosion/smoke/` | Khói, bụi | khói bốc sau nổ, bụi cuộn, khói tan | cột khói, bụi cuộn | (fxkit) Cột khói, Bụi cuộn (draft) |
+| `explosion/debris/` | Mảnh văng | đá vụn, mảnh gỗ, mảnh kim loại văng ra | đá văng, mảnh vỡ | (fxkit) Đá văng, Mảnh kim loại (draft) |
 
 ## `impact/`: Va chạm chung
 

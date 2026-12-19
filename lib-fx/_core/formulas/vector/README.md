@@ -56,6 +56,7 @@ mượt như vẽ bằng pen tool, kèm gradient, glow, độ đục và nhịp 
 | | toxic | khói độc + vòng sáng, 2 lớp | 10 | bóng tối trong mờ (`darker_than_bg`); không có gradient mép |
 | `slash-trio` | blue, pink, gold (+ `*_refl`) | nhát chém, khung cực; phản chiếu khung thẳng ngang, 2-3 lớp | đạt, cả 3 | glow giữ sáng trên tia; phản chiếu là biến thể riêng |
 | `lightning-3` | spark (Prism Spark) | tia điện tách màu (GIF, phóng ×2), lõi + `chroma` + `halo_tint` | đạt | diện tích 1,06, bề rộng 1,00 (ngưỡng 200) |
+| `smoke-burst` | burst | khói lửa bùng (GIF), `fit.mode = trace`, 5 lớp; bản dùng thật tách sét, lớp lồng nhau, làm mượt theo thời gian | đạt (bản 2) | công thức: `docs/tools/element_vfx_lab/element-vfx-lab-fire-rebuild-lessons.md` |
 | `lightning-2` | arc, strike, bolt | sét từ **video**, `fit.mode = trace`, thân + chớp đất + khung mực | đạt | diện tích dựng / gốc 0,92-1,02; công thức: [rules/vfx/lightning](../rules/vfx/lightning/README.md) |
 
 Trang review: Swirl Slash Shapes https://claude.ai/artifact/QYf1pHQVRyrNRWtUyAdKGR, Element Trio https://claude.ai/artifact/6Vw3supbrvPSULNoNsxCzn.
@@ -156,6 +157,7 @@ smooth.smooth_simplify ─► compose.composite (gradient trong, glow × gain[fr
 | `near_halo` | true | `measure` tự tắt khi thành phần gần < 1,5 px gốc |
 | `fit.underlay_px` | 10 | lớp dưới chạy dưới lớp trên bao xa |
 | `fit.min_gain` | 0,0008 | mảnh phải tăng IoU bao nhiêu mới giữ |
+| `fit.mask_blur` | (tắt) | chỉ `fit.mode = trace`: làm nhòe mặt nạ mỗi lớp (sigma, px gốc) rồi cắt ở 0,5 trước khi lấy viền; cho nguồn bị chấm nhiễu (gif dithering) hay nén, mép răng cưa thành mượt. `smoke-burst` dùng 2,5 (IoU giảm khoảng 0,05) |
 | `fit.edge_bias` | [0, 0] | lệch mép dải theo mẫu; `swirl-slash` dùng [0,5, 1,5] |
 | `smooth.sigma` | 4,5 (mịn tối đa 7) | độ trơn |
 | `smooth.corner_deg` | 145 (142) | góc trong nhỏ hơn mới giữ là góc; thấp quá thì mũi nhọn tròn đi (130 làm tròn lông vũ) |

@@ -1,0 +1,89 @@
+{
+ "id": "melee/blade/rising",
+ "name": "Hất lên",
+ "desc": "an uppercut: a bowed cut sweeps up in the screen plane, sparks lift with it",
+ "status": "draft",
+ "tags": [
+  "melee",
+  "blade",
+  "one-shot",
+  "anchor:feet",
+  "topdown",
+  "vertical",
+  "space:ground",
+  "weight:medium"
+ ],
+ "fps": 30.0,
+ "frames": 28,
+ "frame_size_2x": [
+  282,
+  312
+ ],
+ "anchor_2x": [
+  128.0,
+  200.0
+ ],
+ "target_2x": [
+  268.0,
+  200.0
+ ],
+ "hit_frame": 1,
+ "direction": "a -> b (set with --from / --to)",
+ "palette": "holy",
+ "seed": 0,
+ "layers": [
+  {
+   "id": "ring",
+   "kind": "ring",
+   "role": "secondary",
+   "z": "back",
+   "start": 0.0,
+   "end": 0.28
+  },
+  {
+   "id": "claw",
+   "kind": "claw",
+   "role": "primary",
+   "z": "front",
+   "start": 0.0,
+   "end": 0.48
+  },
+  {
+   "id": "embers",
+   "kind": "embers",
+   "role": "particles",
+   "z": "front",
+   "start": 0.05,
+   "end": 0.9
+  },
+  {
+   "id": "star",
+   "kind": "star",
+   "role": "flash",
+   "z": "front",
+   "start": 0.07,
+   "end": 0.203
+  }
+ ],
+ "lint": [],
+ "files": {
+  "sheet": "sheet.png",
+  "frames": "frames/rising_NN.png",
+  "preview": "preview.gif",
+  "preview_game": "preview_game.gif"
+ },
+ "qa": {
+  "fail": [],
+  "warn": [
+   "linger: the last 16 of 28 frames carry under 2 % of the peak"
+  ],
+  "frames": 28,
+  "peak_frame": 4,
+  "peak_size_1x": [
+   75,
+   82
+  ],
+  "last_frame_pct": 0.0
+ },
+ "source": "lib-fx/melee/blade/blade.py: EFFECTS['rising']"
+}
