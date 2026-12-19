@@ -98,3 +98,17 @@ Sau nhóm này: hiệu ứng trúng đòn thường (`impact/hit`, `impact/spark
 3. Các sửa nhỏ (mục 2.4), gom một lần.
 4. "Ánh sáng 2" (mục 2.3), làm cạnh thẻ cũ.
 5. Nhóm trạng thái theo nguyên tố (mục 4).
+
+## 6. Kết quả sửa (2026-12-19, chờ user duyệt)
+
+User trả lời "sửa các điểm đó". Đã sửa trên nhánh riêng, chưa vào main:
+
+1. **Nước té** (9 thẻ có nước té, một chỗ sửa chung trong `withGround`): vòng nước dẹt ôm thân ở chỗ trúng (nửa xa sau mục tiêu, nửa gần trước, mở rộng, mỏng dần, trượt xuống); sáu giọt rơi thẳng xuống đất, chạm đất loang vòng gợn và té ba hạt; vũng nước kiểu "Ướt" dưới chân, khô dần ở 0,35 s cuối; lớp "Hơi nước tối" đổi sang xanh dương nhạt 0,2 và tắt sau hình 7 (hết vệt bẩn); giọt bắn dừng ở mặt đất; quả cầu nước bẹt ra 0,05 s khi chạm.
+2. **Mưa** (3 thẻ): mây mưa bốn tông lồng nhau (metaball, sáng từ trên, mép nhòe, tụ lại trước giọt đầu, chạy theo dải ở thẻ dải); giọt mưa hai tông (thân xanh trong, lõi sáng lệch, đầu tròn), ngắn hơn, rơi 1100 px/s từ đáy mây; giọt trên mục tiêu rơi trúng đầu hoặc vai và té ở đó; vũng nước mép gợn kiểu "Ướt" ở thẻ vùng tròn; chớp trắng lúc chạm đất giảm còn 0,3.
+3. **Đất 2, Đất 3, Băng 2 đến 5**: lớp khối đá chia hai (`splitRocks`): khối sau mục tiêu vẽ ở lượt sau, nên mục tiêu không còn bị che kín.
+4. **Bóng tối 2**: thêm lớp "Quầng khói tím" (chính hình khói làm nhòe, vẽ sau khói) để đọc được trên nền tối.
+5. **Độc, Đầu lâu độc**: thêm "Quầng vũng" xanh chanh nhạt, dẹt dưới vũng để tách khỏi nền cỏ.
+6. **Bỏ hai thẻ để so**: "Lửa tái tạo" bản 1 và "Sét" vòng 1 (code giữ lại vì khối sau dùng hàm).
+7. **Ánh sáng 2** (`light2`, đặt cạnh "Ánh sáng"): cột sáng bốn dải lồng nhau trong suốt mép gợn, quầng là cột làm nhòe, ba vòng sáng dẹt ôm thân leo lên, vòng phép thành hai dải mềm tự vẽ vòng, vũng sáng dưới chân, hạt sáng tròn hai tông.
+
+Chưa làm: tham số cắt phần trống đầu của lửa và bóng tối (để lúc ghép skill), nâng Gió A.

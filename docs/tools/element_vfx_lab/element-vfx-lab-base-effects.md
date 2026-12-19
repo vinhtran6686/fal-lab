@@ -13,15 +13,16 @@ Tất cả vẽ bằng Canvas 2D, 0 USD, không gọi fal.ai. Code ở `tools/el
 | Bóng tối | "Bóng tối 2" (`shadow2`): lửa tái tạo 2 đổi màu tím đen | guide mục 2.17 | như lửa |
 | Nước | "Đạn nước", "Nước té", "Đòn bắn nước", "Loạt đạn nước", "Quả cầu nước", "Nước té 2", "Đòn bắn nước 2", "Loạt cầu nước", "Cầu nước lớn", "Đòn cầu nước lớn" (`water_*`) | `element-vfx-lab-water-shot-rebuild.md` §1 đến §4 | `ref/vfx/water-shot/reference.gif` |
 | Mưa | "Mưa nước xối", "Mưa nước nhẹ", "Mưa nước theo dải" (`water_rain*`) | `element-vfx-lab-water-shot-rebuild.md` §5 | không có |
-| Sét | "Sét 2" (`lightning2`); "Sét" (`lightning`) bản vòng 1 user khen | `element-vfx-lab-lightning-recipe.md` §2 | `ref/vfx/lightning/` |
+| Sét | "Sét 2" (`lightning2`) | `element-vfx-lab-lightning-recipe.md` §2 | `ref/vfx/lightning/` |
 | Đất | "Đất 2" (`earth2`), "Đất 3" (`earth3`) | `element-vfx-lab-earth-recipe.md` | `ref/vfx/earth-rocks/rock-sheet.png`, `glowing-crack.png` |
 | Băng | "Băng 2" đến "Băng 5" (`ice2` đến `ice5`) | `element-vfx-lab-ice-recipe.md` | như đất |
 | Độc | "Độc" (`poison`), "Đầu lâu độc" (`poison_skull`), "Dải độc" (`poison_stream`) | `element-vfx-lab-poison-recipe.md` | `ref/vfx/poison/poison-sketches.png`, `poison-stream-concept.png` |
-| Ánh sáng | "Ánh sáng" (`light`), bản vòng 1 user khen | guide §3 "Ánh sáng: Cột sáng thánh" | không có |
+| Ánh sáng | "Ánh sáng" (`light`), bản vòng 1 user khen; "Ánh sáng 2" (`light2`), vẽ lại theo cách đã duyệt (chờ duyệt) | guide §3 "Ánh sáng: Cột sáng thánh"; `element-vfx-lab-review-2026-12-19.md` §6 | không có |
+| Gió | "Gió A" đến "Gió H" (`wind_a` đến `wind_h`) | `element-vfx-lab-stroke-techniques.md` | `ref/vfx/wind-refs/`, `ref/vfx/swirl-slash/` |
 | Trạng thái (lặp liền) | "Cháy", "Đóng băng", "Nhiễm độc", "Tê điện", "Ướt", "Trói gió" (`st_*`) và sáu bản "(vòng quay)" (`st_*_ring`) | `element-vfx-lab-status-recipe.md` | đá băng: `ref/vfx/earth-rocks/rock-sheet.png` |
 | Đánh lan trên nhóm hình nộm | mười thẻ "Lan: …" (`sp_*`) và năm trạng thái mới "Choáng", "Chậm do nước", "Chậm do băng", "Suy yếu bóng tối", "Suy yếu ánh sáng" (vòng quay) | `element-vfx-lab-spread-recipe.md` | không |
 
-"Lửa tái tạo" (`burst`, bản 1 của lửa dựng lại) còn trong phòng thử để so, không phải hiệu ứng cơ sở.
+Ngày 2026-12-19 (sửa sau rà soát) hai thẻ chỉ để so là "Lửa tái tạo" (`burst`, bản 1) và "Sét" (`lightning`, vòng 1) đã bị bỏ khỏi phòng thử; code của chúng còn trong `vfx_elements.js` vì các khối sau dùng lại hàm. Các sửa nước té, mưa, đất, băng, bóng tối, độc ngày đó ghi ở `element-vfx-lab-review-2026-12-19.md` §6.
 
 ## 2. Hai cách vẽ đã duyệt (dùng cho hiệu ứng mới)
 
