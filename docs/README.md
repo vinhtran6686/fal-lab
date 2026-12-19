@@ -78,6 +78,7 @@ docs/
 │       ├── element-vfx-lab-ice-recipe.md                   công thức băng đã duyệt: Băng 2 đến 5 là Đất 2 và 3 đổi sang bảng màu băng trong suốt lúc vẽ, ba dáng khối nhọn
 │       ├── element-vfx-lab-stroke-techniques.md          các cách vẽ nét hiệu ứng đã duyệt gom một chỗ (hai cách gốc, bảng nét, quy tắc chuyển động) và các kiểu gió thử ghép từ chúng (Gió A đến H)
 │       ├── element-vfx-lab-fire-rebuild-lessons.md        điểm user khen và lỗi đã sửa khi dựng lại lửa từ ảnh tham khảo, quy tắc để sau gộp vào lib-fx
+│       ├── element-vfx-lab-review-2026-12-19.md           rà soát toàn bộ hiệu ứng trên main ngày 2026-12-19: thẻ nào yếu, kế hoạch sửa hoặc làm lại, nhóm nên làm tiếp
 │       └── element-vfx-lab-water-shot-rebuild.md          đòn bắn nước: nước té dựng lại từ ảnh tham khảo, đạn vẽ bằng code dùng lại được (bản cơ bản), bản 2 quả cầu nước bằng metaball và nước té rõ mảng
 ```
 
