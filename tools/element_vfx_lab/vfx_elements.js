@@ -3563,6 +3563,139 @@
     });
   }
 
+  /* ============================ LIGHT 2 (review fix, 2026-12-19) ============================ */
+  // "Ánh sáng" was the last card left in the round-1 style (hard stripes, thin lines, a beam that whited the unit out on
+  // light ground). Ánh sáng 2 keeps its beats (a ground circle gathers, light drops, the beam slams down, narrows and
+  // fades, motes rise slowly) but draws every part in the approved way: nested tones with soft edges, no outlines,
+  // a soft halo that is the shape blurred, and rings of light that hug the body and climb it (the Gió F ring), far half
+  // behind the unit, near half in front. The beam is translucent so the unit stays visible inside it.
+  {
+    const hit = .6, dur = 2.2, OFFX = 6000;
+    const pal = ['#5a3a08', '#a8680f', '#e0a024', '#f7c84a', '#ffe485', '#fff6cc', '#ffffff'];
+    const LT = { deep: '#e0a024', gold: '#f7c84a', pale: '#ffe485', cream: '#fff6cc', white: '#ffffff' };
+    const width = t => {
+      if (t < hit - .08) return 0;
+      if (t < hit + .08) return 52 * ease.outE(inv(hit - .08, hit + .08, t));
+      if (t < hit + .45) return lerp(52, 34, ease.outQ(inv(hit + .08, hit + .45, t)));
+      return lerp(34, 0, ease.inQ(inv(hit + .7, hit + 1.1, t)));
+    };
+    // a vertical band from the sky to the feet whose edges ripple slowly; w is the half width at the foot
+    function band(t, w, ph, amp) {
+      const L = [], R = [], n = 26;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, y = lerp(-40, P.y + 2, u), wob = 1 + amp * Math.sin(u * 9 - t * 7 + ph) + amp * .6 * Math.sin(u * 17 + t * 5 + ph * 2);
+        const ww = w * (.86 + .14 * u) * wob; L.push([P.x - ww, y]); R.push([P.x + ww, y]);
+      }
+      return chaikin(L.concat(R.reverse()), 1);
+    }
+    function softPoly(c, pts, col, a, blur) {
+      const m = c.getTransform(), sc = Math.hypot(m.a, m.b);
+      c.save(); c.translate(-OFFX, 0); c.shadowColor = rgba(col, a); c.shadowBlur = blur * sc; c.shadowOffsetX = OFFX * m.a; c.shadowOffsetY = OFFX * m.b;
+      c.fillStyle = '#000'; poly(c, pts); c.fill(); c.restore();
+    }
+    // a flat ring of light round the body: a band along an ellipse arc, thick in the middle of the arc
+    function ringBand(cx, cy, rx, ry, a0, a1, w0, n = 30) {
+      const up = [], dn = [];
+      for (let i = 0; i <= n; i++) { const u = i / n, a = a0 + (a1 - a0) * u, w = w0 * Math.sin(Math.PI * u) ** .7 + .2, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry; up.push([x, y - w / 2]); dn.push([x, y + w / 2]); }
+      return chaikin(up.concat(dn.reverse()), 1);
+    }
+    const RINGS = [0, .22, .44].map(d => ({ t0: hit + .05 + d }));
+    function rings(c, t, front) {
+      for (const R of RINGS) {
+        const u = (t - R.t0) / .75; if (u < 0 || u > 1) continue;
+        const y = P.y - 4 - 120 * ease.inOut(u), rx = 50 - 18 * u, ry = rx * K * 1.1, w = 9 * (1 - .5 * u), a = smooth(0, .12, u) * (1 - smooth(.7, 1, u));
+        const [a0, a1] = front ? [.05, Math.PI - .05] : [Math.PI + .15, TAU - .15];
+        softPoly(c, ringBand(P.x, y, rx, ry, a0, a1, w), LT.gold, .6 * a, 8);
+        c.fillStyle = rgba(LT.gold, .85 * a); poly(c, ringBand(P.x, y, rx, ry, a0, a1, w)); c.fill();
+        c.fillStyle = rgba(LT.pale, .9 * a); poly(c, ringBand(P.x, y - w * .12, rx, ry, a0 + .15, a1 - .15, w * .6)); c.fill();
+        if (front) { c.fillStyle = rgba(LT.white, .9 * a); poly(c, ringBand(P.x, y - w * .2, rx * .98, ry, a0 + .6, a1 - .9, w * .25)); c.fill(); }
+      }
+    }
+    // the ground circle: soft two-tone rings that draw themselves round, then a pool of light at the foot
+    function sigil(c, t) {
+      const p = ease.outC(inv(.02, hit - .05, t)), a = (.6 + .4 * decay(t, hit, .7)) * (1 - inv(dur - .5, dur - .15, t));
+      if (p <= 0 || a <= 0) return;
+      for (const [r, w, col, sp] of [[92, 7, LT.gold, 1], [70, 4.5, LT.pale, -1.3]]) {
+        const a1 = -Math.PI / 2 + sp * TAU * p, a0 = -Math.PI / 2;
+        const pts = ringBand(P.x, P.y, r, r * K, Math.min(a0, a1), Math.max(a0, a1), w, 60);
+        softPoly(c, pts, col, .55 * a, 7);
+        c.fillStyle = rgba(col, .8 * a); poly(c, pts); c.fill();
+      }
+      const g = smooth(hit - .1, hit + .1, t) * (1 - inv(hit + .8, dur - .15, t)); if (g <= 0) return;
+      for (const [r, col, al] of [[78, LT.deep, .35], [56, LT.gold, .45], [34, LT.cream, .6]]) {
+        c.save(); c.translate(P.x, P.y); c.scale(1, K);
+        const gr = c.createRadialGradient(0, 0, r * .3, 0, 0, r); gr.addColorStop(0, rgba(col, al * g)); gr.addColorStop(1, rgba(col, 0));
+        c.fillStyle = gr; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.restore();
+      }
+    }
+    function beam(c, t, part) {
+      const w = width(t); if (w <= .5) return;
+      const a = 1 - inv(hit + .95, hit + 1.1, t);
+      if (part === 'halo') { softPoly(c, band(t, w * 1.15, 0, .05), LT.gold, .45 * a, 22); softPoly(c, band(t, w * .9, 1, .05), LT.pale, .3 * a, 10); return; }
+      // four nested tones, each a little narrower, its edge rippling on its own phase; translucent so the unit shows
+      c.fillStyle = rgba(LT.gold, .3 * a); poly(c, band(t, w, 0, .06)); c.fill();
+      c.fillStyle = rgba(LT.pale, .32 * a); poly(c, band(t, w * .7, 1.7, .07)); c.fill();
+      c.fillStyle = rgba(LT.cream, .38 * a); poly(c, band(t, w * .42, 3.1, .08)); c.fill();
+      c.fillStyle = rgba(LT.white, .5 * a); poly(c, band(t, w * .18, 4.4, .1)); c.fill();
+    }
+    ELEMENTS.push({
+      id: 'light2', name: 'Ánh sáng 2', title: 'Cột sáng thánh, vẽ lại theo cách đã duyệt (bản 2)', dur, hit, pal, accent: '#f7c84a',
+      shape: 'Cùng nhịp "Ánh sáng" nhưng vẽ theo cách đã duyệt: vòng phép trên đất là hai dải sáng mềm tự vẽ vòng (không nét mảnh, không sao), cột sáng là bốn dải lồng nhau mép gợn chậm (vàng chứa vàng nhạt chứa kem chứa lõi trắng), quầng là chính cột làm nhòe; ba vòng sáng dẹt ôm thân leo từ chân lên đầu (nửa xa vẽ sau mục tiêu, nửa gần trước); vũng sáng dưới chân; hạt sáng tròn hai tông bay lên chậm.',
+      colour: 'Một họ vàng: vàng #f7c84a, vàng nhạt #ffe485, kem #fff6cc, lõi trắng; quầng vàng cam #e0a024 xa hơn. Không viền, không khói tối. Cột vẽ thường và trong suốt (không cộng màu) nên vẫn giữ màu trên nền sáng và vẫn thấy mục tiêu bên trong.',
+      timing: 'Báo trước 0,6 s (vòng sáng tự vẽ quanh chân, giọt sáng rơi), cột đập xuống trong 0,16 s, thu hẹp tới 1,05 s rồi tắt mềm ở 1,7 s; ba vòng ôm thân leo lên cách nhau 0,22 s, mỗi vòng 0,75 s; hạt sáng bay lên tới hết.',
+      shake: t => 1.5 * decay(t, hit, .15),
+      build(seed) {
+        const r = rng(seed);
+        return {
+          drops: arr(7, () => ({ x: P.x + r.r(-50, 50), t0: r.r(hit - .34, hit - .12), s: r.r(2.5, 3.6) })),
+          motes: arr(22, () => ({ x: P.x + r.r(-50, 50), y: P.y - r.r(0, 150), t0: hit + r.r(.1, 1), vy: r.r(22, 50), ph: r.r(0, 9), s: r.r(2.2, 4) })),
+        };
+      },
+      layers: [
+        { id: 'sigil', name: 'Vòng sáng trên đất', role: 'Báo trước', blend: 'normal', back: true, t: [0, dur],
+          desc: 'Hai dải sáng mềm (vàng ngoài, vàng nhạt trong quay ngược) tự vẽ vòng quanh chân trong 0,55 s, quầng là chính dải làm nhòe; lúc cột đập xuống thêm vũng sáng ba tông dưới chân rồi tan.',
+          draw: sigil },
+        { id: 'halo', name: 'Quầng cột', role: 'Quầng sáng', blend: 'normal', back: true, t: [hit - .1, hit + 1.1],
+          desc: 'Chính cột sáng làm nhòe hai tầng (vàng xa, vàng nhạt gần), vẽ sau mục tiêu.',
+          draw(c, t) { beam(c, t, 'halo'); } },
+        { id: 'ringsB', name: 'Vòng ôm thân (sau)', role: 'Thân', blend: 'normal', back: true, t: [hit, dur],
+          desc: 'Nửa xa của các vòng sáng ôm thân, vẽ sau mục tiêu.',
+          draw(c, t) { rings(c, t, false); } },
+        { id: 'beam', name: 'Cột sáng', role: 'Thân', blend: 'normal', t: [hit - .1, hit + 1.1],
+          desc: 'Bốn dải lồng nhau, mỗi dải hẹp hơn và mép gợn theo pha riêng; trong suốt nên mục tiêu vẫn hiện trong cột.',
+          draw(c, t) { beam(c, t, 'body'); } },
+        { id: 'rings', name: 'Vòng ôm thân', role: 'Thân', blend: 'normal', t: [hit, dur],
+          desc: 'Ba vòng sáng dẹt ôm quanh thân leo từ chân lên đầu, hẹp dần và mờ dần (cách vòng của "Gió F"): vàng chứa vàng nhạt, nửa gần có vệt trắng.',
+          draw(c, t) { rings(c, t, true); } },
+        { id: 'drops', name: 'Giọt sáng rơi', role: 'Báo trước', blend: 'normal', t: [hit - .4, hit],
+          desc: 'Vài giọt sáng hình hạt lệ đầu nhọn chỉ lên rơi nhanh xuống vòng, báo cột sắp đập xuống.',
+          draw(c, t, S) {
+            for (const d of S.drops) {
+              const u = inv(d.t0, hit, t); if (u <= 0 || u >= 1) continue;
+              const y = lerp(40, P.y - 6, ease.inQ(u)), s = d.s;
+              c.save(); c.translate(d.x, y); c.scale(1, 2.6);
+              softPoly(c, [[0, -s * 2], [s, 0], [0, s], [-s, 0]], LT.gold, .6, 6);
+              c.fillStyle = rgba(LT.pale, .95); c.beginPath(); c.moveTo(0, -s * 2); c.quadraticCurveTo(s, -s * .3, s, s * .2); c.arc(0, s * .2, s, 0, Math.PI); c.quadraticCurveTo(-s, -s * .3, 0, -s * 2); c.fill();
+              c.fillStyle = rgba(LT.white, .95); ellipse(c, 0, 0, s * .45, s * .45); c.fill();
+              c.restore();
+            }
+          } },
+        { id: 'motes', name: 'Hạt sáng', role: 'Hạt', blend: 'normal', t: [hit, dur],
+          desc: 'Hạt sáng tròn hai tông (vàng nhạt có lõi trắng, quầng vàng nhòe) bay lên chậm, lắc nhẹ và nhấp nháy: kết thúc êm.',
+          draw(c, t, S) {
+            for (const p of S.motes) {
+              const a = t - p.t0; if (a < 0) continue;
+              const al = Math.min(a * 3, 1) * (1 - inv(dur - .5, dur, t)), tw = .65 + .35 * Math.sin(t * 10 + p.ph);
+              const x = p.x + Math.sin(t * 2 + p.ph) * 5, y = p.y - p.vy * a, s = p.s * (.7 + .3 * tw);
+              c.save(); c.translate(x, y); softPoly(c, [[-s, 0], [0, -s], [s, 0], [0, s]], LT.gold, .6 * al, 6); c.restore();
+              c.fillStyle = rgba(LT.pale, al * tw); ellipse(c, x, y, s, s); c.fill();
+              c.fillStyle = rgba(LT.white, al); ellipse(c, x - s * .2, y - s * .2, s * .45, s * .45); c.fill();
+            }
+          } },
+      ],
+    });
+  }
+
   /* ============================ STATUS (looping, on the body) ============================ */
   // Element status effects that stay on a unit after a hit (2026-12-19): burning, frozen, poisoned, shocked, wet and
   // wind-bound. Built from the approved recipes (fire tones of "Lửa tái tạo 2", ice faces of "Băng 2", poison blobs of
