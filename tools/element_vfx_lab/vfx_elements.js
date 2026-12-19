@@ -2127,6 +2127,19 @@
           }));
           return out;
         };
+        // review fix (2026-12-19): the rocks no longer hide the target. The rock layer is split in two: rocks behind
+        // the unit (Earth 2: set behind it, dy <= 0; Earth 3: the line's big end rocks near and past the unit, which
+        // the card says stand just behind it) are drawn in the back pass, the rest in front. Ice 2 to 5 inherit it.
+        const splitRocks = (E, id, key, behind) => {
+          const i = E.layers.findIndex(L => L.id === id); if (i < 0) return;
+          const L = E.layers[i];
+          const each = (c, t, S, keep) => { for (const sl of S[key] || S.slabs || S.rocks) if (behind(sl) === keep) drawRock(c, sl, t); };
+          E.layers.splice(i, 1,
+            Object.assign({}, L, { id: id + 'B', name: L.name + ' (sau mục tiêu)', back: true, desc: 'Các khối đứng sau mục tiêu, vẽ sau mục tiêu để không che nó. ' + L.desc, draw(c, t, S) { each(c, t, S, true); } }),
+            Object.assign({}, L, { name: L.name + ' (trước mục tiêu)', desc: 'Các khối đứng trước mục tiêu. ' + L.desc, draw(c, t, S) { each(c, t, S, false); } }));
+        };
+        splitRocks(ELEMENTS.find(e => e.id === 'earth2'), 'pillars', 'slabs', sl => sl.dy <= 0);
+        splitRocks(ELEMENTS.find(e => e.id === 'earth3'), 'rocks', 'rocks', sl => sl.dx > -28);
         const E2 = ELEMENTS.find(e => e.id === 'earth2'), E3 = ELEMENTS.find(e => e.id === 'earth3');
         const pal2 = ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'];
         const iceCol = 'Không có viền đen. Khối băng dùng đúng ba mặt tô cứng có bậc của đá Đất, đổi sang màu băng và vẽ trong suốt 80 % (thấy mờ nền và mục tiêu phía sau): mặt đỉnh trắng xanh (#f6fdff xuống #d8f3ff), mặt trước xanh băng (#aee4fb, #82caf1, #56a3db), mặt bên xanh đậm (#4a8fcb xuống #27548f); quầng xanh nhạt quanh khối, một dải sáng chéo trong thân như ánh khúc xạ, vân và mẻ sáng trắng, rãnh xanh đậm; chân khối xanh đậm dần vào đất. Vết nứt: lòng xanh đen, thành xa xanh xám, môi trắng xanh, lòng rãnh sáng trắng rồi xanh lơ thay cho cam. Đất đội ở chân là tuyết sương hai tông, bụi thành sương băng.';
