@@ -2804,26 +2804,35 @@
       const fly = t => { const u = (t - T0) / (hit - T0); return u < 0 ? null : { x: lerp(X0, P.x + 20, u), y: Y - 14 * Math.sin(Math.PI * Math.min(1, u)), u }; };
       const GH = [1, .42, .22, .1];
       const streakO = (t, gi) => {
-        const f = fly(t - gi * .03); if (!f || f.u > 1.15) return null;
-        const g = smooth(0, .22, f.u), out = 1 - smooth(1, 1.15, f.u), st = 1 + .3 * Math.sin(Math.PI * Math.min(1, f.u));
-        return { x: f.x, y: f.y, sx: SC * (.35 + .65 * g) * st * (1 + .12 * gi), sy: SC * (.75 + .25 * g) / Math.sqrt(st) * (1 + .06 * gi), amp: 3, seed: 1 + gi, flow: 2.4, lead: 3,
+        const f = fly(t - gi * .03); if (!f || f.u > 1.3) return null;
+        const g = smooth(0, .22, f.u), out = 1 - smooth(1, 1.3, f.u), st = 1 + .3 * Math.sin(Math.PI * Math.min(1, f.u)), split = 1 - .55 * smooth(1, 1.25, f.u);
+        return { x: f.x, y: f.y, sx: SC * (.35 + .65 * g) * st * (1 + .12 * gi), sy: SC * (.75 + .25 * g) / Math.sqrt(st) * (1 + .06 * gi) * split, amp: 3, seed: 1 + gi, flow: 2.4, lead: 3,
           smoke: out * smooth(0, .2, f.u) * (gi ? .35 * GH[gi] : 1), energy: out * GH[gi] };
       };
       const muzzleO = t => { const a = t - T0 + .03; if (a < 0 || a > .45) return null; const k = ease.outC(a / .45); return { x: X0 - 14 - 30 * k, y: Y, sx: .2 * (1 + 1.6 * k), sy: .46 * (1 + 1.1 * k), amp: 2.5, seed: 3, flow: 1, energy: 1 - smooth(.1, .45, a), smoke: .55 * (1 - smooth(.05, .4, a)) }; };
-      const blastO = t => { const a = t - hit; if (a < 0 || a > 1.1) return null; const g = ease.outC(smooth(0, .14, a)); return { x: P.x + 70 + 30 * a, y: P.y - 52, sx: -(.45 + .4 * g) * (1 + .15 * a), sy: (.45 + .4 * g) * (1 + .12 * a), amp: 3.5, seed: 4, flow: 2, lead: 2, energy: 1 - smooth(.25, .6, a), smoke: .8 * (1 - smooth(.4, 1, a)) }; };
+      const blastO = t => { const a = t - hit; if (a < 0 || a > 1.1) return null; const g = ease.outC(smooth(0, .14, a)); return { x: P.x + 90 + 50 * a, y: P.y - 52, sx: -(.38 + .32 * g) * (1 + .15 * a), sy: (.45 + .4 * g) * (1 + .12 * a), amp: 3.5, seed: 4, flow: 2, lead: 2, energy: 1 - smooth(.25, .6, a), smoke: .8 * (1 - smooth(.4, 1, a)) }; };
+      // on hit the stream bursts through and sprays out behind the target: smaller rebuilt streaks fan out to the
+      // right, each fast then slowing, stretching and thinning, with after-images, like water thrown off an obstacle
+      const splashO = (t, q, gi) => {
+        const a = t - hit - q.d - gi * .025; if (a < 0 || a > .6) return null;
+        const k = a / .6, dist = q.v * (1 - Math.exp(-a * 4)) / 3.4, an = q.ang + q.curl * k;
+        return { x: P.x + 14 + Math.cos(q.ang) * dist, y: P.y - 50 + q.oy + Math.sin(q.ang) * dist * .85, rot: an, sx: q.s * (1 + .7 * ease.outC(Math.min(1, k * 2))) * (1 + .1 * gi), sy: q.s * .62 * (1 - .45 * k), amp: 2.5, seed: q.seed + gi, flow: 3, lead: 3,
+          energy: smooth(0, .03, a) * (1 - smooth(.25, .6, a)) * GH[gi], smoke: gi ? 0 : .5 * (1 - smooth(.1, .45, a)) };
+      };
       // a standing ring of air round the body on hit: its plane is upright, so its near half is the right half
       const hitRing = (t, j) => { const a = t - hit - j * .07; if (a < 0 || a > .5) return null; const k = ease.outC(a / .5); return { x: P.x + 4 + 40 * k, y: P.y - 50, sx: (.18 + .25 * k) * (1 - .2 * j), sy: (.45 + .55 * k) * (1 - .2 * j), rot: Math.PI / 2, amp: 2.5, seed: 6 + j, flow: 1.5, energy: 1 - smooth(.15, .5, a), smoke: .5 * (1 - smooth(.1, .45, a)) }; };
       const sideClip = front => c => { c.beginPath(); c.rect(-2000, front ? -2000 : 0, 4000, 2000); c.clip(); };
       ELEMENTS.push({
-        id: 'wind_b', name: 'Gió B: lưỡi gió bay', title: 'Luồng gió bay tới mềm và chảy, vòng khí lúc bắn và lúc trúng (bản 4)', dur, hit, pal, accent: WD.mid,
-        shape: 'Mảnh "luồng có khói" dựng lại từ ảnh tham khảo, bay tới với ba bóng mờ nhạt dần theo sau (cảm giác mềm và nhanh), dài ra khi tăng tốc và co lại khi chậm; bốn tông năng lượng trượt lệch nhau và gợn chạy dọc thân từ đầu ra đuôi như dòng chảy. Lúc bắn để lại một vòng khí đứng nở ra; dọc đường khói tròn bong ra từ đầu luồng, trôi theo quán tính, bốc lên và nở. Trúng thì mảnh "bùng ngang" bung xuyên qua người, hai vòng khí đứng ôm quanh thân nở ra (nửa sau vẽ sau người), khói bị đẩy vòng qua người.',
+        id: 'wind_b', name: 'Gió B: lưỡi gió bay', title: 'Luồng gió bay tới mềm và chảy, xuyên qua và té tung ra sau mục tiêu (bản 5)', dur, hit, pal, accent: WD.mid,
+        shape: 'Mảnh "luồng có khói" dựng lại từ ảnh tham khảo, bay tới với ba bóng mờ nhạt dần theo sau (cảm giác mềm và nhanh), dài ra khi tăng tốc và co lại khi chậm; bốn tông năng lượng trượt lệch nhau và gợn chạy dọc thân từ đầu ra đuôi như dòng chảy. Lúc bắn để lại một vòng khí đứng nở ra; dọc đường khói tròn bong ra từ đầu luồng, trôi theo quán tính, bốc lên và nở. Trúng thì luồng xuyên qua người, dẹt lại và tách ra: bảy luồng nhỏ (cùng mảnh dựng lại, có bóng mờ) té tung ra phía sau người theo hình rẻ quạt, mỗi luồng vọt nhanh rồi chậm lại, dài ra, mỏng đi, hơi uốn cong, như nước té khi gặp vật cản; mảnh "bùng ngang" mờ hơn bung ra phía sau, hai vòng khí đứng ôm quanh thân nở ra (nửa sau vẽ sau người), khói bị đẩy vòng qua người ra phía sau.',
         colour: 'Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; khói xám xanh #58646a, #85929a; quầng là chính hình làm nhòe. Không viền tối.',
-        timing: 'Vòng khí lúc bắn nở trong 0,45 s; luồng bay 0,42 s, dài nhất ở giữa đường; trúng ở 0,5 s: bùng ngang trong 0,14 s, hai vòng khí cách nhau 0,07 s nở trong 0,5 s, năng lượng tắt sau khoảng 0,6 s, khói tan sau khoảng 1,1 s.',
+        timing: 'Vòng khí lúc bắn nở trong 0,45 s; luồng bay 0,42 s, dài nhất ở giữa đường; trúng ở 0,5 s: luồng xuyên qua và tách trong 0,2 s, bảy luồng té ra sau trong 0,6 s (lệch nhịp tới 0,06 s), bùng ngang trong 0,14 s, hai vòng khí cách nhau 0,07 s nở trong 0,5 s, năng lượng tắt sau khoảng 0,6 s, khói tan sau khoảng 1,1 s.',
         shake: t => 5 * decay(t, hit, .3) ** 2,
         build(seed) {
           const r = rng(seed);
           return {
             puffs: arr(9, i => ({ t0: T0 + .04 + i * .042, oy: r.r(-20, 6), vx: r.r(60, 150), vy: r.r(-50, -15), r: r.r(8, 14), front: i % 3 === 2 })),
+            splash: arr(7, i => ({ ang: -1.05 + i * .3 + r.r(-.06, .06), v: r.r(520, 760), s: r.r(.32, .48), d: r.r(0, .06), oy: r.r(-14, 14), curl: r.r(-.25, .25), seed: 10 + i * 3 })),
             wrap: arr(6, i => ({ ang: -1.2 + i * .48 + r.r(-.1, .1), v: r.r(110, 170), r: r.r(9, 15) })),
           };
         },
@@ -2837,12 +2846,13 @@
           };
           const wrap = front => (c, t, S) => {
             const a = t - hit; if (a < 0 || a > .9) return; const d = 1 - Math.exp(-a * 3.5);
-            for (const q of S.wrap) { const an = q.ang + d * 1.2 * Math.sign(q.ang || 1), R = 20 + q.v * d * .5, depth = Math.cos(an); if ((depth > 0) !== front) continue; puff2(c, P.x + 20 + R * .9, P.y - 50 + Math.sin(an) * R * .8, q.r * (.6 + d), (1 - smooth(.4, .9, a)) * .65); }
+            for (const q of S.wrap) { const an = q.ang + d * 1.2 * Math.sign(q.ang || 1), R = 20 + q.v * d * .5, depth = Math.cos(an); if ((depth > 0) !== front) continue; puff2(c, P.x + 30 + R * 1.5, P.y - 50 + Math.sin(an) * R * .8, q.r * (.6 + d), (1 - smooth(.4, .9, a)) * .65); }
           };
-          const all = part => (c, t) => {
+          const all = part => (c, t, S) => {
             const m = muzzleO(t); if (m) drawPiece(c, 'ringR', t, Object.assign({ rot: Math.PI / 2 }, m, { sx: m.sx, sy: m.sy }), part);
             for (let gi = 3; gi >= 0; gi--) { const o = streakO(t, gi); if (o) drawPiece(c, 'streak', t, o, part); }
-            const b = blastO(t); if (b) drawPiece(c, 'blast', t, b, part);
+            const b = blastO(t); if (b) drawPiece(c, 'blast', t, Object.assign({}, b, { energy: b.energy * .45, smoke: b.smoke * .6 }), part);
+            if (S) for (const q of S.splash) for (let gi = 2; gi >= 0; gi--) { const o = splashO(t, q, gi); if (o) drawPiece(c, 'streak', t, o, part); }
             for (let j = 0; j < 2; j++) { const o = hitRing(t, j); if (o) drawPiece(c, 'ringL', t, Object.assign({ clip: sideClip(true) }, o), part); }
           };
           const ringsBack = part => (c, t) => { for (let j = 0; j < 2; j++) { const o = hitRing(t, j); if (o) drawPiece(c, 'ringL', t, Object.assign({ clip: sideClip(false) }, o), part); } };
@@ -2854,11 +2864,11 @@
             { id: 'ringB', name: 'Vòng khí trúng (sau)', role: 'Va chạm', blend: 'normal', back: true, t: [hit, hit + .65],
               desc: 'Nửa sau của hai vòng khí đứng ôm quanh thân lúc trúng.', draw: (c, t) => { ringsBack('smoke')(c, t); ringsBack('energy')(c, t); } },
             { id: 'smoke', name: 'Khói luồng', role: 'Thân', blend: 'normal', t: [0, dur],
-              desc: 'Khói hai tông của các mảnh (vòng lúc bắn, luồng và bóng mờ, bùng ngang, nửa trước vòng khí trúng), vẽ dưới năng lượng.', draw: all('smoke') },
+              desc: 'Khói hai tông của các mảnh (vòng lúc bắn, luồng và bóng mờ, luồng té, bùng ngang, nửa trước vòng khí trúng), vẽ dưới năng lượng.', draw: all('smoke') },
             { id: 'glow', name: 'Quầng', role: 'Quầng sáng', blend: 'add', t: [0, dur],
               desc: 'Lớp năng lượng ngoài cùng của các mảnh làm nhòe hai tầng.', draw: all('glow') },
             { id: 'energy', name: 'Năng lượng gió', role: 'Lõi', blend: 'normal', t: [0, dur],
-              desc: 'Bốn tông lồng nhau của các mảnh; tông sáng nằm lệch lên trước tông tối và gợn của chúng chạy dọc thân từ đầu ra đuôi, nên luồng trông như đang chảy. Ba bóng mờ chậm 0,03 s mỗi bóng, nhạt dần và to dần.', draw: all('energy') },
+              desc: 'Bốn tông lồng nhau của các mảnh; tông sáng nằm lệch lên trước tông tối và gợn của chúng chạy dọc thân từ đầu ra đuôi, nên luồng trông như đang chảy. Ba bóng mờ chậm 0,03 s mỗi bóng, nhạt dần và to dần. Trúng thì luồng tách thành bảy luồng nhỏ té tung ra sau người theo hình rẻ quạt.', draw: all('energy') },
             { id: 'puffsF', name: 'Khói bong ra (trước)', role: 'Tan biến', blend: 'normal', t: [0, dur],
               desc: 'Phần khói bong ra vẽ trước người.', draw: puffs(true) },
             { id: 'wrapF', name: 'Khói vòng qua người (trước)', role: 'Va chạm', blend: 'normal', t: [hit, dur],
@@ -3156,6 +3166,91 @@
               desc: 'Luồng lao xuống có bóng mờ, bùng dưới đất và hai bùng ngang trượt ra hai bên, tông trượt lệch, gợn chạy dọc thân.', draw: pieces('energy') },
             { id: 'ringsF', name: 'Vòng và sóng (trước)', role: 'Va chạm', blend: 'normal', t: [0, dur],
               desc: 'Nửa trước của vòng gió ôm ngực bị ép dần xuống chân, rồi của sóng gió dẹt lan rộng trên mặt đất.', draw: (c, t) => { rings('smoke', true)(c, t); rings('energy', true)(c, t); } },
+          ];
+        })(),
+      });
+    }
+
+    /* ---- H. Vạn khí quy tông (2026-12-19): the caster gathers many small wind wisps, one group after another,
+       into a fan of spinning air orbs; then the orbs launch in turn along curved paths and drive into the target,
+       each hit spraying wind out behind it, the last one with a burst at its feet ---- */
+    {
+      const dur = 2.7, CA = [92, P.y - 78], NC = 7, FORM = .36, FLY = .3, L0 = 1.05, LS = .085;
+      const hit = L0 + FLY;
+      const GH = [1, .4, .2];
+      const bez = (a, b, c, u) => [(1 - u) ** 2 * a[0] + 2 * (1 - u) * u * b[0] + u * u * c[0], (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * b[1] + u * u * c[1]];
+      const orbPos = (q, t) => [q.x + 4 * Math.sin(t * 5 + q.ph), q.y + 4 * Math.cos(t * 4 + q.ph)];
+      // where orb q is at time t once launched (null before launch or after the hit)
+      const flight = (q, t) => {
+        const u = (t - q.lt) / FLY; if (u < 0 || u > 1) return null;
+        const e = ease.inQ(u), p0 = orbPos(q, q.lt), p = bez(p0, q.cp, q.to, e), p2 = bez(p0, q.cp, q.to, Math.min(1, e + .02));
+        return { x: p[0], y: p[1], ang: Math.atan2(p2[1] - p[1], p2[0] - p[0]), u };
+      };
+      const ht = q => q.lt + FLY;
+      ELEMENTS.push({
+        id: 'wind_h', name: 'Gió H: vạn khí quy tông', title: 'Gồng khí tụ nhiều cụm gió rồi phóng hàng loạt vào mục tiêu (hiệu ứng mới)', dur, hit, pal, accent: WD.mid,
+        shape: 'Người ra chiêu đứng bên trái (ngoài khung thẻ): một vòng gió dẹt sáng lên dưới chân lúc gồng khí. Bảy nhóm gió nhỏ lần lượt bay xoáy vào bảy điểm xếp thành hình rẻ quạt phía trên và trước người ra chiêu, mỗi nhóm bốn sợi gió nhỏ (mảnh "luồng" dựng lại thu nhỏ) cuộn vào rồi kết thành một cụm khí: một vòng gió nhỏ quay tròn quanh lõi khí sáng, lơ lửng và dập dềnh. Đủ bảy cụm thì lần lượt phóng đi theo đường cong, mỗi cụm thành một luồng gió có bóng mờ, cắm vào người ở các độ cao khác nhau; mỗi lần trúng có một vòng khí đứng nở ra và ba luồng nhỏ té tung ra sau người. Cụm cuối trúng thì bùng dưới chân và một vòng gió dẹt nở quanh người như Gió E.',
+        colour: 'Năng lượng xanh ngọc #12806e, #22b896, #74f0c8, lõi #eafff7; lõi cụm khí trắng xanh nhòe ra #9ee8d2; khói xám xanh #58646a, #85929a; quầng là chính hình làm nhòe. Không viền tối.',
+        timing: 'Gồng khí từ 0 s; bảy nhóm tụ lại cách nhau 0,1 s, mỗi nhóm cuộn vào trong 0,36 s; cụm đầu phóng ở 1,05 s, các cụm sau cách nhau 0,085 s, mỗi cụm bay 0,3 s nhanh dần; cụm đầu trúng ở 1,35 s, cụm cuối ở khoảng 1,86 s rồi bùng và tan tới 2,7 s.',
+        shake: t => 1 * env(t, .1, L0, .2, .1),
+        build(seed) {
+          const r = rng(seed);
+          const orbs = arr(NC, i => {
+            const a = -2.5 + i * (1.9 / (NC - 1)), R = 96 + r.r(-8, 8), x = CA[0] + 30 + Math.cos(a) * R * .9, y = CA[1] + Math.sin(a) * R * .75;
+            const order = [3, 1, 5, 0, 6, 2, 4][i];
+            return { x, y, ph: r.r(0, TAU), tf: .12 + i * .1, lt: L0 + order * LS, to: [P.x + r.r(-6, 8), P.y - 18 - r.r(0, 62)], cp: [lerp(x, P.x, .5) + r.r(-20, 20), Math.min(y, P.y - 60) - r.r(40, 90)], seed: 20 + i * 4,
+              wisps: arr(4, j => ({ a: r.r(0, TAU), d: r.r(60, 110), d0: j * .05, s: r.r(.13, .19), spin: r.s() > .5 ? 1 : -1 })),
+              spray: arr(3, j => ({ ang: -.7 + j * .7 + r.r(-.15, .15), v: r.r(380, 520), s: r.r(.2, .28), seed: 50 + i * 5 + j })) };
+          });
+          return { orbs, last: Math.max(...orbs.map(ht)) };
+        },
+        layers: (() => {
+          const wispAt = (q, w, t, a) => { const k = ease.inQ(clamp(a / FORM, 0, 1)), an = w.a + w.spin * k * 3.2, d = w.d * (1 - k), c = orbPos(q, t); return [c[0] + Math.cos(an) * d, c[1] + Math.sin(an) * d * .8]; };
+          const wisp = (q, w, t) => {
+            const a = t - q.tf - w.d0; if (a < 0 || a > FORM) return null;
+            const p = wispAt(q, w, t, a), p2 = wispAt(q, w, t, a + .01);
+            return { x: p[0], y: p[1], rot: Math.atan2(p2[1] - p[1], p2[0] - p[0]), sx: w.s * 1.25, sy: w.s * .85, amp: 2, seed: q.seed + 1, flow: 3, energy: smooth(0, .06, a) * (1 - smooth(FORM * .8, FORM, a)) };
+          };
+          const orbO = (q, t) => { const a = t - q.tf - FORM * .7; if (a < 0 || t > q.lt + .02) return null; const g = ease.outBack(smooth(0, .2, a)), c = orbPos(q, t); return { x: c[0], y: c[1], rot: t * 7 + q.ph, sx: .24 * g, sy: .24 * g, amp: 2, seed: q.seed + 2, energy: smooth(0, .05, a), smoke: .3 * smooth(0, .1, a) }; };
+          const shotO = (q, t, gi) => { const f = flight(q, t - gi * .025); if (!f) return null; return { x: f.x, y: f.y, rot: f.ang, sx: .42 * (.6 + .4 * f.u) * (1 + .12 * gi), sy: .36 * (1 + .06 * gi), amp: 2.5, seed: q.seed + 3 + gi, flow: 3, lead: 2, energy: GH[gi] * smooth(0, .1, f.u), smoke: gi ? 0 : .35 }; };
+          const sprayO = (q, s, t, gi) => { const a = t - ht(q) - gi * .02; if (a < 0 || a > .45) return null; const k = a / .45, d = s.v * (1 - Math.exp(-a * 5)) / 5; return { x: q.to[0] + 10 + Math.cos(s.ang) * d, y: q.to[1] + Math.sin(s.ang) * d * .8, rot: s.ang, sx: s.s * (1 + .6 * k), sy: s.s * .6 * (1 - .4 * k), amp: 2, seed: s.seed + gi, flow: 3, lead: 2, energy: GH[gi] * smooth(0, .03, a) * (1 - smooth(.2, .45, a)), smoke: 0 }; };
+          const ringO = (q, t) => { const a = t - ht(q); if (a < 0 || a > .4) return null; const k = ease.outC(a / .4); return { x: q.to[0] + 8 + 20 * k, y: q.to[1], rot: Math.PI / 2, sx: .1 + .16 * k, sy: .22 + .3 * k, amp: 2, seed: q.seed + 6, energy: 1 - smooth(.1, .4, a), smoke: .4 * (1 - smooth(.05, .3, a)) }; };
+          const lastT = S => S.last;
+          const burstO = (S, t) => { const a = t - lastT(S) - .02; if (a < 0 || a > .9) return null; const g = ease.outC(smooth(0, .16, a)); return { x: P.x, y: P.y + 3, sx: .34 + .3 * g, sy: .2 + .5 * g, amp: 3, seed: 7, flow: -2, energy: 1 - smooth(.2, .5, a), smoke: .8 * (1 - smooth(.45, .9, a)) }; };
+          const wrapO = (S, t) => { const a = t - lastT(S); if (a < 0 || a > .6) return null; const k = ease.outC(a / .6); return { x: P.x, y: P.y - 40, sx: .5 + .7 * k, sy: (.5 + .7 * k) * .4, rot: .05 * Math.sin(t * 6), amp: 2.5, seed: 9, energy: 1 - smooth(.2, .6, a), smoke: .7 * (1 - smooth(.15, .5, a)) }; };
+          const auraO = t => { if (t > L0 + .7) return null; const k = smooth(0, .3, t) * (1 - smooth(L0 + .3, L0 + .7, t)); return { x: CA[0], y: P.y, sx: .55 + .05 * Math.sin(t * 9), sy: (.55 + .05 * Math.sin(t * 9)) * .32, rot: .04 * Math.sin(t * 4), amp: 2.5, seed: 4, energy: k, smoke: .5 * k }; };
+          const pieces = part => (c, t, S) => {
+            const au = auraO(t); if (au) drawPiece(c, 'ringL', t, au, part);
+            for (const q of S.orbs) {
+              for (const w of q.wisps) { const o = wisp(q, w, t); if (o && part !== 'smoke') drawPiece(c, 'streak', t, o, part); }
+              const ob = orbO(q, t); if (ob) drawPiece(c, 'ringR', t, ob, part);
+              for (let gi = 2; gi >= 0; gi--) { const o = shotO(q, t, gi); if (o) drawPiece(c, 'streak', t, o, part); }
+              for (const s of q.spray) for (let gi = 1; gi >= 0; gi--) { const o = sprayO(q, s, t, gi); if (o) drawPiece(c, 'streak', t, o, part); }
+              const rg = ringO(q, t); if (rg) drawPiece(c, 'ringL', t, rg, part);
+            }
+            const b = burstO(S, t); if (b) drawPiece(c, 'burst', t, b, part);
+            const w = wrapO(S, t); if (w) ringHalf(c, 'ringL', t, w, part, true);
+          };
+          const cores = (c, t, S) => {
+            for (const q of S.orbs) {
+              const a = t - q.tf - FORM * .6; let x, y, R;
+              if (a >= 0 && t <= q.lt) { [x, y] = orbPos(q, t); R = 10 * ease.outBack(smooth(0, .2, a)) * (1 + .15 * Math.sin(t * 12 + q.ph)); }
+              else { const f = flight(q, t); if (!f) continue; x = f.x; y = f.y; R = 7; }
+              const g = c.createRadialGradient(x, y, 0, x, y, R * 1.8); g.addColorStop(0, rgba(WD.ice, .95)); g.addColorStop(.5, rgba(WD.cyan, .7)); g.addColorStop(1, rgba(WD.mid, 0));
+              c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 1.8, 0, TAU); c.fill();
+            }
+          };
+          return [
+            { id: 'wrapB', name: 'Vòng cuối (sau)', role: 'Va chạm', blend: 'normal', back: true, t: [L0, dur],
+              desc: 'Nửa sau của vòng gió dẹt nở quanh người khi cụm cuối trúng.', draw: (c, t, S) => { const w = wrapO(S, t); if (w) { ringHalf(c, 'ringL', t, w, 'smoke', false); ringHalf(c, 'ringL', t, w, 'energy', false); } } },
+            { id: 'smoke', name: 'Khói', role: 'Thân', blend: 'normal', t: [0, dur],
+              desc: 'Khói hai tông của vòng gồng khí, các cụm, các luồng phóng, vòng trúng và bùng cuối.', draw: pieces('smoke') },
+            { id: 'glow', name: 'Quầng', role: 'Quầng sáng', blend: 'add', t: [0, dur],
+              desc: 'Lớp năng lượng ngoài cùng của mọi mảnh làm nhòe hai tầng.', draw: pieces('glow') },
+            { id: 'energy', name: 'Gió tụ và phóng', role: 'Lõi', blend: 'normal', t: [0, dur],
+              desc: 'Vòng gồng khí dưới chân người ra chiêu; bốn sợi gió nhỏ xoáy vào mỗi điểm tụ; vòng gió nhỏ quay quanh mỗi cụm; mỗi cụm phóng thành luồng có bóng mờ theo đường cong, nhanh dần, cắm vào người; mỗi lần trúng có vòng khí đứng nở và ba luồng nhỏ té ra sau người; cụm cuối bùng dưới chân và nở vòng gió dẹt quanh người.', draw: pieces('energy') },
+            { id: 'cores', name: 'Lõi cụm khí', role: 'Lõi', blend: 'normal', t: [0, dur],
+              desc: 'Lõi khí sáng trắng xanh ở giữa mỗi cụm, nở ra khi cụm kết lại, đập nhẹ khi chờ, đi theo cụm lúc phóng.', draw: cores },
           ];
         })(),
       });
