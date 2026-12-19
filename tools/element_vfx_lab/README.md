@@ -1,6 +1,6 @@
 # Phòng thử VFX nguyên tố
 
-Bộ hiệu ứng nguyên tố cơ sở (lửa, sét, bóng tối, nước, mưa, đất, băng, độc, gió, ánh sáng) và các hiệu ứng trạng thái lặp liền bám trên thân (cháy, đóng băng, nhiễm độc, tê điện, ướt, trói gió) vẽ bằng Canvas 2D (0 USD); xem và bật tắt từng lớp, nút "Nhiều quân" để xem trên nhiều mục tiêu nhỏ. Danh sách và công thức: `docs/tools/element_vfx_lab/element-vfx-lab-base-effects.md`.
+Bộ hiệu ứng nguyên tố cơ sở (lửa, sét, bóng tối, nước, mưa, đất, băng, độc, gió, ánh sáng) và các hiệu ứng trạng thái lặp liền bám trên thân (cháy, đóng băng, nhiễm độc, tê điện, ướt, trói gió) vẽ bằng Canvas 2D (0 USD); xem và bật tắt từng lớp, nút "Nhiều quân" để xem trên nhiều mục tiêu nhỏ, và các thẻ đánh lan trên nhóm sáu hình nộm (`vfx_spread.js`, công thức `docs/tools/element_vfx_lab/element-vfx-lab-spread-recipe.md`). Danh sách và công thức: `docs/tools/element_vfx_lab/element-vfx-lab-base-effects.md`.
 
 - Chạy: mở `index.html` trong trình duyệt, hoặc `python -m http.server` trong thư mục này rồi mở `http://127.0.0.1:8000/`.
 - Doc đầy đủ (nghiên cứu, cấu hình lớp từng nguyên tố, cách thêm nguyên tố): `docs/tools/element_vfx_lab/element-vfx-lab-guide.md`.

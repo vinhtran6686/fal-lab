@@ -19,6 +19,7 @@ Tất cả vẽ bằng Canvas 2D, 0 USD, không gọi fal.ai. Code ở `tools/el
 | Độc | "Độc" (`poison`), "Đầu lâu độc" (`poison_skull`), "Dải độc" (`poison_stream`) | `element-vfx-lab-poison-recipe.md` | `ref/vfx/poison/poison-sketches.png`, `poison-stream-concept.png` |
 | Ánh sáng | "Ánh sáng" (`light`), bản vòng 1 user khen | guide §3 "Ánh sáng: Cột sáng thánh" | không có |
 | Trạng thái (lặp liền) | "Cháy", "Đóng băng", "Nhiễm độc", "Tê điện", "Ướt", "Trói gió" (`st_*`) và sáu bản "(vòng quay)" (`st_*_ring`) | `element-vfx-lab-status-recipe.md` | đá băng: `ref/vfx/earth-rocks/rock-sheet.png` |
+| Đánh lan trên nhóm hình nộm | mười thẻ "Lan: …" (`sp_*`) và năm trạng thái mới "Choáng", "Chậm do nước", "Chậm do băng", "Suy yếu bóng tối", "Suy yếu ánh sáng" (vòng quay) | `element-vfx-lab-spread-recipe.md` | không |
 
 "Lửa tái tạo" (`burst`, bản 1 của lửa dựng lại) còn trong phòng thử để so, không phải hiệu ứng cơ sở.
 
