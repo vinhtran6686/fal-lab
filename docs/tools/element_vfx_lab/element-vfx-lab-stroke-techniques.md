@@ -30,10 +30,10 @@ Hai quy tắc chung cho cả hai cách: **không viền tối** (tách tông b�
 | Hạt bay parabol | Giọt toé, đá văng, lá | Vị trí theo công thức đạn đạo, rơi lại, nằm yên hoặc tan | `land`, `drawDrops` |
 | Quấn quanh hình trụ | Vật quấn quanh người (vòng sét, lốc) | Mỗi dải chia hai phần: nửa gần vẽ trước người (sáng), nửa xa vẽ sau người (tối, `back: true`) | sét quấn của `lib-fx` (vectorfx `--style wrap`), Gió C |
 | Móc xoáy | Đầu cuộn của dòng xoáy | Dải thon chạy thẳng rồi cuộn tròn ở cuối, mọc dài rồi rút đuôi lại | `hook` (WIND) |
-| Dải trên vòng 3D | Gió quấn có chiều sâu (lốc, lò xo, cầu gió) | Điểm của một vòng quanh trục bất kỳ, mỗi điểm có độ sâu; một dải thon chỉ vẽ phần gần (sáng, trước người) hoặc phần xa (tối, sau người) | `ringAt`, `band` (WIND) |
-| Lò xo theo đường bay | Gió cuốn quanh vật đang bay | Các sợi xoắn quanh chỗ vật vừa đi qua, nở dần về sau, quay nhanh; chia gần xa như trên | Gió B (`spiral`), Gió D (`coil`), Gió F |
-| Gợn gió | Chi tiết nhỏ cho gió có hồn | Dấu phẩy khí nhỏ bong ra từ vật đang bay ở thời điểm riêng, trôi, xoay, nở rồi tan | `ripple`, `shed` (WIND) |
-| Xoáy cuộn | Khí cuộn tròn lăn theo mép gió | Ba cung lồng nhau cùng quay | `eddy` (WIND) |
+| Dải trên vòng 3D | Gió quấn có chiều sâu (lốc, sóng đất) | Điểm của một vòng quanh trục bất kỳ, mỗi điểm có độ sâu; một dải thon chỉ vẽ phần gần (sáng, trước người) hoặc phần xa (tối, sau người) | `ringAt`, `band` (WIND) |
+| Mảnh dựng lại còn sống | Dùng một hình dựng lại từ ảnh tĩnh cho chuyển động | Đặt mảnh bằng dịch, xoay, co giãn, lật; đẩy các điểm của hình theo trường nhiễu trôi theo thời gian nên mép uốn động mà vẫn mượt; khói, quầng, năng lượng là ba lớp riêng | `piecePath`, `drawPiece` (WIND), Gió B, E, F, G |
+| Cắt nửa vòng | Vòng ôm quanh người | Cùng một vòng vẽ hai lần, cắt lấy nửa trên ở lớp sau người và nửa dưới ở lớp trước người | Gió E |
+
 | Đổi màu theo bảng | Dùng lại hình đã duyệt cho nguyên tố khác | Giữ nguyên hình và nhịp, chỉ truyền bảng màu khác | Bóng tối 2 (từ lửa), Băng (từ đá) |
 
 ## 3. Quy tắc chuyển động của nét
@@ -46,14 +46,14 @@ Hai quy tắc chung cho cả hai cách: **không viền tối** (tách tông b�
 
 ## 4. Ví dụ ghép: các kiểu gió
 
-Các thẻ "Gió A" đến "Gió G" trong phòng thử là các cách ghép nét trên cho gió, cùng một họ màu xanh ngọc bạc hà (`#2a8a7a`, `#4fc0a8`, `#9ee8d2`, `#effff9`, quầng `#8dffe0` và `#2fc9a6`), không viền tối. Khối `WIND` trong `vfx_elements.js`. User khen Gió C nhất: gió đẹp khi có nhiều tầng dải gió quấn có chiều sâu (nửa gần trước, nửa xa sau) và nhiều gợn nhỏ, nên các thẻ sau đều dựng trên dải của C.
+Các thẻ "Gió A" đến "Gió G" trong phòng thử, khối `WIND` trong `vfx_elements.js`. User khen Gió C nhất, A tạm được; các bản vẽ bằng dải gió cho B, D, E, F, G bị chê, nên chúng được làm lại theo ba ảnh tham khảo user gửi (`ref/vfx/wind-refs/`), dựng lại nhiều lớp tông như lửa.
 
 | Thẻ | Mượn từ | Nét dùng |
 |---|---|---|
-| Gió A: xoáy chém | Lửa tái tạo 2 (cách 1) | Hình xoáy chém dựng lại từ `ref/vfx/swirl-slash` (`rebuild_wind_swirl.py`, bốn tông lồng nhau, bỏ nét băng nứt), quầng nhòe, mảnh phụ lật ngược nhỏ hơn, sợi gió cuộn vào lúc báo trước, móc xoáy lúc tan |
-| Gió B: lưỡi gió bay | Gió C, Quả cầu nước lớn, Đầu lâu độc, Sét 2 | Lưỡi trăng khuyết ba tông trong lò xo ba sợi gió, bảy vệt bám đường bay, dải khí rộng mờ, gợn gió, làn khí bị đẩy, ba vòng khí khi trúng, vệt chém, móc xoáy |
-| Gió C: lốc xoáy 2 | Sét quấn quanh người, làn khí của cầu nước | Dải thon trên các vòng elip quanh trục lắc, nửa gần trước người và nửa xa sau người, vòng dưới quay nhanh hơn, lá bị cuốn (cũng chia trước sau), bụi chân |
-| Gió D: gió quét | Gió C, Mưa theo dải, Đất 3, Dải độc | Tầng dòng khí xa sau người, lò xo nằm ngang chạy theo luồng, tầng dòng khí gần cuộn móc ở cuối, xoáy lăn ở mép trước, gợn gió, khí ôm người, lá bị hất, bụi cuộn |
-| Gió E: cầu gió | Gió C, Quả cầu nước | Sáu dải trên sáu vòng nghiêng thành quả cầu, lõi khí nén, gợn hút vào lúc tụ, vệt bay, nổ thành vòng khí, vệt gió bắn ra mọi hướng, sóng đất |
-| Gió F: rồng gió | Gió C, Dải độc | Ba sợi gió bện quanh một đường dài: chữ S vào, quấn hai vòng quanh người vừa leo lên (gần trước, xa sau), vút lên trời; khí ở đầu, gợn gió, lá và bụi bị cuốn |
-| Gió G: dư chấn gió | Gió C, Đất 3, Sét 2 | Cột vòng gió rơi từ trên xuống và vệt gió lao xuống, chạm đất bạt ra hai bên (dòng khí cuộn móc, xoáy lăn, sóng đất, tường bụi, lá), khí ép trên đầu; ba nhịp mỗi nhịp yếu hơn |
+| Gió A: xoáy chém | Lửa tái tạo 2 (cách 1) | Hình xoáy chém dựng lại từ `ref/vfx/swirl-slash` (`rebuild_wind_swirl.py`), quầng nhòe, mảnh phụ lật ngược, sợi gió cuộn vào, móc xoáy lúc tan |
+| Gió B: lưỡi gió bay | Ảnh tham khảo (cách 1) | Mảnh "luồng có khói" dựng lại bay tới và dài ra, cụm khói tròn hai tông rơi lại dọc đường, mảnh "bùng ngang" lật lại bung xuyên qua người |
+| Gió C: lốc xoáy 2 | Sét quấn quanh người, làn khí của cầu nước | Dải thon trên các vòng elip quanh trục lắc, nửa gần trước người và nửa xa sau người, lá bị cuốn, bụi chân |
+| Gió D: gió quét | Ảnh luồng bụi gió (vẽ bằng code) | Bốn vệt bụi nhọn mũi có gai chĩa về sau, hai tông bụi lồng nhau, vệt bạc hà, móc trắng vút lên, tia lục |
+| Gió E: vòng gió trói | Ảnh tham khảo (cách 1) | Hai mảnh vòng dựng lại ép dẹt quanh người (cắt nửa vòng trước và sau), siết vào rồi bung, mảnh "bùng dưới đất" trồi lên |
+| Gió F: gió bốc | Ảnh tham khảo (cách 1) | Hai mảnh "lửa dưới đất" dựng lại trồi lên và dập dềnh, khói tròn bốc lên, vệt gió bốc thẳng |
+| Gió G: dư chấn gió | Ảnh tham khảo (cách 1), Gió C | Mảnh luồng xoay dọc lao xuống, mảnh bùng dưới đất, hai mảnh bùng ngang bạt ra hai bên, sóng đất bằng dải của C; ba nhịp yếu dần |
