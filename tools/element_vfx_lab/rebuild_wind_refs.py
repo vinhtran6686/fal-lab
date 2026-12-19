@@ -37,6 +37,9 @@ PIECES = {
     'ground': ((222, 162, 492, 332), (352, 326)),
     'burst': ((488, 158, 730, 338), (608, 330)),
 }
+# parts left out (sheet px): the thin crackle above the streak reads as loose arrowheads once the piece is squashed,
+# and the left edge of the streak's box catches the right rim of the ring next to it
+DROP = {'streak': [(405, 28, 515, 66), (222, 28, 262, 112)]}
 E_LAYERS = ['s0', 's1', 'e0', 'e1', 'e2', 'e3']
 SMOOTH = dict(sigma=5, corner_deg=135, merge_tol=1.0, min_area=30, close_px=2)
 BLUR = 2.2 * UP / 2
@@ -97,6 +100,9 @@ def main():
     for name, ((x0, y0, x1, y1), (ax, ay)) in PIECES.items():
         a = up(sheet[y0:y1, x0:x1])
         m = energy_masks(a)
+        for (bx0, by0, bx1, by1) in DROP.get(name, []):
+            for l in E_LAYERS:
+                m[l][(by0 - y0) * UP:(by1 - y0) * UP, (bx0 - x0) * UP:(bx1 - x0) * UP] = False
         out = {}
         for l in E_LAYERS:
             d = trace(m[l], ax - x0, ay - y0)
