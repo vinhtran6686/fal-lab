@@ -305,12 +305,14 @@ Vòng 27: user chê bản đầu của Cháy và Đóng băng, dặn băng làm 
 
 Vòng 28: user muốn lửa ít lại, bỏ tàn lửa; băng đổi hình, nhạt hơn, dùng một viên trong bộ đá mẫu thay khối hộp. Cháy bản 3 còn 26 cụm sau lưng và 8 cụm trước, cụm nhỏ và bốc thấp hơn, không tàn lửa. Đóng băng bản 3 là viên lăng trụ đỉnh nhọn của `ref/vfx/earth-rocks/rock-sheet.png` (kiểu `crystal` mà Băng 4, Băng 5 dùng), vẽ bằng chính bộ đá của khối EARTH (đưa ra `VFX_KIT.rock`: `KIND`, `rockShape`, `round`, `ICE_RC`), đủ to chứa người, nhạt khoảng 40 %.
 
+Vòng 29: user muốn lửa trước và sau ít hơn nữa, băng đổi viên đá khác. Cháy bản 4 còn 16 cụm sau lưng và 4 cụm trước, gốc lửa nằm sát trong viền thân. Đóng băng bản 4 dùng viên đá cao đỉnh bằng, góc bo (kiểu `column` của Băng 2) thay viên lăng trụ nhọn.
+
 4. **Mượn công thức đã duyệt, không vẽ mới:** lưỡi lửa ba tông lồng nhau và quầng nhòe của "Lửa tái tạo 2"; mặt băng tô cứng, trong suốt 80 % của "Băng 2"; bọt ba tông và vũng của "Độc"; tia lõi trắng viền xanh, quầng hai tầng của "Sét 2"; giọt hạt lệ, mặt sáng và chấm trắng của quả cầu nước; hai vòng dựng lại của "Gió E" cộng dải quay của "Gió C".
 
 | Thẻ | Vòng | Thứ đọc được ở cỡ game |
 |---|---|---|
-| Cháy (trạng thái) | 1,6 s | Một khối lửa liền ôm viền thân, vượt lên khỏi đầu |
-| Đóng băng (trạng thái) | 2,4 s | Một viên băng lăng trụ nhạt bọc trọn người |
+| Cháy (trạng thái) | 1,6 s | Lửa mỏng liền ôm viền thân, nhô lên khỏi đầu một chút |
+| Đóng băng (trạng thái) | 2,4 s | Một viên băng cao đỉnh bằng, nhạt, bọc trọn người |
 | Nhiễm độc (trạng thái) | 2 s | Thân xanh, vũng độc dưới chân, bọt nổi |
 | Tê điện (trạng thái) | 1,2 s | Tia điện liên tục, quầng xanh, sao quay trên đầu |
 | Ướt (trạng thái) | 2 s | Thân sẫm bóng, giọt trượt, vũng nước |
@@ -969,13 +971,13 @@ Dài 2,20 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#5a3a08` `
 | Sóng thánh | Phụ | cộng màu | 0,60 đến 1,40 | Hai vòng mảnh, sạch lan trên mặt đất cách nhau 0,1 s. |
 | Hạt sáng | Hạt | cộng màu | 0,60 đến 2,20 | Sao nhỏ bốn cánh bay lên chậm và nhấp nháy: kết thúc êm, nhẹ. |
 
-### Cháy (trạng thái): Lửa liền khối bám quanh thân, lặp liền (bản 3, ít lửa hơn)
+### Cháy (trạng thái): Lửa liền khối bám quanh thân, lặp liền (bản 4, ít lửa)
 
 Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#4a0c06` `#b8300c` `#f0561c` `#ff8a2a` `#ffad3a` `#fff1c6` `#fff8e2`, màu nhấn `#ff8a2a`.
 
-- **Hình:** Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Bản 3 ít lửa hơn: ít cụm, cụm nhỏ hơn, bốc thấp hơn, không có tàn lửa. Phần lớn lửa nằm sau người, nhô lên khỏi đầu một chút; phía trước chỉ có lửa thấp ở chân. Khói mỏng trên ngọn.
+- **Hình:** Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Bản 4 ít lửa hơn nữa: 16 cụm sau lưng và 4 cụm trước, cụm nhỏ, bốc thấp, không có tàn lửa. Lửa sau người chỉ nhô lên khỏi đầu một chút; phía trước chỉ có vài ngọn thấp ở chân. Khói mỏng trên ngọn.
 - **Màu:** Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính khối lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím nhạt. Không viền tối.
-- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Hai mươi sáu cụm lửa sau lưng và tám cụm trước mỗi vòng, mỗi cụm sống 0,38 đến 0,66 s; gốc lửa phập phồng hai nhịp mỗi vòng; khói sống 1,5 s.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Mười sáu cụm lửa sau lưng và bốn cụm trước mỗi vòng, mỗi cụm sống 0,38 đến 0,66 s; gốc lửa phập phồng hai nhịp mỗi vòng; khói sống 1,5 s.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
@@ -984,11 +986,11 @@ Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm)
 | Ánh lửa hắt | Quầng sáng | cộng màu | 0,00 đến 1,60 | Ánh cam hắt lên thân mục tiêu, mạnh ở viền và dưới chân, chập chờn theo lửa (chỉ trong hình mục tiêu). |
 | Lửa (trước) | Thân | thường | 0,00 đến 1,60 | Lửa thấp trước người ở hai chân và giữa chân, cùng cách vẽ, để mặt và ngực vẫn rõ. |
 
-### Đóng băng (trạng thái): Mục tiêu nằm trong một viên băng (viên đá lăng trụ của bộ đá mẫu), lặp liền (bản 3)
+### Đóng băng (trạng thái): Mục tiêu nằm trong một viên băng (viên đá cao đỉnh bằng của bộ đá mẫu), lặp liền (bản 4)
 
 Dài 2,40 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0f2238` `#27548f` `#4a8fcb` `#82caf1` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
 
-- **Hình:** Một viên băng duy nhất bọc mục tiêu, lấy từ bộ đá mẫu (ref/vfx/earth-rocks/rock-sheet.png): viên lăng trụ cao đỉnh nhọn mà "Băng 4" và "Băng 5" đã dùng, vẽ y như băng của hai thẻ đó (mặt trước, mặt đỉnh sáng bên trái, mặt tối bên phải, tô cứng có bậc, dải sáng chéo, vân sáng, mẻ sáng ở mép, không viền tối), nhưng to đủ chứa người và nhạt hẳn (khoảng 40 %) để người bên trong vẫn rõ. Chỉ có ánh sáng chuyển động: dải sáng quét qua viên băng, sao lóe ở đỉnh, hơi lạnh nhạt bò ra ở chân.
+- **Hình:** Một viên băng duy nhất bọc mục tiêu, lấy từ bộ đá mẫu (ref/vfx/earth-rocks/rock-sheet.png): viên đá cao đỉnh bằng, góc bo (kiểu column mà "Băng 2" đã dùng), vẽ y như băng của "Băng 2" (mặt trước, mặt đỉnh sáng, mặt tối bên phải, tô cứng có bậc, dải sáng chéo, vân sáng, mẻ sáng ở mép, không viền tối), nhưng to đủ chứa người và nhạt hẳn (khoảng 40 %) để người bên trong vẫn rõ. Chỉ có ánh sáng chuyển động: dải sáng quét qua viên băng, sao lóe ở đỉnh, hơi lạnh nhạt bò ra ở chân.
 - **Màu:** Màu băng của "Băng 2" đến "Băng 5": mặt trước #aee4fb xuống #56a3db, mặt đỉnh #f6fdff và #d8f3ff, mặt tối #4a8fcb xuống #27548f, vân và mẻ trắng; vẽ nhạt khoảng 40 %; quầng #9fe6ff là chính viên băng làm nhòe. Không viền tối.
 - **Nhịp:** Lặp liền 2,4 s (khung cuối nối vào khung đầu, không giật). Dải sáng quét qua trong 0,9 s đầu vòng, sao lóe ở đỉnh trong 0,4 s giữa vòng; hơi lạnh sống 2,2 s.
 
@@ -998,7 +1000,7 @@ Dài 2,40 s, lặp liền (trạng thái bám trên thân, không có va chạm)
 | Lòng viên băng (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,40 | Phần viên băng sau lưng mục tiêu: một lớp xanh băng rất nhạt, vẽ trước mục tiêu nên người đứng trong băng. |
 | Sương trên thân | Phụ | thường | 0,00 đến 2,40 | Lớp sương xanh trắng nhạt trên thân (chỉ trong hình mục tiêu). |
 | Quầng băng | Quầng sáng | cộng màu | 0,00 đến 2,40 | Viên băng làm nhòe thành quầng xanh nhạt quanh mép. |
-| Viên băng | Thân | thường | 0,00 đến 2,40 | Viên băng lăng trụ đỉnh nhọn của bộ đá mẫu vẽ như "Băng 4": mặt trước bậc, mặt đỉnh sáng, mặt tối bên phải, hai dải sáng chéo, vân và mẻ sáng; nhạt khoảng 40 %. |
+| Viên băng | Thân | thường | 0,00 đến 2,40 | Viên băng cao đỉnh bằng của bộ đá mẫu vẽ như "Băng 2": mặt trước bậc, mặt đỉnh sáng, mặt tối bên phải, hai dải sáng chéo, vân và mẻ sáng; nhạt khoảng 40 %. |
 | Dải sáng quét | Quầng sáng | cộng màu | 0,00 đến 2,40 | Một dải sáng trắng chéo quét qua viên băng một lần mỗi vòng. |
 | Sao lóe | Tia lửa | cộng màu | 0,00 đến 2,40 | Một ngôi sao bốn cánh lóe ở đỉnh viên băng giữa vòng. |
 

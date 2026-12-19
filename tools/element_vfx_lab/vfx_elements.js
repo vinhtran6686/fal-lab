@@ -3421,15 +3421,15 @@
       const T = 1.6;
       const F = { rim: '#f0561c', mid: '#ffad3a', core: '#fff1c6', hot: '#ff5a14', far: '#b8300c', s0: '#5e4652', s1: '#7d6470', ember: '#ffd27a' };
       // where flames start on the body: [x, y, spread x, back]; back roots hug the outline, front roots sit low
-      const ROOT = [[215, 334, 3, 1], [265, 330, 3, 1], [215, 304, 3, 1], [265, 300, 3, 1], [224, 280, 6, 1], [256, 280, 6, 1], [240, 252, 10, 1],
+      const ROOT = [[219, 334, 3, 1], [261, 330, 3, 1], [219, 304, 3, 1], [261, 300, 3, 1], [226, 282, 6, 1], [254, 282, 6, 1], [240, 256, 10, 1],
         [221, 346, 4, 0], [259, 345, 4, 0], [240, 351, 6, 0]];
-      const blobsOf = back => slots(back ? 26 : 8, T, .55, back ? 5 : 9, r => {
+      const blobsOf = back => slots(back ? 16 : 4, T, .55, back ? 5 : 9, r => {
         const idx = back ? [0, 1, 2, 3, 4, 5, 4, 5, 6, 6, 6][r.i(0, 10)] : r.i(7, 9), R = ROOT[idx], top = idx >= 4 && idx <= 6;
-        return { x: R[0] + r.r(-R[2], R[2]), y: R[1] + r.r(-3, 3), vx: (R[0] - P.x) * r.r(.2, .6) + r.r(-8, 8), vy: -r.r(65, 100) * (back ? 1 : .6) * (top ? 1.2 : 1), r0: r.r(8, 11) * (back ? 1 : .7), w: r.r(0, TAU), life: r.r(.38, .55) * (top ? 1.2 : 1) };
+        return { x: R[0] + r.r(-R[2], R[2]), y: R[1] + r.r(-3, 3), vx: (R[0] - P.x) * r.r(.2, .6) + r.r(-8, 8), vy: -r.r(60, 90) * (back ? 1 : .6) * (top ? 1.2 : 1), r0: r.r(7, 9.5) * (back ? 1 : .7), w: r.r(0, TAU), life: r.r(.38, .55) };
       });
       const BLOBS = { true: blobsOf(true), false: blobsOf(false) };
       // fixed roots that keep the fire attached to the body, flickering on periodic noise
-      const baseBlobs = (t, back) => ROOT.filter(R => !!R[3] === back).map((R, i) => ({ x: R[0], y: R[1] - 2, r: (back ? 10 : 6.5) * (.9 + .15 * pn(t, T, i + (back ? 0 : 20), 2)) }));
+      const baseBlobs = (t, back) => ROOT.filter(R => !!R[3] === back).map((R, i) => ({ x: R[0], y: R[1] - 2, r: (back ? 8 : 5) * (.9 + .15 * pn(t, T, i + (back ? 0 : 20), 2)) }));
       const fieldOf = (t, back) => memo(BLOBS[back], 'f' + back, t, () => {
         const bl = baseBlobs(t, back);
         BLOBS[back].each(t, (a, s, u) => {
@@ -3446,11 +3446,11 @@
       };
       const smoke = slots(4, T, 1.5, 91, r => ({ x: r.r(232, 248), vx: r.r(-8, 8), r0: r.r(7, 10) }));
       ELEMENTS.push(card({
-        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa liền khối bám quanh thân, lặp liền (bản 3, ít lửa hơn)', dur: T,
+        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa liền khối bám quanh thân, lặp liền (bản 4, ít lửa)', dur: T,
         pal: ['#4a0c06', '#b8300c', '#f0561c', '#ff8a2a', '#ffad3a', '#fff1c6', '#fff8e2'], accent: '#ff8a2a',
-        shape: 'Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Bản 3 ít lửa hơn: ít cụm, cụm nhỏ hơn, bốc thấp hơn, không có tàn lửa. Phần lớn lửa nằm sau người, nhô lên khỏi đầu một chút; phía trước chỉ có lửa thấp ở chân. Khói mỏng trên ngọn.',
+        shape: 'Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Bản 4 ít lửa hơn nữa: 16 cụm sau lưng và 4 cụm trước, cụm nhỏ, bốc thấp, không có tàn lửa. Lửa sau người chỉ nhô lên khỏi đầu một chút; phía trước chỉ có vài ngọn thấp ở chân. Khói mỏng trên ngọn.',
         colour: 'Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính khối lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím nhạt. Không viền tối.',
-        timing: LOOPT(T) + ' Hai mươi sáu cụm lửa sau lưng và tám cụm trước mỗi vòng, mỗi cụm sống 0,38 đến 0,66 s; gốc lửa phập phồng hai nhịp mỗi vòng; khói sống 1,5 s.',
+        timing: LOOPT(T) + ' Mười sáu cụm lửa sau lưng và bốn cụm trước mỗi vòng, mỗi cụm sống 0,38 đến 0,66 s; gốc lửa phập phồng hai nhịp mỗi vòng; khói sống 1,5 s.',
         layers: [
           { id: 'smoke', name: 'Khói mỏng', role: 'Khói', blend: 'normal', back: true, t: [0, T],
             desc: 'Bốn cụm khói nhỏ hai tông bốc lên trên ngọn lửa sau đầu, nở ra và nhạt dần, lệch nhịp nhau.',
@@ -3481,22 +3481,22 @@
       }));
     }
 
-    /* ---- 2. Đóng băng (bản 3): one stone of the approved rock sheet (ref/vfx/earth-rocks/rock-sheet.png), the tall
-       prism with a pointed top that "Băng 4" and "Băng 5" already use as "crystal", drawn exactly like the ice of
+    /* ---- 2. Đóng băng (bản 4): one stone of the approved rock sheet (ref/vfx/earth-rocks/rock-sheet.png), the tall
+       flat-topped stone that "Băng 2" uses as "column" (bản 3 used the pointed prism), drawn exactly like the ice of
        those cards (hard stepped faces, white shine bands, light veins and chips, no outline) but large enough to hold
        the target, and much fainter so the target reads clearly inside. Only light moves ---- */
     if (KIT.rock) {
       const T = 2.4, { KIND, rockShape, round, taper: rtaper, vgrad, ICE_RC: RC } = KIT.rock;
       const IC = { glow: '#8fdcff', mist: '#d8f3ff', frost: '#cdeeff' };
-      const KND = 'crystal', w = 36, h = 132, BX = P.x + 1, BY = P.y + 5, A = .4;
+      const KND = 'column', w = 38, h = 128, BX = P.x + 1, BY = P.y + 5, A = .4;
       const R = rockShape(rng(4242), w, h, KND, 0);
-      const outPath = () => { const p = new Path2D(); const c = { beginPath() {}, moveTo: (x, y) => p.moveTo(x, y), lineTo: (x, y) => p.lineTo(x, y), quadraticCurveTo: (a, b, x, y) => p.quadraticCurveTo(a, b, x, y), closePath: () => p.closePath() }; round(c, R.out, .12); return p; };
+      const outPath = () => { const p = new Path2D(); const c = { beginPath() {}, moveTo: (x, y) => p.moveTo(x, y), lineTo: (x, y) => p.lineTo(x, y), quadraticCurveTo: (a, b, x, y) => p.quadraticCurveTo(a, b, x, y), closePath: () => p.closePath() }; round(c, R.out, .5); return p; };
       const OUT = outPath(), OUTW = new Path2D(); OUTW.addPath(OUT, new DOMMatrix([1, 0, 0, 1, BX, BY]));
       const mist = slots(4, T, 2.2, 54, (r, k) => ({ a: (k + r.r(-.2, .2)) / 4 * TAU + .4, r0: r.r(8, 12), sp: r.r(10, 16) }));
       ELEMENTS.push(card({
-        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu nằm trong một viên băng (viên đá lăng trụ của bộ đá mẫu), lặp liền (bản 3)', dur: T,
+        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu nằm trong một viên băng (viên đá cao đỉnh bằng của bộ đá mẫu), lặp liền (bản 4)', dur: T,
         pal: ['#0f2238', '#27548f', '#4a8fcb', '#82caf1', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
-        shape: 'Một viên băng duy nhất bọc mục tiêu, lấy từ bộ đá mẫu (ref/vfx/earth-rocks/rock-sheet.png): viên lăng trụ cao đỉnh nhọn mà "Băng 4" và "Băng 5" đã dùng, vẽ y như băng của hai thẻ đó (mặt trước, mặt đỉnh sáng bên trái, mặt tối bên phải, tô cứng có bậc, dải sáng chéo, vân sáng, mẻ sáng ở mép, không viền tối), nhưng to đủ chứa người và nhạt hẳn (khoảng 40 %) để người bên trong vẫn rõ. Chỉ có ánh sáng chuyển động: dải sáng quét qua viên băng, sao lóe ở đỉnh, hơi lạnh nhạt bò ra ở chân.',
+        shape: 'Một viên băng duy nhất bọc mục tiêu, lấy từ bộ đá mẫu (ref/vfx/earth-rocks/rock-sheet.png): viên đá cao đỉnh bằng, góc bo (kiểu column mà "Băng 2" đã dùng), vẽ y như băng của "Băng 2" (mặt trước, mặt đỉnh sáng, mặt tối bên phải, tô cứng có bậc, dải sáng chéo, vân sáng, mẻ sáng ở mép, không viền tối), nhưng to đủ chứa người và nhạt hẳn (khoảng 40 %) để người bên trong vẫn rõ. Chỉ có ánh sáng chuyển động: dải sáng quét qua viên băng, sao lóe ở đỉnh, hơi lạnh nhạt bò ra ở chân.',
         colour: 'Màu băng của "Băng 2" đến "Băng 5": mặt trước #aee4fb xuống #56a3db, mặt đỉnh #f6fdff và #d8f3ff, mặt tối #4a8fcb xuống #27548f, vân và mẻ trắng; vẽ nhạt khoảng 40 %; quầng #9fe6ff là chính viên băng làm nhòe. Không viền tối.',
         timing: LOOPT(T) + ' Dải sáng quét qua trong 0,9 s đầu vòng, sao lóe ở đỉnh trong 0,4 s giữa vòng; hơi lạnh sống 2,2 s.',
         layers: [
@@ -3519,13 +3519,13 @@
             desc: 'Viên băng làm nhòe thành quầng xanh nhạt quanh mép.',
             draw(c) { soft(c, OUTW, RC.halo, .22, 10); } },
           { id: 'ice', name: 'Viên băng', role: 'Thân', blend: 'normal', t: [0, T],
-            desc: 'Viên băng lăng trụ đỉnh nhọn của bộ đá mẫu vẽ như "Băng 4": mặt trước bậc, mặt đỉnh sáng, mặt tối bên phải, hai dải sáng chéo, vân và mẻ sáng; nhạt khoảng 40 %.',
+            desc: 'Viên băng cao đỉnh bằng của bộ đá mẫu vẽ như "Băng 2": mặt trước bậc, mặt đỉnh sáng, mặt tối bên phải, hai dải sáng chéo, vân và mẻ sáng; nhạt khoảng 40 %.',
             draw(c) {
               c.save(); c.translate(BX, BY); c.globalAlpha *= A;
               c.fillStyle = vgrad(c, R.tb, 0, [[0, RC.fr0], [.42, RC.fr1], [.43, RC.fr2], [1, RC.fr2]]); c.fill(OUT);
               c.save(); c.clip(OUT);
-              c.fillStyle = vgrad(c, -h * .7, 0, [[0, RC.sd0], [.5, RC.sd1], [.51, RC.sd2], [1, RC.sd2]]); round(c, R.side, .12); c.fill();
-              c.fillStyle = vgrad(c, -h, R.tb, [[0, RC.top0], [.6, RC.top0], [.61, RC.top1], [1, RC.top1]]); round(c, R.top, .12); c.fill();
+              c.fillStyle = vgrad(c, -h * .7, 0, [[0, RC.sd0], [.5, RC.sd1], [.51, RC.sd2], [1, RC.sd2]]); round(c, R.side, .4); c.fill();
+              c.fillStyle = vgrad(c, -h, R.tb, [[0, RC.top0], [.6, RC.top0], [.61, RC.top1], [1, RC.top1]]); round(c, R.top, .45); c.fill();
               c.fillStyle = rgba('#ffffff', .32); poly(c, [[-w * .62, R.tb + 2], [-w * .34, R.tb + 2], [w * .12, -h * .08], [-w * .16, -h * .08]]); c.fill();
               c.fillStyle = rgba('#ffffff', .18); poly(c, [[-w * .22, R.tb + 6], [-w * .12, R.tb + 6], [w * .3, -h * .2], [w * .2, -h * .2]]); c.fill();
               c.fillStyle = rgba(RC.vein, .5); for (const v of R.veins) { rtaper(c, v, Math.max(2, w * .07), .25); c.fill(); }
