@@ -231,7 +231,13 @@
         colour: 'Khói đen tím (#1c1128 dưới, #3a2650 trên), lõi tím sẫm #4b1a8a chứa tím #8f4ae8 chứa phần tím nhạt gần trắng #ecdcff. Viền ngoài tím nhòe liền ra nền (tím #7a2cff sát mép, tím than #3a0c78 xa hơn), lõi nhạt phát sáng tím hồng nhẹ; khói mềm lúc cuối đen tím.',
         timing: timing + ' Như "Lửa tái tạo 2": bùng từ hình 24, khói bung trong 2 hình, tan từ khoảng hình 30, lõi tắt gần hình 60.',
         shake: t => 4 * decay(t, 24 / fps, .3) ** 2,
-        layers: [...smokeLayers('d', DARK, LSD), ...fireLayers(DARK, ['#7a2cff', '#3a0c78', '#c08cff'])],
+        layers: [
+          // review fix (2026-12-19): on a dark map the near-black smoke vanished; a soft violet haze is the smoke shapes
+          // blurred behind them (no outline), so the smoke keeps its shape on any ground
+          { id: 'smokeHalo', name: 'Quầng khói tím', role: 'Quầng sáng', blend: 'normal', back: true, t: [0, dur],
+            desc: 'Sửa sau rà soát: quầng tím mềm quanh khói (chính hình khói làm nhòe, vẽ sau khói, không viền) để khói đen tím vẫn đọc được trên nền tối.',
+            draw(c, t) { const g = fadeEnd(t); soft(c, t, 'frames', [0, 1], [['#a070e0', .6 * g, 8], ['#6a3cb0', .42 * g, 24]]); } },
+          ...smokeLayers('d', DARK, LSD), ...fireLayers(DARK, ['#7a2cff', '#3a0c78', '#c08cff'])],
       }));
     }
   }
@@ -2247,6 +2253,16 @@
         };
       },
       layers: [
+          // review fix (2026-12-19): on grass the green pool merged with the ground; a pale lime halo under the pool
+          // (a soft flattened gradient, no outline) keeps its edge readable on any ground
+          { id: 'poolHalo', name: 'Quầng vũng', role: 'Quầng sáng', blend: 'normal', back: true, t: [hit, dur],
+            desc: 'Sửa sau rà soát: quầng xanh chanh nhạt, mềm, dẹt dưới vũng độc để mép vũng vẫn tách khỏi nền cỏ.',
+            draw(c, t) {
+              const g = smooth(hit, hit + .4, t) * (1 - inv(dur - .4, dur, t)); if (g <= 0) return;
+              c.save(); c.translate(P.x, P.y + 4); c.scale(1, K * 1.05);
+              const gr = c.createRadialGradient(0, 0, 60, 0, 0, 150); gr.addColorStop(0, 'rgba(226,255,140,' + (.42 * g).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(226,255,140,0)');
+              c.fillStyle = gr; c.beginPath(); c.arc(0, 0, 150, 0, TAU); c.fill(); c.restore();
+            } },
         {
           id: 'stain', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
           desc: 'Vũng độc là trường nhiễu quanh tâm: mép loang theo nhiễu và trôi chậm (đang lan), lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Đọc rõ là vùng nguy hiểm trên đất.',
@@ -2476,6 +2492,16 @@
           };
         },
         layers: [
+          // review fix (2026-12-19): on grass the green pool merged with the ground; a pale lime halo under the pool
+          // (a soft flattened gradient, no outline) keeps its edge readable on any ground
+          { id: 'poolHalo', name: 'Quầng vũng', role: 'Quầng sáng', blend: 'normal', back: true, t: [hit, dur],
+            desc: 'Sửa sau rà soát: quầng xanh chanh nhạt, mềm, dẹt dưới vũng độc để mép vũng vẫn tách khỏi nền cỏ.',
+            draw(c, t) {
+              const g = smooth(hit, hit + .4, t) * (1 - inv(dur - .4, dur, t)); if (g <= 0) return;
+              c.save(); c.translate(P.x, P.y + 4); c.scale(1, K * 1.05);
+              const gr = c.createRadialGradient(0, 0, 60, 0, 0, 150); gr.addColorStop(0, 'rgba(226,255,140,' + (.42 * g).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(226,255,140,0)');
+              c.fillStyle = gr; c.beginPath(); c.arc(0, 0, 150, 0, TAU); c.fill(); c.restore();
+            } },
           { id: 'pool', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
             desc: 'Vũng độc to như vũng của thẻ "Độc": trường nhiễu quanh chân mục tiêu, mép loang theo nhiễu và trôi chậm, lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Loang ra có vượt quá ngay khi trúng, co lại một phần tư rồi tan ở cuối.',
             draw(c, t) {
@@ -4216,5 +4242,9 @@
 
   }
 
+  // review fix (2026-12-19): the two cards kept only for comparison are taken out of the lab ("Lửa tái tạo" bản 1,
+  // replaced by "Lửa tái tạo 2"; "Sét" vòng 1, which also darkened the whole screen, replaced by "Sét 2"). Their code
+  // stays above because later blocks reuse its helpers.
+  for (const id of ['burst', 'lightning']) { const i = ELEMENTS.findIndex(e => e.id === id); if (i >= 0) ELEMENTS.splice(i, 1); }
   G.VFX_ELEMENTS = ELEMENTS;
 })(typeof window !== 'undefined' ? window : globalThis);
