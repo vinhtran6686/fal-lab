@@ -112,3 +112,14 @@ User trả lời "sửa các điểm đó". Đã sửa trên nhánh riêng, chư
 7. **Ánh sáng 2** (`light2`, đặt cạnh "Ánh sáng"): cột sáng bốn dải lồng nhau trong suốt mép gợn, quầng là cột làm nhòe, ba vòng sáng dẹt ôm thân leo lên, vòng phép thành hai dải mềm tự vẽ vòng, vũng sáng dưới chân, hạt sáng tròn hai tông.
 
 Chưa làm: tham số cắt phần trống đầu của lửa và bóng tối (để lúc ghép skill), nâng Gió A.
+
+### 6.1 Lượt hai (user: "thiếu art style, phần nước cực thiếu uy lực")
+
+Bài học: các lớp thêm ở lượt một là hình vẽ bằng code (dải elip mỏng, dải chuyển màu, quầng tròn, trong suốt) nên lạc giọng so với các hiệu ứng đã duyệt (hình dựng lại từ ảnh tay vẽ, tông phẳng lồng nhau sắc nét, quầng là chính hình làm nhòe). Lượt hai thay chúng bằng các mảnh dựng lại đã duyệt của bộ gió, đổi màu:
+
+1. **Nước**: cú trúng giờ có một cột nước bùng từ đất sau mục tiêu, cao gần gấp đôi người (mảnh "burst" đổi bốn tông nước, `asWater`), một vòng nước dựng lại ôm ngực (mảnh "ringL", nửa xa sau mục tiêu), bụi nước là khói của mảnh đổi xanh nhạt; nước té dựng lại từ ảnh vẫn ở trên cùng; chín giọt hạt lệ văng lên rồi rơi, chạm đất bắn ba lưỡi nước; vũng nước tô phẳng sắc nét (lòng đậm, mép sau sáng là tông trong dịch lên, vệt bóng trắng). Rung màn hình mạnh hơn (6 đến 10 thay vì 2,5 đến 4).
+2. **Mưa**: mây là khói dựng lại của mảnh "burst" (ba bản cạnh nhau, ép dẹt, bản giữa to) đổi màu xám xanh bão, đáy phẳng tối nối liền; vũng mưa tô phẳng sắc nét.
+3. **Ánh sáng 2**: cột sáng bốn tông phẳng sắc nét không trong suốt, đứng sau mục tiêu; mảnh "burst" vàng bùng ở chân khi cột đập xuống; ba vòng dựng lại (ringL, ringR) vàng leo quanh thân như Gió F.
+4. **Độc**: quầng vũng đổi từ dải chuyển màu tròn sang viền phẳng hai tông xanh chanh.
+
+Mã: `asWater` (khối nước), `asGold` (Ánh sáng 2) và mây mưa tạm đổi `VFX_KIT.RCOL` và `WD.glow/far` lúc vẽ rồi trả lại, nên bộ gió không đổi.

@@ -5,6 +5,7 @@
 (function (G) {
   'use strict';
   const V = G.VFX;
+  const ROOT = G;   // the global object, for code inside blocks that use G as a local name (gravity)
   const { P, K, W, H, env, inv, ease, lerp, clamp, rng, noise, ramp, rgba, glow, puff, ellipse, ring, taper, tongue, bolt, polyline, poly, star, ball, ballVel,
     n2, fbm, ridge, curl, advect, smooth, lut, field, paint, sampleGrid, memo, ribbon, wobbleLoop, lumpy, texture, skew, metaballs, contours, chaikin, vshape, vstack, vlight } = V;
   const TAU = Math.PI * 2;
@@ -398,89 +399,127 @@
       const drawBullet = (c, sh, t) => { const b = sh.state(t); if (b) bullet(c, b.x, b.y, b.ang, b.len, sh.s, t, sh.seed, b.a); };
       const drawBulletGlow = (c, sh, t) => { const b = sh.state(t); if (b) bulletGlow(c, b.x, b.y, b.ang, sh.s, b.a); };
 
-      /* ---- review fix (2026-12-19): water obeys gravity and touches the target. Every splash card now has
-         (1) a flat water ring that hugs the body at the hit height (far half behind the unit, near half in front,
-         as the approved "Gió E" ring) and slides down as it thins, (2) drops that fall straight from the splash to
-         the ground and ring the water there, and (3) a thin puddle under the feet in the approved "Ướt" style
-         (two translucent blues, pale back rim) that the falling water fills, then dries before the card ends ---- */
-      const WX = { deep: '#2470d2', mid: '#4ab2f2', top: '#b4efff', white: '#ffffff' };
-      function ringPts(cx, cy, rx, ry, a0, a1, w0, n = 30) {
-        // a band along an ellipse arc, thick in the middle of the arc, pointed at both ends
-        const up = [], dn = [];
-        for (let i = 0; i <= n; i++) {
-          const u = i / n, a = a0 + (a1 - a0) * u, w = w0 * Math.sin(Math.PI * u) ** .7 + .2;
-          const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
-          up.push([x, y - w * .5]); dn.push([x, y + w * .5]);
-        }
-        return up.concat(dn.reverse());
+      /* ---- second pass (user: "thiếu art style, nước thiếu uy lực"): the hit is drawn with the approved rebuilt
+         pieces of the wind kit (traced from a hand-drawn reference: four nested flat tones, two-tone smoke, glow =
+         the shape blurred), recoloured to water: the "burst" dome erupts from the ground under the target as a heavy
+         water column, two rebuilt rings wrap the body (far half behind, near half in front) and the rebuilt "blast"
+         throws a sheet of water out behind the target along the shot; spray mist is the pieces' smoke in pale blue.
+         The traced splash of the reference stays on top. The puddle is drawn in flat crisp tones ---- */
+      const WCOL = { s0: '#8fbbe6', s1: '#d2eafc', e0: '#1d55b4', e1: '#2f8ae0', e2: '#86d4f4', e3: '#f2fdff' };
+      const WGLOW = { glow: '#5fd0ff', far: '#1e6fd0' };
+      function asWater(fn) {
+        const KT = ROOT.VFX_KIT; if (!KT || !KT.drawPiece) return;
+        const old = Object.assign({}, KT.RCOL), og = KT.WD.glow, of = KT.WD.far;
+        Object.assign(KT.RCOL, WCOL); KT.WD.glow = WGLOW.glow; KT.WD.far = WGLOW.far;
+        try { fn(KT); } finally { Object.assign(KT.RCOL, old); KT.WD.glow = og; KT.WD.far = of; }
       }
-      function bodyRing(c, sh, s, t, front) {
-        const u = (t - sh.hit) / .5; if (u < 0 || u > 1) return;
-        const cx = sh.B[0], cy = sh.B[1] + 8 * s / 1.5 + 34 * u * u, rx = (30 + 20 * ease.outC(u)) * s / 1.5, ry = rx * K * 1.1;
-        const w = 13 * s / 1.5 * (1 - .6 * u), a = smooth(0, .06, u) * (1 - smooth(.55, 1, u));
-        if (a <= 0) return;
-        // near half = lower half of the ellipse (sin > 0); a gap opens on the far side as the ring breaks up
-        const [a0, a1] = front ? [.08, Math.PI - .08] : [Math.PI + .25 + .5 * u, TAU - .25 - .5 * u];
-        c.fillStyle = rgba(WX.deep, .7 * a); poly(c, chaikin(ringPts(cx, cy, rx, ry, a0, a1, w), 1)); c.fill();
-        c.fillStyle = rgba(WX.mid, .85 * a); poly(c, chaikin(ringPts(cx, cy - w * .12, rx, ry, a0 + .1, a1 - .1, w * .62), 1)); c.fill();
-        if (front) { c.fillStyle = rgba(WX.top, .8 * a); poly(c, chaikin(ringPts(cx, cy - w * .22, rx * .98, ry, a0 + .5, a1 - .9, w * .26), 1)); c.fill(); }
+      // k = splash scale relative to the main shot (1.5); every part grows with it
+      const kOf = s => s / 1.5;
+      const eruptO = (sh, s, t, front) => {
+        const a = t - sh.hit, k = kOf(s); if (a < 0 || a > .75) return null;
+        if (front) return null;
+        const a2 = a - .04; if (a2 < 0) return null;
+        const g = ease.outC(smooth(0, .16, a2)), out = smooth(.3, .62, a2), sc = .95 * k;
+        return { x: sh.B[0] + 6 * k, y: P.y + 6, sx: sc, sy: sc * (.2 + 1.1 * g) * (1 + .15 * out), amp: 3, seed: 2, flow: -2.2, lead: -1.5,
+          energy: 1 - out, smoke: .4 * smooth(0, .08, a2) * (1 - smooth(.2, .45, a2)) };
+      };
+      const ringWO = (sh, s, t, j) => {
+        const a = t - sh.hit - j * .06, k = kOf(s); if (a < 0 || a > .55) return null;
+        const q = ease.outC(a / .55), sc = (.5 + .42 * q) * k * (j ? .85 : 1);
+        return { x: sh.B[0] + 2 * k, y: j ? P.y - 20 * k : sh.B[1] + 6 * k, sx: sc, sy: sc * .3, rot: .06 * Math.sin(t * 7 + j), amp: 2.5, seed: 3 + j,
+          energy: smooth(0, .04, a) * (1 - smooth(.22, .55, a)), smoke: .3 * (1 - smooth(.1, .4, a)) };
+      };
+      const blastWO = (sh, s, t) => {
+        const a = t - sh.hit - .02, k = kOf(s); if (a < 0 || a > .5) return null;
+        const g = ease.outC(smooth(0, .12, a)), sc = .55 * k;
+        return { x: sh.B[0] + 6 * k, y: sh.B[1] + 4 * k, sx: sc * (.55 + .45 * g), sy: sc * (.8 + .2 * g), rot: Math.atan2(sh.B[1] - sh.A[1], sh.B[0] - sh.A[0]) * .5, amp: 2.5, seed: 8, flow: 1.6, lead: 2,
+          energy: 1 - smooth(.18, .5, a), smoke: .7 * (1 - smooth(.12, .5, a)) };
+      };
+      const halfC = (front, y0) => c => { c.beginPath(); if (front) c.rect(-2000, y0, 4000, 2000); else c.rect(-2000, -2000, 4000, 2000 + y0); c.clip(); };
+      function impact(c, shots, ss, t, part, front) {
+        asWater(KT => shots.forEach((sh, k) => {
+          const s = ss[k];
+          for (const j of [0]) { const o = ringWO(sh, s, t, j); if (o) KT.drawPiece(c, j ? 'ringR' : 'ringL', t, Object.assign({ clip: halfC(front, 0) }, o), part); }
+          const e = eruptO(sh, s, t, front); if (e) KT.drawPiece(c, 'burst', t, e, part);
+          
+        }));
       }
       // drops that leave the splash and fall to the ground; seeded per shot
-      const FALL = arr(4, k => { const r = rng(731 + k * 13); return arr(6, () => ({ dx: r.r(-14, 34), dy: r.r(-14, 10), t0: r.r(.05, .26), vx: r.r(-25, 45), r: r.r(2.2, 3.4) })); });
-      const GFALL = 900;
+      const FALL = arr(4, k => { const r = rng(731 + k * 13); return arr(9, () => ({ dx: r.r(-24, 44), dy: r.r(-30, 6), t0: r.r(.06, .3), vx: r.r(-40, 70), vy: -r.r(60, 180), r: r.r(2.6, 4.2) })); });
+      const GFALL = 1100;
       function fallDrop(d, sh, s, t) {
-        const v = t - sh.hit - d.t0; if (v < 0) return null;
-        const x0 = sh.B[0] + d.dx * s / 1.5, y0 = sh.B[1] + d.dy * s / 1.5, gy = P.y + 2 + (d.dx % 7);
-        const tl = Math.sqrt(2 * Math.max(4, gy - y0) / GFALL);
-        return { x: x0 + d.vx * v * s / 1.5, y: y0 + .5 * GFALL * v * v, gy, v, tl, r: d.r * s / 1.5 };
+        const v = t - sh.hit - d.t0, k = kOf(s); if (v < 0) return null;
+        const x0 = sh.B[0] + d.dx * k, y0 = sh.B[1] + d.dy * k, gy = P.y + 2 + (d.dx % 7), vy = d.vy * k;
+        const tl = (-vy + Math.sqrt(vy * vy + 2 * GFALL * Math.max(4, gy - y0))) / GFALL;
+        return { x: x0 + d.vx * v * k, y: y0 + vy * v + .5 * GFALL * v * v, gy, v, tl, r: d.r * k, lx: x0 + d.vx * tl * k, an: Math.atan2(vy + GFALL * v, d.vx * k) };
       }
       function fallDrops(c, sh, s, t, set) {
         for (const d of FALL[set % FALL.length]) {
           const q = fallDrop(d, sh, s, t); if (!q || q.v > q.tl) continue;
-          const st = 1 + Math.min(1.6, q.v * 5), al = smooth(0, .04, q.v);
-          c.save(); c.translate(q.x, q.y); c.scale(1, st);
-          c.fillStyle = rgba(WX.mid, .9 * al); c.beginPath(); c.moveTo(0, -q.r * 2); c.quadraticCurveTo(q.r, -q.r * .3, q.r, q.r * .2); c.arc(0, q.r * .2, q.r, 0, Math.PI); c.quadraticCurveTo(-q.r, -q.r * .3, 0, -q.r * 2); c.fill();
-          c.fillStyle = rgba(WX.top, .9 * al); ellipse(c, -q.r * .3, -q.r * .1, q.r * .45, q.r * .45); c.fill();
-          c.restore();
+          // the approved teardrop of the water splash: deep body, light inner part, white dot, no outline
+          drop(c, q.x, q.y, q.r, q.an, q.r * 2.4); c.fillStyle = WCOL.e0; c.fill();
+          drop(c, q.x - q.r * .15, q.y - q.r * .15, q.r * .72, q.an, q.r * 1.7); c.fillStyle = WCOL.e2; c.fill();
+          c.fillStyle = WCOL.e3; ellipse(c, q.x - q.r * .3, q.y - q.r * .3, q.r * .3, q.r * .3); c.fill();
         }
       }
+      // a small crown where each drop lands: three flat tongues and a crisp ripple
       function landRipples(c, sh, s, t, set) {
         for (const d of FALL[set % FALL.length]) {
           const q = fallDrop(d, sh, s, t); if (!q) continue;
-          const k = (q.v - q.tl) / .45; if (k < 0 || k > 1) continue;
-          const lx = sh.B[0] + d.dx * s / 1.5 + d.vx * q.tl * s / 1.5, rr = (2 + 13 * ease.outC(k)) * s / 1.5;
-          c.strokeStyle = rgba(WX.top, .7 * (1 - k)); c.lineWidth = 1.3; ellipse(c, lx, q.gy, rr, rr * K); c.stroke();
-          if (k < .45) for (let j = 0; j < 3; j++) { const p = k / .45, an = -Math.PI / 2 + (j - 1) * .75; c.fillStyle = rgba(WX.top, .9 * (1 - p)); ellipse(c, lx + Math.cos(an) * 7 * p * s / 1.5, q.gy - (10 * p - 14 * p * p) * s / 1.5, 1.3 * s / 1.5, 1.3 * s / 1.5); c.fill(); }
+          const u = (q.v - q.tl) / .35; if (u < 0 || u > 1) continue;
+          const k = kOf(s), rr = (3 + 14 * ease.outC(u)) * k, f = 1 - smooth(.55, 1, u);
+          c.fillStyle = rgba(WCOL.e2, .85 * f); ellipse(c, q.lx, q.gy, rr, rr * K); c.fill();
+          c.fillStyle = rgba(WCOL.e1, f); ellipse(c, q.lx, q.gy + .6, rr * .7, rr * K * .7); c.fill();
+          const H = 13 * k * Math.sin(Math.PI * Math.min(1, u / .7));
+          for (let j = 0; j < 3; j++) { const ph = (j - 1) * .55, bx = q.lx + Math.sin(ph) * rr * .8, tx = bx + Math.sin(ph) * H * .6, ty = q.gy - H * (1 - .25 * Math.abs(j - 1)), br = 1.6 * k;
+            if (H < br * 2) continue;
+            drop(c, tx, ty, br, Math.atan2(ty - q.gy, tx - bx), Math.hypot(tx - bx, ty - q.gy)); c.fillStyle = rgba(WCOL.e1, f); c.fill();
+            c.fillStyle = rgba(WCOL.e3, f); ellipse(c, tx - br * .2, ty - br * .2, br * .5, br * .5); c.fill(); }
         }
       }
+      // the puddle in flat crisp tones (deep, blue, a lit back edge, a white glint), growing as the water lands
       function splashPuddle(c, sh, s, t, dur, set) {
-        const g = ease.outBack(inv(sh.hit + .14, sh.hit + .5, t), 1.15), a = 1 - inv(dur - .35, dur, t);
+        const k = kOf(s), g = ease.outBack(inv(sh.hit + .12, sh.hit + .5, t), 1.2), a = 1 - inv(dur - .35, dur, t);
         if (g <= 0 || a <= 0) return;
-        const cx = sh.B[0] + 10 * s / 1.5, cy = P.y + 4, R = 52 * s / 1.5 * g * (1 + .12 * inv(sh.hit + .5, dur, t));
-        const L0 = wobbleLoop(cx, cy, R, 41 + set, t * .4, .1, 40, K * .85), L1 = wobbleLoop(cx - 2, cy - 1, R * .78, 47 + set, t * .4, .1, 40, K * .85);
-        c.fillStyle = rgba(WX.deep, .5 * a); poly(c, L0); c.fill();
-        c.fillStyle = rgba(WX.mid, .55 * a); poly(c, L1); c.fill();
-        c.fillStyle = rgba(WX.top, .3 * a); poly(c, L1.map(q => [cx - 6 + (q[0] - cx) * .45, cy - 2 + (q[1] - cy) * .4])); c.fill();
-        const rim = L0.filter(q => q[1] < cy - 1); if (rim.length > 2) { c.strokeStyle = rgba(WX.top, .55 * a); c.lineWidth = 1.3; polyline(c, rim); c.stroke(); }
+        const cx = sh.B[0] + 10 * k, cy = P.y + 5, R = 58 * k * g * (1 + .1 * inv(sh.hit + .5, dur, t));
+        const L0 = wobbleLoop(cx, cy, R, 41 + set, t * .4, .12, 44, K * .85), L1 = wobbleLoop(cx - 3, cy - 1, R * .8, 47 + set, t * .4, .12, 44, K * .85);
+        c.save(); c.globalAlpha *= a;
+        const P0 = chaikin(L0, 1), P1 = chaikin(L1, 1), up = R * K * .2;
+        c.fillStyle = WCOL.e0; poly(c, P0); c.fill();
+        c.save(); poly(c, P0); c.clip();
+        c.fillStyle = WCOL.e2; poly(c, P1.map(q => [q[0], q[1] - up])); c.fill();   // lit far rim: the inner tone moved back
+        c.fillStyle = WCOL.e1; poly(c, P1.map(q => [q[0], q[1] + up * .4])); c.fill();
+        c.restore();
+        c.fillStyle = WCOL.e3; ellipse(c, cx - R * .3, cy - R * K * .2, R * .15, R * K * .09); c.fill();
+        c.restore();
       }
       const groundLayers = (shots, ss) => ({
         back: [
           { id: 'puddle', name: 'Vũng nước', role: 'Vết đất', blend: 'normal', back: true, t: [0, 9],
-            desc: 'Sửa sau rà soát: nước rơi xuống thành vũng mỏng dưới chân (cách vẽ vũng của "Ướt": hai tông xanh trong suốt lồng nhau, mép sau sáng), loang ra khi giọt rơi xuống rồi khô dần ở 0,35 s cuối.',
+            desc: 'Nước rơi xuống thành vũng dưới chân, tô phẳng sắc nét: lòng xanh đậm, xanh dương, mép sau xanh nhạt, một vệt bóng trắng; loang ra khi nước rơi xuống, khô dần ở 0,35 s cuối.',
             draw(c, t, S, E) { shots.forEach((sh, k) => splashPuddle(c, sh, ss[k], t, E.dur, k)); } },
           { id: 'ripples', name: 'Giọt chạm đất', role: 'Va chạm', blend: 'normal', back: true, t: [0, 9],
-            desc: 'Mỗi giọt rơi chạm đất loang một vòng gợn và té ba hạt nhỏ.',
+            desc: 'Mỗi giọt rơi chạm đất loang một vòng nước hai tông và bắn ba lưỡi nước nhỏ.',
             draw(c, t) { shots.forEach((sh, k) => landRipples(c, sh, ss[k], t, k)); } },
-          { id: 'wrapB', name: 'Vòng nước (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
-            desc: 'Nửa xa của vòng nước dẹt ôm quanh thân, vẽ sau mục tiêu; hở dần ra như vòng bị vỡ.',
-            draw(c, t) { shots.forEach((sh, k) => bodyRing(c, sh, ss[k], t, false)); } },
+          { id: 'mistB', name: 'Bụi nước (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
+            desc: 'Khói hai tông của các mảnh dựng lại, đổi sang bụi nước xanh nhạt, vẽ sau mục tiêu.',
+            draw(c, t) { impact(c, shots, ss, t, 'smoke', false); } },
+          { id: 'glowW', name: 'Quầng nước', role: 'Quầng sáng', blend: 'add', back: true, t: [0, 9],
+            desc: 'Các mảng nước làm nhòe hai tầng (xanh sáng gần, xanh dương xa).',
+            draw(c, t) { impact(c, shots, ss, t, 'glow', false); } },
+          { id: 'eruptB', name: 'Cột nước bùng (sau)', role: 'Va chạm', blend: 'normal', back: true, t: [0, 9],
+            desc: 'Mảnh "bùng" dựng lại từ ảnh tay vẽ (bốn tông lồng nhau) đổi sang nước: một cột nước nặng bùng lên từ đất ngay sau mục tiêu trong 0,13 s, cao gần gấp đôi người, rồi tan; nửa sau của hai vòng nước.',
+            draw(c, t) { impact(c, shots, ss, t, 'energy', false); } },
         ],
         front: [
-          { id: 'wrapF', name: 'Vòng nước ôm thân', role: 'Thân', blend: 'normal', t: [0, 9],
-            desc: 'Sửa sau rà soát: vòng nước dẹt ôm quanh thân ở chỗ trúng (như vòng của "Gió E"), nửa gần vẽ trước mục tiêu, ba tông xanh trong suốt không viền; mở rộng, mỏng dần và trượt xuống theo trọng lực trong 0,5 s.',
-            draw(c, t) { shots.forEach((sh, k) => bodyRing(c, sh, ss[k], t, true)); } },
+          { id: 'mistF', name: 'Bụi nước', role: 'Thân', blend: 'normal', t: [0, 9],
+            desc: 'Bụi nước của nửa trước vòng, của cột nhỏ phía trước và của mảng nước hất ra sau.',
+            draw(c, t) { impact(c, shots, ss, t, 'smoke', true); } },
+          { id: 'eruptF', name: 'Nước ôm thân và hất ra', role: 'Va chạm', blend: 'normal', t: [0, 9],
+            desc: 'Nửa trước của hai vòng nước dựng lại (ngang ngực và ngang gối, ôm thân, nở ra rồi tan), một cột nước nhỏ lật ngược phía trước chân, và mảnh "blast" dựng lại hất một mảng nước ra sau mục tiêu theo hướng đòn.',
+            draw(c, t) { impact(c, shots, ss, t, 'energy', true); } },
           { id: 'fall', name: 'Giọt rơi xuống', role: 'Hạt', blend: 'normal', t: [0, 9],
-            desc: 'Sáu giọt rời chỗ té rơi thẳng xuống đất (trọng lực 900 px/s²), kéo dài khi rơi nhanh.',
+            desc: 'Chín giọt hạt lệ (thân xanh đậm, lõi xanh nhạt, chấm trắng) văng lên rồi rơi theo trọng lực xuống đất.',
             draw(c, t) { shots.forEach((sh, k) => fallDrops(c, sh, ss[k], t, k)); } },
         ],
       });
@@ -537,7 +576,7 @@
           shape: 'Dựng lại từ ảnh tham khảo bằng bộ tái tạo vector theo đúng công thức của lửa: tách khỏi nền cỏ, lấy trung bình ba lần lặp của ảnh, chia bốn tông, lồng lớp, làm nhòe rồi lấy viền Bezier. Chớp hình sao trắng, sau đó các mảng nước hình liềm, răng cưa bắn ra phía trước và một vệt nước sát đất.',
           colour: 'Trắng, xanh nhạt, xanh dương lồng nhau; quầng xanh nhòe liền quanh phần sáng; hơi nước xanh đậm trong mờ phía sau.',
           timing,
-          shake: t => 2.5 * decay(t, .1, .2) ** 2, layers: mkLayers([s2], [1.6], { noLaunch: true }).filter(L => L.id !== 'bullet' && L.id !== 'bglow' && L.id !== 'trail') });
+          shake: t => 6 * decay(t, .1, .25) ** 2, layers: mkLayers([s2], [1.6], { noLaunch: true }).filter(L => L.id !== 'bullet' && L.id !== 'bglow' && L.id !== 'trail') });
       }
       {
         const s3 = shot([30, 300], T, .08, .42, 1.05, 0, 2);
@@ -546,7 +585,7 @@
           shape: 'Ghép hai phần: vòng nước mỏng ở chỗ bắn, đạn nước bay thẳng tới mục tiêu (đuôi co lại vào chỗ trúng), rồi nước té dựng lại từ ảnh gốc kèm giọt bắn.',
           colour: 'Như hai thẻ "Đạn nước" và "Nước té".',
           timing: 'Vòng bắn 0,3 s, đạn bay ' + (s3.fl).toFixed(2).replace('.', ',') + ' s (quãng ngắn hơn ảnh gốc), trúng ở ' + s3.hit.toFixed(2).replace('.', ',') + ' s. ' + timing,
-          shake: t => 3 * decay(t, s3.hit, .2) ** 2, layers: mkLayers([s3], [1.4]) });
+          shake: t => 7 * decay(t, s3.hit, .25) ** 2, layers: mkLayers([s3], [1.4]) });
       }
       {
         const v = [[30, 290, .00, 35], [36, 312, .12, -12], [26, 300, .24, 60], [34, 296, .36, 18]];
@@ -556,7 +595,7 @@
           shape: 'Ví dụ dùng lại: bốn viên đạn nước cỡ một nửa, bay theo vòng cung khác nhau, cách nhau 0,12 s, mỗi viên té nước thu nhỏ ở chỗ trúng. Không vẽ thêm gì mới.',
           colour: 'Như "Đòn bắn nước".',
           timing: 'Bốn viên bắn cách nhau 0,12 s, mỗi viên bay 0,38 s; nước té mỗi viên dài như ảnh gốc.',
-          shake: t => shots.reduce((m, sh) => Math.max(m, 1.6 * decay(t, sh.hit, .15) ** 2), 0), layers: mkLayers(shots, shots.map(() => .75)) });
+          shake: t => shots.reduce((m, sh) => Math.max(m, 3 * decay(t, sh.hit, .18) ** 2), 0), layers: mkLayers(shots, shots.map(() => .75)) });
       }
 
       /* ======== version 2 (after review): a liquid water ball, and a splash with clearer details ======== */
@@ -750,7 +789,7 @@
           shape: 'Cùng các hình dựng lại của "Nước té" nhưng từng mảng nước được tách rõ: viền xanh đậm quanh mỗi mảng, dải sáng ở mép trên trái của mỗi tông, chơi chậm hơn; giọt bắn thành hạt lệ có viền.',
           colour: 'Viền xanh đậm, xanh dương, xanh nhạt, trắng; dải sáng xanh nhạt trên mảng xanh và trắng xanh trên mảng nhạt; quầng nhẹ hơn bản 1.',
           timing: timing2,
-          shake: t => 2.5 * decay(t, .1, .2) ** 2, layers: mkLayers2([s2], [1.7], { noLaunch: true }).filter(L => L.id !== 'ball' && L.id !== 'bglow') });
+          shake: t => 6 * decay(t, .1, .25) ** 2, layers: mkLayers2([s2], [1.7], { noLaunch: true }).filter(L => L.id !== 'ball' && L.id !== 'bglow') });
       }
       {
         const s3 = shot([30, 300], T, .08, .42, 1.05, 0, 2);
@@ -759,7 +798,7 @@
           shape: 'Vòng bắn, quả cầu nước bay tới (đuôi chất lỏng dồn vào chỗ trúng), rồi nước té bản 2 kèm giọt hạt lệ.',
           colour: 'Như hai thẻ "Quả cầu nước" và "Nước té 2".',
           timing: 'Vòng bắn 0,3 s, cầu bay ' + s3.fl.toFixed(2).replace('.', ',') + ' s, trúng ở ' + s3.hit.toFixed(2).replace('.', ',') + ' s. ' + timing2,
-          shake: t => 3 * decay(t, s3.hit, .2) ** 2, layers: mkLayers2([s3], [1.6]) });
+          shake: t => 7 * decay(t, s3.hit, .25) ** 2, layers: mkLayers2([s3], [1.6]) });
       }
       {
         const v = [[30, 290, .00, 35], [36, 312, .12, -12], [26, 300, .24, 60], [34, 296, .36, 18]];
@@ -769,7 +808,7 @@
           shape: 'Bốn quả cầu nước cỡ một nửa bay theo vòng cung khác nhau, đuôi chất lỏng uốn theo từng đường bay; mỗi quả té nước bản 2 thu nhỏ.',
           colour: 'Như "Đòn bắn nước 2".',
           timing: 'Bốn quả bắn cách nhau 0,12 s, mỗi quả bay 0,38 s.',
-          shake: t => shots.reduce((m, sh) => Math.max(m, 1.6 * decay(t, sh.hit, .15) ** 2), 0), layers: mkLayers2(shots, shots.map(() => .8)) });
+          shake: t => shots.reduce((m, sh) => Math.max(m, 3 * decay(t, sh.hit, .18) ** 2), 0), layers: mkLayers2(shots, shots.map(() => .8)) });
       }
       /* ---- splash for the big ball (fourth review): not the same splash scaled up, but MORE water: the traced
          splash at its usual size plus two smaller copies turned up and down and a little later, so more pieces
@@ -892,7 +931,7 @@
           shape: 'Vòng bắn, quả cầu nước lớn có khí trắng ôm phía trước lao tới, rồi nước té bung ra nhiều hơn: ba lớp mảng nước xoay khác nhau và 52 giọt, tô mềm trong suốt như quả cầu.',
           colour: 'Như "Cầu nước lớn"; nước té cùng dải màu trong suốt của quả cầu (#b4efff, #4ab2f2, #2470d2), lõi sáng #c4f2ff nhòe, vệt trắng nhòe.',
           timing: 'Cầu bay ' + s2.fl.toFixed(2).replace('.', ',') + ' s, trúng ở ' + s2.hit.toFixed(2).replace('.', ',') + ' s. ' + timing2,
-          shake: t => 4 * decay(t, s2.hit, .22) ** 2, layers: L });
+          shake: t => 10 * decay(t, s2.hit, .3) ** 2, layers: L });
       }
       /* ---- water rain (review of 2026-12-18): a skill that pours many water drops down hard over a circle on the
          ground or along a strip. Each drop is a thin fast streak (tail clear, head light blue), falling at
@@ -981,29 +1020,24 @@
           if (o.area === 'strip') { const c0 = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t); return [c0 - shift - o.band - 25, c0 - shift + o.band + 25]; }
           return [P.x - shift - o.rx - 10, P.x - shift + o.rx + 10];
         };
+        // second pass (user: "thiếu art style"): the cloud is drawn with the approved rebuilt smoke of the wind kit (the
+        // puffs traced from the hand-drawn reference, two flat tones, no outline), recoloured to storm slate: three
+        // copies of the "burst" puff dome side by side, flattened, the middle one larger, slowly churning; a flat
+        // deep underside joins them so the drops fall from one cloud
+        const CS = { s0: '#3f4d6b', s1: '#7e93b6' };
         function cloud(c, t) {
           const a = smooth(o.t0 - .35, o.t0 + .05, t) * (1 - smooth(o.t1, o.t1 + .45, t)); if (a <= .01) return;
-          const [xa, xb] = cloudAt(t), grow = .55 + .45 * a;
-          const blobs = PUFF.map((q, i) => {
-            const mid = 1 - Math.abs(q.u - .5) * 1.1, x = lerp(xa, xb, q.u) + 4 * Math.sin(t * q.sp + q.ph);
-            return { x, y: Y0 - 12 + q.dy * mid - 26 * mid * mid + 2 * Math.sin(t * 1.7 + q.ph), r: q.r * (.6 + .65 * mid) * grow * (1 + .05 * Math.sin(t * 2.3 + q.ph)) };
-          });
-          // flat underside: a row of low wide blobs
-          for (let k = 0; k < 6; k++) blobs.push({ x: lerp(xa + 15, xb - 15, k / 5), y: Y0 - 2, r: 16 * grow, st: 1.6, vx: 1, vy: 0 });
-          const Gc = metaballs(xa - 50, Y0 - 90, xb + 50, Y0 + 30, 2.5, blobs, 2.4);
-          const sil = vshape(Gc, .7, { smooth: 2 });
-          // soft edge: the silhouette blurred (the outer haze of the approved smoke)
-          c.save(); c.globalAlpha *= a; const m = c.getTransform();
-          c.shadowColor = rgba(CL.mid, .55); c.shadowBlur = 10 * Math.hypot(m.a, m.b); c.shadowOffsetX = 6000 * m.a; c.translate(-6000, 0);
-          c.fillStyle = '#000'; c.fill(sil, 'evenodd'); c.restore();
-          c.save(); c.globalAlpha *= .94 * a;
-          vstack(c, Gc, [
-            { lv: .7, fill: CL.deep },
-            { lv: .9, fill: CL.mid, dy: -9 },
-            { lv: 1.35, fill: CL.light, dy: -15 },
-            { lv: 2.3, fill: CL.top, dy: -24 },
-          ]);
-          c.restore();
+          const KT = ROOT.VFX_KIT; if (!KT || !KT.drawPiece) return;
+          const [xa, xb] = cloudAt(t), cx = (xa + xb) / 2, wd = (xb - xa) / 2, grow = .6 + .4 * a;
+          const old = { s0: KT.RCOL.s0, s1: KT.RCOL.s1 }; Object.assign(KT.RCOL, CS);
+          try {
+            c.save(); c.globalAlpha *= a;
+            c.fillStyle = CS.s0; ellipse(c, cx, Y0 - 6, wd * .95 * grow, 13 * grow); c.fill();
+            for (const [dx, sc, sd, fl] of [[-.55, .62, 11, 1], [.55, .6, 13, -1], [0, .82, 12, 1]]) {
+              KT.drawPiece(c, 'burst', t, { x: cx + dx * wd, y: Y0 + 4, sx: sc * grow * fl * wd / 120, sy: sc * grow * .62, amp: 2.5, seed: sd, smoke: 1 }, 'smoke');
+            }
+            c.restore();
+          } finally { Object.assign(KT.RCOL, old); }
         }
         const zone = o.area === 'strip' ? null : { rx: o.rx, ry: o.ry };
         const level = t => { let n = 0; for (const d of drops) if (d.th < t && d.th > t - .4) n++; return n; };
@@ -1017,8 +1051,8 @@
               const shape = (k) => { if (zone) ellipse(c, P.x, P.y, zone.rx * k, zone.ry * k); else { const cx = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t); ellipse(c, (o.x0 + cx) / 2, P.y, (cx - o.x0) / 2 + o.band * k, o.depth * 1.6 * k); } };
               if (wet > .01 && zone) {   // review fix: a puddle in the approved "Ướt" style, growing with the rain
                 const L0 = wobbleLoop(P.x, P.y + 2, zone.rx * (.55 + .45 * wet), o.seed, t * .5, .07, 56, zone.ry / zone.rx), L1 = wobbleLoop(P.x - 4, P.y + 1, zone.rx * (.38 + .34 * wet), o.seed + 3, t * .5, .08, 56, zone.ry / zone.rx);
-                c.fillStyle = rgba(SS.low, .4 * wet); poly(c, L0); c.fill(); c.fillStyle = rgba(SS.mid, .42 * wet); poly(c, L1); c.fill();
-                const rim = L0.filter(q => q[1] < P.y); if (rim.length > 2) { c.strokeStyle = rgba(SS.top, .5 * wet); c.lineWidth = 1.4; polyline(c, rim); c.stroke(); }
+                c.fillStyle = rgba('#1d55b4', .85 * wet); poly(c, L0); c.fill(); c.save(); poly(c, L0); c.clip(); c.fillStyle = rgba('#86d4f4', .9 * wet); poly(c, L1.map(q => [q[0], q[1] - 5])); c.fill(); c.fillStyle = rgba('#2f8ae0', .9 * wet); poly(c, L1.map(q => [q[0], q[1] + 2])); c.fill(); c.restore();
+                
               } else if (wet > .01) { c.fillStyle = rgba(SS.low, .3 * wet); shape(1.05); c.fill(); c.fillStyle = rgba(SS.mid, .25 * wet); shape(.7); c.fill(); }
               if (pre > .01) { c.strokeStyle = rgba(SS.light, pre); c.lineWidth = 2; shape(1); c.stroke(); }
             } },
@@ -2259,9 +2293,9 @@
             desc: 'Sửa sau rà soát: quầng xanh chanh nhạt, mềm, dẹt dưới vũng độc để mép vũng vẫn tách khỏi nền cỏ.',
             draw(c, t) {
               const g = smooth(hit, hit + .4, t) * (1 - inv(dur - .4, dur, t)); if (g <= 0) return;
-              c.save(); c.translate(P.x, P.y + 4); c.scale(1, K * 1.05);
-              const gr = c.createRadialGradient(0, 0, 60, 0, 0, 150); gr.addColorStop(0, 'rgba(226,255,140,' + (.42 * g).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(226,255,140,0)');
-              c.fillStyle = gr; c.beginPath(); c.arc(0, 0, 150, 0, TAU); c.fill(); c.restore();
+              // second pass: a flat crisp rim (two lime tones, wobbling) instead of a soft gradient
+              const L0 = chaikin(wobbleLoop(P.x, P.y + 4, 112 * g, 61, t * .3, .09, 48, K * 1.05), 1), L1 = chaikin(wobbleLoop(P.x, P.y + 4, 106 * g, 62, t * .3, .09, 48, K * 1.05), 1);
+              c.fillStyle = rgba('#e2ff8c', .6 * g); poly(c, L0); c.fill(); c.fillStyle = rgba('#a8e84e', .85 * g); poly(c, L1); c.fill();
             } },
         {
           id: 'stain', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
@@ -2498,9 +2532,9 @@
             desc: 'Sửa sau rà soát: quầng xanh chanh nhạt, mềm, dẹt dưới vũng độc để mép vũng vẫn tách khỏi nền cỏ.',
             draw(c, t) {
               const g = smooth(hit, hit + .4, t) * (1 - inv(dur - .4, dur, t)); if (g <= 0) return;
-              c.save(); c.translate(P.x, P.y + 4); c.scale(1, K * 1.05);
-              const gr = c.createRadialGradient(0, 0, 60, 0, 0, 150); gr.addColorStop(0, 'rgba(226,255,140,' + (.42 * g).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(226,255,140,0)');
-              c.fillStyle = gr; c.beginPath(); c.arc(0, 0, 150, 0, TAU); c.fill(); c.restore();
+              // second pass: a flat crisp rim (two lime tones, wobbling) instead of a soft gradient
+              const L0 = chaikin(wobbleLoop(P.x, P.y + 4, 112 * g, 61, t * .3, .09, 48, K * 1.05), 1), L1 = chaikin(wobbleLoop(P.x, P.y + 4, 106 * g, 62, t * .3, .09, 48, K * 1.05), 1);
+              c.fillStyle = rgba('#e2ff8c', .6 * g); poly(c, L0); c.fill(); c.fillStyle = rgba('#a8e84e', .85 * g); poly(c, L1); c.fill();
             } },
           { id: 'pool', name: 'Vũng độc', role: 'Vết đất', blend: 'normal', back: true, t: [hit, dur],
             desc: 'Vũng độc to như vũng của thẻ "Độc": trường nhiễu quanh chân mục tiêu, mép loang theo nhiễu và trôi chậm, lòng xanh rêu trong mờ, mép sáng hơn nhạt dần. Loang ra có vượt quá ngay khi trúng, co lại một phần tư rồi tan ở cuối.',
@@ -3600,7 +3634,31 @@
       return chaikin(up.concat(dn.reverse()), 1);
     }
     const RINGS = [0, .22, .44].map(d => ({ t0: hit + .05 + d }));
-    function rings(c, t, front) {
+    const GCOL = { s0: '#f3d48e', s1: '#fff0c4', e0: '#d48a14', e1: '#f7c84a', e2: '#ffe9a0', e3: '#fffdf2' };
+    function asGold(fn) {
+      const KT = ROOT.VFX_KIT; if (!KT || !KT.drawPiece) return;
+      const old = Object.assign({}, KT.RCOL), og = KT.WD.glow, of = KT.WD.far;
+      Object.assign(KT.RCOL, GCOL); KT.WD.glow = '#ffd76a'; KT.WD.far = '#e0a024';
+      try { fn(KT); } finally { Object.assign(KT.RCOL, old); KT.WD.glow = og; KT.WD.far = of; }
+    }
+    const halfC = (front, y0) => c => { c.beginPath(); if (front) c.rect(-2000, y0, 4000, 2000); else c.rect(-2000, -2000, 4000, 2000 + y0); c.clip(); };
+    // second pass (user: "thiếu art style"): the rings are the approved rebuilt rings of the wind kit in gold, climbing
+    // the body as in Gió F; the "burst" dome of the kit erupts from the feet when the beam lands
+    function rings(c, t, front, part = 'energy') {
+      asGold(KT => {
+        RINGS.forEach((R, i) => {
+          const a = t - R.t0; if (a < 0 || a > .8) return;
+          const k = ease.outQ(a / .8), y = P.y - 6 - 130 * k, sc = (.5 + .22 * k) * (i % 2 ? .9 : 1);
+          KT.drawPiece(c, i % 2 ? 'ringR' : 'ringL', t, { clip: halfC(front, 0), x: P.x, y, sx: sc, sy: sc * .3, rot: .06 * Math.sin(a * 6 + i), amp: 2.5, seed: 5 + i,
+            energy: smooth(0, .06, a) * (1 - smooth(.55, .8, a)), smoke: .5 * smooth(0, .06, a) * (1 - smooth(.3, .65, a)) }, part);
+        });
+        const a = t - hit; if (!front && a >= 0 && a < .8) {
+          const g = ease.outC(smooth(0, .16, a)), out = smooth(.3, .7, a);
+          KT.drawPiece(c, 'burst', t, { x: P.x, y: P.y + 6, sx: .78, sy: .78 * (.2 + .9 * g), amp: 3, seed: 2, flow: -2, lead: -1.5, energy: 1 - out, smoke: .5 * (1 - smooth(.25, .7, a)) }, part);
+        }
+      });
+    }
+    function ringsOld(c, t, front) {
       for (const R of RINGS) {
         const u = (t - R.t0) / .75; if (u < 0 || u > 1) continue;
         const y = P.y - 4 - 120 * ease.inOut(u), rx = 50 - 18 * u, ry = rx * K * 1.1, w = 9 * (1 - .5 * u), a = smooth(0, .12, u) * (1 - smooth(.7, 1, u));
@@ -3633,10 +3691,13 @@
       const a = 1 - inv(hit + .95, hit + 1.1, t);
       if (part === 'halo') { softPoly(c, band(t, w * 1.15, 0, .05), LT.gold, .45 * a, 22); softPoly(c, band(t, w * .9, 1, .05), LT.pale, .3 * a, 10); return; }
       // four nested tones, each a little narrower, its edge rippling on its own phase; translucent so the unit shows
-      c.fillStyle = rgba(LT.gold, .3 * a); poly(c, band(t, w, 0, .06)); c.fill();
-      c.fillStyle = rgba(LT.pale, .32 * a); poly(c, band(t, w * .7, 1.7, .07)); c.fill();
-      c.fillStyle = rgba(LT.cream, .38 * a); poly(c, band(t, w * .42, 3.1, .08)); c.fill();
-      c.fillStyle = rgba(LT.white, .5 * a); poly(c, band(t, w * .18, 4.4, .1)); c.fill();
+      // flat crisp nested tones like the approved fire (no transparency): the beam stands behind the unit
+      c.save(); c.globalAlpha *= a;
+      c.fillStyle = LT.deep; poly(c, band(t, w, 0, .07)); c.fill();
+      c.fillStyle = LT.gold; poly(c, band(t, w * .78, 1.7, .08)); c.fill();
+      c.fillStyle = LT.pale; poly(c, band(t, w * .52, 3.1, .09)); c.fill();
+      c.fillStyle = LT.cream; poly(c, band(t, w * .28, 4.4, .11)); c.fill();
+      c.restore();
     }
     ELEMENTS.push({
       id: 'light2', name: 'Ánh sáng 2', title: 'Cột sáng thánh, vẽ lại theo cách đã duyệt (bản 2)', dur, hit, pal, accent: '#f7c84a',
@@ -3658,14 +3719,20 @@
         { id: 'halo', name: 'Quầng cột', role: 'Quầng sáng', blend: 'normal', back: true, t: [hit - .1, hit + 1.1],
           desc: 'Chính cột sáng làm nhòe hai tầng (vàng xa, vàng nhạt gần), vẽ sau mục tiêu.',
           draw(c, t) { beam(c, t, 'halo'); } },
-        { id: 'ringsB', name: 'Vòng ôm thân (sau)', role: 'Thân', blend: 'normal', back: true, t: [hit, dur],
-          desc: 'Nửa xa của các vòng sáng ôm thân, vẽ sau mục tiêu.',
-          draw(c, t) { rings(c, t, false); } },
-        { id: 'beam', name: 'Cột sáng', role: 'Thân', blend: 'normal', t: [hit - .1, hit + 1.1],
-          desc: 'Bốn dải lồng nhau, mỗi dải hẹp hơn và mép gợn theo pha riêng; trong suốt nên mục tiêu vẫn hiện trong cột.',
+        { id: 'beam', name: 'Cột sáng', role: 'Thân', blend: 'normal', back: true, t: [hit - .1, hit + 1.1],
+          desc: 'Bốn tông phẳng sắc nét lồng nhau như lửa đã duyệt (vàng cam, vàng, vàng nhạt, kem), mép gợn theo pha riêng; đứng sau mục tiêu nên mục tiêu vẫn rõ.',
           draw(c, t) { beam(c, t, 'body'); } },
+        { id: 'smokeB', name: 'Hơi sáng (sau)', role: 'Thân', blend: 'normal', back: true, t: [hit, dur],
+          desc: 'Khói hai tông của các mảnh dựng lại, đổi sang hơi sáng vàng nhạt, vẽ sau mục tiêu.',
+          draw(c, t) { rings(c, t, false, 'smoke'); } },
+        { id: 'glowB', name: 'Quầng vòng', role: 'Quầng sáng', blend: 'add', back: true, t: [hit, dur],
+          desc: 'Các mảnh sáng làm nhòe hai tầng.',
+          draw(c, t) { rings(c, t, false, 'glow'); } },
+        { id: 'ringsB', name: 'Bùng sáng và vòng (sau)', role: 'Va chạm', blend: 'normal', back: true, t: [hit, dur],
+          desc: 'Mảnh "bùng" dựng lại từ ảnh tay vẽ (bốn tông) đổi sang vàng: ánh sáng bùng lên từ chân khi cột đập xuống; nửa xa của các vòng.',
+          draw(c, t) { rings(c, t, false); } },
         { id: 'rings', name: 'Vòng ôm thân', role: 'Thân', blend: 'normal', t: [hit, dur],
-          desc: 'Ba vòng sáng dẹt ôm quanh thân leo từ chân lên đầu, hẹp dần và mờ dần (cách vòng của "Gió F"): vàng chứa vàng nhạt, nửa gần có vệt trắng.',
+          desc: 'Ba vòng dựng lại từ ảnh tay vẽ của "Gió E" và "Gió F" đổi sang vàng, ôm quanh thân và leo từ chân lên đầu, nở rộng rồi tan; nửa gần vẽ trước mục tiêu.',
           draw(c, t) { rings(c, t, true); } },
         { id: 'drops', name: 'Giọt sáng rơi', role: 'Báo trước', blend: 'normal', t: [hit - .4, hit],
           desc: 'Vài giọt sáng hình hạt lệ đầu nhọn chỉ lên rơi nhanh xuống vòng, báo cột sắp đập xuống.',
