@@ -34,7 +34,7 @@ Hai quy tắc chung cho cả hai cách: **không viền tối** (tách tông b�
 | Mảnh dựng lại còn sống | Dùng một hình dựng lại từ ảnh tĩnh cho chuyển động | Đặt mảnh bằng dịch, xoay, co giãn, lật; đẩy các điểm của hình theo trường nhiễu trôi theo thời gian nên mép uốn động mà vẫn mượt; khói, quầng, năng lượng là ba lớp riêng | `piecePath`, `drawPiece` (WIND), Gió B, E, F, G |
 | Cắt nửa vòng | Vòng ôm quanh người | Cùng một vòng vẽ hai lần, cắt lấy nửa trên ở lớp sau người và nửa dưới ở lớp trước người | `ringHalf` (WIND), Gió B, D, E, F, G, H |
 | Bóng mờ theo sau | Vật bay mềm và nhanh | Vẽ lại cùng mảnh ở vị trí 0,025 đến 0,03 s trước, mỗi bóng nhạt hơn và to hơn một chút | Gió B, D, G, H |
-| Té ra sau vật cản | Đòn đánh trúng trông có lực | Luồng xuyên qua rồi tách thành nhiều luồng nhỏ xòe hình rẻ quạt phía sau mục tiêu, mỗi luồng vọt nhanh rồi chậm, dài ra, mỏng đi (như nước té) | Gió B, H |
+| Té ra sau vật cản | Đòn đánh trúng trông có lực | Luồng xuyên qua rồi tách thành nhiều luồng nhỏ xòe hình rẻ quạt phía sau mục tiêu, mỗi luồng vọt nhanh rồi chậm, dài ra, mỏng đi (như nước té) | Gió H (Gió B bản 5 đến 7, đã bỏ) |
 | Tông chảy lệch | Mảnh dựng lại trông như dòng chảy, không như ảnh dán | Tông sáng lệch lên trước tông dưới, mỗi tông lắc theo hạt nhiễu riêng, gợn chạy dọc thân (`flow`, `lead` của `drawPiece`) | Gió B, D, F, G |
 | Khói phản ứng theo lực | Tương tác với mục tiêu | Khói bong ra mang quán tính, bị đẩy vòng qua người (chia trước sau), cuộn ra hai bên khi gió bạt | Gió B, F, G |
 
@@ -57,7 +57,7 @@ Các thẻ "Gió A" đến "Gió H" trong phòng thử, khối `WIND` trong `vfx
 | Thẻ | Mượn từ | Nét dùng |
 |---|---|---|
 | Gió A: xoáy chém | Lửa tái tạo 2 (cách 1) | Hình xoáy chém dựng lại từ `ref/vfx/swirl-slash` (`rebuild_wind_swirl.py`), quầng nhòe, mảnh phụ lật ngược, sợi gió cuộn vào, móc xoáy lúc tan |
-| Gió B: lưỡi gió bay | Ảnh tham khảo (cách 1), nước té, Gió D và F | Mảnh luồng dựng lại có hai bóng mờ, tông chảy lệch nhẹ; trúng thì hai vòng dẹt ôm thân nở ra (như D, F), luồng xuyên qua và tách ba dòng mềm xòe ra sau người; vài cụm khói nhạt |
+| Gió B: lưỡi gió bay | Ảnh tham khảo (cách 1), nước té, Gió D và F | Mảnh luồng dựng lại có hai bóng mờ, tông chảy lệch nhẹ; trúng thì hai vòng dẹt ôm thân nở ra (như D, F), luồng xuyên qua rồi tan, không té tia ra sau; vài cụm khói nhạt |
 | Gió C: lốc xoáy 2 | Sét quấn quanh người, làn khí của cầu nước | Dải thon trên các vòng elip quanh trục lắc, nửa gần trước người và nửa xa sau người, lá bị cuốn, bụi chân |
 | Gió D: gió quét | Ảnh tham khảo (cách 1), Gió E | Ba mảnh luồng ép dẹt sát đất có bóng mờ, hai luồng trên bị người làm lệch lên; mỗi luồng chạm người thì có vòng dẹt ôm thân và bùng nhỏ phía sau; bụi khói và lá bị hất |
 | Gió E: vòng gió trói | Ảnh tham khảo (cách 1) | Hai mảnh vòng dựng lại ép dẹt quanh người (cắt nửa vòng trước và sau), siết vào rồi bung, mảnh bùng dưới đất trồi lên; user khen rất đẹp |
