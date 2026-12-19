@@ -3411,59 +3411,51 @@
     const card = o => Object.assign({ hit: 0, loop: true, build() { return {}; } }, o);
     const LOOPT = T => 'Lặp liền ' + T.toFixed(1).replace('.', ',') + ' s (khung cuối nối vào khung đầu, không giật).';
 
-    /* ---- 1. Cháy: small fire tongues on the body, nested like the approved fire (red-orange band holding orange
-       holding cream), blurred glow, tips that pinch off and rise, embers and a thin smoke ---- */
+    /* ---- 1. Cháy (bản 2): one merged flame mass round the body instead of separate tongues. Flame blobs rise from
+       the body outline (a metaball field), and the field is cut at three levels into three nested tones, exactly the
+       nesting of the approved "Lửa tái tạo 2" (red-orange band holding orange holding cream), so the tones meet in
+       one smooth edge; the mass is drawn behind the body (rising past the head) with a smaller part in front ---- */
     {
       const T = 1.6;
-      const F = { rim: '#f0561c', mid: '#ffad3a', core: '#fff1c6', hot: '#ff5a14', far: '#b8300c', s0: '#664a58', s1: '#86666f', ember: '#ffd27a' };
-      function tonguePath(x, y, w, h, bx, p = new Path2D()) {
-        p.moveTo(x - w, y);
-        p.bezierCurveTo(x - w * 1.15, y - h * .45, x + bx * .4 - w * .5, y - h * .7, x + bx, y - h);
-        p.bezierCurveTo(x + bx * .4 + w * .55, y - h * .68, x + w * 1.15, y - h * .4, x + w, y);
-        p.bezierCurveTo(x + w * .6, y + w * .5, x - w * .6, y + w * .5, x - w, y); p.closePath(); return p;
-      }
-      // emitters on the body: [x, y, half width, height, back]
-      const EM = [[226, 292, 11, 46, 1], [254, 290, 11.5, 52, 1], [240, 264, 10, 42, 1], [233, 278, 8, 36, 1], [248, 278, 8, 34, 1], [217, 320, 8, 34, 1], [263, 316, 8, 38, 1],
-        [221, 344, 7, 20, 0], [259, 343, 7, 22, 0], [219.5, 302, 5, 16, 0], [260.5, 298, 5, 15, 0], [241, 348, 6, 13, 0]];
-      const licks = EM.map((e, i) => slots(2, T, .46, 40 + i * 7, r => ({ dx: r.r(-3, 3) })));
-      const embers = slots(9, T, .95, 77, r => ({ x: r.r(222, 258), y: r.r(282, 338), vx: r.r(-14, 14), vy: r.r(-95, -60), s: r.r(1.1, 2.1), ph: r.r(0, TAU) }));
-      const smoke = slots(4, T, 1.5, 91, r => ({ x: r.r(232, 248), vx: r.r(-8, 8), r0: r.r(6, 9) }));
-      const shapeOf = (t, i) => {
-        const [x, y, w, h] = EM[i], s = i * 5.3;
-        const hh = h * (.8 + .28 * pn(t, T, s, 2)), bx = 3 * Math.sin(TAU * t / T) + 4 * pn(t, T, s + 9, 1) + 2.5 * pn(t, T, s + 4, 3), ww = w * (1 + .12 * pn(t, T, s + 2, 3));
-        return { x, y, w: ww, h: hh, bx, s };
-      };
-      // one emitter as three nested tones (each inner tone sits lower and leans on its own noise, so they slide)
-      const tones = (t, i) => {
-        const o = shapeOf(t, i), m = 1.6 * pn(t, T, o.s + 13, 2);
-        const out = [[F.rim, tonguePath(o.x, o.y, o.w, o.h, o.bx)], [F.mid, tonguePath(o.x, o.y + .5, o.w * .68, o.h * .68, o.bx * .75 + m)], [F.core, tonguePath(o.x, o.y + 1, o.w * .38, o.h * .38, o.bx * .5 + m * .6)]];
-        licks[i].each(t, (a, s, u) => {
-          const k = ease.outQ(u), sz = 1 - u, lx = o.x + o.bx * .9 + s.dx, ly = o.y - o.h * (.72 + .5 * k);
-          if (sz < .08) return;
-          out.push([F.rim, tonguePath(lx, ly, o.w * .42 * sz, o.w * 1.5 * sz + 2, s.dx * .4)]);
-          if (sz > .3) out.push([F.mid, tonguePath(lx, ly + .4, o.w * .24 * sz, o.w * .9 * sz, s.dx * .3)]);
+      const F = { rim: '#f0561c', mid: '#ffad3a', core: '#fff1c6', hot: '#ff5a14', far: '#b8300c', s0: '#5e4652', s1: '#7d6470', ember: '#ffd27a' };
+      // where flames start on the body: [x, y, spread x, back]; back roots hug the outline, front roots sit low
+      const ROOT = [[215, 334, 3, 1], [265, 330, 3, 1], [215, 304, 3, 1], [265, 300, 3, 1], [224, 280, 6, 1], [256, 280, 6, 1], [240, 252, 10, 1],
+        [221, 346, 4, 0], [259, 345, 4, 0], [240, 351, 6, 0]];
+      const blobsOf = back => slots(back ? 44 : 16, T, .55, back ? 5 : 9, r => {
+        const idx = back ? [0, 1, 2, 3, 4, 5, 4, 5, 6, 6, 6][r.i(0, 10)] : r.i(7, 9), R = ROOT[idx], top = idx >= 4 && idx <= 6;
+        return { x: R[0] + r.r(-R[2], R[2]), y: R[1] + r.r(-3, 3), vx: (R[0] - P.x) * r.r(.2, .6) + r.r(-8, 8), vy: -r.r(75, 120) * (back ? 1 : .6) * (top ? 1.25 : 1), r0: r.r(9, 13) * (back ? 1 : .7), w: r.r(0, TAU), life: r.r(.38, .55) * (top ? 1.2 : 1) };
+      });
+      const BLOBS = { true: blobsOf(true), false: blobsOf(false) };
+      // fixed roots that keep the fire attached to the body, flickering on periodic noise
+      const baseBlobs = (t, back) => ROOT.filter(R => !!R[3] === back).map((R, i) => ({ x: R[0], y: R[1] - 2, r: (back ? 12 : 8) * (.9 + .15 * pn(t, T, i + (back ? 0 : 20), 2)) }));
+      const fieldOf = (t, back) => memo(BLOBS[back], 'f' + back, t, () => {
+        const bl = baseBlobs(t, back);
+        BLOBS[back].each(t, (a, s, u) => {
+          const k = 1 - u;
+          bl.push({ x: s.x + s.vx * a + 3 * Math.sin(a * 11 + s.w), y: s.y + s.vy * a - 40 * a * a, r: s.r0 * k ** .7 * smooth(0, .15, u), vx: s.vx * .15, vy: s.vy, st: 1.5 + .8 * u });
         });
-        return out;
-      };
+        return metaballs(176, 170, 304, 366, 2.5, bl, 3);
+      });
+      const LV = [1, 2.1, 4];
       const fire = back => (c, t) => {
-        const all = [];
-        EM.forEach((e, i) => { if (!!e[4] === back) all.push(tones(t, i)); });
-        const g = new Path2D(); for (const tn of all) for (const [cl, p] of tn) if (cl === F.rim) g.addPath(p);
-        c.save(); c.globalCompositeOperation = 'lighter'; soft(c, g, F.hot, .55, 9); soft(c, g, F.far, .4, 24); c.restore();
-        for (const cl of [F.rim, F.mid, F.core]) { c.fillStyle = cl; for (const tn of all) for (const [k, p] of tn) if (k === cl) c.fill(p); }
+        const G2 = fieldOf(t, back), outer = vshape(G2, LV[0], { minA: 6 });
+        c.save(); c.globalCompositeOperation = 'lighter'; soft(c, outer, F.hot, back ? .55 : .45, 9); soft(c, outer, F.far, back ? .45 : .3, 26); c.restore();
+        vstack(c, G2, [{ lv: LV[0], fill: F.rim, minA: 6 }, { lv: LV[1], fill: F.mid, dy: 2, minA: 4 }, { lv: LV[2], fill: F.core, dy: 3.5, minA: 3 }]);
       };
+      const embers = slots(9, T, .95, 77, r => ({ x: r.r(222, 258), y: r.r(262, 330), vx: r.r(-16, 16), vy: r.r(-100, -65), s: r.r(1.1, 2), ph: r.r(0, TAU) }));
+      const smoke = slots(4, T, 1.5, 91, r => ({ x: r.r(232, 248), vx: r.r(-8, 8), r0: r.r(7, 10) }));
       ELEMENTS.push(card({
-        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa bám trên thân, lặp liền', dur: T,
+        id: 'st_burn', name: 'Cháy (trạng thái)', title: 'Lửa liền khối bám quanh thân, lặp liền (bản 2)', dur: T,
         pal: ['#4a0c06', '#b8300c', '#f0561c', '#ff8a2a', '#ffad3a', '#fff1c6', '#fff8e2'], accent: '#ff8a2a',
-        shape: 'Mười hai lưỡi lửa bám trên thân: bảy lưỡi sau lưng (hai vai, sau đầu, hai bên cổ, hai bên sườn) cao vượt đầu, năm lưỡi nhỏ trước người ở viền hai tay, hai chân và giữa chân, để mặt và ngực vẫn rõ. Mỗi lưỡi là ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), tông trong thấp hơn và nghiêng theo nhiễu riêng nên trượt lệch nhau; đỉnh lưỡi đứt thành giọt lửa nhỏ bay lên, teo lại. Tàn lửa bay lên, khói mỏng bốc lên trên ngọn lửa.',
-        colour: 'Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính lưỡi lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím #664a58, #86666f nhạt. Không viền tối.',
-        timing: LOOPT(T) + ' Mỗi lưỡi phập phồng hai nhịp mỗi vòng, đứt ngọn hai lần mỗi vòng (lệch nhau giữa các lưỡi); tàn lửa sống 0,95 s, khói 1,5 s.',
+        shape: 'Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Phần lớn lửa nằm sau người và vượt lên khỏi đầu; phía trước chỉ có lửa thấp ở chân. Tàn lửa bay lên, khói mỏng trên ngọn.',
+        colour: 'Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính khối lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím nhạt. Không viền tối.',
+        timing: LOOPT(T) + ' Ba mươi cụm lửa sau lưng và mười hai cụm trước mỗi vòng, mỗi cụm sống 0,45 đến 0,7 s; gốc lửa phập phồng hai nhịp mỗi vòng; tàn lửa sống 0,95 s, khói 1,5 s.',
         layers: [
           { id: 'smoke', name: 'Khói mỏng', role: 'Khói', blend: 'normal', back: true, t: [0, T],
             desc: 'Bốn cụm khói nhỏ hai tông bốc lên trên ngọn lửa sau đầu, nở ra và nhạt dần, lệch nhịp nhau.',
             draw(c, t) {
               smoke.each(t, (a, s, u) => {
-                const x = s.x + s.vx * a + 6 * Math.sin(a * 3 + s.k), y = 232 - 40 * a, r = s.r0 + 12 * u, al = .26 * smooth(0, .25, u) * (1 - u);
+                const x = s.x + s.vx * a + 6 * Math.sin(a * 3 + s.k), y = 220 - 40 * a, r = s.r0 + 12 * u, al = .24 * smooth(0, .25, u) * (1 - u);
                 for (const [cl, k, dx, dy] of [[F.s0, 1, 0, 0], [F.s1, .7, -r * .18, -r * .22]]) {
                   const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r * k); g.addColorStop(0, rgba(cl, al)); g.addColorStop(.7, rgba(cl, al * .8)); g.addColorStop(1, rgba(cl, 0));
                   c.fillStyle = g; c.beginPath(); c.arc(x + dx, y + dy, r * k, 0, TAU); c.fill();
@@ -3471,21 +3463,21 @@
               });
             } },
           { id: 'fireB', name: 'Lửa (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
-            desc: 'Bảy lưỡi lửa sau lưng (vai, sau đầu, cổ, sườn) cao vượt đầu, ba tông lồng nhau, quầng nhòe hai tầng; ngọn đứt thành giọt lửa bay lên.',
+            desc: 'Khối lửa sau lưng: cụm lửa mọc từ viền thân, bốc lên, hoà thành một khối ba tông lồng nhau vượt lên khỏi đầu, quầng nhòe hai tầng.',
             draw: fire(true) },
           { id: 'heat', name: 'Ánh lửa hắt', role: 'Quầng sáng', blend: 'add', t: [0, T],
-            desc: 'Ánh cam hắt lên thân mục tiêu từ dưới lên, chập chờn theo lửa (chỉ trong hình mục tiêu).',
+            desc: 'Ánh cam hắt lên thân mục tiêu, mạnh ở viền và dưới chân, chập chờn theo lửa (chỉ trong hình mục tiêu).',
             draw(c, t) {
               const k = .8 + .2 * pn(t, T, 3, 4);
               c.save(); clipBody(c);
-              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - 10); g.addColorStop(0, rgba(F.hot, .26 * k)); g.addColorStop(.6, rgba(F.hot, .1 * k)); g.addColorStop(1, rgba(F.hot, .03 * k));
-              c.fillStyle = g; c.fillRect(BODY.x0, BODY.hy - BODY.hr, BODY.x1 - BODY.x0, BODY.bot - BODY.hy + BODY.hr); c.restore();
+              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - 10); g.addColorStop(0, rgba(F.hot, .3 * k)); g.addColorStop(.6, rgba(F.hot, .12 * k)); g.addColorStop(1, rgba(F.hot, .05 * k));
+              c.fillStyle = g; c.fill(BP); c.restore();
             } },
           { id: 'fireF', name: 'Lửa (trước)', role: 'Thân', blend: 'normal', t: [0, T],
-            desc: 'Năm lưỡi lửa nhỏ trước người ở viền hai tay, hai chân và giữa chân, thấp để mặt và ngực vẫn rõ.',
+            desc: 'Lửa thấp trước người ở hai chân và giữa chân, cùng cách vẽ, để mặt và ngực vẫn rõ.',
             draw: fire(false) },
           { id: 'embers', name: 'Tàn lửa', role: 'Tia lửa', blend: 'add', t: [0, T],
-            desc: 'Chín đốm tàn lửa vàng bay lên từ thân, lắc ngang, nhỏ dần rồi tắt.',
+            desc: 'Chín đốm tàn lửa vàng bay lên từ ngọn lửa, lắc ngang, nhỏ dần rồi tắt.',
             draw(c, t) {
               embers.each(t, (a, s, u) => {
                 const x = s.x + s.vx * a + 4 * Math.sin(a * 9 + s.ph), y = s.y + s.vy * a + 18 * a * a, r = s.s * (1 - .6 * u), al = smooth(0, .1, u) * (1 - u);
@@ -3496,90 +3488,80 @@
       }));
     }
 
-    /* ---- 2. Đóng băng: the target locked in a crust of ice shards (Băng 2 faces: hard tones, see-through 80 %),
-       frost on the body, a light glint that sweeps across the ice, twinkles, cold mist creeping out at the feet ---- */
+    /* ---- 2. Đóng băng (bản 2, đơn giản): the target stands inside one see-through block of ice. Flat hard-toned
+       faces like the ice of "Băng 2" (front face, side face, top faces), no dark outline; the body shows through.
+       Only light moves: a shine sweeps across the block once a loop, a star glints on a corner, cold mist creeps ---- */
     {
       const T = 2.4;
       const IC = { top: '#f6fdff', lit: '#d8f3ff', front: '#7cc8f0', side: '#3d86c8', deep: '#24508f', glow: '#8fdcff', mist: '#d8f3ff', frost: '#cdeeff' };
-      // shards: [base x, base y, lean (rad, + right), length, width, back]
-      const SH = [[228, 349, -.32, 50, 17, 1], [241, 350, .04, 62, 19, 1], [255, 349, .36, 48, 16, 1], [218, 347, -.75, 30, 13, 1], [263, 347, .8, 28, 12, 1],
-        [213, 353, -.72, 30, 13, 0], [229, 356, -.22, 38, 15, 0], [247, 357, .18, 34, 14, 0], [265, 353, .62, 28, 12, 0], [239, 359, -.02, 22, 11, 0],
-        [224, 283, -.9, 15, 7, 1], [257, 284, .85, 17, 7, 0], [219, 316, -1.25, 13, 6, 0], [262, 312, 1.2, 12, 6, 1]];
-      const shard = ([x, y, ang, len, w0]) => {
-        const w = w0 * 1.3;
-        const ux = Math.sin(ang), uy = -Math.cos(ang), px = -uy, py = ux;
-        const P2 = (a, b) => [x + ux * a + px * b, y + uy * a + py * b];
-        const bl = P2(0, -w / 2), br = P2(0, w / 2), sl = P2(len * .72, -w * .44), sr = P2(len * .72, w * .44), tip = P2(len, 0), ax = P2(len * .66, w * .05), ab = P2(0, w * .08);
-        const path = new Path2D(); [bl, sl, tip, sr, br].forEach((q, i) => i ? path.lineTo(q[0], q[1]) : path.moveTo(q[0], q[1])); path.closePath();
-        const lit = new Path2D(); [bl, sl, tip, ax, ab].forEach((q, i) => i ? lit.lineTo(q[0], q[1]) : lit.moveTo(q[0], q[1])); lit.closePath();
-        const cap = new Path2D(); [sl, tip, P2(len * .8, w * .1), P2(len * .7, -w * .1)].forEach((q, i) => i ? cap.lineTo(q[0], q[1]) : cap.moveTo(q[0], q[1])); cap.closePath();
-        return { path, lit, cap, tip, x, y, ux, uy, px, py, len, w };
-      };
-      const SHP = SH.map(shard);
-      const twinkle = slots(6, T, .5, 33, r => ({ i: r.i(0, SH.length - 1), f: r.r(.6, .95) }));
-      const mist = slots(6, T, 2.2, 54, (r, k) => ({ a: (k + r.r(-.2, .2)) / 6 * TAU, r0: r.r(7, 11), sp: r.r(10, 16) }));
-      const drawIce = back => (c, t) => {
-        const list = SHP.filter((s, i) => !!SH[i][5] === back);
-        const g = new Path2D(); for (const s of list) g.addPath(s.path);
-        c.save(); c.globalCompositeOperation = 'lighter'; soft(c, g, IC.glow, .3, 10); c.restore();
-        c.save(); c.globalAlpha = .8;
-        for (const s of list) {
-          c.fillStyle = grad2(c, s, IC.side, IC.deep); c.fill(s.path);
-          c.fillStyle = grad2(c, s, IC.lit, IC.front); c.fill(s.lit);
-          c.fillStyle = IC.top; c.fill(s.cap);
-        }
-        c.restore();
-        // a light band that sweeps up each shard once a loop (each shard on its own phase), only inside the ice
-        c.save(); c.globalCompositeOperation = 'lighter';
-        list.forEach((s, j) => {
-          const u = mod(t / T + j * .23, 1); if (u > .45) return;
-          const k = u / .45, a = Math.sin(Math.PI * k) * .5;
-          c.save(); c.clip(s.path);
-          const cx = s.x + s.ux * s.len * (k * 1.2 - .1), cy = s.y + s.uy * s.len * (k * 1.2 - .1);
-          const gr = c.createLinearGradient(cx - s.ux * 6, cy - s.uy * 6, cx + s.ux * 6, cy + s.uy * 6);
-          gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, rgba('#ffffff', a)); gr.addColorStop(1, 'rgba(255,255,255,0)');
-          c.fillStyle = gr; c.fill(s.path); c.restore();
-        });
-        c.restore();
-      };
-      const grad2 = (c, s, a, b) => { const g = c.createLinearGradient(s.x + s.ux * s.len, s.y + s.uy * s.len, s.x, s.y); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+      const D = [9, -8];   // depth of the block (toward the back right)
+      const A = [210, 356], B = [210, 247], C = [219, 237], Dp = [261, 237], E = [270, 247], Fp = [270, 356];
+      const add = (p, k = 1) => [p[0] + D[0] * k, p[1] + D[1] * k];
+      const path = pts => { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p; };
+      const FRONT = path([A, B, C, Dp, E, Fp]), SIDE = path([E, add(E), add(Fp), Fp]), TOP = path([C, add(C), add(Dp), Dp]), CH = path([Dp, add(Dp), add(E), E]);
+      const BACK = path([A, B, C, add(C), add(Dp), add(E), add(Fp), Fp]);
+      const lin = (c, y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+      const mist = slots(4, T, 2.2, 54, (r, k) => ({ a: (k + r.r(-.2, .2)) / 4 * TAU + .4, r0: r.r(8, 12), sp: r.r(10, 16) }));
       ELEMENTS.push(card({
-        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu bị khối băng khoá chân, lặp liền', dur: T,
+        id: 'st_freeze', name: 'Đóng băng (trạng thái)', title: 'Mục tiêu đứng trong một khối băng trong suốt, lặp liền (bản 2, đơn giản)', dur: T,
         pal: ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
-        shape: 'Một vỏ băng gồm các mảnh băng nhọn mọc từ chân lên tới hông (năm mảnh sau người, năm mảnh trước người thấp hơn), thêm vài mảnh nhỏ ở vai và hông. Mỗi mảnh là lăng trụ nhọn tô cứng như "Băng 2": mặt sáng bên trái, mặt tối bên phải, chóp trắng; trong suốt 80 % nên thấy mờ người phía sau. Thân phủ sương giá xanh nhạt, trắng dần về phía chân. Đứng yên, chỉ có ánh sáng quét chéo qua từng mảnh, đốm lấp lánh ở chóp và hơi lạnh bò ra sát đất.',
-        colour: 'Mặt sáng #d8f3ff xuống #7cc8f0, mặt tối #3d86c8 xuống #24508f, chóp #f6fdff; quầng xanh nhạt #8fdcff là chính các mảnh làm nhòe; sương trên thân #cdeeff. Không viền tối.',
-        timing: LOOPT(T) + ' Mỗi mảnh có một vệt sáng quét từ chân lên chóp trong khoảng 1 s mỗi vòng, lệch nhau; sáu đốm lấp lánh mỗi vòng; hơi lạnh sống 2,2 s.',
+        shape: 'Một khối băng hình hộp vát góc trên bọc trọn mục tiêu, nhìn chéo ba phần tư: mặt trước lớn, mặt bên phải hẹp và tối hơn, mặt trên và mặt vát sáng. Mặt tô cứng như băng của "Băng 2", không viền tối, trong suốt nên thấy rõ người bên trong (thân phủ sương nhạt). Hai vệt sáng chéo cố định trên mặt trước. Chỉ có ánh sáng chuyển động: một dải sáng quét chéo qua khối mỗi vòng, một ngôi sao lóe ở góc trên, hơi lạnh bò ra sát chân.',
+        colour: 'Mặt trước xanh băng nhạt #aee4fb xuống #7cc8f0 trong suốt, mặt bên #3d86c8 xuống #24508f, mặt trên #f6fdff, mặt vát #d8f3ff; mép trên viền sáng trắng; quầng #8fdcff là chính khối băng làm nhòe. Không viền tối.',
+        timing: LOOPT(T) + ' Dải sáng quét qua khối trong 0,9 s đầu vòng, sao lóe ở góc trên trong 0,4 s giữa vòng; hơi lạnh sống 2,2 s.',
         layers: [
           { id: 'mist', name: 'Hơi lạnh', role: 'Khói', blend: 'normal', back: true, t: [0, T],
-            desc: 'Sáu làn hơi lạnh trắng xanh dẹt bò ra từ chân sát đất, nở rộng và nhạt dần (khí lạnh chìm xuống).',
+            desc: 'Bốn làn hơi lạnh trắng xanh dẹt bò ra từ chân khối băng sát đất, nở rộng và nhạt dần.',
             draw(c, t) {
               mist.each(t, (a, s, u) => {
-                const d = 14 + s.sp * a, x = P.x + Math.cos(s.a) * d, y = P.y + 3 + Math.sin(s.a) * d * K, r = s.r0 + 16 * u, al = .3 * smooth(0, .2, u) * (1 - u);
+                const d = 30 + s.sp * a, x = P.x + 4 + Math.cos(s.a) * d, y = P.y + 4 + Math.sin(s.a) * d * K, r = s.r0 + 16 * u, al = .16 * smooth(0, .2, u) * (1 - u);
                 const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(IC.mist, al)); g.addColorStop(.6, rgba(IC.mist, al * .7)); g.addColorStop(1, rgba(IC.mist, 0));
                 c.fillStyle = g; c.save(); c.translate(x, y); c.scale(1, .38); c.translate(-x, -y); c.beginPath(); c.arc(x, y, r, 0, TAU); c.restore(); c.fill();
               });
             } },
-          { id: 'iceB', name: 'Băng (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
-            desc: 'Các mảnh băng sau người, vẽ trước khi vẽ mục tiêu nên mục tiêu đứng trong băng.',
-            draw: drawIce(true) },
-          { id: 'frost', name: 'Sương giá trên thân', role: 'Phụ', blend: 'normal', t: [0, T],
-            desc: 'Lớp sương xanh trắng phủ lên thân, đậm dần về phía chân, thở nhẹ (chỉ trong hình mục tiêu).',
-            draw(c, t) {
-              const k = .9 + .1 * pn(t, T, 8, 1);
+          { id: 'inside', name: 'Lòng khối (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, T],
+            desc: 'Phần khối băng sau lưng mục tiêu: xanh băng trong suốt, vẽ trước mục tiêu nên người đứng trong băng.',
+            draw(c) { c.fillStyle = lin(c, 230, 356, rgba(IC.front, .34), rgba(IC.side, .42)); c.fill(BACK); } },
+          { id: 'frost', name: 'Sương trên thân', role: 'Phụ', blend: 'normal', t: [0, T],
+            desc: 'Lớp sương xanh trắng nhạt trên thân, đậm hơn ở chân (chỉ trong hình mục tiêu).',
+            draw(c) {
               c.save(); clipBody(c);
-              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - BODY.hr); g.addColorStop(0, rgba('#e9f9ff', .82 * k)); g.addColorStop(.45, rgba(IC.frost, .62 * k)); g.addColorStop(1, rgba('#aee4fb', .5 * k));
+              const g = c.createLinearGradient(0, BODY.bot, 0, BODY.hy - BODY.hr); g.addColorStop(0, rgba('#e9f9ff', .55)); g.addColorStop(1, rgba(IC.frost, .3));
               c.fillStyle = g; c.fill(BP); c.restore();
             } },
-          { id: 'iceF', name: 'Băng (trước)', role: 'Thân', blend: 'normal', t: [0, T],
-            desc: 'Các mảnh băng trước người, thấp hơn mảnh sau (tới đùi), nên mặt và ngực vẫn rõ.',
-            draw: drawIce(false) },
-          { id: 'twinkle', name: 'Lấp lánh', role: 'Tia lửa', blend: 'add', t: [0, T],
-            desc: 'Sáu đốm sao bốn cánh trắng lóe lên ở gần chóp các mảnh, mỗi đốm 0,5 s.',
+          { id: 'glow', name: 'Quầng băng', role: 'Quầng sáng', blend: 'add', t: [0, T],
+            desc: 'Khối băng làm nhòe thành quầng xanh nhạt quanh mép.',
+            draw(c) { soft(c, BACK, IC.glow, .3, 10); } },
+          { id: 'block', name: 'Khối băng', role: 'Thân', blend: 'normal', t: [0, T],
+            desc: 'Mặt trước (trong suốt, nhạt dần lên trên), mặt bên tối, mặt trên và mặt vát sáng, mép trên viền sáng, hai vệt sáng chéo trên mặt trước.',
+            draw(c) {
+              c.fillStyle = lin(c, 237, 356, rgba(IC.lit, .34), rgba(IC.front, .46)); c.fill(FRONT);
+              c.fillStyle = lin(c, 239, 356, rgba(IC.side, .72), rgba(IC.deep, .72)); c.fill(SIDE);
+              c.fillStyle = rgba(IC.top, .85); c.fill(TOP);
+              c.fillStyle = rgba(IC.lit, .8); c.fill(CH);
+              c.save(); c.clip(FRONT);
+              c.fillStyle = 'rgba(255,255,255,.28)'; c.fill(path([[210, 296], [210, 280], [252, 237], [266, 237]]));
+              c.fillStyle = 'rgba(255,255,255,.18)'; c.fill(path([[210, 318], [210, 310], [261, 259], [270, 259], [270, 262]]));
+              c.restore();
+              c.strokeStyle = 'rgba(246,253,255,.9)'; c.lineWidth = 1.6; c.lineJoin = 'round';
+              c.beginPath(); c.moveTo(B[0], B[1]); c.lineTo(C[0], C[1]); c.lineTo(Dp[0], Dp[1]); c.lineTo(E[0], E[1]); c.lineTo(Fp[0], Fp[1]); c.stroke();
+              c.strokeStyle = 'rgba(216,243,255,.55)'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke();
+            } },
+          { id: 'shine', name: 'Dải sáng quét', role: 'Quầng sáng', blend: 'add', t: [0, T],
+            desc: 'Một dải sáng trắng chéo quét qua khối băng từ trái dưới lên phải trên một lần mỗi vòng.',
             draw(c, t) {
-              twinkle.each(t, (a, s, u) => {
-                const p = SHP[s.i], x = p.x + p.ux * p.len * s.f, y = p.y + p.uy * p.len * s.f, k = Math.sin(Math.PI * u);
-                glow(c, x, y, 9 * k, a2 => rgba(IC.glow, a2), .6 * k); c.fillStyle = rgba('#ffffff', k); star(c, x, y, 6 * k, .16);
-              });
+              const u = mod(t, T) / .9; if (u > 1) return;
+              const k = Math.sin(Math.PI * u), x = lerp(150, 330, u);
+              c.save(); c.clip(BACK);
+              const g = c.createLinearGradient(x - 14, 330, x + 14, 260);
+              g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, rgba('#ffffff', .26 * k)); g.addColorStop(1, 'rgba(255,255,255,0)');
+              c.fillStyle = g; c.fill(BACK); c.restore();
+            } },
+          { id: 'star', name: 'Sao lóe', role: 'Tia lửa', blend: 'add', t: [0, T],
+            desc: 'Một ngôi sao bốn cánh lóe ở góc trên của khối giữa vòng.',
+            draw(c, t) {
+              const u = (mod(t, T) - 1.2) / .4; if (u < 0 || u > 1) return;
+              const k = Math.sin(Math.PI * u), [x, y] = Dp;
+              glow(c, x, y, 14 * k, a2 => rgba(IC.glow, a2), .7 * k); c.fillStyle = rgba('#ffffff', k); star(c, x, y, 9 * k, .15);
             } },
         ],
       }));

@@ -301,12 +301,14 @@ Hiệu ứng ở lại trên mục tiêu sau khi trúng (debuff theo nguyên t�
 1. **Lặp liền.** Mọi phần chuyển động là một trong hai thứ: (a) "khe" lặp một lần mỗi vòng (`slots(n, T, life, seed)`: n sự kiện mỗi vòng, tuổi tính theo `t` chia lấy dư cho `T`, sống quá một vòng thì vẽ thêm bản của vòng trước), hoặc (b) nhiễu đi vòng tròn (`pn(t, T, seed, f)`: `n2` lấy trên một đường tròn, `f` vòng mỗi chu kỳ). Mảnh gió dựng lại dùng `per` của `drawPiece` / `piecePath` cho cùng việc. Khung cuối và khung đầu trùng nhau (đã đo bằng hiệu điểm ảnh).
 2. **Phần trước và sau thân.** Như Gió E: thứ ở sau người (lưỡi lửa sau lưng, mảnh băng sau, nửa xa của vòng, tia điện sau lưng) vẽ ở lớp `back`, thứ trước người nhỏ và thấp để không che mặt.
 3. **Tô trong hình mục tiêu.** Ánh lửa hắt, sương giá, màu nhiễm độc, thân loé điện, thân ướt được cắt theo đúng hình nhân thử (`bodyPath`); trong game dùng mặt nạ alpha của sprite.
+Vòng 27: user chê bản đầu của Cháy và Đóng băng, dặn băng làm đơn giản. Cháy bản 2 bỏ các lưỡi lửa rời (trông như hình dán) và vẽ một khối lửa liền: cụm lửa bốc lên từ viền thân là một trường metaball, cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (`vstack`), nên các ngọn hoà vào nhau và mép giữa các tông là một đường liền. Đóng băng bản 2 bỏ các mảnh băng nhọn, chỉ còn một khối băng hộp vát góc trong suốt bọc trọn người (mặt trước, mặt bên, mặt trên tô cứng, mép trên viền sáng), chỉ ánh sáng chuyển động.
+
 4. **Mượn công thức đã duyệt, không vẽ mới:** lưỡi lửa ba tông lồng nhau và quầng nhòe của "Lửa tái tạo 2"; mặt băng tô cứng, trong suốt 80 % của "Băng 2"; bọt ba tông và vũng của "Độc"; tia lõi trắng viền xanh, quầng hai tầng của "Sét 2"; giọt hạt lệ, mặt sáng và chấm trắng của quả cầu nước; hai vòng dựng lại của "Gió E" cộng dải quay của "Gió C".
 
 | Thẻ | Vòng | Thứ đọc được ở cỡ game |
 |---|---|---|
-| Cháy (trạng thái) | 1,6 s | Lửa sau lưng vượt đầu, ánh cam trên thân |
-| Đóng băng (trạng thái) | 2,4 s | Vỏ mảnh băng tới hông, thân trắng xanh |
+| Cháy (trạng thái) | 1,6 s | Một khối lửa liền ôm viền thân, vượt lên khỏi đầu |
+| Đóng băng (trạng thái) | 2,4 s | Một khối băng trong suốt bọc trọn người |
 | Nhiễm độc (trạng thái) | 2 s | Thân xanh, vũng độc dưới chân, bọt nổi |
 | Tê điện (trạng thái) | 1,2 s | Tia điện liên tục, quầng xanh, sao quay trên đầu |
 | Ướt (trạng thái) | 2 s | Thân sẫm bóng, giọt trượt, vũng nước |
@@ -965,37 +967,39 @@ Dài 2,20 s, va chạm lúc 0,60 s. Dải màu (tối đến sáng): `#5a3a08` `
 | Sóng thánh | Phụ | cộng màu | 0,60 đến 1,40 | Hai vòng mảnh, sạch lan trên mặt đất cách nhau 0,1 s. |
 | Hạt sáng | Hạt | cộng màu | 0,60 đến 2,20 | Sao nhỏ bốn cánh bay lên chậm và nhấp nháy: kết thúc êm, nhẹ. |
 
-### Cháy (trạng thái): Lửa bám trên thân, lặp liền
+### Cháy (trạng thái): Lửa liền khối bám quanh thân, lặp liền (bản 2)
 
 Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#4a0c06` `#b8300c` `#f0561c` `#ff8a2a` `#ffad3a` `#fff1c6` `#fff8e2`, màu nhấn `#ff8a2a`.
 
-- **Hình:** Mười hai lưỡi lửa bám trên thân: bảy lưỡi sau lưng (hai vai, sau đầu, hai bên cổ, hai bên sườn) cao vượt đầu, năm lưỡi nhỏ trước người ở viền hai tay, hai chân và giữa chân, để mặt và ngực vẫn rõ. Mỗi lưỡi là ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), tông trong thấp hơn và nghiêng theo nhiễu riêng nên trượt lệch nhau; đỉnh lưỡi đứt thành giọt lửa nhỏ bay lên, teo lại. Tàn lửa bay lên, khói mỏng bốc lên trên ngọn lửa.
-- **Màu:** Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính lưỡi lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím #664a58, #86666f nhạt. Không viền tối.
-- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Mỗi lưỡi phập phồng hai nhịp mỗi vòng, đứt ngọn hai lần mỗi vòng (lệch nhau giữa các lưỡi); tàn lửa sống 0,95 s, khói 1,5 s.
+- **Hình:** Một khối lửa liền ôm quanh viền thân: các cụm lửa mọc từ vai, sườn, sau đầu, bốc lên, kéo dài theo hướng bay, nhỏ dần rồi tắt, và hoà vào nhau thành một khối (trường metaball). Khối lửa cắt ở ba mức thành ba tông lồng nhau như "Lửa tái tạo 2" (dải đỏ cam chứa cam chứa kem), mép giữa các tông là một đường cong liền; tông trong lệch xuống dưới nên lửa sáng ở chân ngọn. Phần lớn lửa nằm sau người và vượt lên khỏi đầu; phía trước chỉ có lửa thấp ở chân. Tàn lửa bay lên, khói mỏng trên ngọn.
+- **Màu:** Đỏ cam #f0561c chứa cam #ffad3a chứa kem #fff1c6; quầng là chính khối lửa làm nhòe (đỏ cam gần, đỏ sẫm xa); ánh lửa cam hắt lên thân; khói nâu tím nhạt. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba mươi cụm lửa sau lưng và mười hai cụm trước mỗi vòng, mỗi cụm sống 0,45 đến 0,7 s; gốc lửa phập phồng hai nhịp mỗi vòng; tàn lửa sống 0,95 s, khói 1,5 s.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
 | Khói mỏng (sau mục tiêu) | Khói | thường | 0,00 đến 1,60 | Bốn cụm khói nhỏ hai tông bốc lên trên ngọn lửa sau đầu, nở ra và nhạt dần, lệch nhịp nhau. |
-| Lửa (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 1,60 | Bảy lưỡi lửa sau lưng (vai, sau đầu, cổ, sườn) cao vượt đầu, ba tông lồng nhau, quầng nhòe hai tầng; ngọn đứt thành giọt lửa bay lên. |
-| Ánh lửa hắt | Quầng sáng | cộng màu | 0,00 đến 1,60 | Ánh cam hắt lên thân mục tiêu từ dưới lên, chập chờn theo lửa (chỉ trong hình mục tiêu). |
-| Lửa (trước) | Thân | thường | 0,00 đến 1,60 | Năm lưỡi lửa nhỏ trước người ở viền hai tay, hai chân và giữa chân, thấp để mặt và ngực vẫn rõ. |
-| Tàn lửa | Tia lửa | cộng màu | 0,00 đến 1,60 | Chín đốm tàn lửa vàng bay lên từ thân, lắc ngang, nhỏ dần rồi tắt. |
+| Lửa (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 1,60 | Khối lửa sau lưng: cụm lửa mọc từ viền thân, bốc lên, hoà thành một khối ba tông lồng nhau vượt lên khỏi đầu, quầng nhòe hai tầng. |
+| Ánh lửa hắt | Quầng sáng | cộng màu | 0,00 đến 1,60 | Ánh cam hắt lên thân mục tiêu, mạnh ở viền và dưới chân, chập chờn theo lửa (chỉ trong hình mục tiêu). |
+| Lửa (trước) | Thân | thường | 0,00 đến 1,60 | Lửa thấp trước người ở hai chân và giữa chân, cùng cách vẽ, để mặt và ngực vẫn rõ. |
+| Tàn lửa | Tia lửa | cộng màu | 0,00 đến 1,60 | Chín đốm tàn lửa vàng bay lên từ ngọn lửa, lắc ngang, nhỏ dần rồi tắt. |
 
-### Đóng băng (trạng thái): Mục tiêu bị khối băng khoá chân, lặp liền
+### Đóng băng (trạng thái): Mục tiêu đứng trong một khối băng trong suốt, lặp liền (bản 2, đơn giản)
 
 Dài 2,40 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
 
-- **Hình:** Một vỏ băng gồm các mảnh băng nhọn mọc từ chân lên tới hông (năm mảnh sau người, năm mảnh trước người thấp hơn), thêm vài mảnh nhỏ ở vai và hông. Mỗi mảnh là lăng trụ nhọn tô cứng như "Băng 2": mặt sáng bên trái, mặt tối bên phải, chóp trắng; trong suốt 80 % nên thấy mờ người phía sau. Thân phủ sương giá xanh nhạt, trắng dần về phía chân. Đứng yên, chỉ có ánh sáng quét chéo qua từng mảnh, đốm lấp lánh ở chóp và hơi lạnh bò ra sát đất.
-- **Màu:** Mặt sáng #d8f3ff xuống #7cc8f0, mặt tối #3d86c8 xuống #24508f, chóp #f6fdff; quầng xanh nhạt #8fdcff là chính các mảnh làm nhòe; sương trên thân #cdeeff. Không viền tối.
-- **Nhịp:** Lặp liền 2,4 s (khung cuối nối vào khung đầu, không giật). Mỗi mảnh có một vệt sáng quét từ chân lên chóp trong khoảng 1 s mỗi vòng, lệch nhau; sáu đốm lấp lánh mỗi vòng; hơi lạnh sống 2,2 s.
+- **Hình:** Một khối băng hình hộp vát góc trên bọc trọn mục tiêu, nhìn chéo ba phần tư: mặt trước lớn, mặt bên phải hẹp và tối hơn, mặt trên và mặt vát sáng. Mặt tô cứng như băng của "Băng 2", không viền tối, trong suốt nên thấy rõ người bên trong (thân phủ sương nhạt). Hai vệt sáng chéo cố định trên mặt trước. Chỉ có ánh sáng chuyển động: một dải sáng quét chéo qua khối mỗi vòng, một ngôi sao lóe ở góc trên, hơi lạnh bò ra sát chân.
+- **Màu:** Mặt trước xanh băng nhạt #aee4fb xuống #7cc8f0 trong suốt, mặt bên #3d86c8 xuống #24508f, mặt trên #f6fdff, mặt vát #d8f3ff; mép trên viền sáng trắng; quầng #8fdcff là chính khối băng làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 2,4 s (khung cuối nối vào khung đầu, không giật). Dải sáng quét qua khối trong 0,9 s đầu vòng, sao lóe ở góc trên trong 0,4 s giữa vòng; hơi lạnh sống 2,2 s.
 
 | Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
 |---|---|---|---|---|
-| Hơi lạnh (sau mục tiêu) | Khói | thường | 0,00 đến 2,40 | Sáu làn hơi lạnh trắng xanh dẹt bò ra từ chân sát đất, nở rộng và nhạt dần (khí lạnh chìm xuống). |
-| Băng (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,40 | Các mảnh băng sau người, vẽ trước khi vẽ mục tiêu nên mục tiêu đứng trong băng. |
-| Sương giá trên thân | Phụ | thường | 0,00 đến 2,40 | Lớp sương xanh trắng phủ lên thân, đậm dần về phía chân, thở nhẹ (chỉ trong hình mục tiêu). |
-| Băng (trước) | Thân | thường | 0,00 đến 2,40 | Các mảnh băng trước người, thấp hơn mảnh sau (tới đùi), nên mặt và ngực vẫn rõ. |
-| Lấp lánh | Tia lửa | cộng màu | 0,00 đến 2,40 | Sáu đốm sao bốn cánh trắng lóe lên ở gần chóp các mảnh, mỗi đốm 0,5 s. |
+| Hơi lạnh (sau mục tiêu) | Khói | thường | 0,00 đến 2,40 | Bốn làn hơi lạnh trắng xanh dẹt bò ra từ chân khối băng sát đất, nở rộng và nhạt dần. |
+| Lòng khối (sau) (sau mục tiêu) | Thân | thường | 0,00 đến 2,40 | Phần khối băng sau lưng mục tiêu: xanh băng trong suốt, vẽ trước mục tiêu nên người đứng trong băng. |
+| Sương trên thân | Phụ | thường | 0,00 đến 2,40 | Lớp sương xanh trắng nhạt trên thân, đậm hơn ở chân (chỉ trong hình mục tiêu). |
+| Quầng băng | Quầng sáng | cộng màu | 0,00 đến 2,40 | Khối băng làm nhòe thành quầng xanh nhạt quanh mép. |
+| Khối băng | Thân | thường | 0,00 đến 2,40 | Mặt trước (trong suốt, nhạt dần lên trên), mặt bên tối, mặt trên và mặt vát sáng, mép trên viền sáng, hai vệt sáng chéo trên mặt trước. |
+| Dải sáng quét | Quầng sáng | cộng màu | 0,00 đến 2,40 | Một dải sáng trắng chéo quét qua khối băng từ trái dưới lên phải trên một lần mỗi vòng. |
+| Sao lóe | Tia lửa | cộng màu | 0,00 đến 2,40 | Một ngôi sao bốn cánh lóe ở góc trên của khối giữa vòng. |
 
 ### Nhiễm độc (trạng thái): Bọt độc sủi trên thân, giọt độc rơi thành vũng, lặp liền
 
