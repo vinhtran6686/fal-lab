@@ -939,7 +939,7 @@
          soft shading of the big splash, a few flung drops and a ripple ring. Intensity = drops per second,
          a parameter of the card (rain(...).rate); the rate swells in, holds, then eases off ---- */
       function rain(o) {
-        const r = rng(o.seed), V = o.speed || 1100, LEAN = o.lean ?? .1, Y0 = o.cloudY ?? 118;   // review fix: drops start under a cloud, not at the frame edge
+        const r = rng(o.seed), V = o.speed || 1100, LEAN = o.lean ?? .1, Y0 = o.cloudY ?? 132;   // review fix: drops start under a cloud, not at the frame edge
         const env = t => smooth(o.t0, o.t0 + .25, t) * (1 - smooth(o.t1 - .3, o.t1, t));
         const drops = [];
         for (let t = o.t0; t < o.t1; t += 1 / o.rate) {
@@ -1020,24 +1020,43 @@
           if (o.area === 'strip') { const c0 = o.x0 + (o.x1 - o.x0) * smooth(o.t0, o.t1 - .2, t); return [c0 - shift - o.band - 25, c0 - shift + o.band + 25]; }
           return [P.x - shift - o.rx - 10, P.x - shift + o.rx + 10];
         };
-        // second pass (user: "thiếu art style"): the cloud is drawn with the approved rebuilt smoke of the wind kit (the
-        // puffs traced from the hand-drawn reference, two flat tones, no outline), recoloured to storm slate: three
-        // copies of the "burst" puff dome side by side, flattened, the middle one larger, slowly churning; a flat
-        // deep underside joins them so the drops fall from one cloud
-        const CS = { s0: '#3f4d6b', s1: '#7e93b6' };
+        // third pass (user: the cloud was ugly twice): a cartoon storm cloud in the flat vector style of the approved
+        // effects. A row of big round lobes, largest in the middle, over a flat base; the whole silhouette is filled
+        // deep slate, then every lobe gets the same circle again a little higher and smaller in a mid tone, again in
+        // a light tone, and a small pale highlight up-left (the tone moved against itself, as the approved water
+        // shading), so the cloud is lit from above with crisp steps between tones and no outline. A soft halo is the
+        // silhouette blurred. The lobes breathe slowly out of phase, two small puffs drift off the ends.
+        const CS = { deep: '#36435f', mid: '#53668a', light: '#8299bd', top: '#c3d2e8', halo: '#5f7398' };
+        // lobes in two rows that overlap by half: a back row of big domes and a front row of smaller ones along the
+        // base, so the silhouette reads as one mass, not a string of balls
+        const LOBES = (() => { const rr = rng(o.seed + 1200), back = o.area === 'strip' ? 3 : 4, front = back + 1, out = [];
+          for (let i = 0; i < back; i++) { const u = (i + .5) / back, mid = 1 - Math.abs(u - .5) * 2; out.push({ u: .12 + .76 * u, r: (.78 + .42 * mid) * rr.r(.92, 1.08), lift: .55 + .45 * mid, ph: rr.r(0, TAU), top: 1 }); }
+          for (let i = 0; i < front; i++) { const u = i / (front - 1); out.push({ u, r: (.55 + .12 * Math.sin(u * 9)) * rr.r(.9, 1.1), lift: .05, ph: rr.r(0, TAU), top: 0 }); }
+          return out; })();
         function cloud(c, t) {
           const a = smooth(o.t0 - .35, o.t0 + .05, t) * (1 - smooth(o.t1, o.t1 + .45, t)); if (a <= .01) return;
-          const KT = ROOT.VFX_KIT; if (!KT || !KT.drawPiece) return;
-          const [xa, xb] = cloudAt(t), cx = (xa + xb) / 2, wd = (xb - xa) / 2, grow = .6 + .4 * a;
-          const old = { s0: KT.RCOL.s0, s1: KT.RCOL.s1 }; Object.assign(KT.RCOL, CS);
-          try {
-            c.save(); c.globalAlpha *= a;
-            c.fillStyle = CS.s0; ellipse(c, cx, Y0 - 6, wd * .95 * grow, 13 * grow); c.fill();
-            for (const [dx, sc, sd, fl] of [[-.55, .62, 11, 1], [.55, .6, 13, -1], [0, .82, 12, 1]]) {
-              KT.drawPiece(c, 'burst', t, { x: cx + dx * wd, y: Y0 + 4, sx: sc * grow * fl * wd / 120, sy: sc * grow * .62, amp: 2.5, seed: sd, smoke: 1 }, 'smoke');
-            }
-            c.restore();
-          } finally { Object.assign(KT.RCOL, old); }
+          const [xa, xb] = cloudAt(t), R0 = Math.min(44, (xb - xa) * .17) * (.7 + .3 * a), base = Y0 - 4;
+          const L = LOBES.map(l => { const r = R0 * l.r * (1 + .035 * Math.sin(t * 2.2 + l.ph)); return { x: lerp(xa + R0 * .55, xb - R0 * .55, l.u) + 2 * Math.sin(t * 1.3 + l.ph), y: base - r * .45 - l.lift * R0 * .7, r, top: l.top }; });
+          const shape = (dy = 0, k = 1) => { const p = new Path2D(); for (const l of L) { p.moveTo(l.x + l.r * k, l.y + dy); p.arc(l.x, l.y + dy, l.r * k, 0, TAU); } p.rect(xa + R0 * .3, base - R0 * .55 + dy, (xb - xa) - R0 * .6, R0 * .55); return p; };
+          const sil = shape();
+          c.save(); c.globalAlpha *= a;
+          const m = c.getTransform(), sc = Math.hypot(m.a, m.b);
+          c.save(); c.shadowColor = rgba(CS.halo, .5); c.shadowBlur = 16 * sc; c.shadowOffsetX = 6000 * m.a; c.translate(-6000, 0); c.fillStyle = '#000'; c.fill(sil); c.restore();
+          c.fillStyle = CS.deep; c.fill(sil);
+          c.save(); c.clip(sil);
+          // the whole silhouette moved up against itself: a dark underside band under every lobe, lit tops
+          c.fillStyle = CS.mid; c.fill(shape(-R0 * .2));
+          c.fillStyle = CS.light; c.fill(shape(-R0 * .48, .96));
+          c.fillStyle = CS.top; c.beginPath();
+          for (const l of L) if (l.top) { const x = l.x - l.r * .25, y = l.y - l.r * .55; c.moveTo(x + l.r * .3, y); c.ellipse(x, y, l.r * .3, l.r * .16, -.3, 0, TAU); }
+          c.fill();
+          c.restore();
+          for (const sd of [-1, 1]) {
+            const q = (t * .35 + (sd > 0 ? .5 : 0)) % 1, x = (sd < 0 ? xa : xb) + sd * (4 + 20 * q), y = base - R0 * .35 - 8 * q, r = R0 * .3 * (1 - q), al = Math.sin(Math.PI * q);
+            if (r < 1) continue;
+            c.save(); c.globalAlpha = a * al; c.fillStyle = CS.deep; ellipse(c, x, y, r, r); c.fill(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.fillStyle = CS.mid; ellipse(c, x, y - r * .25, r, r); c.fill(); c.fillStyle = CS.light; ellipse(c, x, y - r * .6, r * .95, r * .95); c.fill(); c.restore();
+          }
+          c.restore();
         }
         const zone = o.area === 'strip' ? null : { rx: o.rx, ry: o.ry };
         const level = t => { let n = 0; for (const d of drops) if (d.th < t && d.th > t - .4) n++; return n; };

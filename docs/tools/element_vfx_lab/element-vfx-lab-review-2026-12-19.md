@@ -123,3 +123,7 @@ Bài học: các lớp thêm ở lượt một là hình vẽ bằng code (dải
 4. **Độc**: quầng vũng đổi từ dải chuyển màu tròn sang viền phẳng hai tông xanh chanh.
 
 Mã: `asWater` (khối nước), `asGold` (Ánh sáng 2) và mây mưa tạm đổi `VFX_KIT.RCOL` và `WD.glow/far` lúc vẽ rồi trả lại, nên bộ gió không đổi.
+
+### 6.2 Mây mưa lượt ba (user: mây xấu)
+
+Mây bằng khói dựng lại (lượt hai) vụn và thủng lỗ; mây hạt metaball (lượt một) như ổ bánh mì dẹt; mây từng cụm tròn tô riêng thì thành chuỗi hạt. Bản giữ lại: mây bão kiểu vector gồm hai hàng cụm tròn chồng nửa lên nhau (hàng sau vòm to, giữa cao nhất; hàng trước nhỏ dọc đáy) cộng một khối đáy phẳng, tô bốn tông phẳng bằng cách dịch cả dáng mây lên chính nó (xám xanh đậm, giữa, sáng; dải tối dưới mỗi cụm, đỉnh sáng), vệt sáng nhỏ trên các vòm hàng sau, quầng là dáng mây làm nhòe, cụm phồng xẹp lệch nhịp và hai cụm nhỏ trôi ra hai đầu. Đáy mây ở y 132.
