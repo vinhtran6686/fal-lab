@@ -275,7 +275,7 @@
         const i = splashIdx(t); if (i < 2 || i >= NS) return;
         const p = pathOf(i, 0); if (!p) return;
         c.save(); c.translate(x, y);
-        softFill(c, [p], s / U, [[C.deep, .5 * a * (1 - smooth(6, NS, i)), 7 * s / 1.4]]);
+        softFill(c, [p], s / U, [[C.blue, .2 * a * (1 - smooth(2, 7, i)), 7 * s / 1.4]]);   // review fix: was deep blue .5 lasting the whole splash (read as a dirty stain)
         c.restore();
       }
       function splashBody(c, x, y, s, t, a = 1) {
@@ -302,6 +302,7 @@
         for (const d of DROPS[set % DROPS.length]) {
           const u = t - d.t0; if (u < 0 || u > d.life) continue;
           const dd = d.r0 + d.v * u, px = x + Math.cos(d.ang) * dd * s, py = y + Math.sin(d.ang) * dd * s * .8 + 260 * u * u * s;
+          if (py > P.y + 8) continue;   // review fix: drops stop at the ground instead of falling through it
           const f = (1 - smooth(d.life * .55, d.life, u)) * a, r = d.rad * s * (1 - .3 * u / d.life);
           if (d.bub) { c.strokeStyle = rgba(C.light, .9 * f); c.lineWidth = Math.max(.8, .45 * r); ellipse(c, px, py, r * 1.3, r * 1.3); c.stroke(); }
           else { c.fillStyle = rgba(C.light, f); ellipse(c, px, py, r, r); c.fill(); c.fillStyle = rgba(C.white, f); ellipse(c, px - r * .3, py - r * .3, r * .38, r * .38); c.fill(); }
@@ -391,7 +392,93 @@
       const drawBullet = (c, sh, t) => { const b = sh.state(t); if (b) bullet(c, b.x, b.y, b.ang, b.len, sh.s, t, sh.seed, b.a); };
       const drawBulletGlow = (c, sh, t) => { const b = sh.state(t); if (b) bulletGlow(c, b.x, b.y, b.ang, sh.s, b.a); };
 
-      const mkLayers = (shots, ss, opt = {}) => [
+      /* ---- review fix (2026-12-19): water obeys gravity and touches the target. Every splash card now has
+         (1) a flat water ring that hugs the body at the hit height (far half behind the unit, near half in front,
+         as the approved "Gió E" ring) and slides down as it thins, (2) drops that fall straight from the splash to
+         the ground and ring the water there, and (3) a thin puddle under the feet in the approved "Ướt" style
+         (two translucent blues, pale back rim) that the falling water fills, then dries before the card ends ---- */
+      const WX = { deep: '#2470d2', mid: '#4ab2f2', top: '#b4efff', white: '#ffffff' };
+      function ringPts(cx, cy, rx, ry, a0, a1, w0, n = 30) {
+        // a band along an ellipse arc, thick in the middle of the arc, pointed at both ends
+        const up = [], dn = [];
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, a = a0 + (a1 - a0) * u, w = w0 * Math.sin(Math.PI * u) ** .7 + .2;
+          const x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+          up.push([x, y - w * .5]); dn.push([x, y + w * .5]);
+        }
+        return up.concat(dn.reverse());
+      }
+      function bodyRing(c, sh, s, t, front) {
+        const u = (t - sh.hit) / .5; if (u < 0 || u > 1) return;
+        const cx = sh.B[0], cy = sh.B[1] + 8 * s / 1.5 + 34 * u * u, rx = (30 + 20 * ease.outC(u)) * s / 1.5, ry = rx * K * 1.1;
+        const w = 13 * s / 1.5 * (1 - .6 * u), a = smooth(0, .06, u) * (1 - smooth(.55, 1, u));
+        if (a <= 0) return;
+        // near half = lower half of the ellipse (sin > 0); a gap opens on the far side as the ring breaks up
+        const [a0, a1] = front ? [.08, Math.PI - .08] : [Math.PI + .25 + .5 * u, TAU - .25 - .5 * u];
+        c.fillStyle = rgba(WX.deep, .7 * a); poly(c, chaikin(ringPts(cx, cy, rx, ry, a0, a1, w), 1)); c.fill();
+        c.fillStyle = rgba(WX.mid, .85 * a); poly(c, chaikin(ringPts(cx, cy - w * .12, rx, ry, a0 + .1, a1 - .1, w * .62), 1)); c.fill();
+        if (front) { c.fillStyle = rgba(WX.top, .8 * a); poly(c, chaikin(ringPts(cx, cy - w * .22, rx * .98, ry, a0 + .5, a1 - .9, w * .26), 1)); c.fill(); }
+      }
+      // drops that leave the splash and fall to the ground; seeded per shot
+      const FALL = arr(4, k => { const r = rng(731 + k * 13); return arr(6, () => ({ dx: r.r(-14, 34), dy: r.r(-14, 10), t0: r.r(.05, .26), vx: r.r(-25, 45), r: r.r(2.2, 3.4) })); });
+      const GFALL = 900;
+      function fallDrop(d, sh, s, t) {
+        const v = t - sh.hit - d.t0; if (v < 0) return null;
+        const x0 = sh.B[0] + d.dx * s / 1.5, y0 = sh.B[1] + d.dy * s / 1.5, gy = P.y + 2 + (d.dx % 7);
+        const tl = Math.sqrt(2 * Math.max(4, gy - y0) / GFALL);
+        return { x: x0 + d.vx * v * s / 1.5, y: y0 + .5 * GFALL * v * v, gy, v, tl, r: d.r * s / 1.5 };
+      }
+      function fallDrops(c, sh, s, t, set) {
+        for (const d of FALL[set % FALL.length]) {
+          const q = fallDrop(d, sh, s, t); if (!q || q.v > q.tl) continue;
+          const st = 1 + Math.min(1.6, q.v * 5), al = smooth(0, .04, q.v);
+          c.save(); c.translate(q.x, q.y); c.scale(1, st);
+          c.fillStyle = rgba(WX.mid, .9 * al); c.beginPath(); c.moveTo(0, -q.r * 2); c.quadraticCurveTo(q.r, -q.r * .3, q.r, q.r * .2); c.arc(0, q.r * .2, q.r, 0, Math.PI); c.quadraticCurveTo(-q.r, -q.r * .3, 0, -q.r * 2); c.fill();
+          c.fillStyle = rgba(WX.top, .9 * al); ellipse(c, -q.r * .3, -q.r * .1, q.r * .45, q.r * .45); c.fill();
+          c.restore();
+        }
+      }
+      function landRipples(c, sh, s, t, set) {
+        for (const d of FALL[set % FALL.length]) {
+          const q = fallDrop(d, sh, s, t); if (!q) continue;
+          const k = (q.v - q.tl) / .45; if (k < 0 || k > 1) continue;
+          const lx = sh.B[0] + d.dx * s / 1.5 + d.vx * q.tl * s / 1.5, rr = (2 + 13 * ease.outC(k)) * s / 1.5;
+          c.strokeStyle = rgba(WX.top, .7 * (1 - k)); c.lineWidth = 1.3; ellipse(c, lx, q.gy, rr, rr * K); c.stroke();
+          if (k < .45) for (let j = 0; j < 3; j++) { const p = k / .45, an = -Math.PI / 2 + (j - 1) * .75; c.fillStyle = rgba(WX.top, .9 * (1 - p)); ellipse(c, lx + Math.cos(an) * 7 * p * s / 1.5, q.gy - (10 * p - 14 * p * p) * s / 1.5, 1.3 * s / 1.5, 1.3 * s / 1.5); c.fill(); }
+        }
+      }
+      function splashPuddle(c, sh, s, t, dur, set) {
+        const g = ease.outBack(inv(sh.hit + .14, sh.hit + .5, t), 1.15), a = 1 - inv(dur - .35, dur, t);
+        if (g <= 0 || a <= 0) return;
+        const cx = sh.B[0] + 10 * s / 1.5, cy = P.y + 4, R = 52 * s / 1.5 * g * (1 + .12 * inv(sh.hit + .5, dur, t));
+        const L0 = wobbleLoop(cx, cy, R, 41 + set, t * .4, .1, 40, K * .85), L1 = wobbleLoop(cx - 2, cy - 1, R * .78, 47 + set, t * .4, .1, 40, K * .85);
+        c.fillStyle = rgba(WX.deep, .5 * a); poly(c, L0); c.fill();
+        c.fillStyle = rgba(WX.mid, .55 * a); poly(c, L1); c.fill();
+        c.fillStyle = rgba(WX.top, .3 * a); poly(c, L1.map(q => [cx - 6 + (q[0] - cx) * .45, cy - 2 + (q[1] - cy) * .4])); c.fill();
+        const rim = L0.filter(q => q[1] < cy - 1); if (rim.length > 2) { c.strokeStyle = rgba(WX.top, .55 * a); c.lineWidth = 1.3; polyline(c, rim); c.stroke(); }
+      }
+      const groundLayers = (shots, ss) => ({
+        back: [
+          { id: 'puddle', name: 'Vũng nước', role: 'Vết đất', blend: 'normal', back: true, t: [0, 9],
+            desc: 'Sửa sau rà soát: nước rơi xuống thành vũng mỏng dưới chân (cách vẽ vũng của "Ướt": hai tông xanh trong suốt lồng nhau, mép sau sáng), loang ra khi giọt rơi xuống rồi khô dần ở 0,35 s cuối.',
+            draw(c, t, S, E) { shots.forEach((sh, k) => splashPuddle(c, sh, ss[k], t, E.dur, k)); } },
+          { id: 'ripples', name: 'Giọt chạm đất', role: 'Va chạm', blend: 'normal', back: true, t: [0, 9],
+            desc: 'Mỗi giọt rơi chạm đất loang một vòng gợn và té ba hạt nhỏ.',
+            draw(c, t) { shots.forEach((sh, k) => landRipples(c, sh, ss[k], t, k)); } },
+          { id: 'wrapB', name: 'Vòng nước (sau)', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
+            desc: 'Nửa xa của vòng nước dẹt ôm quanh thân, vẽ sau mục tiêu; hở dần ra như vòng bị vỡ.',
+            draw(c, t) { shots.forEach((sh, k) => bodyRing(c, sh, ss[k], t, false)); } },
+        ],
+        front: [
+          { id: 'wrapF', name: 'Vòng nước ôm thân', role: 'Thân', blend: 'normal', t: [0, 9],
+            desc: 'Sửa sau rà soát: vòng nước dẹt ôm quanh thân ở chỗ trúng (như vòng của "Gió E"), nửa gần vẽ trước mục tiêu, ba tông xanh trong suốt không viền; mở rộng, mỏng dần và trượt xuống theo trọng lực trong 0,5 s.',
+            draw(c, t) { shots.forEach((sh, k) => bodyRing(c, sh, ss[k], t, true)); } },
+          { id: 'fall', name: 'Giọt rơi xuống', role: 'Hạt', blend: 'normal', t: [0, 9],
+            desc: 'Sáu giọt rời chỗ té rơi thẳng xuống đất (trọng lực 900 px/s²), kéo dài khi rơi nhanh.',
+            draw(c, t) { shots.forEach((sh, k) => fallDrops(c, sh, ss[k], t, k)); } },
+        ],
+      });
+      const mkLayersBase = (shots, ss, opt = {}) => [
         ...(opt.noSplash ? [] : [{ id: 'haze', name: 'Hơi nước tối', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
           desc: 'Mảng xanh đậm trong mờ quanh chỗ trúng (lớp "deep" của ảnh gốc), làm nhòe mép thật nên không có viền cứng; tan dần.',
           draw(c, t) { shots.forEach((sh, k) => splashHaze(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } }]),
@@ -419,6 +506,12 @@
             draw(c, t) { shots.forEach((sh, k) => splashDrops(c, sh.B[0], sh.B[1], ss[k] * 1.1, t - sh.hit, k)); } },
         ]),
       ];
+      const withGround = (base) => (shots, ss, opt = {}) => {
+        const L = base(shots, ss, opt); if (opt.noSplash) return L;
+        const gl = groundLayers(shots, ss);
+        return [...gl.back, ...L, ...gl.front];
+      };
+      const mkLayers = withGround(mkLayersBase);
       const pal = ['#0e2456', '#1c3d8a', '#2448a0', '#2f78dc', '#45c4f6', '#86d4f4', '#effcff'];
       const timing = 'Đạn bay khoảng 0,6 s ở ảnh gốc, nước té ' + NS + ' hình cách nhau 30 ms (' + (NS / fps).toFixed(2).replace('.', ',') + ' s), giọt bắn còn thêm khoảng 0,3 s.';
       const T = [240, 300];
@@ -473,7 +566,9 @@
         const speed = Math.hypot(sh.B[0] - sh.A[0], sh.B[1] - sh.A[1]) / sh.fl;
         const p0 = sh.path(uAt(t)), dx = Math.cos(p0.ang), dy = Math.sin(p0.ang), sd = sh.seed * 1.7;
         const fly = t < sh.hit ? 1 : 0, lag = LAG * clamp(sh.s / 1.1, .45, 1.15);
-        const blobs = [{ x: p0.x, y: p0.y, r: R * (1 + .05 * Math.sin(t * 31 + sd)), vx: dx, vy: dy, st: 1 + .16 * fly + .05 * Math.sin(t * 23 + sd) }];
+        // review fix: on contact the head flattens against the target (shorter along the flight, wider across)
+        const sq = t > sh.hit ? smooth(0, .05, t - sh.hit) : 0;
+        const blobs = [{ x: p0.x - dx * R * .35 * sq, y: p0.y - dy * R * .35 * sq, r: R * (1 + .05 * Math.sin(t * 31 + sd)) * (1 + .3 * sq), vx: dx, vy: dy, st: (1 + .16 * fly + .05 * Math.sin(t * 23 + sd)) * (1 - .55 * sq) }];
         // two lagging strands: the main one bends with the path and sloshes, a thinner one peels off the
         // lower side; both are chains of round blobs, so the tail reads as beads of water joined by necks
         const strands = [[1, .0, 1, NT], [.55, 1, -1, NT - 2]];
@@ -577,7 +672,7 @@
         const i = idx2(t); if (i < 2 || i >= NS) return;
         const p = pathOf(i, 0); if (!p) return;
         c.save(); c.translate(x, y);
-        softFill(c, [p], s / U, [[C.deep, .55 * a * (1 - smooth(6, NS, i)), 7 * s / 1.4]]);
+        softFill(c, [p], s / U, [[C.blue, .22 * a * (1 - smooth(2, 7, i)), 7 * s / 1.4]]);   // review fix: lighter, gone by drawing 7
         c.restore();
       }
       // flung drops as small water drops: round front, tail pulled back along the flight, outline and a light dot
@@ -596,6 +691,7 @@
           const L = d.life * 1.3, g = 260 * s;
           const dd = d.r0 + d.v * u, px = x + Math.cos(d.ang) * dd * s, py = y + Math.sin(d.ang) * dd * s * .8 + .5 * g * u * u;
           const vx = Math.cos(d.ang) * d.v * s, vy = Math.sin(d.ang) * d.v * s * .8 + g * u, sp = Math.hypot(vx, vy);
+          if (py > P.y + 8) continue;   // review fix: stop at the ground
           const f = (1 - smooth(L * .6, L, u)) * a, r = d.rad * 1.15 * s * (1 - .35 * u / L);
           if (d.bub) { c.strokeStyle = rgba(S2C.light, .85 * f); c.lineWidth = Math.max(.8, .4 * r); ellipse(c, px, py, r * 1.2, r * 1.2); c.stroke(); continue; }
           drop(c, px, py, r, Math.atan2(vy, vx), r + Math.min(r * 3.2, sp * .03));
@@ -605,7 +701,7 @@
         }
       }
 
-      const mkLayers2 = (shots, ss, opt = {}) => [
+      const mkLayers2Base = (shots, ss, opt = {}) => [
         ...(opt.noSplash ? [] : [{ id: 'haze', name: 'Hơi nước tối', role: 'Thân', blend: 'normal', back: true, t: [0, 9],
           desc: 'Mảng xanh đậm trong mờ quanh chỗ trúng, mép nhòe thật, tan dần.',
           draw(c, t) { shots.forEach((sh, k) => splash2Haze(c, sh.B[0], sh.B[1], ss[k], t - sh.hit)); } }]),
@@ -630,6 +726,7 @@
             draw(c, t) { shots.forEach((sh, k) => splash2Drops(c, sh.B[0], sh.B[1], ss[k] * 1.1, t - sh.hit, k)); } },
         ]),
       ];
+      const mkLayers2 = withGround(mkLayers2Base);
       const timing2 = 'Nước té ' + NS + ' hình dựng lại, chơi 22 hình mỗi giây (' + (NS / fps2).toFixed(2).replace('.', ',') + ' s, chậm hơn ảnh gốc 30 ms một hình để đọc rõ chi tiết), giọt bắn còn thêm khoảng 0,4 s.';
       {
         const s1 = shot([-40, 300], [520, 300], .05, .9, 1.25, 40, 1);
@@ -701,6 +798,7 @@
           const L = d.life * 1.3, g = 260 * s;
           const dd = d.r0 + d.v * u, px = x + Math.cos(d.ang) * dd * s, py = y + Math.sin(d.ang) * dd * s * .8 + .5 * g * u * u;
           const vx = Math.cos(d.ang) * d.v * s, vy = Math.sin(d.ang) * d.v * s * .8 + g * u, sp = Math.hypot(vx, vy), an = Math.atan2(vy, vx);
+          if (py > P.y + 8) return;   // review fix: stop at the ground
           const f = (1 - smooth(L * .6, L, u)) * a, r = d.rad * 1.1 * s * (1 - .35 * u / L);
           if (d.bub) { if (n % 2) return; c.strokeStyle = rgba(SS.light, .55 * f); c.lineWidth = Math.max(.7, .3 * r); ellipse(c, px, py, r * 1.1, r * 1.1); c.stroke(); return; }
           drop(c, px, py, r, an, r + Math.min(r * 3.2, sp * .03)); c.fillStyle = rgba(SS.low, .7 * f); c.fill();
