@@ -3837,6 +3837,112 @@
         ],
       }));
     }
+    /* ---- 7. Vòng quay (2026-12-19): a second, simpler form of every status: a flat ring round the waist where three
+       small things of the element fly round the body, each pulling a tapered two-tone tail along the ring. The near
+       half of the ring (lower on screen) is drawn in front of the target, the far half behind it, dimmer, as with the
+       rings of "Gió E". One turn per loop. ---- */
+    {
+      const T = 1.6, CY = P.y - 42, RX = 37, RY = 11, SPAN = 1.6, N = 3;
+      const pt = a => [P.x + RX * Math.cos(a), CY + RY * Math.sin(a) - 3 * Math.sin(a * 2 + .5)];
+      function tailPath(pts, ws) {
+        const n = pts.length, L = [], R = [];
+        for (let i = 0; i < n; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = ws[i] / 2;
+          L.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); R.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]);
+        }
+        const p = new Path2D(); L.concat(R.reverse()).forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); return p;
+      }
+      // head angle of item j at time t (screen y grows downward, so sin(a) > 0 is the near side)
+      const head = (t, j) => TAU * t / T + j * TAU / N;
+      const near = a => Math.sin(a) > 0;
+      // the tail of one item: points from the tail end to the head, split where it crosses to the other side
+      function tails(t, front, W) {
+        const out = [];
+        for (let j = 0; j < N; j++) {
+          const h = head(t, j), M = 26; let cur = [];
+          const flush = () => { if (cur.length > 2) out.push(cur); cur = []; };
+          for (let k = 0; k <= M; k++) {
+            const s = k / M, a = h - SPAN * (1 - s);
+            if (near(a) === front) cur.push({ p: pt(a), w: W * s ** 1.3 + .3 }); else flush();
+          }
+          flush();
+        }
+        return out;
+      }
+      const orbitCard = o => {
+        const drawSide = front => (c, t) => {
+          const k = front ? 1 : .55, segs = tails(t, front, (o.w || 6) * 1.35);
+          const g = new Path2D(); const outer = [], inner = [];
+          for (const sg of segs) { const pts = sg.map(q => q.p), ws = sg.map(q => q.w); const p1 = tailPath(pts, ws); g.addPath(p1); outer.push(p1); inner.push(tailPath(pts, ws.map(w => w * .42))); }
+          c.save(); c.globalCompositeOperation = 'lighter'; soft(c, g, o.glow, .45 * k, 8); c.restore();
+          c.globalAlpha = k; c.fillStyle = o.outer; for (const p of outer) c.fill(p); c.fillStyle = o.inner; for (const p of inner) c.fill(p); c.globalAlpha = 1;
+          for (let j = 0; j < N; j++) { const a = head(t, j); if (near(a) !== front) continue; const [x, y] = pt(a); o.item(c, x, y, front ? 1.25 : .95, k, a, t, j); }
+        };
+        ELEMENTS.push(card({
+          id: o.id, name: o.name, title: o.title, dur: T, pal: o.pal, accent: o.accent,
+          shape: 'Dạng vòng quay, đơn giản: ' + o.shape + ' Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.',
+          colour: o.colour + ' Quầng là chính đuôi làm nhòe. Không viền tối.',
+          timing: LOOPT(T) + ' Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.',
+          layers: [
+            { id: 'ringB', name: 'Vòng (sau)', role: 'Chuyển động', blend: 'normal', back: true, t: [0, T], desc: 'Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn.', draw: drawSide(false) },
+            { id: 'ringF', name: 'Vòng (trước)', role: 'Chuyển động', blend: 'normal', t: [0, T], desc: 'Phần đuôi và vật đang đi qua phía trước người: ' + o.itemDesc, draw: drawSide(true) },
+          ],
+        }));
+      };
+      const tongueP = (x, y, w, h, bx) => { const p = new Path2D(); p.moveTo(x - w, y); p.bezierCurveTo(x - w * 1.15, y - h * .45, x + bx * .4 - w * .5, y - h * .7, x + bx, y - h); p.bezierCurveTo(x + bx * .4 + w * .55, y - h * .68, x + w * 1.15, y - h * .4, x + w, y); p.bezierCurveTo(x + w * .6, y + w * .5, x - w * .6, y + w * .5, x - w, y); p.closePath(); return p; };
+      const dot = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+      orbitCard({ id: 'st_burn_ring', name: 'Cháy (vòng quay)', title: 'Ba ngọn lửa nhỏ bay vòng quanh thân, lặp liền', pal: ['#4a0c06', '#b8300c', '#f0561c', '#ff8a2a', '#ffad3a', '#fff1c6', '#fff8e2'], accent: '#ff8a2a',
+        outer: '#f0561c', inner: '#ffd27a', glow: '#ff5a14', w: 6,
+        shape: 'ba ngọn lửa nhỏ ba tông lồng nhau (như "Lửa tái tạo 2") bay vòng, đuôi lửa đỏ cam lõi vàng.', colour: 'Đuôi đỏ cam #f0561c lõi vàng #ffd27a; ngọn lửa #f0561c chứa #ffad3a chứa #fff1c6.',
+        itemDesc: 'ngọn lửa nhỏ ba tông, phập phồng nhẹ.',
+        item(c, x, y, s, k, a, t, j) {
+          const f = 1 + .15 * pn(t, T, j * 3, 3), bx = -2.5 * Math.sin(a + Math.PI / 2) * -1;
+          c.save(); c.globalAlpha = k; soft(c, tongueP(x, y + 3, 5 * s, 13 * s * f, bx), '#ff5a14', .6, 7);
+          c.fillStyle = '#f0561c'; c.fill(tongueP(x, y + 3, 5 * s, 13 * s * f, bx)); c.fillStyle = '#ffad3a'; c.fill(tongueP(x, y + 3.5, 3.4 * s, 8.5 * s * f, bx * .7)); c.fillStyle = '#fff1c6'; c.fill(tongueP(x, y + 4, 1.9 * s, 4.5 * s * f, bx * .5)); c.restore();
+        } });
+      orbitCard({ id: 'st_freeze_ring', name: 'Đóng băng (vòng quay)', title: 'Ba mảnh băng nhỏ bay vòng quanh thân, lặp liền', pal: ['#0f2238', '#24508f', '#3d86c8', '#7cc8f0', '#aee4fb', '#d8f3ff', '#ffffff'], accent: '#8fdcff',
+        outer: '#7cc8f0', inner: '#f6fdff', glow: '#8fdcff', w: 6,
+        shape: 'ba mảnh băng hình thoi tô cứng hai mặt (mặt sáng trái, mặt tối phải như "Băng 4") bay vòng, đuôi sương xanh băng lõi trắng.', colour: 'Đuôi xanh băng #7cc8f0 lõi #f6fdff; mảnh băng mặt sáng #d8f3ff, mặt tối #3d86c8, chóp trắng.',
+        itemDesc: 'mảnh băng hình thoi hai mặt, xoay nhẹ.',
+        item(c, x, y, s, k, a) {
+          c.save(); c.globalAlpha = k * .9; c.translate(x, y); c.rotate(.25 * Math.cos(a)); c.scale(s, s);
+          const L = new Path2D(); L.moveTo(0, -11); L.lineTo(-5, -1); L.lineTo(0, 7); L.closePath(); const R = new Path2D(); R.moveTo(0, -11); R.lineTo(5, -1); R.lineTo(0, 7); R.closePath();
+          const all = new Path2D(); all.addPath(L); all.addPath(R); soft(c, all, '#8fdcff', .5, 7);
+          c.fillStyle = '#d8f3ff'; c.fill(L); c.fillStyle = '#3d86c8'; c.fill(R); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, -11); c.lineTo(-2.5, -6); c.lineTo(0, -5); c.closePath(); c.fill(); c.restore();
+        } });
+      orbitCard({ id: 'st_poison_ring', name: 'Nhiễm độc (vòng quay)', title: 'Ba bọt độc bay vòng quanh thân, lặp liền', pal: ['#0f3d24', '#1f7034', '#3aae46', '#76da4e', '#b8f46a', '#eeffc8', '#ffffff'], accent: '#9be24a',
+        outer: '#3aae46', inner: '#b8f46a', glow: '#7dff52', w: 6,
+        shape: 'ba bọt độc tròn ba tông (như "Độc") bay vòng, đuôi xanh độc lõi xanh chanh.', colour: 'Đuôi #3aae46 lõi #b8f46a; bọt #3aae46, #76da4e, #b8f46a, chấm #eeffc8.',
+        itemDesc: 'bọt độc tròn ba tông, phồng xẹp nhẹ.',
+        item(c, x, y, s, k, a, t, j) {
+          const r = 5 * s * (1 + .12 * pn(t, T, j * 7, 2)); c.save(); c.globalAlpha = k;
+          const p = new Path2D(); p.arc(x, y, r, 0, TAU); soft(c, p, '#7dff52', .5, 7);
+          dot(c, x, y, r, '#3aae46'); dot(c, x - r * .12, y - r * .14, r * .78, '#76da4e'); dot(c, x - r * .24, y - r * .26, r * .5, '#b8f46a'); dot(c, x - r * .34, y - r * .36, r * .24, '#eeffc8'); c.restore();
+        } });
+      orbitCard({ id: 'st_shock_ring', name: 'Tê điện (vòng quay)', title: 'Ba sao điện bay vòng quanh thân, lặp liền', pal: ['#0b1640', '#1d47d6', '#2f7dff', '#5fc4ff', '#a8e6ff', '#e4f8ff', '#ffffff'], accent: '#7fd8ff',
+        outer: '#5fc4ff', inner: '#f2fcff', glow: '#7fd8ff', w: 5,
+        shape: 'ba sao điện bốn cánh lõi trắng viền xanh (màu của "Sét 2") bay vòng, đuôi xanh lơ lõi trắng, sao chớp nháy.', colour: 'Đuôi #5fc4ff lõi #f2fcff; sao lõi #f2fcff, viền #5fc4ff, quầng #7fd8ff.',
+        itemDesc: 'sao điện bốn cánh, chớp nháy và đổi cỡ nhanh.',
+        item(c, x, y, s, k, a, t, j) {
+          const f = .8 + .35 * Math.abs(Math.sin(t * 31 + j * 2)); c.save(); c.globalAlpha = k;
+          glow(c, x, y, 13 * s, a2 => rgba('#7fd8ff', a2), .8); c.fillStyle = '#5fc4ff'; star(c, x, y, 9 * s * f, .24); c.fillStyle = '#f2fcff'; star(c, x, y, 6.5 * s * f, .2); c.restore();
+        } });
+      orbitCard({ id: 'st_wet_ring', name: 'Ướt (vòng quay)', title: 'Ba giọt nước bay vòng quanh thân, lặp liền', pal: ['#0b2a5c', '#134a98', '#2470d2', '#4ab2f2', '#b4efff', '#e8fdff', '#ffffff'], accent: '#4ab2f2',
+        outer: '#2c8fe0', inner: '#b4efff', glow: '#4cc8ff', w: 6,
+        shape: 'ba giọt nước (như quả cầu nước: xanh giữa, mặt sáng, chấm trắng) bay vòng, đầu tròn đi trước, đuôi nước xanh lõi xanh nhạt.', colour: 'Đuôi #2c8fe0 lõi #b4efff; giọt #4ab2f2, mặt sáng #b4efff, chấm trắng.',
+        itemDesc: 'giọt nước tròn hai tông với chấm trắng.',
+        item(c, x, y, s, k) {
+          const r = 5 * s; c.save(); c.globalAlpha = k * .95;
+          const p = new Path2D(); p.arc(x, y, r, 0, TAU); soft(c, p, '#4cc8ff', .45, 7);
+          dot(c, x, y, r, '#4ab2f2'); dot(c, x - r * .28, y - r * .2, r * .5, '#b4efff'); dot(c, x - r * .35, y - r * .35, r * .22, '#ffffff'); c.restore();
+        } });
+      orbitCard({ id: 'st_wind_ring', name: 'Trói gió (vòng quay)', title: 'Ba dải gió và lá bay vòng quanh thân, lặp liền', pal: ['#1f5f56', '#2a8a7a', '#4fc0a8', '#7fdcc4', '#9ee8d2', '#d8fff2', '#ffffff'], accent: '#4fc0a8',
+        outer: '#4fc0a8', inner: '#effff9', glow: '#8dffe0', w: 7,
+        shape: 'ba dải gió xanh ngọc lõi trắng (như dải của "Gió C") quay vòng, mỗi dải kéo theo một chiếc lá nhỏ.', colour: 'Dải #4fc0a8 lõi #effff9; lá hai tông #5f9a3a, #9fd45a.',
+        itemDesc: 'chiếc lá nhỏ hai tông ở đầu mỗi dải, lật theo vòng.',
+        item(c, x, y, s, k, a) { if (KIT.leaf) KIT.leaf(c, x, y, 4.5 * s, a * 2, k); } });
+    }
+
   }
 
   G.VFX_ELEMENTS = ELEMENTS;

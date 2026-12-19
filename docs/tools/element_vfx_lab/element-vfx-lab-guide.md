@@ -307,6 +307,8 @@ Vòng 28: user muốn lửa ít lại, bỏ tàn lửa; băng đổi hình, nh�
 
 Vòng 29: user muốn lửa trước và sau ít hơn nữa, băng đổi viên đá khác. Cháy bản 4 còn 16 cụm sau lưng và 4 cụm trước, gốc lửa nằm sát trong viền thân. Đóng băng bản 4 dùng viên đá cao đỉnh bằng, góc bo (kiểu `column` của Băng 2) thay viên lăng trụ nhọn.
 
+Vòng 30: user xin thêm cho mỗi trạng thái một dạng vòng quay quanh thân, đơn giản. Sáu thẻ "(vòng quay)" dùng chung một hàm `orbitCard` (khối STATUS, mục 7): vòng dẹt ngang eo, ba vật của nguyên tố (ngọn lửa ba tông, mảnh băng hai mặt, bọt độc, sao điện, giọt nước, lá) bay vòng một lần mỗi 1,6 s, mỗi vật kéo đuôi thon hai tông dọc vòng; nửa gần vẽ trước người, nửa xa vẽ sau người, nhỏ và nhạt hơn. Thêm nguyên tố mới chỉ cần màu đuôi và hàm vẽ vật.
+
 4. **Mượn công thức đã duyệt, không vẽ mới:** lưỡi lửa ba tông lồng nhau và quầng nhòe của "Lửa tái tạo 2"; mặt băng tô cứng, trong suốt 80 % của "Băng 2"; bọt ba tông và vũng của "Độc"; tia lõi trắng viền xanh, quầng hai tầng của "Sét 2"; giọt hạt lệ, mặt sáng và chấm trắng của quả cầu nước; hai vòng dựng lại của "Gió E" cộng dải quay của "Gió C".
 
 | Thẻ | Vòng | Thứ đọc được ở cỡ game |
@@ -1077,6 +1079,84 @@ Dài 2,00 s, lặp liền (trạng thái bám trên thân, không có va chạm)
 | Vòng (trước) | Thân | thường | 0,00 đến 2,00 | Nửa gần của hai vòng (ngang gối, ngang ngực), giữ chặt, thở và lắc nhẹ. |
 | Dải quay (trước) | Chuyển động | thường | 0,00 đến 2,00 | Phần gần của ba dải gió mảnh trên mỗi vòng, chạy vòng quanh người. |
 | Lá (trước) | Hạt | thường | 0,00 đến 2,00 | Lá đi qua phía trước người. |
+
+### Cháy (vòng quay): Ba ngọn lửa nhỏ bay vòng quanh thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#4a0c06` `#b8300c` `#f0561c` `#ff8a2a` `#ffad3a` `#fff1c6` `#fff8e2`, màu nhấn `#ff8a2a`.
+
+- **Hình:** Dạng vòng quay, đơn giản: ba ngọn lửa nhỏ ba tông lồng nhau (như "Lửa tái tạo 2") bay vòng, đuôi lửa đỏ cam lõi vàng. Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.
+- **Màu:** Đuôi đỏ cam #f0561c lõi vàng #ffd27a; ngọn lửa #f0561c chứa #ffad3a chứa #fff1c6. Quầng là chính đuôi làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vòng (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn. |
+| Vòng (trước) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía trước người: ngọn lửa nhỏ ba tông, phập phồng nhẹ. |
+
+### Đóng băng (vòng quay): Ba mảnh băng nhỏ bay vòng quanh thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0f2238` `#24508f` `#3d86c8` `#7cc8f0` `#aee4fb` `#d8f3ff` `#ffffff`, màu nhấn `#8fdcff`.
+
+- **Hình:** Dạng vòng quay, đơn giản: ba mảnh băng hình thoi tô cứng hai mặt (mặt sáng trái, mặt tối phải như "Băng 4") bay vòng, đuôi sương xanh băng lõi trắng. Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.
+- **Màu:** Đuôi xanh băng #7cc8f0 lõi #f6fdff; mảnh băng mặt sáng #d8f3ff, mặt tối #3d86c8, chóp trắng. Quầng là chính đuôi làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vòng (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn. |
+| Vòng (trước) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía trước người: mảnh băng hình thoi hai mặt, xoay nhẹ. |
+
+### Nhiễm độc (vòng quay): Ba bọt độc bay vòng quanh thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0f3d24` `#1f7034` `#3aae46` `#76da4e` `#b8f46a` `#eeffc8` `#ffffff`, màu nhấn `#9be24a`.
+
+- **Hình:** Dạng vòng quay, đơn giản: ba bọt độc tròn ba tông (như "Độc") bay vòng, đuôi xanh độc lõi xanh chanh. Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.
+- **Màu:** Đuôi #3aae46 lõi #b8f46a; bọt #3aae46, #76da4e, #b8f46a, chấm #eeffc8. Quầng là chính đuôi làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vòng (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn. |
+| Vòng (trước) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía trước người: bọt độc tròn ba tông, phồng xẹp nhẹ. |
+
+### Tê điện (vòng quay): Ba sao điện bay vòng quanh thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0b1640` `#1d47d6` `#2f7dff` `#5fc4ff` `#a8e6ff` `#e4f8ff` `#ffffff`, màu nhấn `#7fd8ff`.
+
+- **Hình:** Dạng vòng quay, đơn giản: ba sao điện bốn cánh lõi trắng viền xanh (màu của "Sét 2") bay vòng, đuôi xanh lơ lõi trắng, sao chớp nháy. Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.
+- **Màu:** Đuôi #5fc4ff lõi #f2fcff; sao lõi #f2fcff, viền #5fc4ff, quầng #7fd8ff. Quầng là chính đuôi làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vòng (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn. |
+| Vòng (trước) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía trước người: sao điện bốn cánh, chớp nháy và đổi cỡ nhanh. |
+
+### Ướt (vòng quay): Ba giọt nước bay vòng quanh thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#0b2a5c` `#134a98` `#2470d2` `#4ab2f2` `#b4efff` `#e8fdff` `#ffffff`, màu nhấn `#4ab2f2`.
+
+- **Hình:** Dạng vòng quay, đơn giản: ba giọt nước (như quả cầu nước: xanh giữa, mặt sáng, chấm trắng) bay vòng, đầu tròn đi trước, đuôi nước xanh lõi xanh nhạt. Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.
+- **Màu:** Đuôi #2c8fe0 lõi #b4efff; giọt #4ab2f2, mặt sáng #b4efff, chấm trắng. Quầng là chính đuôi làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vòng (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn. |
+| Vòng (trước) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía trước người: giọt nước tròn hai tông với chấm trắng. |
+
+### Trói gió (vòng quay): Ba dải gió và lá bay vòng quanh thân, lặp liền
+
+Dài 1,60 s, lặp liền (trạng thái bám trên thân, không có va chạm). Dải màu (tối đến sáng): `#1f5f56` `#2a8a7a` `#4fc0a8` `#7fdcc4` `#9ee8d2` `#d8fff2` `#ffffff`, màu nhấn `#4fc0a8`.
+
+- **Hình:** Dạng vòng quay, đơn giản: ba dải gió xanh ngọc lõi trắng (như dải của "Gió C") quay vòng, mỗi dải kéo theo một chiếc lá nhỏ. Ba vật bay vòng quanh eo trên một vòng dẹt, mỗi vật kéo một đuôi thon hai tông dọc theo vòng (to ở đầu, nhọn ở cuối). Nửa vòng phía gần vẽ trước người, nửa phía xa vẽ sau người, nhỏ và nhạt hơn, nên vòng ôm quanh thân.
+- **Màu:** Dải #4fc0a8 lõi #effff9; lá hai tông #5f9a3a, #9fd45a. Quầng là chính đuôi làm nhòe. Không viền tối.
+- **Nhịp:** Lặp liền 1,6 s (khung cuối nối vào khung đầu, không giật). Ba vật cách đều nhau, quay đúng một vòng mỗi 1,6 s; vòng nghiêng nhấp nhô nhẹ theo vị trí.
+
+| Lớp | Vai | Hoà màu | Sống (s) | Việc của lớp |
+|---|---|---|---|---|
+| Vòng (sau) (sau mục tiêu) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía sau người, nhỏ và nhạt hơn. |
+| Vòng (trước) | Chuyển động | thường | 0,00 đến 1,60 | Phần đuôi và vật đang đi qua phía trước người: chiếc lá nhỏ hai tông ở đầu mỗi dải, lật theo vòng. |
 
 ## 4. Code
 
