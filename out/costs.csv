@@ -471,3 +471,12 @@ time,file,model,quality,size,transparent,seconds,cost_usd,approx
 2026-12-14 02:34:28,out/bosses/grave_vampire/.work/side_skill_claw_sweep/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,20.8,0.0600,True
 2026-12-14 02:39:20,out/bosses/grave_vampire/.work/side_skill_claw/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,7.4,0.0600,True
 2026-12-14 02:44:11,out/bosses/grave_vampire/.work/side_skill_claw_v2/actions/skill/takes/t01/media/clip.mp4,h3-max-turbo,video,480P 4s,False,3.8,0.0600,True
+2026-12-17 01:50:13,out/bosses/grave_vampire/source/rig/part_arms_v01.png,gpt-image-2,low,1024x1024,False,24.6,0.0116,True
+2026-12-17 01:50:14,out/bosses/grave_vampire/source/rig/part_head_v01.png,gpt-image-2,low,1024x1024,False,25.2,0.0115,True
+2026-12-17 01:50:18,out/bosses/grave_vampire/source/rig/part_body_v01.png,gpt-image-2,low,1024x1024,False,29.2,0.0118,True
+2026-12-17 01:51:48,out/bosses/grave_vampire/source/rig/part_head_v02.png,gpt-image-2,low,1024x1024,False,15.6,0.0111,True
+2026-12-17 01:51:50,out/bosses/grave_vampire/source/rig/part_arms_v02.png,gpt-image-2,low,1024x1024,False,17.3,0.0112,True
+2026-12-17 01:51:52,out/bosses/grave_vampire/source/rig/part_body_v02.png,gpt-image-2,low,1024x1024,False,19.8,0.0113,True
+2026-12-17 02:04:23,out/bosses/grave_vampire/source/design/master_v02.png,gpt-image-2,low,1024x1024,False,20.0,0.0144,True
+2026-12-17 02:42:54,out/bosses/grave_vampire/source/design/pose_walk_side_v01.png,gpt-image-2,low,1024x1024,False,19.7,0.0143,True
+2026-12-17 02:45:58,out\bosses\grave_vampire\.work\qwen_walk\qwen_layered.json,fal-ai/qwen-image-layered,-,-,True,105.0,0.05,False

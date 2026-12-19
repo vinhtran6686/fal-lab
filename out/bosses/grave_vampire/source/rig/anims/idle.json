@@ -1,0 +1,16 @@
+{
+  "note": "Boss idle loop (heavy: period 30 = 2 s at 15 fps): the torso breathes about the hips over planted legs, head lags the chest, both arms swing out on the inhale with the forearm trailing, mane tips and loincloth sway.",
+  "version": "p01", "fps": 15, "loop": true,
+  "rig": "source/rig/rig.json", "frames": 30,
+  "tracks": {
+    "_sway_period": 30,
+    "body.sy": {"base": 1.0, "osc": {"amp": -0.022, "period": 30}},
+    "body.sx": {"base": 1.0, "osc": {"amp": 0.011, "period": 30}},
+    "head.ty": {"osc": {"amp": 4.0, "period": 30, "phase": -0.08}},
+    "head.rot": {"osc": {"amp": 1.5, "period": 30, "phase": -0.12}},
+    "l_upper_arm.rot": {"osc": {"amp": -2.5, "period": 30, "phase": -0.10}},
+    "l_forearm.rot": {"osc": {"amp": -2.5, "period": 30, "phase": -0.25}},
+    "r_upper_arm.rot": {"osc": {"amp": 2.5, "period": 30, "phase": -0.10}},
+    "r_forearm.rot": {"osc": {"amp": 2.5, "period": 30, "phase": -0.25}}
+  }
+}

@@ -152,7 +152,11 @@ class Rig:
 
     def _src(self, name, cache):
         if name not in cache:
-            cache[name] = key_magenta(Image.open(self.dir / self.spec["sources"][name]))
+            im = Image.open(self.dir / self.spec["sources"][name])
+            if im.mode == "RGBA" and np.asarray(im)[..., 3].min() < 255:   # a transparent layer (e.g. a layer split by See-through): its own alpha
+                cache[name] = np.asarray(im).astype(np.float32)
+            else:
+                cache[name] = key_magenta(im)
         return cache[name]
 
     def _load_parts(self):
@@ -205,8 +209,9 @@ class Rig:
             soft = ndi.gaussian_filter(m.astype(np.float32), 0.6)
             img[..., 3] = src[..., 3] * soft
             fill = np.zeros(m.shape, bool)
-            for h in p.get("fill_under", []):  # {"part": name, "erode": px}: keep a filled patch hidden under that part
-                fill |= (ndi.binary_erosion(masks[h["part"]], iterations=h.get("erode", 12)) & ~m
+            for h in p.get("fill_under", []):  # {"part": name, "erode": px}: keep a filled patch hidden under that part (erode 0: the whole part, no gap at the cut)
+                e = h.get("erode", 12)
+                fill |= ((ndi.binary_erosion(masks[h["part"]], iterations=e) if e > 0 else masks[h["part"]]) & ~m
                          & ndi.binary_dilation(m, iterations=h.get("reach", 30)))
             if p.get("grow"):  # extend this part under its neighbours (a cape behind the body)
                 fill |= ndi.binary_dilation(m, iterations=int(p["grow"])) & ~m & (src[..., 3] > 128)
@@ -214,7 +219,11 @@ class Rig:
                 core = ndi.binary_erosion(m, iterations=3)
                 idx = ndi.distance_transform_edt(~core, return_distances=False, return_indices=True)
                 img[fill, :3] = src[idx[0][fill], idx[1][fill], :3]
-                img[..., 3] = np.maximum(img[..., 3], ndi.gaussian_filter(fill.astype(np.float32), 0.6) * 255)
+                if p.get("fill_seam") == "union":   # soften part + patch as one shape: no half-transparent line where they meet
+                    su = ndi.gaussian_filter((m | fill).astype(np.float32), 0.6)
+                    img[..., 3] = np.where(fill, 255.0, src[..., 3]) * su
+                else:
+                    img[..., 3] = np.maximum(img[..., 3], ndi.gaussian_filter(fill.astype(np.float32), 0.6) * 255)
             ys, xs = np.where(img[..., 3] > 4)
             if len(xs) == 0:
                 raise ValueError(f"part {p['name']} is empty")

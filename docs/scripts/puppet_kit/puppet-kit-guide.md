@@ -22,6 +22,9 @@ Video chỉ còn dùng cho động tác rig 2D không làm được (xoay ngư�
   `parts` (theo thứ tự vẽ, sau lên trước), `ik` (chuỗi hai xương, vd. cánh tay bám theo chuôi kiếm), `sockets` (điểm bám theo xương: `weapon_root`, `weapon_tip`).
 - **Part** = một vùng của một ảnh nguồn, gắn vào một xương. `select`: `{"poly": [...]}` (đa giác), `{"colour": "red", "ymin": ...}` (áo choàng theo màu),
   `{"rest": true}` (phần còn lại của ảnh). `fill_under`: vá kín phần thân nằm dưới một part khác (để khi part đó nhúc nhích không lộ lỗ).
+  Nguồn là PNG trong suốt (một lớp đã tách sẵn, vd. từ See-through) thì core dùng alpha của chính ảnh, không key magenta: mỗi part một nguồn, `{"rest": true}`, không cần `fill_under` (mẫu `out/bosses/grave_vampire/source/rig/`).
+  Rig chỉ từ master (không plate): đặt `"erode": 0` (vá kín cả vùng, không chừa khe ở mép cắt), `reach` nhỏ (~14 px) cho tay buông
+  để vá không lan sang khe hở giữa tay và hông, và `"fill_seam": "union"` trên part thân (làm mềm alpha của thân + vá như một hình, hết đường mảnh bán trong suốt dọc mép cắt).
   `grow`: kéo dài part ra dưới các part bên cạnh. `deform`: trường dao động (áo choàng, mào), biên độ tăng theo khoảng cách tới phần cứng.
 - **Kênh của xương**: `rot` (độ), `tx`, `ty` (px ảnh), `sx`, `sy`, `shx` (nghiêng). Kênh của part: `sway` (hệ số biên độ), `alpha`, `grey`.
 - **anim.json**: `fps`, `loop`, `hit_frame` (tính từ 1), và `shots` (mỗi shot: `rig`, `frames`, `tracks`). Track là danh sách `[frame, giá trị, ease]`

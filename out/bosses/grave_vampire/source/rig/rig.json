@@ -1,0 +1,31 @@
+{
+  "id": "grave_vampire",
+  "note": "Cut-out rig of master_v02 from the See-through layer split (huggingface 24yearsold/see-through-demo, 768 px PSD), lifted to 1024 and recoloured to the master by .work/seethrough/fix_layers.py: every pixel the master shows is the master's; the hidden parts (shoulder caps, chest under the beard, thighs under the loincloth) are the tool's completion. One transparent layer per part, so no fill_under is needed. Legs stay planted; the torso breathes about the hips.",
+  "sources": {"arm_l": "layers/arm_l.png", "arm_r": "layers/arm_r.png", "legs": "layers/legs.png", "torso": "layers/torso.png",
+              "mane": "layers/mane.png", "face": "layers/face.png"},
+  "ground": [520, 962],
+  "unit": 905,
+  "bones": [
+    {"name": "root", "parent": null, "pivot": [520, 962]},
+    {"name": "body", "parent": "root", "pivot": [520, 540]},
+    {"name": "cloth", "parent": "body", "pivot": [535, 548]},
+    {"name": "head", "parent": "body", "pivot": [545, 250]},
+    {"name": "l_upper_arm", "parent": "body", "pivot": [340, 304]},
+    {"name": "l_forearm", "parent": "l_upper_arm", "pivot": [296, 488]},
+    {"name": "r_upper_arm", "parent": "body", "pivot": [680, 304]},
+    {"name": "r_forearm", "parent": "r_upper_arm", "pivot": [728, 488]}
+  ],
+  "parts": [
+    {"name": "arm_l", "source": "arm_l", "bone": "l_upper_arm", "select": {"rest": true},
+     "skin": {"bones": ["l_upper_arm", "l_forearm"], "tip": [300, 715], "blend": [45]}},
+    {"name": "arm_r", "source": "arm_r", "bone": "r_upper_arm", "select": {"rest": true},
+     "skin": {"bones": ["r_upper_arm", "r_forearm"], "tip": [724, 715], "blend": [45]}},
+    {"name": "legs", "source": "legs", "bone": "root", "select": {"rest": true}},
+    {"name": "cloth", "source": "torso", "bone": "cloth", "select": {"poly": [[400,548],[680,548],[680,820],[400,820]]},
+     "deform": {"band": [560, 4000], "range": 150, "amp": [6, 1.5], "wavelength": 220, "phase": -0.6}},
+    {"name": "torso", "source": "torso", "bone": "body", "select": {"rest": true}},
+    {"name": "mane", "source": "mane", "bone": "head", "select": {"rest": true},
+     "deform": {"core_parts": ["face"], "amp": [5, 3], "wavelength": 160, "range": 130, "start": 10, "phase": -0.8}},
+    {"name": "face", "source": "face", "bone": "head", "select": {"rest": true}}
+  ]
+}
